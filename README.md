@@ -61,6 +61,8 @@ More on the [Rhyvo YouTube channel](https://www.youtube.com/@rhyvo_ferry).
 - 📊 **Task Manager:** every Windows program that's running, with memory, CPU and GPU use, and a way to end stuck ones.
 - 💾 **Storage:** see what Ferry keeps on disk, and clear out old environments and leftovers in one click.
 - 🎯 **Per-game settings:** engine, MetalFX upscaling, Retina, the Metal FPS HUD, ⌘ as Ctrl, FEX or Rosetta 2 for Mullion, launch arguments and more.
+- 🟩 **Xbox PC games:** games from the Xbox app or Microsoft Store on PC (made with Microsoft's GDK) run with Xbox sign-in for online play, kept in your Mac's Keychain. **+ ▸ Add Xbox PC Game…** walks you through copying one from Windows, or from Windows in a free UTM virtual machine.
+- 🗂️ **Explorer file dialogs:** programs' Open and Save windows get large icons, sortable columns and your Mac's Downloads folder first.
 - 🕹️ **Controllers** for Xbox and PlayStation work automatically, and **Discord** shows what you're playing.
 - 🎨 **Native and polished:** made for macOS, with Mac shortcuts for your games and a theme color you can pick.
 
@@ -100,7 +102,7 @@ If a game closes right after starting, Ferry shows why and offers the next engin
 
 - **Games with kernel anti-cheat** (Valorant, Fortnite and most competitive shooters). No Mac translation layer can run them.
 - **Windows drivers**, and programs that need them.
-- **16-bit programs** and **Microsoft Store packages**.
+- **16-bit programs**, and **Microsoft Store apps packaged as UWP**. Xbox PC games made with Microsoft's GDK do run (see the [FAQ](#faq)).
 
 Ferry's Compatibility Check tells you about these before you add a game.
 
@@ -111,6 +113,8 @@ Ferry's Compatibility Check tells you about these before you add a game.
 **Is Ferry a free alternative to CrossOver or Whisky?** Yes. Like them it runs Windows games through Wine and Apple's D3DMetal, but it's free, picks the engine and settings per game for you, and keeps its engines up to date with one click.
 
 **Does it work with Steam games?** Yes. Ferry installs Steam for Windows in one click and lets you add its games to your library. Games with kernel anti-cheat can't run on any Mac translation layer (see [What can't run](#what-cant-run)).
+
+**Can it run Xbox app or Microsoft Store games?** Yes, games made with Microsoft's GDK, online play included. Copy the game from Windows once, then add it with **+ ▸ Add Xbox PC Game…**, which walks you through every step. No Windows PC? Windows in a free [UTM](https://mac.getutm.app) virtual machine works for making the copy. Your Xbox sign-in stays in your Mac's Keychain.
 
 **Is it really free?** Yes. Ferry costs nothing, and so do all the engines and libraries it downloads.
 
@@ -153,6 +157,7 @@ Ferry stands on the work of these projects, which it downloads from their own re
 - [Gcenx](https://github.com/Gcenx): Game Porting Toolkit, Wine Staging and DXVK-macOS builds for Mac
 - [MetalSharp Wine](https://github.com/metalsharp/MetalSharp-Wine): Mullion, and the Wine 11 build behind D3DMetal 4
 - [Mach9](https://github.com/athei/mach9): mtld3d, DXMT and KosmicKrisp on an Apple-silicon Wine
+- xgameruntime, WineGDK and BedrockOnLinux: the Xbox runtime parts behind Xbox PC games (LGPL; source and licences in [`Helpers/gdk`](Helpers/gdk))
 - [DXVK](https://github.com/doitsujin/dxvk), [7-Zip](https://www.7-zip.org) and [cnc-ddraw](https://github.com/FunkyFr3sh/cnc-ddraw)
 
-Ferry isn't affiliated with Apple, Microsoft, Valve or CodeWeavers. Please only run games you own.
+Ferry isn't affiliated with Apple, Microsoft, Xbox, Valve or CodeWeavers. Please only run games you own: Ferry doesn't download or decrypt games.
