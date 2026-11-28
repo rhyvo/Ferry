@@ -130,6 +130,10 @@ extension AssistantChatSession {
             if let url = URL(string: "x-apple.systempreferences:com.apple.Battery-Settings.extension") { NSWorkspace.shared.open(url) }
         case .log:
             model.showLog(c.game, "game")
+        case .ferryStorage:
+            model.showStorage = true
+        case .macStorage:
+            NSWorkspace.shared.open(AppModel.macStorageSettings)
         }
         edit(cardID) { $0.state = .done }
     }

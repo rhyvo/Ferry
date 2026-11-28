@@ -75,6 +75,10 @@ struct ContentView: View {
                 LibraryUpdateBanner()
                     .padding([.horizontal, .top], 16)
             }
+            if model.showsLowDiskBanner {
+                LowDiskBanner()
+                    .padding([.horizontal, .top], 16)
+            }
             DropZone(targeted: targeted, compact: !model.games.isEmpty)
                 .padding(.horizontal, 16)
                 .padding(.vertical, model.games.isEmpty ? 16 : 12)
@@ -122,6 +126,8 @@ struct ContentView: View {
         }
         .focusedSceneValue(\.selectedGame, selection)
         .onChange(of: model.assistantDockOpen) { _, open in if !open { listFocused = true } }
+        .onChange(of: model.logsRequest) { _, request in if request != nil { openWindow(id: "logs") } }
+        .onChange(of: model.showStorage) { _, shown in if !shown { model.refreshFreeSpace() } }
         .animation(.easeOut(duration: 0.18), value: targeted)
         .dropDestination(for: URL.self) { urls, _ in
             var checking = false
@@ -167,6 +173,7 @@ struct ContentView: View {
                 .environmentObject(model)
         }
         .modifier(ErrorAlert())
+        .modifier(LowDiskAlert())
         .toolbar(id: "library") {
             ToolbarItem(id: "add") {
                 Menu {
@@ -332,7 +339,7 @@ struct ErrorAlert: ViewModifier {
             ), presenting: model.lowPowerPrompt) { id in
                 Button("Play Anyway") {
                     model.lowPowerAcknowledged = true
-                    model.play(id)
+                    DispatchQueue.main.async { model.play(id) }
                 }
                 Button("Open Battery Settings") {
                     if let url = URL(string: "x-apple.systempreferences:com.apple.Battery-Settings.extension") { NSWorkspace.shared.open(url) }
@@ -412,6 +419,71 @@ struct ErrorAlert: ViewModifier {
             if !f.logTail.isEmpty { text += "\n\nEnd of the log:\n" + f.logTail }
         }
         return text
+    }
+}
+
+struct LowDiskAlert: ViewModifier {
+    @EnvironmentObject var model: AppModel
+
+    func body(content: Content) -> some View {
+        content
+            .alert(model.lowDiskPrompt.map(lowDiskTitle) ?? "", isPresented: Binding(
+                get: { model.lowDiskPrompt != nil },
+                set: { if !$0 { model.lowDiskPrompt = nil } }
+            ), presenting: model.lowDiskPrompt) { prompt in
+                Button("Free Up Space…") { model.showStorage = true }
+                switch prompt {
+                case .play(let id): Button("Play Anyway") { model.play(id, spaceChecked: true) }
+                case .update: Button("Update Anyway") { model.installUpdates(spaceChecked: true) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: { prompt in
+                Text(lowDiskMessage(prompt))
+            }
+    }
+
+    private func lowDiskTitle(_ p: LowDiskPrompt) -> String {
+        switch p {
+        case .play: return "Your Mac is almost out of space"
+        case .update: return "Not enough space to update"
+        }
+    }
+
+    private func lowDiskMessage(_ p: LowDiskPrompt) -> String {
+        switch p {
+        case .play:
+            return "Only \(DiskSpace.text(model.freeBytes ?? 0)) is free. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress, and Ferry may not get a log to say why. Free up a few GB first."
+        case .update(let needed, let free):
+            return "Updating needs about \(DiskSpace.text(needed)) free while it downloads and sets up, and this Mac has \(DiskSpace.text(free)). If space runs out partway, games can stop starting until there's room again."
+        }
+    }
+}
+
+struct LowDiskBanner: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        let full = model.diskLevel == .full
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "externaldrive.badge.exclamationmark")
+                .font(.title3)
+                .foregroundStyle(full ? .red : .orange)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(full ? "Your Mac is almost out of space" : "Your Mac is running low on space").font(.callout.weight(.semibold))
+                Text("\(DiskSpace.text(model.freeBytes ?? 0)) free. Games write saves, logs and settings as they run; without room they can crash, fail to start or lose progress.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer()
+            Button("Not Now") { model.lowDiskHiddenAt = model.diskLevel }
+                .help("Hide this until Ferry next opens, or until space gets lower")
+            Button("Free Up Space…") { model.showStorage = true }
+                .buttonStyle(.borderedProminent)
+                .help("Ferry's Storage: old Windows environments and leftovers it doesn't need. macOS ▸ System Settings ▸ General ▸ Storage covers the rest of your Mac.")
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill((full ? Color.red : Color.orange).opacity(0.12)))
     }
 }
 
@@ -999,7 +1071,7 @@ struct GameRow: View {
             Button("Settings") { model.settingsGame = game.id }
             Button("Troubleshoot") { model.troubleshootGame = game.id }
             Button("Mods") { model.modsGame = game.id }
-            Button("Show Log") { model.showLog(game.id, "game") }
+            Button("Show Logs") { model.showLog(game.id, "game") }
             Button("Show Files in Finder") { model.showGameInFinder(game.id) }
         }
     }
@@ -1041,7 +1113,7 @@ struct GameActions: View {
         Button("Open C: Drive") { model.openDriveC(game.id) }
         Button("Show Files in Finder") { model.showGameInFinder(game.id) }
         Button("Make Mac Shortcut") { model.makeShortcut(game.id) }
-        Button("Show Log") { model.showLog(game.id, "game") }
+        Button("Show Logs") { model.showLog(game.id, "game") }
         Button("Troubleshoot…") { model.troubleshootGame = game.id }
         Button("Mods…") { model.modsGame = game.id }
         Button("Ask the Assistant…") { model.openAssistant(for: game.id) }
@@ -1104,7 +1176,8 @@ extension AppModel {
         FixContext(setting: settingContext(g), fallbackOrder: fallbackOrder(for: g),
                    lowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled, rovSeen: g.rovSeen,
                    learnedTessellation: g.learnedTessellation, usesUpstreamDXMT: usesUpstreamDXMT(g, engine: resolvedEngine(g)),
-                   componentInstalled: Set(componentStatus.filter { $0.value.installed }.map { $0.key.rawValue }))
+                   componentInstalled: Set(componentStatus.filter { $0.value.installed }.map { $0.key.rawValue }),
+                   freeBytes: freeBytes)
     }
 }
 

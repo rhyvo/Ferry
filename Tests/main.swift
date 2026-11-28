@@ -61,5 +61,6 @@ runKnowledgeManifestTests()
 runAppleChatLogicTests()
 runChatMarkdownTests()
 runGDKGamesTests()
+runDiskSpaceTests()
 
 if failures == 0 { print("ALL PASSED") } else { print("\(failures) FAILED"); exit(1) }

@@ -103,7 +103,7 @@ extension AppModel {
         }
     }
 
-    func installUpdates() {
+    func installUpdates(spaceChecked: Bool = false) {
         guard !updating, !setupRunning else { return }
         guard running.isEmpty else {
             errorMessage = "Quit the games and apps running in Ferry first, then update. Updating Wine underneath a running program can crash it."
@@ -111,6 +111,11 @@ extension AppModel {
         }
         let kinds = runtimes.availableUpdates
         guard !kinds.isEmpty else { return }
+        let needed = DiskSpace.neededForUpdate(engines: kinds.filter { $0 != .dxvk }.count)
+        if !spaceChecked, let free = DiskUsage.free(at: Paths.root), free < needed {
+            lowDiskPrompt = .update(needed: needed, free: free)
+            return
+        }
         updating = true
         Task {
             defer { updating = false; status = nil }

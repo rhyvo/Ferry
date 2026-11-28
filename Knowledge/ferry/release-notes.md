@@ -4,6 +4,8 @@ tags: release notes, changelog, what's new, update, version, new features, fixed
 ---
 Newest first. Every version includes the changes before it.
 
+1.4.1: Warnings when the Mac is low on space (games can crash or lose progress without room), a check before playing or updating with almost none, and a Troubleshoot page for it. Window ▸ Logs shows every game's logs and Ferry's own, with a filter. Xbox PC games log far less.
+
 1.4.0: Xbox PC games (Xbox app or Microsoft Store, made with Microsoft's GDK): copy one from Windows, or a free UTM virtual machine, and add it with + ▸ Add Xbox PC Game…, which shows every step. Ferry sets them up at each start and keeps the Xbox sign-in in your Keychain. Settings ▸ AI is reorganised; the per-game setting is now Explorer file dialogs.
 
 1.3.1: Open and Save dialogs: programs that use Windows' newer file dialog get Wine's Explorer-style one, with large icons, list and details views, sortable columns and a Desktop/Documents bar, starting in your Mac's Downloads folder. Per game in Compatibility, on by default.
@@ -34,14 +36,6 @@ Newest first. Every version includes the changes before it.
 
 1.0.6: VSync on every engine, on by default. Leftover Wine programs are cleaned up after crashes. DXVK settings apply on every DXVK version.
 
-1.0.5: Text says "game" or "app" to match the program. Troubleshoot greys out what's already on.
-
-1.0.4: Troubleshoot page for the Mac's mouse pointer showing in Mach9 games.
-
-1.0.3: Clearer Mullion settings on Rosetta 2.
-
-1.0.2: Mullion on Rosetta 2 uses DXVK 1.10.3 for DirectX 9, fixing black screens and crashes.
-
-1.0.1: Ferry ▸ Support Ferry… menu item.
+1.0.1–1.0.5: Fixes for Mullion on Rosetta 2, the Support Ferry menu item, and clearer Troubleshoot pages.
 
 1.0: First release.

@@ -163,6 +163,11 @@ struct TroubleshootView: View {
                         if let url = URL(string: "x-apple.systempreferences:com.apple.Battery-Settings.extension") { NSWorkspace.shared.open(url) }
                     case .log:
                         model.showLog(g.id, "game")
+                    case .ferryStorage:
+                        dismiss()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.showStorage = true }
+                    case .macStorage:
+                        NSWorkspace.shared.open(AppModel.macStorageSettings)
                     }
                     done.insert(s.id)
                 }
@@ -201,6 +206,13 @@ struct TroubleshootView: View {
                 case .fastSyncOff:
                     Button(g.settings.fastSync ? "Turn Off Fast Sync" : "Turned Off") { model.apply(f.fix, to: g.id); done.insert("log-" + f.id) }
                         .disabled(!g.settings.fastSync)
+                case .freeSpace:
+                    Button("Free Up Space…") {
+                        dismiss()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.showStorage = true }
+                    }
+                    Button("Storage Settings") { NSWorkspace.shared.open(AppModel.macStorageSettings) }
+                        .help("macOS ▸ System Settings ▸ General ▸ Storage: what takes room on your Mac, and the Trash")
                 case .none:
                     EmptyView()
                 }

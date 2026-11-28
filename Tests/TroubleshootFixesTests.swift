@@ -11,6 +11,11 @@ private func fixContext(engine: EngineID = .mach9, graphics: GraphicsAPI = .dx9,
 }
 
 func runTroubleshootFixesTests() {
+    let low = TroubleshootFixes.steps(for: .lowSpace, fixContext { $0.freeBytes = 119_000_000 })
+    check(low.first?.detail.contains("almost none") == true, "low space: says it's almost none")
+    check(low.map(\.id).filter { $0 != "note1" && $0 != "note2" } == ["ferrystorage", "macstorage", "log"], "low space: storage, mac storage, log")
+    check(low.contains { $0.action == .open(.ferryStorage) } && low.contains { $0.action == .open(.macStorage) }, "low space: opens both storages")
+
     var c = fixContext { $0.setting.settings.fullMemory32 = false }
     var first = TroubleshootFixes.steps(for: .crashes, c).first
     check(first?.id == "laa", "crashes: laa first")

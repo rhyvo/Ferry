@@ -291,6 +291,8 @@ struct AppleReply {
         case .engine(let e): return set("engine", e.rawValue, "Switch", model.resolvedEngine(g) == e)
         case .useDX9: return set("useDX9", "on", "Turn On", g.settings.useDX9)
         case .fastSyncOff: return set("fastSync", "off", "Turn Off", !g.settings.fastSync)
+        case .freeSpace:
+            return FixStep(id: id, title: f.title, detail: f.detail, action: .open(.ferryStorage), button: "Free Up Space…", inEffect: false)
         case .webView2:
             if model.webView2Installed { return set("webView2", "on", "Turn On", g.settings.webView2) }
             return FixStep(id: id, title: f.title, detail: f.detail, action: .install(component: Component.webView2.rawValue, then: [SettingChange(key: "webView2", value: "on")]),

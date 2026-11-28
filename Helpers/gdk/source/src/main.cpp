@@ -19,6 +19,9 @@
  */
 
 #include <initguid.h>
+#include <mutex>
+#include <set>
+#include <string>
 #include "private.h"
 
 #ifdef __cplusplus
@@ -175,12 +178,20 @@ HRESULT WINAPI QueryApiImpl( REFCLSID clsid, REFIID iid, void **out )
         *out = nullptr;
     }
 
-    // Every request is logged, served or not, so the services a game needs can be listed from its log.
+    // Each kind of request is logged once, served or not, so the services a game needs can be listed from its log.
+    // Games ask hundreds of times a second; logging every call fills the log (and the disk) in a long session.
     // debugstr_guid() reuses one buffer, so each GUID is copied out before the next call.
     lstrcpynA( clsidStr, debugstr_guid( &clsid ), sizeof( clsidStr ) );
     lstrcpynA( iidStr, debugstr_guid( &iid ), sizeof( iidStr ) );
     snprintf( line, sizeof( line ), "xgameruntime: QueryApiImpl clsid %s (%s) iid %s -> %#lx\n",
               clsidStr, name ? name : "not implemented", iidStr, hr );
+    {
+        static std::mutex seenLock;
+        static std::set<std::string> seen;
+        std::lock_guard<std::mutex> guard( seenLock );
+        if ( !seen.insert( line ).second )
+            return hr;
+    }
     OutputDebugStringA( line );
     // The logger already prints the function name, so skip the "xgameruntime: QueryApiImpl " prefix.
     if ( name && SUCCEEDED( hr ) )

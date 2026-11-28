@@ -60,6 +60,7 @@ More on the [Rhyvo YouTube channel](https://www.youtube.com/@rhyvo_ferry).
 - 🧩 **Mods:** install mods and remove them again cleanly, with the original files put back.
 - 📊 **Task Manager:** every Windows program that's running, with memory, CPU and GPU use, and a way to end stuck ones.
 - 💾 **Storage:** see what Ferry keeps on disk, and clear out old environments and leftovers in one click.
+- 📜 **Logs:** Window ▸ Logs shows every game's logs and Ferry's own, with a filter and a problems-only view. Ferry also warns before your Mac runs out of space, since games can't save or start without room.
 - 🎯 **Per-game settings:** engine, MetalFX upscaling, Retina, the Metal FPS HUD, ⌘ as Ctrl, FEX or Rosetta 2 for Mullion, launch arguments and more.
 - 🟩 **Xbox PC games:** games from the Xbox app or Microsoft Store on PC (made with Microsoft's GDK, e.g. Minecraft: Bedrock Edition) run with Xbox sign-in for online play, kept in your Mac's Keychain. **+ ▸ Add Xbox PC Game…** walks you through copying one from Windows, or from Windows in a free UTM virtual machine.
 - 🗂️ **Explorer file dialogs:** programs' Open and Save windows get large icons, sortable columns and your Mac's Downloads folder first.

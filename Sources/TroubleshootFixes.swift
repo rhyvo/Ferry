@@ -1,7 +1,7 @@
 import Foundation
 
 enum Symptom: String, CaseIterable, Identifiable {
-    case blackScreen, blackObjects, vanishingObjects, blurryTextures, crashes, slow, sound, noMusic, garbledText, multiplayer, blankLauncher,
+    case blackScreen, blackObjects, vanishingObjects, blurryTextures, crashes, lowSpace, slow, sound, noMusic, garbledText, multiplayer, blankLauncher,
          mouseStuck, pointerShows
     var id: String { rawValue }
     var title: String {
@@ -11,6 +11,7 @@ enum Symptom: String, CaseIterable, Identifiable {
         case .vanishingObjects: return "Objects, walls or floors flicker or vanish from some angles"
         case .blurryTextures: return "Textures are blurry, grey or low-detail"
         case .crashes: return "It crashes or closes"
+        case .lowSpace: return "It stopped starting or saving, and my Mac is low on space"
         case .slow: return "It's slow or stutters"
         case .sound: return "The sound crackles"
         case .noMusic: return "Music or sound effects are missing"
@@ -33,6 +34,8 @@ enum Symptom: String, CaseIterable, Identifiable {
             return "Many games load sharp textures while you play; when they stay blurry the loading part is stuck or the game thinks there is too little video memory. Offers turning Fast Sync off (a busy part of the game can keep a shared lock so textures never load), telling DXVK the game has 2 GB of video memory (DirectX 9 via DXVK, not Mach9), and switching engine. Also check the game's own texture quality setting: changing its DirectX version or graphics card can reset it to low."
         case .crashes:
             return "Offers, in order: Large address aware for 32-bit games on Mach9 (out-of-memory crashes), Report graphics card as NVIDIA (D3DMetal only), Use DirectX 9 for DirectX 10 and 11 games that have an older renderer (turn it off again if the game will not start), Try DXMT (beta) for DirectX 10 and 11 games, Old 3D game fix (dgVoodoo2) for old 32-bit games, switching engine, and showing the log, whose last lines usually say what went wrong."
+        case .lowSpace:
+            return "Windows programs write saves, logs, shader caches and settings as they run. With too little free space they crash, close right after starting, fail to save, or lose progress, and Wine may not even manage to write the log that would say why; an engine update that runs out of space partway can stop every game from starting until there is room. Troubleshoot shows the free space now, then offers Ferry's Storage (old Windows environments and leftovers it can delete without losing saves) and macOS's Storage settings (System Settings ▸ General ▸ Storage, which also empties the Trash). Keep at least 3 GB free for playing, and about 6 GB per engine while an engine updates. Then start the game again; the next start puts back anything Ferry couldn't copy."
         case .slow:
             return "Offers turning off Low Power Mode if it is on, a 30 frames per second limit for steadier pacing and less heat and battery use (if Ferry can limit the engine; otherwise set it in the game's own settings), MetalFX upscaling for DirectX 9 games on Mach9 (renders at 75% resolution), and Try DXMT (beta) on DXVK or WineD3D. Close other apps while playing, especially on a Mac with 8 GB of memory: when memory runs short macOS moves data to disk and games stutter."
         case .sound:
@@ -58,6 +61,7 @@ enum Symptom: String, CaseIterable, Identifiable {
         case .vanishingObjects: return "eye.slash"
         case .blurryTextures: return "photo"
         case .crashes: return "xmark.octagon"
+        case .lowSpace: return "externaldrive.badge.exclamationmark"
         case .slow: return "tortoise"
         case .sound: return "speaker.wave.2"
         case .noMusic: return "music.note"
@@ -72,7 +76,7 @@ enum Symptom: String, CaseIterable, Identifiable {
 
 struct SettingChange: Equatable { let key: String; let value: String }
 struct PickerChoice: Equatable { let value: String; let label: String }
-enum OpenTarget: Equatable { case desktopAndDock, battery, log }
+enum OpenTarget: Equatable { case desktopAndDock, battery, log, ferryStorage, macStorage }
 
 struct FixStep: Equatable {
     enum Action: Equatable {
@@ -100,6 +104,7 @@ struct FixContext {
     var learnedTessellation: Int?
     var usesUpstreamDXMT: Bool
     var componentInstalled: Set<String>
+    var freeBytes: Int64? = nil
 }
 
 enum TroubleshootFixes {
@@ -155,6 +160,18 @@ enum TroubleshootFixes {
             b.dgVoodoo()
             b.switchEngine()
             b.add("log", "Show the log", "The last lines usually say what went wrong.", .open(.log), button: "Show Log")
+        case .lowSpace:
+            let free = c.freeBytes.map { "This Mac has \(DiskSpace.text($0)) free" } ?? "Ferry couldn't read how much space is free"
+            let level = DiskSpace.level(free: c.freeBytes)
+            b.note("\(free)\(level == .ok ? ", which is enough now" : level == .low ? ", which is low" : ", which is almost none"). Windows programs write saves, logs, shader caches and settings as they run; without room they crash, close right after starting, or lose progress, and may not manage to write the log that says why.")
+            b.add("ferrystorage", "Free up space in Ferry",
+                  "Old Windows environments from engines games no longer use, and leftovers from removed programs. Deleting them never touches saves.",
+                  .open(.ferryStorage), button: "Review Storage")
+            b.add("macstorage", "Free up space on your Mac",
+                  "macOS lists what takes the most room, and empties the Trash: files you deleted still use space until it's emptied.",
+                  .open(.macStorage), button: "Storage Settings")
+            b.note("Keep at least 3 GB free to play, and about 6 GB per engine while an engine updates. Then start the \(noun) again: the next start puts back anything Ferry couldn't copy while the disk was full.")
+            b.add("log", "Still not starting?", "With room again, the log shows what goes wrong.", .open(.log), button: "Show Log")
         case .slow:
             b.lowPower()
             b.frameLimit(why: "Steadier frame pacing, and less heat and battery use.")

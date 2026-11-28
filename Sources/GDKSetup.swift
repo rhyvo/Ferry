@@ -14,9 +14,14 @@ extension AppModel {
             guard let dll = Bundle.main.url(forResource: name, withExtension: "dll"), fm.isDirectory(system32) else { continue }
             let target = system32.appendingPathComponent(name + ".dll")
             if fm.contentsEqual(atPath: dll.path, andPath: target.path) { continue }
-            fm.removeIfPresent(target)
-            if (try? fm.copyItem(at: dll, to: target)) == nil {
-                gdkNote("Ferry couldn't copy \(name).dll into the game's Windows environment, so the game may not start.", log: log)
+            let fresh = system32.appendingPathComponent(name + ".dll.ferry-new")
+            fm.removeIfPresent(fresh)
+            do {
+                try fm.copyItem(at: dll, to: fresh)
+                if fm.exists(target) { _ = try fm.replaceItemAt(target, withItemAt: fresh) } else { try fm.moveItem(at: fresh, to: target) }
+            } catch {
+                fm.removeIfPresent(fresh)
+                gdkNote("Ferry couldn't copy \(name).dll into the game's Windows environment, so the game may not start: \(error.localizedDescription)", log: log)
             }
         }
 

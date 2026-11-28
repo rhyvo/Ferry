@@ -7,6 +7,7 @@ struct LogFinding: Identifiable, Equatable {
         case webView2
         case fastSyncOff
         case useDX9
+        case freeSpace
         case none
     }
     let id: String
@@ -35,6 +36,8 @@ enum LogDoctor {
         for raw in log.split(whereSeparator: \.isNewline) {
             let line = String(raw)
             let lower = line.lowercased()
+
+            if DiskSpace.isFullDiskLine(lower) { add(diskFull(line)) }
 
             if lower.contains("err:module:import_dll"), lower.contains("not found"),
                let dll = capture(line, #"Library (\S+?\.dll)"#),
@@ -160,6 +163,12 @@ enum LogDoctor {
         return nil
     }
 
+    static func diskFull(_ evidence: String) -> LogFinding {
+        LogFinding(id: "diskFull", title: "Your Mac ran out of space",
+                   detail: "A file couldn't be written because the disk was full. Games can crash, fail to start or lose progress without room for their saves, logs and settings. Free up a few GB, then start it again.",
+                   fix: .freeSpace, evidence: evidence)
+    }
+
     private static func capture(_ text: String, _ pattern: String, group: Int = 1) -> String? {
         guard let re = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
               let m = re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
@@ -174,9 +183,26 @@ extension AppModel {
         let order = fallbackOrder(for: g)
         let next = order.firstIndex(of: current).flatMap { $0 + 1 < order.count ? order[$0 + 1] : nil }
             ?? order.first(where: { $0 != current })
-        return LogDoctor.diagnose(LogDoctor.read(logURL(g.id, "game")), next: g.sharedWith == nil ? next : nil)
+        var found = LogDoctor.diagnose(LogDoctor.read(logURL(g.id, "game")), next: g.sharedWith == nil ? next : nil)
             .filter { !($0.fix == .webView2 && g.settings.webView2) && !($0.fix == .fastSyncOff && !g.settings.fastSync)
                 && !($0.fix == .useDX9 && (g.settings.useDX9 || !g.graphics.hasDX9Fallback)) }
+        if !found.contains(where: { $0.id == "diskFull" }) {
+            if let mark = setupLogMark[g.id], let line = DiskSpace.fullDiskLine(in: Self.tail(of: logURL(g.id, "setup"), from: mark)) {
+                found.insert(LogDoctor.diskFull(line), at: 0)
+            } else if DiskSpace.level(free: freeBytes) == .full, let free = freeBytes {
+                found.append(LogDoctor.diskFull("\(DiskSpace.text(free)) free on this Mac now"))
+            }
+        } else if let i = found.firstIndex(where: { $0.id == "diskFull" }) {
+            found.insert(found.remove(at: i), at: 0)
+        }
+        return found
+    }
+
+    static func tail(of url: URL, from offset: UInt64) -> String {
+        guard let h = try? FileHandle(forReadingFrom: url) else { return "" }
+        defer { try? h.close() }
+        try? h.seek(toOffset: offset)
+        return String(decoding: (try? h.read(upToCount: 1_000_000)) ?? Data(), as: UTF8.self)
     }
 
     func apply(_ fix: LogFinding.Fix, to id: UUID) {
@@ -200,6 +226,8 @@ extension AppModel {
             guard var g = game(id) else { return }
             g.settings.useDX9 = true
             update(g)
+        case .freeSpace:
+            showStorage = true
         case .none:
             break
         }

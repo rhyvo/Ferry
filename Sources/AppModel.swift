@@ -38,6 +38,11 @@ final class AppModel: ObservableObject {
     @Published var iconRevision = 0
     @Published var showStorage = false
     @Published var lowPowerPrompt: UUID? = nil
+    @Published var freeBytes: Int64? = nil
+    @Published var lowDiskHiddenAt: DiskSpace.Level? = nil
+    @Published var lowDiskPrompt: LowDiskPrompt? = nil
+    @Published var logsRequest: LogsRequest? = nil
+    var setupLogMark: [UUID: UInt64] = [:]
     @Published var webView2Installed = false
     @Published var componentStatus: [Component: ComponentStatus] = [:]
     @Published var installingComponent: Component? = nil
@@ -125,6 +130,12 @@ final class AppModel: ObservableObject {
             checkForReclaimableStorage()
         }
         Task { await endLeftoverWine() }
+        Task { [weak self] in
+            while let self {
+                self.refreshFreeSpace()
+                try? await Task.sleep(nanoseconds: 60_000_000_000)
+            }
+        }
     }
 
     init(libraryOnly: ()) {
@@ -783,13 +794,18 @@ final class AppModel: ObservableObject {
         try? version.write(to: marker, atomically: true, encoding: .utf8)
     }
 
-    func play(_ id: UUID) {
+    func play(_ id: UUID, spaceChecked: Bool = false) {
         guard !running.contains(id), !preparing.contains(id) else { return }
         if ProcessInfo.processInfo.isLowPowerModeEnabled && !lowPowerAcknowledged {
             lowPowerPrompt = id
             return
         }
-        do { try claimStart(id) } catch {
+        if !spaceChecked {
+            let free = DiskUsage.free(at: Paths.root)
+            freeBytes = free
+            if DiskSpace.level(free: free) == .full { lowDiskPrompt = .play(id); return }
+        }
+        do { try claimStart(id, spaceChecked: true) } catch {
             errorMessage = error.localizedDescription
             return
         }
@@ -808,9 +824,12 @@ final class AppModel: ObservableObject {
         Task { try? await startClaimed(id) }
     }
 
-    private func claimStart(_ id: UUID) throws {
+    private func claimStart(_ id: UUID, spaceChecked: Bool = false) throws {
         guard !running.contains(id), !preparing.contains(id) else {
             throw FerryError("\(game(id)?.name ?? "That program") is already running or starting.")
+        }
+        if !spaceChecked, let free = DiskUsage.free(at: Paths.root), DiskSpace.level(free: free) == .full {
+            throw FerryError("Only \(DiskSpace.text(free)) is free on this Mac. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress. Free up a few GB first (Ferry's Storage, or System Settings ▸ General ▸ Storage).")
         }
         if ProcessInfo.processInfo.isLowPowerModeEnabled && !lowPowerAcknowledged {
             throw FerryError("Low Power Mode is on. macOS slows the processor and graphics in Low Power Mode, so games run noticeably slower and their sound can crackle. Turn it off in System Settings ▸ Battery, or Control Center, for the best performance.")
@@ -822,6 +841,7 @@ final class AppModel: ObservableObject {
 
     private func startClaimed(_ id: UUID) async throws {
         defer { preparing.remove(id); status = nil }
+        setupLogMark[id] = (try? FileManager.default.attributesOfItem(atPath: logURL(id, "setup").path)[.size] as? UInt64) ?? 0
         var prepared: PreparedGame?
         do {
             let p = try await prepare(id)
@@ -1389,6 +1409,7 @@ final class AppModel: ObservableObject {
             return
         }
         checkForReclaimableStorage()
+        refreshFreeSpace()
         guard crashed, let g = game(id) else { return }
         offerAnotherEngine(for: g, failed: engine, status: status)
     }
@@ -1490,13 +1511,14 @@ final class AppModel: ObservableObject {
         NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: g.exePath)])
     }
 
-    func showLog(_ id: UUID, _ name: String) {
-        let url = logURL(id, name)
-        if fm.exists(url) {
-            NSWorkspace.shared.open(url)
-        } else {
-            errorMessage = "There's no \(name) log yet."
+    func showLog(_ id: UUID?, _ name: String) {
+        let mainOpen = NSApp.windows.contains { $0.isVisible && $0.identifier?.rawValue.hasPrefix("main") == true }
+        if !mainOpen, let id {
+            let url = logURL(id, name)
+            if fm.exists(url) { NSWorkspace.shared.open(url) } else { errorMessage = "There's no \(name) log yet." }
+            return
         }
+        logsRequest = LogsRequest(gameID: id, name: name)
     }
 
     func addProgram(toEnvironmentOf id: UUID) {

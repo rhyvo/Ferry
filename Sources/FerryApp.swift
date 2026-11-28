@@ -50,6 +50,14 @@ struct FerryApp: App {
         .defaultSize(width: 600, height: 460)
         .keyboardShortcut("t", modifiers: [.command, .option])
 
+        Window("Logs", id: "logs") {
+            LogsView()
+                .environmentObject(model)
+                .ferryTheme()
+        }
+        .defaultSize(width: 860, height: 600)
+        .keyboardShortcut("l", modifiers: [.command, .option])
+
         Window("Controller", id: "controller") {
             ControllerView()
                 .ferryTheme()
@@ -105,7 +113,7 @@ struct FerryCommands: Commands {
             Button("Ask the Assistant…") { model.openAssistant(for: id) }
             .disabled(id == nil)
             Divider()
-            Button("Show Log") { if let id { model.showLog(id, "game") } }
+            Button("Show Logs") { if let id { model.showLog(id, "game") } }
                 .disabled(id == nil)
             Button("Show Files in Finder") { if let id { model.showGameInFinder(id) } }
                 .disabled(id == nil)

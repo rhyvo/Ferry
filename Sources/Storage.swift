@@ -34,6 +34,10 @@ enum DiskUsage {
     static var freeOnDisk: Int64 { free(at: Paths.root) ?? 0 }
 
     static func free(at url: URL) -> Int64? {
+        #if !FERRY_RELEASE
+        let fake = UserDefaults.standard.object(forKey: "debugFakeFreeBytes") as? Int
+        if let fake { return Int64(fake) }
+        #endif
         var u = url
         while !FileManager.default.fileExists(atPath: u.path), u.path != "/" { u = u.deletingLastPathComponent() }
         let v = try? u.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey])
