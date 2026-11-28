@@ -1,0 +1,7 @@
+LIBRARY gdkpickers.dll
+
+EXPORTS
+    DllCanUnloadNow PRIVATE
+    DllGetActivationFactory PRIVATE
+    GdkPickersSetTestAnswer
+    GdkPickersClearTestAnswer

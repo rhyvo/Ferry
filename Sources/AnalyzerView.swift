@@ -14,6 +14,7 @@ final class AnalyzerModel: ObservableObject {
     @Published var note: String? = nil
     @Published private(set) var archiveParts: [URL] = []
     @Published private(set) var archiveDeleted = false
+    @Published private(set) var unpackedDiscarded = false
 
     static let programExtensions = ["exe", "msi", "bat"]
     static let archivePickerExtensions = ["zip", "rar", "7z", "001", "r00", "z01"]
@@ -65,6 +66,7 @@ final class AnalyzerModel: ObservableObject {
         note = nil
         archiveDeleted = false
         discardUnpacked()
+        unpackedDiscarded = false
         archiveParts = []
         sourceName = url.deletingPathExtension().lastPathComponent
         busy = true
@@ -321,6 +323,10 @@ final class AnalyzerModel: ObservableObject {
         working = nil
         if let result {
             report = result
+            if result.verdict == .wontWork && unpackedContainer != nil {
+                discardUnpacked()
+                unpackedDiscarded = true
+            }
         } else {
             problem = "There's no Windows program in there (no .exe, .msi or .bat)."
         }
@@ -357,7 +363,7 @@ final class AnalyzerModel: ObservableObject {
         if let container = unpackedContainer {
             let destination = unpackedDestination ?? UnpackDestination.gamesFolder
             try? fm.createDirectory(at: destination, withIntermediateDirectories: true)
-            let baseName = r.root == container ? sourceName : r.root.lastPathComponent
+            let baseName = r.root == container ? sourceName : GDKGame.unpackedName(folder: r.root.lastPathComponent, archive: sourceName)
             var dest = destination.appendingPathComponent(baseName, isDirectory: true)
             var n = 2
             while fm.exists(dest) {
@@ -642,7 +648,9 @@ private struct ReportView: View {
                         Text(report.candidateLabels[url].map { "\($0) — \(relativePath(url))" } ?? relativePath(url)).tag(url)
                     }
                 }
-                .help("Ferry ranks the programs it found: a game's single-player program first, then multiplayer and launchers; servers, editors and settings tools last.")
+                .disabled(analyzer.unpackedDiscarded)
+                .help(analyzer.unpackedDiscarded ? "Ferry can't run this one, so it threw away the unpacked copy. Use Check Again to unpack it and choose another program."
+                      : "Ferry ranks the programs it found: a game's single-player program first, then multiplayer and launchers; servers, editors and settings tools last.")
             } else {
                 Text(report.exe.path).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
             }

@@ -22,6 +22,7 @@ struct AISettingsView: View {
     @State private var listError: String?
     @State private var loading = false
     @State private var keyMessage: String?
+    @State private var replacingKey = false
     @State private var loadedBase = AssistantModelChoice.load(.standard).base
 
     @State private var servers = MCPServerConfig.load(.standard)
@@ -35,39 +36,16 @@ struct AISettingsView: View {
         Form {
             assistantSection
             mcpSection
-            Section {
-                Toggle("Use Ferry from other AI apps", isOn: $enabled)
-                    .info("Lets AI apps on this Mac, like Claude Code or Claude Desktop, use Ferry: read a game's logs and settings, change them, and start and test it. Ferry asks you the first time each kind of action is used in a chat, and every time before downloading, deleting, touching save files or anything outside the game's folders. While it's on, any program on this Mac can connect to Ferry.")
-            } header: {
-                Text("AI Apps")
-            }
-            Section {
-                setupLine("Claude Code", Self.claudeCodeSetup, file: Self.claudeCodeFile, app: nil)
-                setupLine("Claude Desktop", Self.claudeDesktopSetup, file: Self.claudeDesktopFile, app: Self.claudeDesktopFile.deletingLastPathComponent())
-                if let setupMessage {
-                    Text(setupMessage).font(.callout).foregroundStyle(.secondary)
-                }
-            } header: {
-                Text("Setup")
-            } footer: {
-                Text("Add puts Ferry in that app's settings for you (Claude Code here also means the Code tab of the Claude app). Or copy the line: for Claude Code, run it in Terminal; for Claude Desktop, add it to its config file (Settings ▸ Developer ▸ Edit Config). Other AI apps: give them the ferry-mcp command.")
-            }
-            Section("Connected AI Apps") {
-                let chats = model.assistantChats.values.sorted { ($0.client, $0.id.uuidString) < ($1.client, $1.id.uuidString) }
-                if chats.isEmpty {
-                    Text("None right now").foregroundStyle(.secondary)
-                }
-                ForEach(chats, id: \.id) { chat in
-                    HStack {
-                        Text(chat.client.isEmpty ? "Unnamed app" : chat.client)
-                        Spacer()
-                        Button("Disconnect") { model.endAssistantChat(chat.id) }
-                            .help("Ends this chat: Ferry forgets what you allowed in it and withdraws its questions.")
-                    }
-                }
-            }
+            otherAppsSection
+            connectedSection
         }
         .formStyle(.grouped)
+    }
+
+    private func doneLabel(_ text: String) -> some View {
+        Label(text, systemImage: "checkmark.circle.fill")
+            .font(.caption.weight(.medium))
+            .foregroundStyle(.green)
     }
 
     private struct LoadID: Equatable { var provider: AssistantProvider; var base: String; var keyVersion: Int }
@@ -85,7 +63,7 @@ struct AISettingsView: View {
         let p = choice.provider
         let titles = providerTitles
         return Section {
-            Picker("Assistant", selection: Binding(get: { choice.provider }, set: { choose($0) })) {
+            Picker("Answers with", selection: Binding(get: { choice.provider }, set: { choose($0) })) {
                 ForEach(AssistantProvider.allCases, id: \.self) { prov in
                     Text(titles[prov] ?? prov.title).tag(prov)
                         .disabled(prov == .apple && appleReason != nil)
@@ -96,16 +74,8 @@ struct AISettingsView: View {
                 Text(why).font(.callout).foregroundStyle(.secondary)
             }
             if p != .apple {
-                LabeledContent("API key") {
-                    HStack {
-                        SecureField("API key", text: $keyText).labelsHidden()
-                        Button("Save") { saveKey() }.disabled(keyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                        Button("Remove") { removeKey() }.disabled(!hasKey(p))
-                    }
-                }
-                Text(hasKey(p) ? "A key is saved. " + AssistantModels.billingNote(p) : AssistantModels.billingNote(p))
-                    .font(.callout).foregroundStyle(.secondary)
-                if let keyMessage { Text(keyMessage).font(.callout).foregroundStyle(.secondary) }
+                keyRow(p)
+                if let keyMessage { Text(keyMessage).font(.callout).foregroundStyle(.orange) }
                 if p == .other {
                     TextField("Address", text: $choice.base, prompt: Text("https://example.com/v1"))
                         .onSubmit { commitBase() }
@@ -113,7 +83,7 @@ struct AISettingsView: View {
                         .onDisappear { commitBase() }
                     if !choice.base.trimmingCharacters(in: .whitespaces).isEmpty,
                        case .refused(let why) = AssistantModels.baseURL(choice.base) {
-                        Text(why).font(.callout).foregroundStyle(.secondary)
+                        Text(why).font(.callout).foregroundStyle(.orange)
                     }
                 }
                 modelRow
@@ -121,9 +91,35 @@ struct AISettingsView: View {
         } header: {
             Text("Assistant")
         } footer: {
-            Text("A change applies to the next message you send, not one already running.")
+            Text("Changes apply to your next message.")
         }
         .task(id: LoadID(provider: p, base: loadedBase, keyVersion: keyVersion)) { await loadModels() }
+    }
+
+    private func keyRow(_ p: AssistantProvider) -> some View {
+        let saved = hasKey(p)
+        let typed = !keyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return LabeledContent {
+            if saved && !replacingKey {
+                HStack(spacing: 8) {
+                    doneLabel("Saved")
+                    Button("Replace…") { replacingKey = true }
+                    Button("Remove") { removeKey() }
+                }
+            } else {
+                HStack {
+                    SecureField("API key", text: $keyText, prompt: Text("Paste your key")).labelsHidden()
+                        .onSubmit { if typed { saveKey() } }
+                    Button("Save") { saveKey() }.disabled(!typed)
+                    if replacingKey {
+                        Button("Cancel") { replacingKey = false; keyText = "" }
+                    }
+                }
+            }
+        } label: {
+            Text("API key")
+        }
+        .info("Kept in your Mac's Keychain. " + AssistantModels.billingNote(p))
     }
 
     static let mcpNeedsKeyModel = "Needs a Claude, ChatGPT, Gemini or other model: Apple's model doesn't use actions."
@@ -139,36 +135,124 @@ struct AISettingsView: View {
                     Text("None added").foregroundStyle(.secondary)
                 }
                 ForEach($servers) { $server in
-                    HStack(alignment: .firstTextBaseline) {
-                        Toggle(isOn: Binding(get: { server.enabled }, set: { server.enabled = $0; saveServers() })) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(server.name)
-                                Text(([server.command] + [MCPServerConfig.joinArguments(server.arguments)]).filter { !$0.isEmpty }.joined(separator: " "))
-                                    .font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary).lineLimit(2)
-                                if let result = testResults[server.id] {
-                                    Text(result).font(.callout).foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                        Button("Test") { test(server) }.disabled(testResults[server.id] == "Testing…")
-                        Button("Remove") {
-                            let id = server.id
-                            servers.removeAll { $0.id == id }
-                            testResults[id] = nil
-                            saveServers()
-                        }
-                    }
+                    serverRow($server)
                 }
                 Button("Add Server…") { addingServer = true }
             }
             .disabled(apple)
         } header: {
-            Text("MCP Servers")
+            Text("Extra Tools (MCP Servers)")
+                .info("Programs that give the assistant more tools, like reading files or searching the web. Ferry starts the ones that are on when a chat begins, and asks you before the assistant first uses each one's tools in a chat.")
         } footer: {
-            Text("Programs that give the assistant more tools, like reading files or searching the web. Ferry starts the ones that are on when a chat begins, and asks you before the assistant first uses each one's tools in a chat. Add only programs you trust: they run on this Mac with your permissions.")
+            Text("Add only programs you trust: they run on this Mac with your permissions.")
         }
         .sheet(isPresented: $addingServer) {
             MCPServerAddSheet { servers.append($0); saveServers() }
+        }
+    }
+
+    private func serverRow(_ server: Binding<MCPServerConfig>) -> some View {
+        let s = server.wrappedValue
+        let line = ([s.command] + [MCPServerConfig.joinArguments(s.arguments)]).filter { !$0.isEmpty }.joined(separator: " ")
+        let result = testResults[s.id]
+        let failed = result?.hasPrefix("Didn't start") == true
+        return HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(s.name)
+                Text(line)
+                    .font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary)
+                    .lineLimit(1).truncationMode(.middle)
+                    .help(line)
+                if failed, let result {
+                    Text(result).font(.caption).foregroundStyle(.orange).lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer()
+            if result == "Testing…" {
+                ProgressView().controlSize(.small)
+            } else if let result, !failed {
+                doneLabel(result)
+            }
+            Button("Test") { test(s) }.disabled(result == "Testing…")
+            Button("Remove") {
+                let id = s.id
+                servers.removeAll { $0.id == id }
+                testResults[id] = nil
+                saveServers()
+            }
+            Toggle("On", isOn: Binding(get: { server.wrappedValue.enabled }, set: { server.wrappedValue.enabled = $0; saveServers() }))
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .help(s.enabled ? "On: started when a chat begins" : "Off")
+        }
+    }
+
+    static let ferryMCPPath = "/Applications/Ferry.app/Contents/MacOS/ferry-mcp"
+
+    private var otherAppsSection: some View {
+        Section {
+            Toggle("Use Ferry from other AI apps", isOn: $enabled)
+                .info("Lets AI apps on this Mac, like Claude Code or Claude Desktop, use Ferry: read a game's logs and settings, change them, and start and test it. Ferry asks you the first time each kind of action is used in a chat, and every time before downloading, deleting, touching save files or anything outside the game's folders. While it's on, any program on this Mac can connect to Ferry.")
+            setupRow("Claude Code", copy: "Copy Command", line: Self.claudeCodeSetup, file: Self.claudeCodeFile, app: nil,
+                     about: "Add puts Ferry in Claude Code's settings for you; that also covers the Code tab of the Claude app. Or copy the command and run it in Terminal.")
+            setupRow("Claude Desktop", copy: "Copy Config", line: Self.claudeDesktopSetup, file: Self.claudeDesktopFile,
+                     app: Self.claudeDesktopFile.deletingLastPathComponent(),
+                     about: "Add puts Ferry in Claude Desktop's config file for you. Or copy the config and add it yourself in Claude Desktop ▸ Settings ▸ Developer ▸ Edit Config. Quit and reopen Claude Desktop afterwards.")
+            setupRow("Other AI apps", copy: "Copy Command", line: Self.ferryMCPPath, file: nil, app: nil,
+                     about: "Give other AI apps this command as an MCP server (it talks over stdio).")
+            if let setupMessage {
+                Text(setupMessage).font(.callout).foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Other AI Apps")
+        } footer: {
+            Text(enabled ? "Add puts Ferry in that app's settings for you. Copy gives you the line to add yourself."
+                 : "Turn on Use Ferry from other AI apps to set them up.")
+        }
+    }
+
+    private func setupRow(_ title: String, copy: String, line: String, file: URL?, app: URL?, about: String) -> some View {
+        let _ = refresh
+        let added = file.map { AssistantSetup.isAdded(try? Data(contentsOf: $0)) } ?? false
+        let installed = app.map { FileManager.default.fileExists(atPath: $0.path) } ?? true
+        return LabeledContent {
+            HStack(spacing: 8) {
+                if added {
+                    doneLabel("Added")
+                } else if !installed {
+                    Text("Not installed").font(.caption).foregroundStyle(.secondary)
+                }
+                Button(copy) {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(line, forType: .string)
+                }
+                .help(line)
+                if let file, !added, installed {
+                    Button("Add") { add(title, to: file) }
+                }
+            }
+        } label: {
+            Text(title).foregroundStyle(enabled ? .primary : .tertiary)
+        }
+        .disabled(!enabled)
+        .info(about + "\n\n" + line)
+    }
+
+    private var connectedSection: some View {
+        Section("Connected Now") {
+            let chats = model.assistantChats.values.sorted { ($0.client, $0.id.uuidString) < ($1.client, $1.id.uuidString) }
+            if chats.isEmpty {
+                Text("None right now").foregroundStyle(.secondary)
+            }
+            ForEach(chats, id: \.id) { chat in
+                HStack {
+                    Text(chat.client.isEmpty ? "Unnamed app" : chat.client)
+                    Spacer()
+                    Button("Disconnect") { model.endAssistantChat(chat.id) }
+                        .help("Ends this chat: Ferry forgets what you allowed in it and withdraws its questions.")
+                }
+            }
         }
     }
 
@@ -211,6 +295,7 @@ struct AISettingsView: View {
         loadedBase = choice.base
         keyText = ""
         keyMessage = nil
+        replacingKey = false
         listed = []
         listError = nil
     }
@@ -230,6 +315,7 @@ struct AISettingsView: View {
             keyMessage = "Couldn't save the key in your Keychain."
         }
         keyText = ""
+        replacingKey = false
         keyVersion += 1
     }
 
@@ -283,31 +369,6 @@ struct AISettingsView: View {
             listError = (error as? URLError)?.code == .timedOut ? "it took too long to answer. Type the model's name."
                 : "Ferry couldn't reach it. Check the internet connection, then type the model's name."
         }
-    }
-
-    private func setupLine(_ title: String, _ line: String, file: URL, app: URL?) -> some View {
-        let _ = refresh
-        let added = AssistantSetup.isAdded(try? Data(contentsOf: file))
-        let installed = app.map { FileManager.default.fileExists(atPath: $0.path) } ?? true
-        let needs = !enabled ? "Turn on Use Ferry from other AI apps first." : installed ? nil : "\(title) isn't installed."
-        return LabeledContent {
-            HStack {
-                Text(line)
-                    .font(.system(.caption, design: .monospaced))
-                    .foregroundStyle(enabled ? .primary : .tertiary)
-                    .textSelection(.enabled)
-                    .lineLimit(3)
-                Button("Copy") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(line, forType: .string)
-                }
-                Button(added ? "Added" : "Add") { add(title, to: file) }
-                    .disabled(added || !installed)
-            }
-        } label: {
-            settingLabel(title, needs: needs)
-        }
-        .disabled(!enabled)
     }
 
     private func add(_ title: String, to file: URL) {

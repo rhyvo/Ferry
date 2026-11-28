@@ -13,31 +13,31 @@ enum Keychain {
     private static let lock = NSLock()
     private static var cache: [String: String] = [:]
 
-    private static func cached(_ account: String) -> String? { lock.withLock { cache[account] } }
-    private static func remember(_ value: String?, _ account: String) { lock.withLock { cache[account] = value } }
+    private static func cached(_ account: String, _ service: String) -> String? { lock.withLock { cache[service + "\u{0}" + account] } }
+    private static func remember(_ value: String?, _ account: String, _ service: String) { lock.withLock { cache[service + "\u{0}" + account] = value } }
 
-    private static func query(_ account: String) -> [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "Ferry AI", kSecAttrAccount as String: account]
+    private static func query(_ account: String, _ service: String) -> [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account]
     }
 
-    static func hasKey(_ account: String) -> Bool {
-        if cached(account) != nil { return true }
-        var q = query(account)
+    static func hasKey(_ account: String, service: String = "Ferry AI") -> Bool {
+        if cached(account, service) != nil { return true }
+        var q = query(account, service)
         q[kSecReturnAttributes as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
         var out: AnyObject?
         return SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess
     }
 
-    static func read(_ account: String) -> KeyRead {
-        if let v = cached(account) { return .found(v) }
-        var q = query(account)
+    static func read(_ account: String, service: String = "Ferry AI") -> KeyRead {
+        if let v = cached(account, service) { return .found(v) }
+        var q = query(account, service)
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
         var out: AnyObject?
         let status = SecItemCopyMatching(q as CFDictionary, &out)
         let r = classify(status, out as? Data)
-        if case .found(let v) = r { remember(v, account) }
+        if case .found(let v) = r { remember(v, account, service) }
         return r
     }
 
@@ -54,22 +54,22 @@ enum Keychain {
         }
     }
 
-    static func write(_ value: String, account: String) throws {
+    static func write(_ value: String, account: String, service: String = "Ferry AI") throws {
         let v = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        if v.isEmpty { delete(account); return }
+        if v.isEmpty { delete(account, service: service); return }
         let data = Data(v.utf8)
-        let status = SecItemUpdate(query(account) as CFDictionary, [kSecValueData as String: data] as CFDictionary)
-        if status == errSecSuccess { remember(v, account); return }
-        if status != errSecItemNotFound { SecItemDelete(query(account) as CFDictionary) }
-        var add = query(account)
+        let status = SecItemUpdate(query(account, service) as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        if status == errSecSuccess { remember(v, account, service); return }
+        if status != errSecItemNotFound { SecItemDelete(query(account, service) as CFDictionary) }
+        var add = query(account, service)
         add[kSecValueData as String] = data
         let added = SecItemAdd(add as CFDictionary, nil)
         if added != errSecSuccess { throw Failure(status: added) }
-        remember(v, account)
+        remember(v, account, service)
     }
 
-    static func delete(_ account: String) {
-        remember(nil, account)
-        SecItemDelete(query(account) as CFDictionary)
+    static func delete(_ account: String, service: String = "Ferry AI") {
+        remember(nil, account, service)
+        SecItemDelete(query(account, service) as CFDictionary)
     }
 }

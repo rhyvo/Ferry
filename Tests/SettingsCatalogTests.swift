@@ -80,4 +80,12 @@ func runSettingsCatalogTests() {
     var none = d3d; none.hasFrameLimiter = false
     check(!none.applies("fpsLimit") && none.info("fpsLimit").hasPrefix("Ferry can't limit"), "no limiter on this engine")
     check(!d3d.info("dxvkBeta").contains("{"), "no placeholder left in what's shown")
+
+    check(!d3d.isGDK && d3d.engineChoices == EngineID.allCases, "gdk_rules_skip_other_games")
+    var gdk = d3d; gdk.isGDK = true
+    check(gdk.engineChoices == [.auto, .mullion], "gdk_engine_choices_in_settings without x64")
+    gdk.intelMullionInstalled = true
+    check(gdk.engineChoices == [.auto, .d3dmetal, .mullion], "gdk_engine_choices_in_settings with x64")
+    gdk.settings.engine = .mach9
+    check(gdk.shownEngine == .auto && d3d.shownEngine == d3d.settings.engine, "gdk_unsupported_engine_shows_auto")
 }

@@ -34,6 +34,8 @@ func runTroubleshootFixesTests() {
     c = fixContext(graphics: .dx11, arch: .x64)
     check(TroubleshootFixes.steps(for: .crashes, c).first { $0.id == "dxmt" }?.action == .install(component: "dxmt", then: dxmtChanges),
           "dxmt: install first")
+    c = fixContext(graphics: .dx11, arch: .x64) { $0.componentInstalled = ["dxmt"]; $0.setting.isGDK = true }
+    check(!TroubleshootFixes.steps(for: .crashes, c).contains { $0.id == "dxmt" }, "dxmt: not offered for GDK games")
 
     c = fixContext(engine: .mach9)
     let sw = TroubleshootFixes.steps(for: .crashes, c).first { $0.id == "engine-dxvk" }

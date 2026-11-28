@@ -1,0 +1,8 @@
+xgameruntime.dll and gdkpickers.dll
+
+Ferry gives these two Windows DLLs to games made with Microsoft's GDK. They are free software:
+you can redistribute and change them under the GNU Lesser General Public License, version 2.1
+(LICENSE here). Parts come from BedrockOnLinux under the MIT licence (BedrockOnLinux-MIT.txt).
+
+Their complete source, with build instructions, is in Ferry's repository:
+https://github.com/rhyvo/Ferry/tree/main/Helpers/gdk

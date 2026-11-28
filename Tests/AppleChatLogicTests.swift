@@ -128,6 +128,9 @@ private func runAppleFixWalkTests() {
     let oldDXMT = FixStep(id: "dxmt", title: "", detail: "", action: .install(component: "dxmt", then: [SettingChange(key: "engine", value: "dxvk"),
         SettingChange(key: "dxmtUpstream", value: "on"), SettingChange(key: "useDX9", value: "off")]), button: "", inEffect: false)
     check(L.refusal(oldDXMT, dx9On.setting) == "Turn off Use DirectX 9 first.", "dxmt in the old order refused")
+    var gdk = dx9On.setting; gdk.isGDK = true
+    let toDXVK = FixStep(id: "engine-dxvk", title: "", detail: "", action: .settings([SettingChange(key: "engine", value: "dxvk")]), button: "", inEffect: false)
+    check(L.refusal(toDXVK, gdk) != nil && L.refusal(toDXVK, dx9On.setting) == nil, "engine a GDK game can't use refused")
 
     func applied(_ changes: [SettingChange], _ start: GameSettings) -> [String] {
         var s = start

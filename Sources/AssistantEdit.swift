@@ -94,6 +94,9 @@ extension AppModel {
         if key == "engine", case .string(let id) = new, let e = EngineID(rawValue: id), e != .auto, !e.runtime.availableHere {
             throw AssistantFailure("\(e.title) can't run on this Mac.")
         }
+        if key == "engine", case .string(let id) = new, let e = EngineID(rawValue: id), !ctx.engineChoices.contains(e) {
+            throw AssistantFailure("\(e.title) can't run this \(ctx.noun).")
+        }
         func label(_ v: SettingValue) -> String { AssistantEdits.label(v.text, choices: entry.choices) }
         guard new != old else { return "\(title) is already \(label(old)) for \(g.name). Nothing changed." }
         if let needs = AssistantEdits.blocked(key: key, needs: entry.needs(ctx), from: old, to: new) { throw AssistantFailure(ctx.fill(needs)) }

@@ -1,0 +1,5 @@
+#!/bin/bash
+# WINE: a Wine build folder that has bin/widl (or MacOS/widl) and include/wine/windows.
+w="${WINE:?set WINE to a Wine build folder}"
+exe="$w/bin/widl"; [ -x "$exe" ] || exe="$w/MacOS/widl"
+exec "$exe" -I "$w/include/wine/windows" "$@"

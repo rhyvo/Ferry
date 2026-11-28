@@ -138,7 +138,12 @@ enum Analyzer {
     static func candidates(in root: URL) -> [URL] { rankedPrograms(in: root).map(\.url) }
 
     static func rankedPrograms(in root: URL) -> [ProgramCandidate] {
-        describe(scoredPrograms(in: root), root: root)
+        let ranked = describe(scoredPrograms(in: root), root: root)
+        guard let folder = GDKGame.gdkFolder(in: root), let main = GDKGame.mainExe(in: folder)?.standardizedFileURL else { return ranked }
+        let rest = ranked.filter { $0.url.standardizedFileURL != main }
+        let top = ranked.first { $0.url.standardizedFileURL == main }
+            ?? ProgramCandidate(url: main, role: .singleplayer, label: main.deletingPathExtension().lastPathComponent, score: 0)
+        return [top] + rest
     }
 
     static func describe(_ urls: [URL], root: URL) -> [ProgramCandidate] {
@@ -247,7 +252,14 @@ enum Analyzer {
         }
 
         var framework: String? = nil
-        if exists("UnityPlayer.dll") || anyFile({ $0.hasSuffix("_data") }) {
+        if GDKGame.isGDKFolder(dir) {
+            framework = GDKGame.framework
+            if ext == "exe" && GDKGame.isProtected(exe) {
+                findings.append(Finding(level: .blocker, text: "This game's program is still protected, so it only starts on the Windows PC it was installed on. Copy it again this way:\n" + GDKGame.copySteps))
+            } else {
+                findings.append(Finding(level: .info, text: "Microsoft GDK game, found from its MicrosoftGame.config. Ferry adds the Windows and Xbox parts these games need each time it starts one."))
+            }
+        } else if exists("UnityPlayer.dll") || anyFile({ $0.hasSuffix("_data") }) {
             framework = exists("GameAssembly.dll") ? "Unity (IL2CPP)" : "Unity"
         } else if exe.path.contains("/Binaries/Win64/") || lowerName.hasSuffix("-shipping") || anyFile({ $0 == "engine" }) && fm.exists(dir.appendingPathComponent("Engine/Binaries")) {
             framework = "Unreal Engine"
@@ -394,7 +406,7 @@ enum Analyzer {
         let name = Naming.friendlyName(for: exe)
         let described = candidates.count > 1 ? describe(candidates, root: root) : []
         let labels = Dictionary(described.map { ($0.url, $0.label) }, uniquingKeysWith: { first, _ in first })
-        let asks = ProgramChoice.isClose(described.map { ($0.role, $0.score) })
+        let asks = framework != GDKGame.framework && ProgramChoice.isClose(described.map { ($0.role, $0.score) })
         return AnalysisReport(exe: exe, root: root, name: name, arch: arch, graphics: graphics, framework: framework,
                               isInstaller: isInstaller, libraries: libraries, findings: findings, engine: engine,
                               settings: settings, reasons: reasons, candidates: candidates,
@@ -411,6 +423,14 @@ enum EngineAdvisor {
     static func pick(arch: PEArch, graphics: GraphicsAPI, framework: String?, isExe: Bool, rosetta: Bool) -> Pick {
         let mach9 = Platform.mach9Available
         let mullion32 = Platform.metalSharpRuns32bit
+        if framework == GDKGame.framework {
+            let x64 = RuntimeKind.d3dmetalWine == .x64
+            let engine = GDKGame.engine(x64Installed: x64, rosetta: rosetta)
+            return Pick(engine: engine, reason: engine == .d3dmetal
+                ? "Microsoft GDK game: D3DMetal on MetalSharp Wine x86_64 runs these best. Mullion is the backup."
+                : x64 ? "Microsoft GDK game: D3DMetal needs Rosetta, which isn't available, so Mullion (MetalSharp Wine) runs it."
+                : "Microsoft GDK game: Mullion (MetalSharp Wine) runs these. With D3DMetal 4 installed (Settings ▸ Components), Auto uses D3DMetal instead.")
+        }
         if arch == .arm64 {
             return Pick(engine: .mullion, reason: "It's an ARM64 Windows program, which MetalSharp Wine runs natively, with no translation.")
         }
@@ -469,7 +489,7 @@ enum EngineAdvisor {
         }
     }
 
-    static func fallbacks(after best: EngineID, arch: PEArch, graphics: GraphicsAPI, rosetta: Bool) -> [EngineID] {
+    static func fallbacks(after best: EngineID, arch: PEArch, graphics: GraphicsAPI, rosetta: Bool, framework: String? = nil) -> [EngineID] {
         let rest: [EngineID]
         switch arch {
         case .x86: rest = graphics == .dx10 || graphics == .dx11 ? [.mach9, .dxvk, .wined3d, .mullion] : [.mach9, .wined3d, .mullion, .dxvk]
@@ -478,7 +498,9 @@ enum EngineAdvisor {
         default: rest = graphics == .dx9 ? [.mach9, .d3dmetal, .wined3d, .mullion, .dxvk] : [.d3dmetal, .mach9, .mullion, .dxvk, .wined3d]
         }
         var order: [EngineID] = []
-        for engine in [best] + rest where engine != .auto && !order.contains(engine) {
+        let allowed = framework == GDKGame.framework
+            ? GDKGame.engineChoices(x64Installed: RuntimeKind.d3dmetalWine == .x64, rosetta: rosetta) : EngineID.allCases
+        for engine in [best] + rest where engine != .auto && !order.contains(engine) && allowed.contains(engine) {
             let kind = engine.runtime
             guard kind.availableHere, !kind.needsRosetta || rosetta else { continue }
             if engine == .d3dmetal && arch == .x86 { continue }

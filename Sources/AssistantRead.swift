@@ -62,8 +62,10 @@ extension AppModel {
                 guard let label = e.choices.first(where: { $0.value == v })?.label, label != v.text else { return text }
                 return "\(text) \"\(label)\""
             }
-            var line = "- \(e.key), \(ctx.title(e.key)) = \(shown(e.get(g.settings)))"
-            if !e.choices.isEmpty { line += "; choices: " + e.choices.map { shown($0.value) }.joined(separator: ", ") }
+            let current = e.key == "engine" ? .string(ctx.shownEngine.rawValue) : e.get(g.settings)
+            var line = "- \(e.key), \(ctx.title(e.key)) = \(shown(current))"
+            let choices = e.key == "engine" ? e.choices.filter { ctx.engineChoices.map { .string($0.rawValue) }.contains($0.value) } : e.choices
+            if !choices.isEmpty { line += "; choices: " + choices.map { shown($0.value) }.joined(separator: ", ") }
             if let needs = e.needs(ctx) { line += "; greyed out: " + ctx.fill(needs) }
             out.append(line)
         }

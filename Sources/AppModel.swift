@@ -191,7 +191,11 @@ final class AppModel: ObservableObject {
     }
 
     private func detectMissingFrameworks() {
-        let unchecked = games.filter { $0.framework == nil && fm.exists(URL(fileURLWithPath: $0.exePath)) }
+        let unchecked = games.filter { g in
+            let exe = URL(fileURLWithPath: g.exePath)
+            guard fm.exists(exe) else { return false }
+            return g.framework == nil || (g.framework != GDKGame.framework && GDKGame.isGDKFolder(exe.deletingLastPathComponent()))
+        }
         guard !unchecked.isEmpty else { return }
         let rosetta = runtimes.rosetta
         Task {
@@ -363,7 +367,10 @@ final class AppModel: ObservableObject {
     }
 
     private func ownEngine(_ g: Game) -> EngineID {
-        if g.settings.engine != .auto { return g.settings.engine }
+        let stored = g.framework == GDKGame.framework
+            ? GDKGame.storedEngine(g.settings.engine, x64Installed: runtimes.info[.x64] != nil, rosetta: runtimes.rosetta)
+            : g.settings.engine
+        if stored != .auto { return stored }
         return recommendedEngine(g)
     }
 
@@ -383,13 +390,14 @@ final class AppModel: ObservableObject {
     }
 
     func fallbackOrder(for g: Game) -> [EngineID] {
-        EngineAdvisor.fallbacks(after: recommendedEngine(g), arch: g.arch, graphics: g.drawsWith, rosetta: runtimes.rosetta)
+        EngineAdvisor.fallbacks(after: recommendedEngine(g), arch: g.arch, graphics: g.drawsWith, rosetta: runtimes.rosetta, framework: g.framework)
     }
 
     func subtitle(for g: Game) -> String {
         let engine = resolvedEngine(g)
         let engineText = g.settings.engine == .auto ? "\(engine.short) (Automatic)" : engine.short
-        var parts = (g.drawsWith == .unknown ? [] : [g.drawsWith.label]) + [g.arch.label, engineText]
+        var parts = (g.framework == GDKGame.framework ? [GDKGame.framework] : [])
+            + (g.drawsWith == .unknown ? [] : [g.drawsWith.label]) + [g.arch.label, engineText]
         let owner = environmentOwner(of: g)
         if owner.id != g.id { parts.append("in \(owner.name)") }
         return parts.joined(separator: " · ")
@@ -575,6 +583,7 @@ final class AppModel: ObservableObject {
             overrides = Self.setting(["d3d10", "d3d10_1", "d3d10core", "d3d11", "dxgi"], to: "", in: overrides)
         }
         if !padHelpers(g).isEmpty { env["FERRY_PAD_MAP"] = PadMap.current }
+        if g.framework == GDKGame.framework { overrides = Self.setting(["xgameruntime"], to: "n", in: overrides) }
         for o in nativeXAudio2Overrides(g, engine: engine, prefix: prefix) + modOverrides(g) {
             overrides = overrides.isEmpty ? o : overrides + ";" + o
         }
@@ -813,8 +822,10 @@ final class AppModel: ObservableObject {
 
     private func startClaimed(_ id: UUID) async throws {
         defer { preparing.remove(id); status = nil }
+        var prepared: PreparedGame?
         do {
             let p = try await prepare(id)
+            prepared = p
             let autoRuntimes = UserDefaults.standard.object(forKey: "autoRuntimes") as? Bool ?? true
             if autoRuntimes && p.game.sharedWith == nil && !p.game.runtimesInstalled.contains(p.kind.rawValue) {
                 _ = await installLibraries(p)
@@ -823,6 +834,7 @@ final class AppModel: ObservableObject {
             await applyLegacyDirectX(p)
             await prepareDotNet(p)
             await applyFileDialogs(p)
+            await prepareGDK(p)
             applyVSyncHelpers(p)
             applyUpstreamDXMT(p)
             await applyDXVKD3D9(p)
@@ -836,6 +848,7 @@ final class AppModel: ObservableObject {
         } catch {
             installWatches[id] = nil
             startFailures[id] = error.localizedDescription
+            if let p = prepared { await storeGDKSignIn(p.game, prefix: p.prefix) }
             throw error
         }
     }
@@ -1247,11 +1260,14 @@ final class AppModel: ObservableObject {
         let id = p.game.id
         let engine = p.engine
         let started = Date()
+        let launched = p.game, prefix = p.prefix
         process.terminationHandler = { proc in
             try? log?.close()
             let status = proc.terminationStatus
             let seconds = Date().timeIntervalSince(started)
-            Task { @MainActor in AppModel.shared.finished(id, status: status, seconds: seconds, engine: engine) }
+            Task { @MainActor in
+                AppModel.shared.finished(id, status: status, seconds: seconds, engine: engine, launched: launched, prefix: prefix)
+            }
         }
         try process.run()
         processes[id] = process
@@ -1267,11 +1283,12 @@ final class AppModel: ObservableObject {
         }
     }
 
-    private func finished(_ id: UUID, status: Int32, seconds: TimeInterval, engine: EngineID) {
+    private func finished(_ id: UUID, status: Int32, seconds: TimeInterval, engine: EngineID, launched: Game, prefix: URL) {
         processes[id] = nil
-        if !stopping.contains(id), let g = game(id) {
-            let started = Date().addingTimeInterval(-seconds)
-            Task {
+        let started = Date().addingTimeInterval(-seconds)
+        Task {
+            var status = status, seconds = seconds
+            if !stopping.contains(id), let g = game(id) {
                 var handedOff = false
                 while true {
                     let pids = await Self.programsRunning(from: g)
@@ -1281,11 +1298,12 @@ final class AppModel: ObservableObject {
                     try? await Task.sleep(nanoseconds: 2_000_000_000)
                 }
                 self.handoffPIDs[id] = nil
-                self.gameEnded(id, status: handedOff ? 0 : status, seconds: Date().timeIntervalSince(started), engine: engine)
+                if handedOff { status = 0 }
+                seconds = Date().timeIntervalSince(started)
             }
-            return
+            await storeGDKSignIn(launched, prefix: prefix)
+            gameEnded(id, status: status, seconds: seconds, engine: engine)
         }
-        gameEnded(id, status: status, seconds: seconds, engine: engine)
     }
 
     static func programsRunning(from g: Game) async -> [Int32] {

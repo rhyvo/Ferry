@@ -10,6 +10,7 @@ struct ContentView: View {
     @State private var targeted = false
     @State private var selection: UUID? = nil
     @State private var search = ""
+    @State private var addingXboxGame = false
     @FocusState private var listFocused: Bool
     @FocusState private var searchFocused: Bool
     @AppStorage(LibrarySort.key) private var sort = LibrarySort.added
@@ -147,6 +148,10 @@ struct ContentView: View {
             StorageView()
                 .environmentObject(model)
         }
+        .sheet(isPresented: $addingXboxGame) {
+            XboxGameView()
+                .environmentObject(model)
+        }
         .sheet(item: Binding(
             get: { model.troubleshootGame.map { TroubleshootTarget(id: $0) } },
             set: { model.troubleshootGame = $0?.id }
@@ -167,12 +172,13 @@ struct ContentView: View {
                 Menu {
                     Button("Add Windows Program…") { model.chooseFile() }
                         .keyboardShortcut("o", modifiers: [.command])
+                    Button("Add Xbox PC Game…") { addingXboxGame = true }
                     Button("Install Steam") { model.installSteam() }
                 } label: {
                     Label("Add", systemImage: "plus")
                 }
                 .menuIndicator(.hidden)
-                .help("Add a Windows game or program (⌘O), or install Steam")
+                .help("Add a Windows game or program (⌘O), an Xbox PC game, or install Steam")
                 .accessibilityLabel("Add")
             }
             if #available(macOS 26.0, *) {
@@ -1088,7 +1094,8 @@ extension AppModel {
                        legacyDirectXInstalled: componentStatus[.legacyDirectX]?.installed ?? false,
                        webView2Installed: webView2Installed, usesSDKXAudio2: usesSDKXAudio2(g),
                        hasFrameLimiter: hasFrameLimiter(g), displayHz: Platform.displayHz,
-                       betaDXVKVersion: betaDXVKVersion, upstreamDXMTVersion: upstreamDXMTVersion)
+                       betaDXVKVersion: betaDXVKVersion, upstreamDXMTVersion: upstreamDXMTVersion,
+                       isGDK: g.framework == GDKGame.framework)
     }
 }
 
@@ -1112,6 +1119,8 @@ struct GameSettingsView: View {
     @State private var removeHandoff: AssistantHandoff? = nil
     @State private var tab = SettingsTab.general
     @State private var showAdvanced = false
+    @State private var xboxSignedIn = false
+    @State private var xboxSignOutFailed = false
     @Environment(\.openWindow) private var openWindow
 
     enum SettingsTab: String, CaseIterable, Identifiable {
@@ -1198,13 +1207,13 @@ struct GameSettingsView: View {
                             }
                         }
                         Section {
-                            Picker(c.title("engine"), selection: game.settings.engine) {
-                                ForEach(EngineID.allCases.filter { $0.runtime.availableHere || $0 == .auto || $0 == game.wrappedValue.settings.engine }) {
+                            Picker(c.title("engine"), selection: Binding(get: { c.shownEngine }, set: { game.wrappedValue.settings.engine = $0 })) {
+                                ForEach(c.engineChoices.filter { $0.runtime.availableHere || $0 == .auto || $0 == c.shownEngine }) {
                                     Text($0 == .auto ? "Automatic (\(model.recommendedEngine(game.wrappedValue).short))" : $0.title).tag($0)
                                 }
                             }
                             .info(c.info("engine"))
-                            let engine = game.wrappedValue.settings.engine
+                            let engine = c.shownEngine
                             let recommended = model.recommendedEngine(game.wrappedValue)
                             let autoNeeds: String? = engine == .auto ? "Already on Automatic, which uses it."
                                 : engine == recommended ? "Already using it."
@@ -1529,6 +1538,29 @@ struct GameSettingsView: View {
                             Button("Add Program to This Environment…") { model.addProgram(toEnvironmentOf: gameID) }
                                 .help("Add a game or app this launcher installed, so it can start straight from Ferry")
                         }
+                        if c.isGDK && xboxSignedIn {
+                            Section("Xbox") {
+                                HStack {
+                                    Text("Signed in to Xbox.")
+                                    Spacer()
+                                    Button("Sign Out") {
+                                        let g = game.wrappedValue
+                                        Task {
+                                            xboxSignOutFailed = !(await model.signOutXbox(g))
+                                            xboxSignedIn = model.xboxSignedIn(gameID)
+                                        }
+                                    }
+                                    .disabled(model.gdkGameActive)
+                                }
+                                .info(SettingsCatalog.xboxSignOutInfo)
+                                if model.gdkGameActive {
+                                    Text("Quit the running Xbox game first.").font(.caption).foregroundStyle(.secondary)
+                                } else if xboxSignOutFailed {
+                                    Text("Ferry couldn't remove the sign-in from your Keychain. Try again, or delete \"Ferry Xbox\" in Keychain Access.")
+                                        .font(.caption).foregroundStyle(.orange)
+                                }
+                            }
+                        }
                         Section("Fix Problems") {
                             HStack {
                                 Button("Troubleshoot…") {
@@ -1592,6 +1624,7 @@ struct GameSettingsView: View {
         .onAppear {
             draft = model.game(gameID)
             opened = draft
+            xboxSignedIn = model.xboxSignedIn(gameID)
             if let d = draft, d.rovSeen && !d.settings.hideROV { showAdvanced = true }
         }
         .onChange(of: model.assistantChangeRevision) {

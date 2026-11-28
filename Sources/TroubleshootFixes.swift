@@ -279,7 +279,8 @@ enum TroubleshootFixes {
         }
 
         mutating func dxmt() {
-            guard [GraphicsAPI.dx10, .dx11].contains(c.setting.graphics) && c.setting.rosettaAvailable && c.setting.sharedEnvironmentOwner == nil else { return }
+            guard [GraphicsAPI.dx10, .dx11].contains(c.setting.graphics) && c.setting.rosettaAvailable && c.setting.sharedEnvironmentOwner == nil
+                    && !c.setting.isGDK else { return }
             let keepsEngine = [EngineID.dxvk, .wined3d].contains(engine)
             let instead = engine == .mullion ? "Mullion's own DXMT, so it can work where that crashes"
                 : engine == .mach9 ? "Mach9's own DXMT, so it can work where that crashes"

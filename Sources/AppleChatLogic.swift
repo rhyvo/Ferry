@@ -94,6 +94,9 @@ enum AppleChatLogic {
             let old = e.get(ctx.settings)
             guard let new = try? AssistantEdits.value(change.value, for: e, title: change.key, like: old) else { return "Not a value for \(change.key)." }
             if new == old { continue }
+            if change.key == "engine", case .string(let id) = new, let engine = EngineID(rawValue: id), !ctx.engineChoices.contains(engine) {
+                return "\(engine.title) can't run this \(ctx.noun)."
+            }
             if let needs = AssistantEdits.blocked(key: change.key, needs: e.needs(ctx), from: old, to: new) { return ctx.fill(needs) }
             e.set(&ctx.settings, new)
             if change.key == "engine", case .string(let id) = new, let engine = EngineID(rawValue: id), engine != .auto { ctx.engine = engine }
