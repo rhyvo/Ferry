@@ -184,6 +184,12 @@ extension AppModel {
                                      status: users.isEmpty ? .unused : .optional))
         }
 
+        if fm.isDirectory(Self.documentsSaves) {
+            items.append(StorageItem(url: Self.documentsSaves, group: "Ferry", title: String(localized: "Saves"),
+                                     note: String(localized: "Saves and settings of your games and apps, kept in your Mac's Documents folder so they don't depend on any Windows environment."),
+                                     status: .needed))
+        }
+
         items += leftoverWorkItems()
 
         let installers = Paths.cache.appendingPathComponent("windows")
@@ -210,8 +216,8 @@ extension AppModel {
         }
 
         for g in games where g.sharedWith == nil {
-            if fm.isDirectory(savesURL(g.id)) {
-                items.append(StorageItem(url: savesURL(g.id), group: g.name, title: String(localized: "Saves"),
+            if fm.isDirectory(ownSavesURL(g.id)) {
+                items.append(StorageItem(url: ownSavesURL(g.id), group: g.name, title: String(localized: "Saves"),
                                          note: String(localized: "The \(g.shownNoun)'s saves and settings, kept apart from its environments so switching engines or deleting an environment never loses them."),
                                          status: .needed, gameID: g.id))
             }

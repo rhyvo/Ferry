@@ -123,7 +123,12 @@ extension AppModel {
         try? "1".write(to: marker, atomically: true, encoding: .utf8)
     }
 
-    func savesURL(_ ownerID: UUID) -> URL { bottleURL(ownerID).appendingPathComponent("saves", isDirectory: true) }
+    static let documentsSaves = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Documents/Ferry Saves", isDirectory: true)
+    func ownSavesURL(_ ownerID: UUID) -> URL { bottleURL(ownerID).appendingPathComponent("saves", isDirectory: true) }
+    func savesURL(_ ownerID: UUID) -> URL {
+        let own = ownSavesURL(ownerID)
+        return BottleChoice.savesInDocuments(ownExists: fm.isDirectory(own)) ? Self.documentsSaves : own
+    }
     func shaderCacheURL(_ ownerID: UUID) -> URL { bottleURL(ownerID).appendingPathComponent("shader-cache", isDirectory: true) }
 
     private static let saveFolders = ["AppData/Roaming", "AppData/Local", "AppData/LocalLow", "Saved Games"]
@@ -153,6 +158,20 @@ extension AppModel {
                 try? fm.createDirectory(at: target, withIntermediateDirectories: true)
                 try? fm.createDirectory(at: here.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try? fm.createSymbolicLink(at: here, withDestinationURL: target)
+            }
+        }
+    }
+
+    func relinkSaves(prefix: URL, from old: String, to new: String) {
+        let users = prefix.appendingPathComponent("drive_c/users")
+        for name in (try? fm.contentsOfDirectory(atPath: users.path)) ?? [] {
+            for folder in Self.saveFolders {
+                let here = users.appendingPathComponent(name).appendingPathComponent(folder)
+                guard let target = try? fm.destinationOfSymbolicLink(atPath: here.path) else { continue }
+                let moved = BottleChoice.moved(target, from: old, to: new)
+                guard moved != target else { continue }
+                try? fm.removeItem(at: here)
+                try? fm.createSymbolicLink(at: here, withDestinationURL: URL(fileURLWithPath: moved, isDirectory: true))
             }
         }
     }
