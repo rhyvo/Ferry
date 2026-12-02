@@ -18,10 +18,11 @@ Mullion (MetalSharp Wine)
 - A Wine built for Apple silicon. Runs game code with FEX instead of Rosetta (or through Rosetta with MetalSharp's Intel build).
 - Draws DirectX 10, 11 and 12 with Mullion, its own version of DXMT, and OpenGL up to 4.6 on Metal. Vulkan through MoltenVK or KosmicKrisp.
 - Auto's choice for OpenGL and Clickteam games.
+- MetalSharp Wine 11.12 also has a Linux engine for some anti-cheat games. Ferry doesn't use it yet; see What's new in the engines.
 
 Mach9
 - A Wine built for Apple silicon and made for launchers. Uses FEX, not Rosetta. Needs macOS 26.4 or later.
 - Draws DirectX 9 with mtld3d, DirectX 10 and 11 with DXMT, DirectX 12 with vkd3d-proton, and Vulkan 1.4 with KosmicKrisp, all on Metal.
 - Auto's choice for DirectX 9, DirectX 10, 32-bit DirectX 11 and Vulkan games.
 
-Only D3DMetal (and Rosetta 2) come from Apple. The other engines and their graphics layers are open source, made by independent developers and volunteers, and update from their own projects.
+Only D3DMetal (and Rosetta 2) come from Apple. The other engines and their graphics layers are open source, made by independent developers and volunteers, and update from their own projects. What changed in the latest MetalSharp Wine is in What's new in the engines.

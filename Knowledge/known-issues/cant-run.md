@@ -1,5 +1,5 @@
 ---
-title: Anti-cheat and programs that can't run
+title: Anti-cheat, online play, and programs that can't run
 tags: anti-cheat, easyanticheat, battleye, vanguard, online, multiplayer, kernel, linux engine, steam deck, 16-bit, dos, microsoft store, drivers, java, denuvo
 ---
 ## Symptoms

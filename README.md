@@ -101,7 +101,8 @@ If a game closes right after starting, Ferry shows why and offers the next engin
 
 ## What can't run
 
-- **Games with kernel anti-cheat** (Valorant, Fortnite and most competitive shooters). No Mac translation layer can run them.
+- **Games with kernel anti-cheat** (Valorant and many competitive shooters). No Mac translation layer can run them.
+- **Online play in games with Easy Anti-Cheat or BattlEye, for now.** They can run outside Windows only when the developer allows Linux players, and on a Mac only with MetalSharp Wine's new Linux engine, which Ferry doesn't use yet.
 - **Windows drivers**, and programs that need them.
 - **16-bit programs**, and **Microsoft Store apps packaged as UWP**. Xbox PC games made with Microsoft's GDK do run (see the [FAQ](#faq)).
 
@@ -113,7 +114,7 @@ Ferry's Compatibility Check tells you about these before you add a game.
 
 **Is Ferry a free alternative to CrossOver or Whisky?** Yes. Like them it runs Windows games through Wine and Apple's D3DMetal, but it's free, picks the engine and settings per game for you, and keeps its engines up to date with one click.
 
-**Does it work with Steam games?** Yes. Ferry installs Steam for Windows in one click and lets you add its games to your library. Games with kernel anti-cheat can't run on any Mac translation layer (see [What can't run](#what-cant-run)).
+**Does it work with Steam games?** Yes. Ferry installs Steam for Windows in one click and lets you add its games to your library. Games with kernel anti-cheat can't run on any Mac translation layer, and online play with Easy Anti-Cheat or BattlEye doesn't work in Ferry yet (see [What can't run](#what-cant-run)).
 
 **Can it run Xbox app or Microsoft Store games?** Yes, games made with Microsoft's GDK (e.g. Minecraft: Bedrock Edition), online play included. Copy the game from Windows once, then add it with **+ ▸ Add Xbox PC Game…**, which walks you through every step. No Windows PC? Windows in a free [UTM](https://mac.getutm.app) virtual machine works for making the copy. Your Xbox sign-in stays in your Mac's Keychain.
 

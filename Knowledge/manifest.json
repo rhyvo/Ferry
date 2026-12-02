@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 9,
   "minFerry": "1.4.2",
   "suggestedModels": {
     "claude": "claude-opus-5-5",
@@ -40,6 +40,7 @@
     "known-issues/tessellation.md",
     "ferry/about.md",
     "ferry/assistant.md",
-    "ferry/release-notes.md"
+    "ferry/release-notes.md",
+    "how-it-works/engine-updates.md"
   ]
 }
