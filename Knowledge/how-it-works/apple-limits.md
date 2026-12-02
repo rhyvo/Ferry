@@ -12,7 +12,7 @@ Stream output. Metal has no stream output, a DirectX 10 feature. Some DirectX 10
 
 DirectX 12. There's no open-source DirectX 12 to Metal translator. D3DMetal is Apple's; the open engines go through vkd3d-proton and Vulkan first.
 
-Anti-cheat. Kernel-level anti-cheat doesn't run under Wine at all, on any engine.
+Anti-cheat. Kernel-level anti-cheat doesn't run under Wine at all, on any engine. Easy Anti-Cheat and BattlEye only run for games that allow Linux players, through MetalSharp Wine's Linux engine, which Ferry doesn't use yet.
 
 Memory. On a Mac with 8 GB of memory, games can run short: macOS then moves data to disk and games stutter. Close other apps while playing. Ferry also tells DirectX 9 games drawn with DXVK they have 1 GB of video memory on these Macs, and turns full Retina resolution off for DirectX 11 and 12 games, where it costs far more frame rate than it's worth.
 

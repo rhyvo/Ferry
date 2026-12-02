@@ -62,5 +62,6 @@ runAppleChatLogicTests()
 runChatMarkdownTests()
 runGDKGamesTests()
 runDiskSpaceTests()
+runAntiCheatTests()
 
 if failures == 0 { print("ALL PASSED") } else { print("\(failures) FAILED"); exit(1) }

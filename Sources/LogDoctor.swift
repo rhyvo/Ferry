@@ -97,7 +97,7 @@ enum LogDoctor {
             }
             if ["easyanticheat", "battleye", "beservice"].contains(where: lower.contains) {
                 add(LogFinding(id: "anticheat", title: "The game uses anti-cheat",
-                               detail: "Anti-cheat (EasyAntiCheat, BattlEye) doesn't run under Wine on a Mac, so online games that require it usually can't be played. Some let you play offline without it.",
+                               detail: AntiCheat.logDetail,
                                fix: .none, evidence: line))
             }
         }

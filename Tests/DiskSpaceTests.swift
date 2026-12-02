@@ -40,3 +40,12 @@ func runDiskSpaceTests() {
     try? Data("one\r\ntwo\r\n".utf8).write(to: crlf)
     check(LogFiles.tail(crlf).text == "one\ntwo\n", "Windows line endings become plain ones")
 }
+
+func runAntiCheatTests() {
+    check(AntiCheat.kind(of: "Easy Anti-Cheat") == .linuxCapable && AntiCheat.kind(of: "BattlEye") == .linuxCapable, "EAC and BattlEye can run with Linux support")
+    check(AntiCheat.kind(of: "Riot Vanguard") == .kernel && AntiCheat.kind(of: "ACE anti-cheat") == .kernel && AntiCheat.kind(of: "EA Anti-Cheat") == .kernel, "kernel anti-cheat")
+    check(AntiCheat.kind(of: "PunkBuster") == .unknown, "unknown anti-cheat")
+    check(AntiCheat.warning("Easy Anti-Cheat").contains("Linux engine"), "EAC warning mentions the Linux engine")
+    check(AntiCheat.warning("Riot Vanguard").contains("can't run on a Mac at all"), "kernel warning says it can't run")
+    check(!AntiCheat.warning("Easy Anti-Cheat").contains("can't run on a Mac at all"), "EAC isn't called impossible")
+}

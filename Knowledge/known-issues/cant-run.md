@@ -1,12 +1,13 @@
 ---
 title: Anti-cheat and programs that can't run
-tags: anti-cheat, easyanticheat, battleye, vanguard, online, multiplayer, kernel, 16-bit, dos, microsoft store, drivers, java, denuvo
+tags: anti-cheat, easyanticheat, battleye, vanguard, online, multiplayer, kernel, linux engine, steam deck, 16-bit, dos, microsoft store, drivers, java, denuvo
 ---
 ## Symptoms
 An online game won't connect or closes, or the Compatibility Check says something will block it.
 
 ## Why
-- Kernel-level anti-cheat (for example Easy Anti-Cheat, BattlEye, Riot Vanguard) doesn't run under Wine at all. Online games that require it usually can't be played.
+- Kernel-level anti-cheat (for example Riot Vanguard, ACE, EA Anti-Cheat) can't run on a Mac at all.
+- Easy Anti-Cheat and BattlEye can run outside Windows only in games whose developers allow Linux players, as on Steam Deck. On a Mac that needs MetalSharp Wine's Linux engine (added in MetalSharp Wine 11.12), which Ferry doesn't start games with yet. So in Ferry, online play in these games usually doesn't work.
 - 16-bit DOS and Windows 3.x programs can't run on modern Wine.
 - Microsoft Store packages need the Store and Xbox services, which don't exist outside Windows.
 - Windows drivers, and programs that need them, can't run.
@@ -20,4 +21,4 @@ An online game won't connect or closes, or the Compatibility Check says somethin
 - On some engines (D3DMetal and WineD3D with DirectX 10 to 12), Ferry's VSync and frame rate limit work through helper files next to the game. Ferry leaves those out for games with anti-cheat; use the game's own settings there. Engines' own frame rate limits still apply. Controller remapping isn't used for anti-cheat games either.
 
 ## What Ferry can't fix
-Anti-cheat, drivers and Store packages are limits of Wine on a Mac. No engine or setting changes them.
+Kernel-level anti-cheat, drivers and Store packages are limits of Wine on a Mac. No engine or setting changes them. Easy Anti-Cheat and BattlEye games that allow Linux players need an engine mode Ferry doesn't offer yet.

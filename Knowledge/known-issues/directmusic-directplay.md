@@ -16,4 +16,4 @@ Many games of that time play music with Microsoft's DirectMusic and run multipla
 - Also check the game's own sound settings: some games turn music off, or pick a sound device that isn't there, after their first start.
 
 ## What Ferry can't fix
-Both are for 32-bit games only. Online games that need anti-cheat don't run under Wine at all.
+Both are for 32-bit games only. Online games with anti-cheat usually can't play online in Ferry.

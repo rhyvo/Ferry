@@ -270,7 +270,7 @@ extension Analyzer {
             better.reasons.insert("Graphics: \(graphics.label), from PCGamingWiki's page for \(info.page) (\(info.url)). Ferry couldn't tell from the program itself.", at: 0)
         }
         if let antiCheat = info.antiCheat, !better.findings.contains(where: { $0.text.lowercased().contains("anti-cheat") }) {
-            better.findings.append(Finding(level: .warning, text: "PCGamingWiki lists \(antiCheat) for \(info.page). Anti-cheat usually blocks online play under Wine on Mac; single-player or offline modes may still work."))
+            better.findings.append(Finding(level: .warning, text: "PCGamingWiki lists \(antiCheat) for \(info.page). " + AntiCheat.warning(antiCheat).replacingOccurrences(of: "\(antiCheat) found. ", with: "")))
         }
         return better
     }

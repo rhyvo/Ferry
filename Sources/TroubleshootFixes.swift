@@ -45,7 +45,7 @@ enum Symptom: String, CaseIterable, Identifiable {
         case .garbledText:
             return "Offers the Windows language setting: set Windows to the language the game was made for, which fixes garbled text, crashes or failure to start in many games from Japan, China, Korea or Russia. It does not change the language the game itself uses; that is in the game's own settings."
         case .multiplayer:
-            return "For 32-bit games, offers Microsoft's DirectPlay (installs Microsoft's own copy, since Wine's is incomplete; many older games run LAN and online multiplayer through it). If the Mac asks whether to allow incoming connections, click Allow, or other players cannot reach the game. Online games that need anti-cheat software do not run under Wine at all."
+            return "For 32-bit games, offers Microsoft's DirectPlay (installs Microsoft's own copy, since Wine's is incomplete; many older games run LAN and online multiplayer through it). If the Mac asks whether to allow incoming connections, click Allow, or other players cannot reach the game. Online games with anti-cheat usually cannot play online in Ferry yet: Easy Anti-Cheat and BattlEye need the game to allow Linux players and MetalSharp Wine's Linux engine, which Ferry does not use yet, and kernel-level anti-cheat cannot run on a Mac at all."
         case .blankLauncher:
             return "Many newer launchers draw their window or login page with Microsoft's WebView2. Offers installing WebView2 once (about 215 MB, shared between games), then turning on WebView2 for launchers, and switching engine. It does not work for every launcher under Wine: look for the launcher's offline mode, or add the game's own .exe to Ferry to start it without the launcher."
         case .mouseStuck:
@@ -201,7 +201,7 @@ enum TroubleshootFixes {
                             "Many older games run their LAN and online multiplayer through DirectPlay, and Wine's version is incomplete: the multiplayer menu fails, crashes or finds no games. This uses Microsoft's instead.",
                             changes: [SettingChange(key: "nativeDirectPlay", value: "on")], isOn: s.nativeDirectPlay)
             }
-            b.note("If the Mac asks whether to allow incoming connections, click Allow, or other players can't reach your game. Online games that need anti-cheat software don't run under Wine at all.")
+            b.note("If the Mac asks whether to allow incoming connections, click Allow, or other players can't reach your game. " + AntiCheat.multiplayerNote)
         case .mouseStuck:
             b.note("To get out now: press Esc, or click once. While you drag a Windows program's window, Windows keeps the mouse inside it until the button is released; if the Mac snaps the window into place mid-drag, Wine can miss the release.")
             b.add("tiling", "Turn off window tiling", "Stops the Mac snapping windows when they're dragged to a screen edge, which is what usually causes this. It affects every app; you can still tile from the green button's menu.",

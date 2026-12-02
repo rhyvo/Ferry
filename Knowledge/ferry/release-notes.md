@@ -4,6 +4,8 @@ tags: release notes, changelog, what's new, update, version, new features, fixed
 ---
 Newest first. Every version includes the changes before it.
 
+1.4.2: Clearer anti-cheat messages: Easy Anti-Cheat and BattlEye games that allow Linux players need an engine mode Ferry doesn't have yet; kernel anti-cheat can't run on a Mac.
+
 1.4.1: Warnings when the Mac is low on space (games can crash or lose progress without room), a check before playing or updating with almost none, and a Troubleshoot page for it. Window ▸ Logs shows every game's logs and Ferry's own, with a filter. Xbox PC games log far less.
 
 1.4.0: Xbox PC games (Xbox app or Microsoft Store, made with Microsoft's GDK): copy one from Windows, or a free UTM virtual machine, and add it with + ▸ Add Xbox PC Game…, which shows every step. Ferry sets them up at each start and keeps the Xbox sign-in in your Keychain. Settings ▸ AI is reorganised; the per-game setting is now Explorer file dialogs.
@@ -34,8 +36,6 @@ Newest first. Every version includes the changes before it.
 
 1.0.7: Frame rate limit on every engine, and VSync and a limit together.
 
-1.0.6: VSync on every engine, on by default. Leftover Wine programs are cleaned up after crashes. DXVK settings apply on every DXVK version.
-
-1.0.1–1.0.5: Fixes for Mullion on Rosetta 2, the Support Ferry menu item, and clearer Troubleshoot pages.
+1.0.1–1.0.9: VSync and a frame rate limit on every engine, PlayStation controllers as Xbox controllers, the Controller window with rebinding, cleanup after crashes, and Mullion fixes on Rosetta 2.
 
 1.0: First release.

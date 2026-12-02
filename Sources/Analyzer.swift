@@ -244,7 +244,7 @@ enum Analyzer {
         let rootItems = ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? []).map { $0.lowercased() }
         let parentItems = ((try? fm.contentsOfDirectory(atPath: dir.deletingLastPathComponent().path)) ?? []).map { $0.lowercased() }
         for (needle, label) in antiCheat where (rootItems + parentItems).contains(where: { $0.contains(needle) }) {
-            findings.append(Finding(level: .warning, text: "\(label) found. Anti-cheat usually blocks online play under Wine on Mac; single-player or offline modes may still work."))
+            findings.append(Finding(level: .warning, text: AntiCheat.warning(label)))
             break
         }
         if exeContains("Denuvo") || anyFile({ $0.contains("denuvo") }) {
