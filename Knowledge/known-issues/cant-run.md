@@ -13,7 +13,7 @@ An online game won't connect or closes, or the Compatibility Check says somethin
 - Windows drivers, and programs that need them, can't run.
 
 ## Fix in Ferry
-- The Compatibility Check warns about these before you add a game, and Troubleshoot can spot anti-cheat in the log.
+- The Compatibility Check warns about these before you add a game. Troubleshoot's anti-cheat page names the game's anti-cheat and says whether online play can work, using AreWeAntiCheatYet's list of which games allow Linux players.
 - Easy Anti-Cheat games that allow Linux players: set the game's engine to Mullion and turn on Anti-cheat (Linux engine, beta). See the doc on playing Easy Anti-Cheat games online.
 - Single-player or offline modes of anti-cheat games may still work.
 - 16-bit programs: DOSBox can run them.

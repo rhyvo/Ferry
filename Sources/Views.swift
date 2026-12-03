@@ -89,12 +89,14 @@ struct ContentView: View {
                         Spacer()
                         Text("Games and programs you add show up here.")
                             .foregroundStyle(.secondary)
-                        Button {
-                            model.installSteam()
-                        } label: {
-                            Label("Install Steam", systemImage: "arrow.down.circle")
+                        if Platform.steamWorks {
+                            Button {
+                                model.installSteam()
+                            } label: {
+                                Label("Install Steam", systemImage: "arrow.down.circle")
+                            }
+                            .padding(.top, 6)
                         }
-                        .padding(.top, 6)
                         Spacer()
                     } else if shownGames.isEmpty {
                         Spacer()
@@ -180,7 +182,7 @@ struct ContentView: View {
                     Button("Add Windows Program…") { model.chooseFile() }
                         .keyboardShortcut("o", modifiers: [.command])
                     if !Platform.isIntel { Button("Add Xbox PC Game…") { addingXboxGame = true } }
-                    Button("Install Steam") { model.installSteam() }
+                    if Platform.steamWorks { Button("Install Steam") { model.installSteam() } }
                 } label: {
                     Label("Add", systemImage: "plus")
                 }
@@ -1192,7 +1194,7 @@ extension AppModel {
                    lowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled, rovSeen: g.rovSeen,
                    learnedTessellation: g.learnedTessellation, usesUpstreamDXMT: usesUpstreamDXMT(g, engine: resolvedEngine(g)),
                    componentInstalled: Set(componentStatus.filter { $0.value.installed }.map { $0.key.rawValue }),
-                   freeBytes: freeBytes, hasEasyAntiCheat: hasEasyAntiCheat(g))
+                   freeBytes: freeBytes, antiCheat: antiCheatReport(g))
     }
 }
 

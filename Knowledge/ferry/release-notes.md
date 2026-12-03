@@ -4,6 +4,8 @@ tags: release notes, changelog, what's new, update, version, new features, fixed
 ---
 Newest first. Every version includes the changes before it.
 
+1.5.2: Troubleshoot's anti-cheat page gives a straight answer. Ferry searches the game's folders for anti-cheat, checks AreWeAntiCheatYet's list of games (refreshed every few days), and says whether online play can work and what to turn on. The Compatibility Check and the assistant say the same. On Intel Macs, Install Steam is hidden for now: its window stays black under Wine Staging.
+
 1.5.1: A version for Intel Macs, as a beta: Ferry-1.5.1-Intel.dmg. It runs Wine Staging, with DXVK for DirectX 10/11 and WineD3D for older games. D3DMetal, Mullion, Mach9, Xbox PC games and the Linux engine need Apple silicon. "Ferry on Intel Macs" lists what works.
 
 1.5.0: Online play in games with Easy Anti-Cheat that allow Linux players (as on Steam Deck), as a beta: set the game's engine to Mullion and turn on Anti-cheat (Linux engine). The game runs on MetalSharp Wine 11.12's Linux engine in a Windows environment of its own; Steam games connect to the Steam in Ferry. Ferry offers it for games with Easy Anti-Cheat, and Troubleshoot has a page for anti-cheat. Programs added to an environment get their icon.
@@ -12,13 +14,13 @@ Newest first. Every version includes the changes before it.
 
 1.4.1: Warnings when the Mac is low on space (games can crash or lose progress without room), a check before playing or updating with almost none, and a Troubleshoot page for it. Window ▸ Logs shows every game's logs and Ferry's own, with a filter. Xbox PC games log far less.
 
-1.4.0: Xbox PC games (Xbox app or Microsoft Store, made with Microsoft's GDK): copy one from Windows, or a free UTM virtual machine, and add it with + ▸ Add Xbox PC Game…, which shows every step. Ferry sets them up at each start and keeps the Xbox sign-in in your Keychain. Settings ▸ AI is reorganised; the per-game setting is now Explorer file dialogs.
+1.4.0: Xbox PC games (made with Microsoft's GDK): copy one from Windows and add it with + ▸ Add Xbox PC Game…, which shows every step. The Xbox sign-in stays in your Keychain.
 
-1.3.1: Open and Save dialogs: programs that use Windows' newer file dialog get Wine's Explorer-style one, with large icons, list and details views, sortable columns and a Desktop/Documents bar, starting in your Mac's Downloads folder. Per game in Compatibility, on by default.
+1.3.1: Explorer-style Open and Save dialogs, with large icons, sortable columns and your Mac's Downloads folder first.
 
 1.3.0: An AI assistant at the bottom of the main window. Apple's model on your Mac chats for free and offers Troubleshoot's fixes as buttons; with your own Claude, ChatGPT or Gemini key it reads logs and settings, changes settings (with Undo) and starts games. Other AI apps can use Ferry too (Settings ▸ AI). Large address aware is offered for crashes of older 32-bit games.
 
-1.2.5: .NET programs start: Ferry adds Microsoft's .NET loader and the settings Windows normally sets, and runs programs made for .NET 2.0–3.5 on 4.8. Adds Managed DirectX for older .NET launchers. Auto picks the engine for the game a launcher starts. New Tessellation detail setting for DirectX 11 games on Mach9, and a Troubleshoot page for objects that flicker or vanish.
+1.2.5: .NET programs start, with Managed DirectX for older .NET launchers. Auto picks the engine for the game a launcher starts. Tessellation detail setting for DirectX 11 games on Mach9.
 
 1.2.4: Windows language per game. Visual Basic 6 runtime in every engine. Optional Microsoft DirectMusic and DirectPlay, old 3D game fix (dgVoodoo2), and DirectX 10/11 via DXMT (beta). Troubleshoot pages for missing music, garbled text and multiplayer. Settings that wait on another setting are greyed out with what they need.
 

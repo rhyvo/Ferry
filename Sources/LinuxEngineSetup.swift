@@ -36,14 +36,30 @@ extension AppModel {
         usesLinuxEngine(g) ? linuxEnginePrefix(g.id) : prefixURL(g.id, runtimeKind(g))
     }
 
-    func hasEasyAntiCheat(_ g: Game) -> Bool {
-        let dir = URL(fileURLWithPath: g.exePath).deletingLastPathComponent()
-        return LinuxEngine.hasEasyAntiCheat(((try? fm.contentsOfDirectory(atPath: dir.path)) ?? [])
-            + ((try? fm.contentsOfDirectory(atPath: dir.deletingLastPathComponent().path)) ?? []))
+    func antiCheatReport(_ g: Game) -> AntiCheat.Report {
+        let exe = URL(fileURLWithPath: g.exePath)
+        let scan = antiCheatScans[g.exePath] ?? {
+            let s = (found: AntiCheat.scan(exe: exe), steamID: LinuxEngine.steamAppID(exePath: g.exePath) ?? "")
+            antiCheatScans[g.exePath] = s
+            return s
+        }()
+        let list = AntiCheatList.cached()
+        let names = [g.name, AntiCheat.searchRoot(exeFolder: exe.deletingLastPathComponent()).lastPathComponent]
+        return AntiCheat.Report(found: scan.found, listed: AntiCheatList.match(list, steamID: scan.steamID.isEmpty ? nil : scan.steamID, names: names),
+                                listChecked: !list.isEmpty)
     }
 
+    func refreshAntiCheatList() async {
+        guard AntiCheatList.isStale else { return }
+        if await AntiCheatList.refreshIfStale() { antiCheatListVersion += 1 }
+    }
+
+    func hasEasyAntiCheat(_ g: Game) -> Bool { antiCheatReport(g).hasEasyAntiCheat }
+
     func shouldOfferLinuxEngine(_ g: Game) -> Bool {
-        !g.settings.linuxEngine && g.framework != GDKGame.framework && linuxEngineWine() != nil && hasEasyAntiCheat(g)
+        guard !g.settings.linuxEngine, g.framework != GDKGame.framework, linuxEngineWine() != nil else { return false }
+        let r = antiCheatReport(g)
+        return r.hasEasyAntiCheat && r.kernel == nil && r.worksOnLinux != false
     }
 
     func turnOnLinuxEngine(_ id: UUID) {

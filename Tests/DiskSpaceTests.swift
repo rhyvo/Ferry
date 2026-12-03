@@ -49,3 +49,64 @@ func runAntiCheatTests() {
     check(AntiCheat.warning("Riot Vanguard").contains("can't run on a Mac at all"), "kernel warning says it can't run")
     check(!AntiCheat.warning("Easy Anti-Cheat").contains("can't run on a Mac at all"), "EAC isn't called impossible")
 }
+
+func runAntiCheatScanTests() {
+    check(AntiCheat.detect(["EasyAntiCheat", "start_protected_game.exe", "BEService_x64.exe"]) == ["Easy Anti-Cheat", "BattlEye"], "names each anti-cheat once")
+    check(AntiCheat.detect(["vgk.sys", "Vanguard Saga.exe"]) == ["Riot Vanguard"], "Vanguard by its driver, not a game called Vanguard")
+    check(AntiCheat.listed(["A", "B", "C"]) == "A, B and C" && AntiCheat.listed(["A"]) == "A", "joins names")
+
+    let fm = FileManager.default
+    let root = tempDir().appendingPathComponent("Some Game")
+    let win64 = root.appendingPathComponent("SomeGame/Binaries/Win64")
+    for d in [win64, root.appendingPathComponent("Engine"), root.appendingPathComponent("EasyAntiCheat")] {
+        try? fm.createDirectory(at: d, withIntermediateDirectories: true)
+    }
+    let exe = win64.appendingPathComponent("SomeGame-Win64-Shipping.exe")
+    fm.createFile(atPath: exe.path, contents: Data())
+    check(AntiCheat.searchRoot(exeFolder: win64).lastPathComponent == "Some Game", "Unreal: the folder beside Engine")
+    check(AntiCheat.scan(exe: exe, home: "/nonexistent") == ["Easy Anti-Cheat"], "finds Easy Anti-Cheat three folders up")
+    try? fm.createDirectory(at: win64.appendingPathComponent("BattlEye"), withIntermediateDirectories: true)
+    check(AntiCheat.scan(exe: exe, home: "/nonexistent") == ["Easy Anti-Cheat", "BattlEye"], "and BattlEye beside the program")
+    let steam = tempDir().appendingPathComponent("Steam")
+    try? fm.createDirectory(at: steam.appendingPathComponent("steamapps/common/G/EasyAntiCheat"), withIntermediateDirectories: true)
+    fm.createFile(atPath: steam.appendingPathComponent("steam.exe").path, contents: Data())
+    check(AntiCheat.scan(exe: steam.appendingPathComponent("steam.exe"), home: "/nonexistent").isEmpty, "Steam's library isn't searched")
+
+    let json = """
+    [{"name":"Elden Ring™","status":"Supported","anticheats":["Easy Anti-Cheat"],"storeIds":{"steam":"1245620"},"dateChanged":"2024-01-19T04:40:56.000Z"},
+     {"name":"Blocked Game","status":"Denied","anticheats":["Easy Anti-Cheat","VAC"],"storeIds":{"epic":{"slug":"x"}}},
+     {"name":"Odd","status":"Nonsense"}]
+    """
+    let list = AntiCheatList.parse(Data(json.utf8))
+    check(list.count == 2 && list[0].updated == "2024-01-19" && list[1].steamID == nil, "parses the list, skips unknown statuses")
+    check(AntiCheatList.match(list, steamID: "1245620", names: [])?.name == "Elden Ring™", "matches by Steam app id")
+    check(AntiCheatList.match(list, steamID: nil, names: ["ELDEN RING"])?.status == .supported, "matches by name, ignoring case and ™")
+    check(AntiCheatList.match(list, steamID: nil, names: ["Elden"]) == nil, "no partial name matches")
+    let denied = AntiCheat.Report(found: [], listed: list[1], listChecked: true)
+    check(denied.labels == ["Easy Anti-Cheat"] && denied.worksOnLinux == false, "list's anti-cheat counts, VAC doesn't")
+    check(AntiCheat.Report(listed: AntiCheatList.parse(Data(#"[{"name":"K","status":"Broken","anticheats":["Anti-Cheat Expert"]}]"#.utf8)).first).kernel == "ACE anti-cheat", "ACE from the list is kernel-level")
+    check(AntiCheat.warning("Easy Anti-Cheat", listed: list[1]).contains("won't work in Ferry"), "denied: won't work")
+    check(AntiCheat.warning("Easy Anti-Cheat", listed: list[0]).contains("Anti-cheat (Linux engine)"), "supported: the setting")
+
+    check(AntiCheat.summary(AntiCheat.Report(found: ["Easy Anti-Cheat"], listed: list[0]))?.hasPrefix("Uses Easy Anti-Cheat. AreWeAntiCheatYet says") == true, "assistant summary")
+    check(AntiCheat.summary(AntiCheat.Report()) == nil, "no anti-cheat, no summary line")
+    check(AppleChatLogic.asksAboutAntiCheat("Can I play this online?") && AppleChatLogic.asksAboutAntiCheat("easy anti cheat error"), "anti-cheat questions")
+    check(!AppleChatLogic.asksAboutAntiCheat("the screen is black"), "other questions aren't")
+
+    var s = SettingContext.test(engine: .d3dmetal, graphics: .dx11)
+    s.linuxEngineInstalled = true
+    func page(_ r: AntiCheat.Report) -> [FixStep] {
+        TroubleshootFixes.steps(for: .antiCheat, FixContext(setting: s, fallbackOrder: [.d3dmetal], lowPowerMode: false, rovSeen: false,
+                                                            learnedTessellation: nil, usesUpstreamDXMT: false, componentInstalled: [], antiCheat: r))
+    }
+    let kernel = page(AntiCheat.Report(found: ["Riot Vanguard", "Easy Anti-Cheat"]))
+    check(kernel.count == 1 && kernel[0].detail.contains("Riot Vanguard") && kernel[0].detail.contains("can't run on a Mac at all"), "kernel: a plain no")
+    let blocked = page(denied)
+    check(blocked.count == 1 && blocked[0].detail.contains("block Linux players") && !blocked.contains { $0.id == "linuxengine" }, "denied: says why, no switch")
+    let ok = page(AntiCheat.Report(found: ["Easy Anti-Cheat"], listed: list[0], listChecked: true))
+    check(ok.map(\.id) == ["note1", "linuxengine"] && ok[0].detail.contains("should work"), "supported: the switch")
+    let be = page(AntiCheat.Report(found: ["BattlEye"]))
+    check(be.count == 1 && be[0].detail.contains("BattlEye"), "BattlEye: named, not tested yet")
+    let none = page(AntiCheat.Report(listChecked: true))
+    check(none.count == 1 && none[0].detail.contains("found no anti-cheat") && !none.contains { $0.id == "log" }, "none found: says so, no log")
+}

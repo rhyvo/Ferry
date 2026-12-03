@@ -262,6 +262,7 @@ enum GameWiki {
 
 extension Analyzer {
     static func analyzeWithLookup(exe: URL, root: URL, candidates: [URL], rosetta: Bool) async -> AnalysisReport {
+        if AntiCheatList.isStale, !AntiCheat.scan(exe: exe).isEmpty { await AntiCheatList.refreshIfStale() }
         let report = analyze(exe: exe, root: root, candidates: candidates, rosetta: rosetta)
         guard report.graphics == .unknown, exe.pathExtension.lowercased() == "exe", !report.isInstaller,
               let info = await GameWiki.lookup(exe: exe) else { return report }

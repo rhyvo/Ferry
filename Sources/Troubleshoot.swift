@@ -34,6 +34,7 @@ struct TroubleshootView: View {
                 .padding(20)
             }
             .onAppear { if let g = game { findings = model.logFindings(g) } }
+            .task { await model.refreshAntiCheatList() }
             Divider()
             HStack {
                 if let g = game { Text("\(g.name) · \(model.resolvedEngine(g).short)\(model.usesLinuxEngine(g) ? " on the Linux engine" : "")").foregroundStyle(.secondary) }

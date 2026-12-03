@@ -116,8 +116,11 @@ struct AppleReply {
 
     private func turn(_ message: String, game g: Game?, onText: (String) -> Void) async throws -> AppleReply {
         let switchesAtStart = switches
-        let (pick, sortedAsQuestion) = g == nil ? (SymptomPick.none, false) : try await pickSymptom(message, game: g)
+        var (pick, sortedAsQuestion) = g == nil ? (SymptomPick.none, false) : try await pickSymptom(message, game: g)
         try Task.checkCancellation()
+        if pick == .none, let g, AppleChatLogic.asksAboutAntiCheat(message), !model.antiCheatReport(g).labels.isEmpty {
+            pick = .symptom(.antiCheat)
+        }
         let symptom: Symptom? = switch pick {
         case .symptom(let s): s
         case .sameAgain: lastSymptom
@@ -248,6 +251,7 @@ struct AppleReply {
                 facts += titles.isEmpty ? "\nFerry's check of the last start's log: nothing it recognises."
                     : "\nFerry's check of the last start's log found: " + titles.joined(separator: "; ")
             }
+            if let line = AntiCheat.summary(model.antiCheatReport(g)) { facts += "\nAnti-cheat: " + line }
             parts.append(facts)
         }
         if !records.isEmpty {

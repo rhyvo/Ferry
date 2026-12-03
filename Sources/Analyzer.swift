@@ -236,16 +236,11 @@ enum Analyzer {
             findings.append(Finding(level: .blocker, text: "Microsoft Store packages need the Store and Xbox services, which don't exist outside Windows."))
         }
 
-        let antiCheat: [(String, String)] = [
-            ("easyanticheat", "Easy Anti-Cheat"), ("battleye", "BattlEye"), ("beservice", "BattlEye"),
-            ("vgk", "Riot Vanguard"), ("xigncode", "XIGNCODE"), ("gameguard", "nProtect GameGuard"),
-            ("mhyprot", "miHoYo anti-cheat"), ("eaanticheat", "EA Anti-Cheat"), ("ace-base", "ACE anti-cheat"),
-        ]
-        let rootItems = ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? []).map { $0.lowercased() }
-        let parentItems = ((try? fm.contentsOfDirectory(atPath: dir.deletingLastPathComponent().path)) ?? []).map { $0.lowercased() }
-        for (needle, label) in antiCheat where (rootItems + parentItems).contains(where: { $0.contains(needle) }) {
-            findings.append(Finding(level: .warning, text: AntiCheat.warning(label)))
-            break
+        let report = AntiCheat.Report(found: AntiCheat.scan(exe: exe),
+                                      listed: AntiCheatList.match(AntiCheatList.cached(), steamID: LinuxEngine.steamAppID(exePath: exe.path),
+                                                                  names: [AntiCheat.searchRoot(exeFolder: dir).lastPathComponent]))
+        if let label = report.kernel ?? report.labels.first {
+            findings.append(Finding(level: .warning, text: AntiCheat.warning(label, listed: report.listed)))
         }
         if exeContains("Denuvo") || anyFile({ $0.contains("denuvo") }) {
             findings.append(Finding(level: .info, text: "Denuvo copy protection found. It often works under Wine but can be slow to start the first time."))

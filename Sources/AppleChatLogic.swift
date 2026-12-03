@@ -107,6 +107,11 @@ enum AppleChatLogic {
         return nil
     }
 
+    static func asksAboutAntiCheat(_ text: String) -> Bool {
+        let t = text.lowercased()
+        return ["anti-cheat", "anticheat", "anti cheat", "easy anti", "battleye", "vanguard", "online", "multiplayer", "banned"].contains(where: t.contains)
+    }
+
     static func isQuestion(_ text: String) -> Bool {
         if text.contains("?") { return true }
         let first = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()

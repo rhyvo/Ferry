@@ -52,7 +52,7 @@ enum Symptom: String, CaseIterable, Identifiable {
         case .mouseStuck:
             return "To get out now press Esc or click once. Windows keeps the mouse inside a program's window while you drag it, and if the Mac snaps the window into place mid-drag Wine can miss the release. Offers opening Desktop & Dock settings to turn off window tiling (it affects every app), and turning off Exclusive full-screen mode if it is on for the program, since that holds the mouse and suits games, not apps."
         case .antiCheat:
-            return "Easy Anti-Cheat runs only on MetalSharp Wine's Linux engine, and only in games whose developer allows Linux players (as on Steam Deck; areweanticheatyet.com lists them). For a game with Easy Anti-Cheat, offers Anti-cheat (Linux engine), a beta: it sets the engine to Mullion and runs the game in a Windows environment of its own. A Steam game then connects to the Steam in Ferry, which must be running and signed in. After a force quit, wait a minute before starting again: some games' servers refuse a new session until the old one times out. Shows the log, which includes Easy Anti-Cheat's own log on that engine. BattlEye isn't tested on the Linux engine yet, and kernel-level anti-cheat can't run on a Mac at all."
+            return "Ferry looks through the game's folders for its anti-cheat (Easy Anti-Cheat, BattlEye, or kernel-level ones like Riot Vanguard, nProtect GameGuard, XIGNCODE, EA Anti-Cheat or ACE) and checks the game on AreWeAntiCheatYet's list (areweanticheatyet.com), which Ferry downloads, so no game names are sent. Then it says plainly whether online play can work. Kernel-level anti-cheat runs inside Windows itself and can't run on a Mac at all. If the list says the anti-cheat doesn't work on Linux, or the developer blocks Linux players, it won't work in Ferry either. Easy Anti-Cheat in a game that allows Linux players (as on Steam Deck) can work on MetalSharp Wine's Linux engine: Troubleshoot offers Anti-cheat (Linux engine), a beta that sets the engine to Mullion and runs the game in a Windows environment of its own; a Steam game then connects to the Steam in Ferry, which must be running and signed in. Once it's on and Easy Anti-Cheat still stops it, the reason is in its own log at the end of the game's log, and after a force quit wait a minute before starting again. BattlEye isn't tested on the Linux engine yet. Single-player or offline modes may still work."
         case .pointerShows:
             return "On the Mach9 engine, offers Exclusive full-screen mode: Mach9 normally shows full screen at a scaled, virtual resolution, keeping the mouse in the game but leaving the Mac's pointer drawn; exclusive full screen lets the game hide it, and the screen switches resolution while it runs. Otherwise click once inside the window so it is the active app (macOS only lets the app in front hide the pointer; the pointer returns while the game's own menus are open), or switch engine."
         }
@@ -109,7 +109,15 @@ struct FixContext {
     var usesUpstreamDXMT: Bool
     var componentInstalled: Set<String>
     var freeBytes: Int64? = nil
-    var hasEasyAntiCheat = false
+    var antiCheat = AntiCheat.Report()
+
+    var hasEasyAntiCheat: Bool {
+        get { antiCheat.hasEasyAntiCheat }
+        set {
+            antiCheat.found.removeAll { $0 == AntiCheat.easyAntiCheat }
+            if newValue { antiCheat.found.append(AntiCheat.easyAntiCheat) }
+        }
+    }
 }
 
 enum TroubleshootFixes {
@@ -206,18 +214,14 @@ enum TroubleshootFixes {
                             "Many older games run their LAN and online multiplayer through DirectPlay, and Wine's version is incomplete: the multiplayer menu fails, crashes or finds no games. This uses Microsoft's instead.",
                             changes: [SettingChange(key: "nativeDirectPlay", value: "on")], isOn: s.nativeDirectPlay)
             }
-            b.linuxEngine()
-            b.note("If the Mac asks whether to allow incoming connections, click Allow, or other players can't reach your game. " + AntiCheat.multiplayerNote)
-        case .antiCheat:
-            if c.setting.onLinuxEngine {
-                b.note("It's on the Linux engine already. If Easy Anti-Cheat still stops it, the \(noun) may not allow Linux players: areweanticheatyet.com lists which games do. A Steam game needs Steam running and signed in in Ferry. After a force quit, wait a minute before starting it again: some games' servers refuse a new session until the old one times out.")
-            } else if c.hasEasyAntiCheat {
-                b.linuxEngine()
+            if c.antiCheat.labels.isEmpty {
+                b.note("If the Mac asks whether to allow incoming connections, click Allow, or other players can't reach your game. " + AntiCheat.multiplayerNote)
             } else {
-                b.note("Ferry didn't find Easy Anti-Cheat in this \(noun)'s folder. " + AntiCheat.multiplayerNote)
+                b.note("If the Mac asks whether to allow incoming connections, click Allow, or other players can't reach your game.")
+                b.antiCheatVerdict()
             }
-            b.add("log", "Show the log", "The last start's log. On the Linux engine it ends with Easy Anti-Cheat's own log, which says whether it loaded or why it stopped.",
-                  .open(.log), button: "Show Log")
+        case .antiCheat:
+            b.antiCheatVerdict()
         case .mouseStuck:
             b.note("To get out now: press Esc, or click once. While you drag a Windows program's window, Windows keeps the mouse inside it until the button is released; if the Mac snaps the window into place mid-drag, Wine can miss the release.")
             b.add("tiling", "Turn off window tiling", "Stops the Mac snapping windows when they're dragged to a screen edge, which is what usually causes this. It affects every app; you can still tile from the green button's menu.",
@@ -372,15 +376,55 @@ enum TroubleshootFixes {
                 .picker(key: "windowsLanguage", choices: choices), button: "Set")
         }
 
+        mutating func antiCheatVerdict() {
+            let r = c.antiCheat, labels = r.labels
+            let uses = labels.isEmpty ? "" : "This \(noun) uses \(AntiCheat.listed(labels)). "
+            let says = r.listed.map { "AreWeAntiCheatYet says \($0.status.meaning)\($0.updated.map { " (updated \($0))" } ?? ""). " } ?? ""
+            if let k = r.kernel {
+                note("This \(noun) uses \(k), \(AntiCheat.kernelWhy) \(AntiCheat.offline)")
+                return
+            }
+            if let e = r.listed, !e.status.works {
+                let next = e.status == .planned ? "Online play won't work in Ferry until it does" : "So online play won't work in Ferry, on any engine"
+                note(uses + says + next + ". " + AntiCheat.offline
+                     + (c.setting.onLinuxEngine ? " Anti-cheat (Linux engine) can be turned off again in its settings." : ""))
+                return
+            }
+            if r.hasEasyAntiCheat {
+                if Platform.isIntel || c.setting.isGDK { linuxEngine(); return }
+                if c.setting.onLinuxEngine {
+                    note(uses + says + "It's on the Linux engine already. If Easy Anti-Cheat still stops it, the reason is in the log: Ferry lists what it recognises under Found in the log, at the top of this window. A Steam \(noun) needs Steam running and signed in, in Ferry. After a force quit, wait a minute before starting it again: some games' servers refuse a new session until the old one times out.")
+                    add("log", "Easy Anti-Cheat's own log", "The last start's log ends with Easy Anti-Cheat's own, which says whether it loaded or why it stopped.",
+                        .open(.log), button: "Show Log")
+                } else {
+                    let unknown = r.listChecked ? "AreWeAntiCheatYet doesn't list it" : "Ferry couldn't download AreWeAntiCheatYet's list to check it"
+                    note(uses + (says.isEmpty ? unknown + ", so Ferry can't tell whether its developer allows Linux players (as on Steam Deck). The Linux engine is the only way it can work: try it." : says + "So it should work on the Linux engine."))
+                    linuxEngine()
+                }
+                return
+            }
+            if labels.contains(where: { AntiCheat.kind(of: $0) == .linuxCapable }) {
+                note(uses + says + (Platform.isIntel ? AntiCheat.linuxWhy + " " : "Ferry's Linux engine runs Easy Anti-Cheat, but it hasn't been tested with BattlEye yet, so online play won't work in Ferry for now. ") + AntiCheat.offline)
+                return
+            }
+            if !labels.isEmpty {
+                note(uses + says + (says.isEmpty ? "Ferry doesn't know whether it runs under Wine. " : "") + "If it stops the \(noun), online play won't work in Ferry. \(AntiCheat.offline)")
+                return
+            }
+            let checked = r.listChecked ? ", and it isn't on AreWeAntiCheatYet's list of anti-cheat games" : ""
+            note("Ferry found no anti-cheat in this \(noun)'s folders\(checked). If an anti-cheat message still stops it, it's probably installed by a launcher or a separate service, which Ferry can't run: check the \(noun)'s store page. When anti-cheat shows in the log, Ferry lists it under Found in the log, at the top of this window.")
+        }
+
         mutating func linuxEngine() {
-            guard c.hasEasyAntiCheat, !c.setting.isGDK else { return }
+            guard c.hasEasyAntiCheat, !c.setting.isGDK, c.antiCheat.worksOnLinux != false, c.antiCheat.kernel == nil else { return }
             if Platform.isIntel {
                 note("This \(noun) uses Easy Anti-Cheat, which only runs on MetalSharp Wine's Linux engine. That engine only runs on Apple-silicon Macs, so online play that needs it isn't possible on this Mac.")
                 return
             }
             let detail = "This \(noun) uses Easy Anti-Cheat, which only runs on MetalSharp Wine's Linux engine, and only if the \(noun) allows Linux players. Sets the engine to Mullion and turns on Anti-cheat (Linux engine), a beta: the \(noun) gets a Windows environment of its own, and a Steam \(noun) connects to the Steam in Ferry."
             if c.setting.linuxEngineInstalled {
-                add("linuxengine", "Anti-cheat (Linux engine, beta)", detail,
+                add("linuxengine", "Anti-cheat (Linux engine, beta)",
+                    "Sets the engine to Mullion and turns on Anti-cheat (Linux engine), a beta: the \(noun) gets a Windows environment of its own, and a Steam \(noun) connects to the Steam in Ferry, which must be running and signed in. Turn it off again in its settings.",
                     .settings([SettingChange(key: "engine", value: EngineID.mullion.rawValue), SettingChange(key: "linuxEngine", value: "on")]),
                     button: "Turn On", inEffect: c.setting.onLinuxEngine)
             } else {

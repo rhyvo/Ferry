@@ -1,6 +1,12 @@
 import Foundation
 
 func runIntelBuildTests() {
+    do {
+        let was = Platform.isIntel
+        Platform.isIntel = true; check(!Platform.steamWorks, "no Steam on Intel")
+        Platform.isIntel = false; check(Platform.steamWorks, "Steam on Apple silicon")
+        Platform.isIntel = was
+    }
     let saved = Platform.isIntel
     defer { Platform.isIntel = saved }
 
@@ -72,7 +78,7 @@ func runIntelBuildTests() {
     check(!c.applies("dxmtUpstream"), "intel hides dxmt on wined3d")
 
     let fix = FixContext(setting: c, fallbackOrder: [.wined3d, .dxvk], lowPowerMode: false, rovSeen: false,
-                         learnedTessellation: nil, usesUpstreamDXMT: false, componentInstalled: [], hasEasyAntiCheat: true)
+                         learnedTessellation: nil, usesUpstreamDXMT: false, componentInstalled: [], antiCheat: AntiCheat.Report(found: ["Easy Anti-Cheat"]))
     for symptom in Symptom.allCases {
         for step in TroubleshootFixes.steps(for: symptom, fix) {
             switch step.action {

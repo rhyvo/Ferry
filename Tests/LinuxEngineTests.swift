@@ -96,14 +96,14 @@ func runLinuxEngineTroubleshootTests() {
         return c
     }
     let eac = TroubleshootFixes.steps(for: .antiCheat, context { $0.hasEasyAntiCheat = true })
-    check(eac.map(\.id) == ["linuxengine", "log"], "anti-cheat: the Linux engine, then the log")
-    check(eac.first?.action == .settings([SettingChange(key: "engine", value: "mullion"), SettingChange(key: "linuxEngine", value: "on")]),
+    check(eac.map(\.id) == ["note1", "linuxengine"], "anti-cheat: a verdict, then the Linux engine")
+    check(eac.last?.action == .settings([SettingChange(key: "engine", value: "mullion"), SettingChange(key: "linuxEngine", value: "on")]),
           "anti-cheat: sets Mullion, then the switch")
     check(TroubleshootFixes.steps(for: .multiplayer, context { $0.hasEasyAntiCheat = true }).contains { $0.id == "linuxengine" },
           "multiplayer offers it too")
     check(!TroubleshootFixes.steps(for: .antiCheat, context { _ in }).contains { $0.id == "linuxengine" }, "no EAC, no switch")
     let old = TroubleshootFixes.steps(for: .antiCheat, context { $0.hasEasyAntiCheat = true; $0.setting.linuxEngineInstalled = false })
-    check(old.first?.detail.contains("MetalSharp Wine 11.12") == true, "says what it needs")
+    check(old.contains { $0.detail.contains("MetalSharp Wine 11.12") }, "says what it needs")
     let on = context { $0.hasEasyAntiCheat = true; $0.setting.engine = .mullion; $0.setting.settings.linuxEngine = true; $0.fallbackOrder = [] }
     let slow = TroubleshootFixes.steps(for: .slow, on)
     check(!slow.contains { if case .settings(let ch) = $0.action { return ch.contains { $0.key == "fpsLimit" } } else { return false } },

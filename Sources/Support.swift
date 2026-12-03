@@ -8,6 +8,9 @@ enum Platform {
     #endif
     nonisolated(unsafe) static var isIntel = builtForIntel
 
+    static var steamWorks: Bool { !isIntel }
+    static let steamOnIntel = "Steam doesn't work on Intel Macs yet: it installs, but its window stays black, because of a bug in Wine Staging on the Mac. Games you add from their own folders still run."
+
     static var metalSharpRuns32bit: Bool {
         ProcessInfo.processInfo.isOperatingSystemAtLeast(OperatingSystemVersion(majorVersion: 26, minorVersion: 4, patchVersion: 0))
     }

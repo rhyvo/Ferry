@@ -52,6 +52,8 @@ final class AppModel: ObservableObject {
     @Published var installedOffer: InstalledOffer? = nil
     @Published var pairOffer: PairOffer? = nil
     @Published var linuxEngineOffer: LinuxEngineOffer? = nil
+    var antiCheatScans: [String: (found: [String], steamID: String)] = [:]
+    @Published var antiCheatListVersion = 0
     private let backdrop = FullscreenBackdrop()
     private var installWatches: [UUID: (before: InstalledPrograms.Snapshot, engine: EngineID, driveC: URL)] = [:]
     @Published var troubleshootGame: UUID? = nil
@@ -294,6 +296,7 @@ final class AppModel: ObservableObject {
             games.insert(g, at: 0)
             save()
             refreshAutoIcon(g)
+            if !antiCheatReport(g).found.isEmpty { Task { await refreshAntiCheatList() } }
             if linuxEngineOffer == nil && shouldOfferLinuxEngine(g) {
                 linuxEngineOffer = LinuxEngineOffer(gameID: g.id, gameName: g.name, play: launch)
                 return g.id
@@ -1590,6 +1593,7 @@ final class AppModel: ObservableObject {
             games.insert(g, at: min(index, games.count))
             save()
             refreshAutoIcon(g)
+            if !antiCheatReport(g).found.isEmpty { Task { await refreshAntiCheatList() } }
             if linuxEngineOffer == nil && shouldOfferLinuxEngine(g) { linuxEngineOffer = LinuxEngineOffer(gameID: g.id, gameName: g.name, play: false) }
         }
     }
@@ -1630,6 +1634,10 @@ final class AppModel: ObservableObject {
     static let steamArguments = "-cef-disable-gpu -cef-disable-gpu-compositing -no-cef-sandbox"
 
     func installSteam() {
+        guard Platform.steamWorks else {
+            errorMessage = Platform.steamOnIntel
+            return
+        }
         guard setupComplete, !setupRunning else {
             errorMessage = "Finish setting up Ferry first, then install Steam."
             return

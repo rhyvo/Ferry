@@ -281,10 +281,11 @@
 
   <div class="split" style="padding-top:40px">
     <ul class="plain">
-      <li><b>One-click Steam</b><span>Installs Steam for Windows and adds its games to your library.</span></li>
+      <li><b>One-click Steam</b><span>Installs Steam for Windows and adds its games to your library (Apple silicon).</span></li>
       <li><b>Faster DirectX 9</b><span>Ferry's own fix makes games that copy the screen a lot several times faster.</span></li>
       <li><b>Kept up to date</b><span>Engines update from their own projects with one click, D3DMetal 4 (beta) included.</span></li>
       <li><b>Easy Anti-Cheat online (beta)</b><span>Online games whose Easy Anti-Cheat allows Linux players (as on Steam Deck) can play online on MetalSharp Wine's Linux engine: one switch in the game's settings, and Ferry offers it when you add one.</span></li>
+      <li><b>Anti-cheat answers</b><span>Troubleshoot names a game's anti-cheat, checks AreWeAntiCheatYet's list, and tells you plainly whether online play can work in Ferry and what to turn on.</span></li>
       <li><b>Xbox PC games</b><span>Games from the Xbox app or Microsoft Store on PC (e.g. Minecraft: Bedrock Edition) run with Xbox sign-in for online play. <b>+ ▸ Add Xbox PC Game…</b> shows how to copy one from Windows.</span></li>
     </ul>
     <ul class="plain">
@@ -292,7 +293,7 @@
       <li><b>Storage</b><span>See what Ferry keeps on disk and clear out old environments in one click.</span></li>
       <li><b>Discord</b><span>Shows what you're playing.</span></li>
       <li><b>Explorer file dialogs</b><span>Open and Save windows with large icons, sortable columns, and your Mac's Downloads folder first.</span></li>
-      <li><b>Intel Macs (beta)</b><span>A version for Intel Macs runs games on Wine Staging: DXVK for DirectX 10 and 11, WineD3D for older games.</span></li>
+      <li><b>Intel Macs (beta)</b><span>A version for Intel Macs runs games on Wine Staging: DXVK for DirectX 10 and 11, WineD3D for older games. Steam isn't supported there yet.</span></li>
     </ul>
   </div>
 </section>
@@ -328,7 +329,7 @@
     </table>
   </div>
   <p class="muted" style="margin-top:34px;font-size:16px"><b style="color:var(--text)">What can't run:</b> games with kernel anti-cheat (Valorant and many competitive shooters), online play with Easy Anti-Cheat or BattlEye in games that don't allow Linux players (games that do can try the Linux engine, a beta), Windows drivers, 16-bit programs and Microsoft Store apps packaged as UWP (Xbox PC games made with Microsoft's GDK do run). The Compatibility Check tells you before you add a game.</p>
-  <p class="muted" style="margin-top:14px;font-size:16px"><b style="color:var(--text)">On Intel Macs (beta):</b> only Wine Staging runs there, with DXVK and WineD3D. D3DMetal, Mullion, Mach9, DirectX 12 games, Xbox PC games and the anti-cheat Linux engine need Apple silicon.</p>
+  <p class="muted" style="margin-top:14px;font-size:16px"><b style="color:var(--text)">On Intel Macs (beta):</b> only Wine Staging runs there, with DXVK and WineD3D. D3DMetal, Mullion, Mach9, DirectX 12 games, Xbox PC games and the anti-cheat Linux engine need Apple silicon. Steam isn't supported on Intel Macs yet: it installs, but its window stays black under Wine Staging.</p>
 </section>
 
 <section class="wrap section" id="faq">
@@ -337,9 +338,9 @@
   <div class="faq">
     <div><h3>How do I play Windows games on a Mac?</h3><p>Download Ferry, drag the game's <code>.exe</code>, folder or archive onto its window (or install Steam from Ferry), and press Play. Ferry picks the engine and installs what the game needs.</p></div>
     <div><h3>Is Ferry a free alternative to CrossOver or Whisky?</h3><p>Yes. Like them it runs Windows games through Wine and Apple's D3DMetal, but it's free, picks the engine and settings per game for you, and keeps its engines up to date with one click.</p></div>
-    <div><h3>Does it work with Steam games?</h3><p>Yes. Ferry installs Steam for Windows in one click and lets you add its games to your library. Games with kernel anti-cheat can't run on any Mac translation layer, and online play with Easy Anti-Cheat needs a game that allows Linux players and the Anti-cheat (Linux engine) setting, a beta.</p></div>
-    <div><h3>Can I play online games with anti-cheat?</h3><p>Some. Easy Anti-Cheat works in games whose developers allow Linux players (as on Steam Deck): turn on <b>Anti-cheat (Linux engine)</b> in the game's settings, a beta. BattlEye isn't tested yet, and kernel anti-cheat can't run on any Mac. Single-player modes usually still work.</p></div>
-    <div><h3>Does it work on Intel Macs?</h3><p>Yes, in beta. Download <code>Ferry-…-Intel.dmg</code>. It runs games on Wine Staging (DirectX 11 and older, OpenGL, Vulkan). D3DMetal, DirectX 12, Xbox PC games and anti-cheat need Apple silicon. It hasn't been tested on a real Intel Mac yet, so reports help.</p></div>
+    <div><h3>Does it work with Steam games?</h3><p>Yes, on Apple silicon Macs (not yet on Intel Macs). Ferry installs Steam for Windows in one click and lets you add its games to your library. Games with kernel anti-cheat can't run on any Mac translation layer, and online play with Easy Anti-Cheat needs a game that allows Linux players and the Anti-cheat (Linux engine) setting, a beta.</p></div>
+    <div><h3>Can I play online games with anti-cheat?</h3><p>Some. Easy Anti-Cheat works in games whose developers allow Linux players (as on Steam Deck): turn on <b>Anti-cheat (Linux engine)</b> in the game's settings, a beta. BattlEye isn't tested yet, and kernel anti-cheat can't run on any Mac. Single-player modes usually still work. Not sure about a game? Right-click it, choose Troubleshoot ▸ Anti-cheat, and Ferry tells you.</p></div>
+    <div><h3>Does it work on Intel Macs?</h3><p>Yes, in beta. Download <code>Ferry-…-Intel.dmg</code>. It runs games on Wine Staging (DirectX 11 and older, OpenGL, Vulkan). D3DMetal, DirectX 12, Xbox PC games and anti-cheat need Apple silicon, and Steam isn't supported there yet: its window stays black under Wine Staging. It hasn't been tested on a real Intel Mac yet, so reports help.</p></div>
     <div><h3>Is it really free?</h3><p>Yes. Ferry costs nothing, and so do all the engines and libraries it downloads.</p></div>
     <div><h3>Do I need to know about Wine?</h3><p>No. That's the point of Ferry. If you do, every engine and setting is there for you to change.</p></div>
     <div><h3>Can it run Xbox app or Microsoft Store games?</h3><p>Yes, games made with Microsoft's GDK (e.g. Minecraft: Bedrock Edition), online play included. Copy the game from Windows once, then add it with <b>+ ▸ Add Xbox PC Game…</b>, which walks you through every step. Your Xbox sign-in stays in your Mac's Keychain.</p></div>

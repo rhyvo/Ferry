@@ -1,6 +1,6 @@
 {
-  "version": 11,
-  "minFerry": "1.5.1",
+  "version": 12,
+  "minFerry": "1.5.2",
   "suggestedModels": {
     "claude": "claude-opus-5-5",
     "chatgpt": "gpt-6.2-astra",

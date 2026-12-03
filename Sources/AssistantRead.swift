@@ -58,6 +58,9 @@ extension AppModel {
             }
         } else if g.sharedWith != nil { out.append("Runs inside \(environmentOwner(of: g).name)'s Windows environment.") }
         out.append(running.contains(g.id) ? "Running now." : "Not running.")
+        if let line = AntiCheat.summary(antiCheatReport(g)) {
+            out.append("Anti-cheat: \(line) Troubleshoot's \"\(Symptom.antiCheat.title)\" page says the same, with its fix when there is one.")
+        }
         out.append("\nSettings (key, title = current value; choices; what a greyed-out one needs):")
         var section = ""
         for e in SettingsCatalog.all where ctx.applies(e.key) {
@@ -294,7 +297,7 @@ extension AppModel {
     }
 
     func assistantEngines() -> String {
-        var out = [Platform.isIntel ? "This is Ferry's Intel Mac version (beta): only Wine Staging (DXVK and WineD3D) runs here.\nEngines:" : "Engines:"]
+        var out = [Platform.isIntel ? "This is Ferry's Intel Mac version (beta): only Wine Staging (DXVK and WineD3D) runs here. " + Platform.steamOnIntel + "\nEngines:" : "Engines:"]
         out += RuntimeKind.allCases.filter { !Platform.isIntel || $0.availableHere }.map { "- \($0.title): " + (runtimes.info[$0].map { "version \($0.version)" } ?? "not installed") }
         if !Platform.isIntel { out.append("Rosetta 2: " + (runtimes.rosetta ? "installed" : "not installed")) }
         out.append("Components:")
