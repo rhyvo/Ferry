@@ -349,6 +349,9 @@ extension AppModel {
             defer { preparing.remove(id); status = nil }
             do {
                 let prepared = try await prepare(id)
+                if prepared.linuxEngine {
+                    throw FerryError("\(prepared.game.name) runs on the Linux engine, whose Windows environment gets its libraries from the game's own installer (Steam runs it). Ferry's library installs are for its other engines.")
+                }
                 let skipped = await installLibraries(prepared)
                 if !skipped.isEmpty {
                     errorMessage = "These couldn't be downloaded: \(skipped.joined(separator: ", ")). Check your connection and try again."

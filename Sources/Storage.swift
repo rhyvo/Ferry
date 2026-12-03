@@ -107,8 +107,9 @@ extension AppModel {
 
         for g in games where g.sharedWith == nil {
             let users = [g] + sharers(of: g.id)
-            let enginesInUse = Set(users.map { runtimeKind($0) })
+            let enginesInUse = Set(users.filter { !usesLinuxEngine($0) }.map { runtimeKind($0) })
             let currentReady = enginesInUse.contains { fm.exists(prefixURL(g.id, $0).appendingPathComponent("system.reg")) }
+                || users.contains { usesLinuxEngine($0) && fm.exists(linuxEnginePrefix($0.id).appendingPathComponent("system.reg")) }
             for kind in RuntimeKind.allCases where kind != .dxvk {
                 let prefix = prefixURL(g.id, kind)
                 guard fm.isDirectory(prefix) else { continue }
@@ -132,6 +133,22 @@ extension AppModel {
                 items.append(StorageItem(url: prefix, group: g.name, title: "\(kind.engineName) environment",
                                          note: note, status: status, gameID: g.id, kind: kind))
             }
+        }
+
+        for g in games where fm.isDirectory(linuxEnginePrefix(g.id)) {
+            let inUse = usesLinuxEngine(g)
+            items.append(StorageItem(url: linuxEnginePrefix(g.id), group: g.name, title: "Linux engine environment",
+                                     note: inUse ? "\(g.name) runs on the Linux engine (Anti-cheat), in this Windows environment of its own."
+                                         : "Left from when \(g.name) had Anti-cheat (Linux engine) on. If it's turned on again, Ferry makes a new one (a minute or two). Saves made on the Linux engine are in here.",
+                                     status: inUse ? .inUse : .optional, gameID: g.id))
+        }
+        if fm.isDirectory(linuxEngineCache) {
+            let users = games.filter(usesLinuxEngine)
+            items.append(StorageItem(url: linuxEngineCache, group: "Ferry", title: "Linux engine system",
+                                     note: users.isEmpty
+                                         ? "MetalSharp Wine's Linux engine, unpacked. No program uses it now; if one does later, it's unpacked again (about a minute)."
+                                         : "MetalSharp Wine's Linux engine, unpacked once per version. Used by \(users.map(\.name).joined(separator: ", ")).",
+                                     status: users.isEmpty ? .unused : .needed))
         }
 
         let known = Set(games.map(\.id.uuidString))
@@ -283,6 +300,9 @@ extension AppModel {
             if let id = item.gameID, running.contains(id) { continue }
             if leftoverInUse(item) { continue }
             fm.removeIfPresent(item.url)
+            if item.url.lastPathComponent == LinuxEngine.folderName {
+                fm.removeIfPresent(item.url.deletingLastPathComponent().appendingPathComponent(LinuxEngine.folderName + ".linuxhost-home"))
+            }
             if let id = item.gameID, let kind = item.kind, var g = game(id) {
                 g.applied[kind.rawValue] = nil
                 g.runtimesInstalled.removeAll { $0 == kind.rawValue }

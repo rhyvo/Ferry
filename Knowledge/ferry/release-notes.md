@@ -4,6 +4,8 @@ tags: release notes, changelog, what's new, update, version, new features, fixed
 ---
 Newest first. Every version includes the changes before it.
 
+1.5.0: Online play in games with Easy Anti-Cheat that allow Linux players (as on Steam Deck), as a beta: set the game's engine to Mullion and turn on Anti-cheat (Linux engine). The game runs on MetalSharp Wine 11.12's Linux engine in a Windows environment of its own; Steam games connect to the Steam in Ferry. Ferry offers it for games with Easy Anti-Cheat, and Troubleshoot has a page for anti-cheat. Programs added to an environment get their icon.
+
 1.4.2: Clearer anti-cheat messages: Easy Anti-Cheat and BattlEye games that allow Linux players need an engine mode Ferry doesn't have yet; kernel anti-cheat can't run on a Mac.
 
 1.4.1: Warnings when the Mac is low on space (games can crash or lose progress without room), a check before playing or updating with almost none, and a Troubleshoot page for it. Window ▸ Logs shows every game's logs and Ferry's own, with a filter. Xbox PC games log far less.
@@ -20,21 +22,11 @@ Newest first. Every version includes the changes before it.
 
 1.2.3: Use DirectX 9 for DirectX 10/11 games with a DirectX 9 renderer. Ferry spots a game stuck waiting on itself and offers to turn off Fast Sync. Troubleshoot page for blurry textures; the log check recognises crashes inside DirectX 10/11.
 
-1.2.2: Clearer Storage page with sorting, search always shown (⌘F), more toolbar buttons.
-
-1.2.1: Faster downloads in four parts at once, downloads that resume, progress amounts, and a question before quitting during a download.
+1.2.1–1.2.2: Faster downloads that resume, with progress; a clearer Storage page; search always shown (⌘F).
 
 1.2.0: A cleaner Ferry: slimmer drop bar, real game names, last played and play time, a ⋯ menu per game, keyboard shortcuts, sorting, game settings in four pages with Advanced options and ⓘ explanations.
 
-1.1.1: Report a Bug… from Troubleshoot, with the details filled in.
-
-1.1.0: Ferry checks for its own updates, daily or when it opens.
-
-1.0.9: Controller window: live drawing of the controller, button rebinding, and a Keyboard & Mouse mode.
-
-1.0.8: PlayStation controllers show up as Xbox controllers in every game. Controllers work on D3DMetal 4 and Mullion on Rosetta 2.
-
-1.0.7: Frame rate limit on every engine, and VSync and a limit together.
+1.1.0–1.1.1: Ferry checks for its own updates, daily or when it opens; Report a Bug… in Troubleshoot.
 
 1.0.1–1.0.9: VSync and a frame rate limit on every engine, PlayStation controllers as Xbox controllers, the Controller window with rebinding, cleanup after crashes, and Mullion fixes on Rosetta 2.
 

@@ -327,7 +327,7 @@ extension AppModel {
             case "msi": args = ["msiexec", "/i", file.path]
             default: args = [file.path]
             }
-            let useStaging = !runtimeKind(g).supports32bit && ModLayout.isPE64(file) == false
+            let useStaging = !usesLinuxEngine(g) && !runtimeKind(g).supports32bit && ModLayout.isPE64(file) == false
             let kind: RuntimeKind = useStaging ? .staging : runtimeKind(g)
             let prefix = prefixURL(gameID, kind)
             let busy = games.filter { $0.id != gameID && (running.contains($0.id) || preparing.contains($0.id)) && prefixURL($0.id, kind) == prefix }
@@ -340,6 +340,7 @@ extension AppModel {
             let log = logURL(gameID, "mod-installer")
             try? fm.createDirectory(at: log.deletingLastPathComponent(), withIntermediateDirectories: true)
             let wine: URL, env: [String: String]
+            var linuxEngine = false
             if useStaging {
                 status = "Getting Wine Staging ready for \(name)'s installer…"
                 try await runtimes.ensure(.staging)
@@ -357,10 +358,13 @@ extension AppModel {
                 let p = try await prepare(gameID)
                 wine = p.wine
                 env = p.env
+                linuxEngine = p.linuxEngine
             }
             status = "Running \(name)'s installer…"
             let code = await Shell.run(wine.path, args, env: env, cwd: file.deletingLastPathComponent(), log: log)
-            if let server = runtimes.wineserver(for: kind) { await Shell.run(server.path, ["-w"], env: env, log: log) }
+            if linuxEngine {
+                await Shell.run(wine.path, ["wineserver", "-w"], env: env, log: log)
+            } else if let server = runtimes.wineserver(for: kind) { await Shell.run(server.path, ["-w"], env: env, log: log) }
             guard code == 0 else {
                 throw FerryError("\(name)'s installer stopped before finishing (code \(code)), so Ferry didn't list it as installed. Anything it already changed stays.")
             }

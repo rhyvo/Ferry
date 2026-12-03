@@ -14,4 +14,4 @@ Many Steam games check for Steam when they start. Started on their own, outside 
 - If the steam_api file itself is missing, check the whole game folder was copied or extracted.
 
 ## What Ferry can't fix
-Steam games with anti-cheat usually can't play online in Ferry yet. See the doc on anti-cheat and programs that can't run.
+Steam games with anti-cheat can play online only with Easy Anti-Cheat in games that allow Linux players, through Anti-cheat (Linux engine, beta); see the doc on playing Easy Anti-Cheat games online. Kernel-level anti-cheat can't run on a Mac at all.

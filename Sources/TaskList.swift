@@ -140,12 +140,15 @@ enum TaskList {
                     servers.insert(String(folder.split(separator: "/").last ?? ""))
                 }
             } else if exe?.hasPrefix(engines) ?? (currentFolder(pid)?.hasPrefix(base) == true),
+                      !isLinuxEngine(exe ?? args.first ?? ""),
                       programName(args.joined(separator: " ")) != nil {
                 programs.append(pid)
             }
         }
         return programs.filter { pid in serverFolder(pid).map { !servers.contains($0) } ?? false }
     }
+
+    static func isLinuxEngine(_ executable: String) -> Bool { executable.contains("/lib/linuxhost/") }
 
     static func environment(containing folder: String, root: String) -> String? {
         let base = root.hasSuffix("/") ? root : root + "/"

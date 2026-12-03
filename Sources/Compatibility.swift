@@ -15,7 +15,7 @@ extension AppModel {
 
     func offerAnotherEngine(for g: Game, failed: EngineID, status: Int32) {
         var next: EngineID? = nil
-        if g.sharedWith == nil {
+        if g.sharedWith == nil && !usesLinuxEngine(g) {
             let order = fallbackOrder(for: g)
             if let i = order.firstIndex(of: failed), i + 1 < order.count { next = order[i + 1] }
         }

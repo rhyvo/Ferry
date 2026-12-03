@@ -1,6 +1,6 @@
 {
-  "version": 9,
-  "minFerry": "1.4.2",
+  "version": 10,
+  "minFerry": "1.5.0",
   "suggestedModels": {
     "claude": "claude-opus-5-5",
     "chatgpt": "gpt-6.2-astra",
@@ -16,6 +16,7 @@
     "how-it-works/rosetta-and-fex.md",
     "how-it-works/windows-vm-utm.md",
     "how-it-works/wine.md",
+    "known-issues/anti-cheat-linux-engine.md",
     "known-issues/blank-launcher-webview2.md",
     "known-issues/cant-run.md",
     "known-issues/directmusic-directplay.md",

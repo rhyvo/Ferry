@@ -36,7 +36,7 @@ struct TroubleshootView: View {
             .onAppear { if let g = game { findings = model.logFindings(g) } }
             Divider()
             HStack {
-                if let g = game { Text("\(g.name) · \(model.resolvedEngine(g).short)").foregroundStyle(.secondary) }
+                if let g = game { Text("\(g.name) · \(model.resolvedEngine(g).short)\(model.usesLinuxEngine(g) ? " on the Linux engine" : "")").foregroundStyle(.secondary) }
                 Spacer()
                 if let g = game {
                     Button("Ask the assistant") {
@@ -203,6 +203,11 @@ struct TroubleshootView: View {
                 case .useDX9:
                     Button(g.settings.useDX9 ? "Turned On" : "Use DirectX 9") { model.apply(f.fix, to: g.id); done.insert("log-" + f.id) }
                         .disabled(g.settings.useDX9)
+                case .linuxEngine:
+                    let on = model.usesLinuxEngine(g) || done.contains("log-" + f.id)
+                    Button(on ? "Turned On" : "Turn On Linux Engine") { model.apply(f.fix, to: g.id); done.insert("log-" + f.id) }
+                        .disabled(on)
+                        .help("Sets the engine to Mullion and turns on Anti-cheat (Linux engine, beta). Turn it off again in the game's settings.")
                 case .fastSyncOff:
                     Button(g.settings.fastSync ? "Turn Off Fast Sync" : "Turned Off") { model.apply(f.fix, to: g.id); done.insert("log-" + f.id) }
                         .disabled(!g.settings.fastSync)

@@ -80,7 +80,9 @@ extension AppModel {
         if key == "arguments" { throw AssistantFailure("Launch arguments change with set_arguments.") }
         if key == "extraEnv" { throw AssistantFailure("Environment variables change with set_environment.") }
         let ctx = settingContext(g)
-        guard entry.appliesTo(ctx) else { throw AssistantFailure("Not a setting for this game.") }
+        guard ctx.applies(key) else {
+            throw AssistantFailure(ctx.onLinuxEngine ? "\(g.name) runs on the Linux engine, which doesn't read this setting." : "Not a setting for this game.")
+        }
         let text: String
         switch c.args["value"] {
         case let s as String: text = s

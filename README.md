@@ -62,6 +62,7 @@ More on the [Rhyvo YouTube channel](https://www.youtube.com/@rhyvo_ferry).
 - 💾 **Storage:** see what Ferry keeps on disk, and clear out old environments and leftovers in one click.
 - 📜 **Logs:** Window ▸ Logs shows every game's logs and Ferry's own, with a filter and a problems-only view. Ferry also warns before your Mac runs out of space, since games can't save or start without room.
 - 🎯 **Per-game settings:** engine, MetalFX upscaling, Retina, the Metal FPS HUD, ⌘ as Ctrl, FEX or Rosetta 2 for Mullion, launch arguments and more.
+- 🛡️ **Easy Anti-Cheat online play (beta):** games whose anti-cheat allows Linux players (as on Steam Deck) can play online on MetalSharp Wine's Linux engine. Set the game's engine to Mullion and turn on **Anti-cheat (Linux engine)**; Steam games connect to the Steam in Ferry.
 - 🟩 **Xbox PC games:** games from the Xbox app or Microsoft Store on PC (made with Microsoft's GDK, e.g. Minecraft: Bedrock Edition) run with Xbox sign-in for online play, kept in your Mac's Keychain. **+ ▸ Add Xbox PC Game…** walks you through copying one from Windows, or from Windows in a free UTM virtual machine.
 - 🗂️ **Explorer file dialogs:** programs' Open and Save windows get large icons, sortable columns and your Mac's Downloads folder first.
 - 🕹️ **Controllers** for Xbox and PlayStation work automatically, and **Discord** shows what you're playing.
@@ -102,7 +103,7 @@ If a game closes right after starting, Ferry shows why and offers the next engin
 ## What can't run
 
 - **Games with kernel anti-cheat** (Valorant and many competitive shooters). No Mac translation layer can run them.
-- **Online play in games with Easy Anti-Cheat or BattlEye, for now.** They can run outside Windows only when the developer allows Linux players, and on a Mac only with MetalSharp Wine's new Linux engine, which Ferry doesn't use yet.
+- **Online play in games with Easy Anti-Cheat or BattlEye that don't allow Linux players.** Games that do allow them can try **Anti-cheat (Linux engine)**, a beta tested with Easy Anti-Cheat but not yet BattlEye.
 - **Windows drivers**, and programs that need them.
 - **16-bit programs**, and **Microsoft Store apps packaged as UWP**. Xbox PC games made with Microsoft's GDK do run (see the [FAQ](#faq)).
 
@@ -114,7 +115,7 @@ Ferry's Compatibility Check tells you about these before you add a game.
 
 **Is Ferry a free alternative to CrossOver or Whisky?** Yes. Like them it runs Windows games through Wine and Apple's D3DMetal, but it's free, picks the engine and settings per game for you, and keeps its engines up to date with one click.
 
-**Does it work with Steam games?** Yes. Ferry installs Steam for Windows in one click and lets you add its games to your library. Games with kernel anti-cheat can't run on any Mac translation layer, and online play with Easy Anti-Cheat or BattlEye doesn't work in Ferry yet (see [What can't run](#what-cant-run)).
+**Does it work with Steam games?** Yes. Ferry installs Steam for Windows in one click and lets you add its games to your library. Games with kernel anti-cheat can't run on any Mac translation layer, and online play with Easy Anti-Cheat needs a game that allows Linux players and the **Anti-cheat (Linux engine)** setting, a beta (see [What can't run](#what-cant-run)).
 
 **Can it run Xbox app or Microsoft Store games?** Yes, games made with Microsoft's GDK (e.g. Minecraft: Bedrock Edition), online play included. Copy the game from Windows once, then add it with **+ ▸ Add Xbox PC Game…**, which walks you through every step. No Windows PC? Windows in a free [UTM](https://mac.getutm.app) virtual machine works for making the copy. Your Xbox sign-in stays in your Mac's Keychain.
 

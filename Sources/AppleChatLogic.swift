@@ -85,12 +85,12 @@ enum AppleChatLogic {
             changes = then
         case .picker(let key, _):
             guard let e = SettingsCatalog.entry(key) else { return "No setting \(key)." }
-            return e.appliesTo(ctx) ? e.needs(ctx).map(ctx.fill) : "Not a setting for this game."
+            return ctx.applies(key) ? e.needs(ctx).map(ctx.fill) : "Not a setting for this game."
         case .library, .open, .note: return nil
         }
         for change in changes {
             guard let e = SettingsCatalog.entry(change.key) else { return "No setting \(change.key)." }
-            guard e.appliesTo(ctx) else { return "Not a setting for this game." }
+            guard ctx.applies(change.key) else { return "Not a setting for this game." }
             let old = e.get(ctx.settings)
             guard let new = try? AssistantEdits.value(change.value, for: e, title: change.key, like: old) else { return "Not a value for \(change.key)." }
             if new == old { continue }
@@ -99,7 +99,10 @@ enum AppleChatLogic {
             }
             if let needs = AssistantEdits.blocked(key: change.key, needs: e.needs(ctx), from: old, to: new) { return ctx.fill(needs) }
             e.set(&ctx.settings, new)
-            if change.key == "engine", case .string(let id) = new, let engine = EngineID(rawValue: id), engine != .auto { ctx.engine = engine }
+            if change.key == "engine", case .string(let id) = new, let engine = EngineID(rawValue: id), engine != .auto {
+                ctx.engine = engine
+                ctx.ownEngine = engine
+            }
         }
         return nil
     }

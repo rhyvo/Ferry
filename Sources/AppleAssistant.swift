@@ -262,7 +262,7 @@ struct AppleReply {
 
     private func settingFacts(_ g: Game) -> [FactSettings] {
         let ctx = model.settingContext(g)
-        return SettingsCatalog.all.filter { $0.appliesTo(ctx) }.map { e in
+        return SettingsCatalog.all.filter { ctx.applies($0.key) }.map { e in
             let v = e.get(g.settings)
             let text = v.text.isEmpty ? "(empty)" : String(v.text.prefix(200))
             return FactSettings(key: e.key, title: ctx.title(e.key), value: e.choices.first(where: { $0.value == v })?.label ?? text,
@@ -291,6 +291,10 @@ struct AppleReply {
         case .engine(let e): return set("engine", e.rawValue, "Switch", model.resolvedEngine(g) == e)
         case .useDX9: return set("useDX9", "on", "Turn On", g.settings.useDX9)
         case .fastSyncOff: return set("fastSync", "off", "Turn Off", !g.settings.fastSync)
+        case .linuxEngine:
+            return FixStep(id: id, title: f.title, detail: f.detail,
+                           action: .settings([SettingChange(key: "engine", value: EngineID.mullion.rawValue), SettingChange(key: "linuxEngine", value: "on")]),
+                           button: "Turn On", inEffect: model.usesLinuxEngine(g))
         case .freeSpace:
             return FixStep(id: id, title: f.title, detail: f.detail, action: .open(.ferryStorage), button: "Free Up Space…", inEffect: false)
         case .webView2:

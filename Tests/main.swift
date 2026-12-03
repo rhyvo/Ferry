@@ -63,5 +63,11 @@ runChatMarkdownTests()
 runGDKGamesTests()
 runDiskSpaceTests()
 runAntiCheatTests()
+runLinuxEngineTests()
+runLinuxEngineLeftoverTests()
+runLinuxEngineOfferTests()
+runLinuxEngineAssistantTests()
+runLinuxEngineTroubleshootTests()
+runLinuxEngineSafetyTests()
 
 if failures == 0 { print("ALL PASSED") } else { print("\(failures) FAILED"); exit(1) }

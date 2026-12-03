@@ -7,6 +7,7 @@ struct LogFinding: Identifiable, Equatable {
         case webView2
         case fastSyncOff
         case useDX9
+        case linuxEngine
         case freeSpace
         case none
     }
@@ -32,6 +33,7 @@ enum LogDoctor {
         var missing: [String: (dlls: [String], line: String)] = [:]
         var order: [String] = []
         func add(_ f: LogFinding) { if !findings.contains(where: { $0.id == f.id }) { findings.append(f) } }
+        let linux = log.contains(LinuxEngine.logHeader)
 
         for raw in log.split(whereSeparator: \.isNewline) {
             let line = String(raw)
@@ -95,10 +97,26 @@ enum LogDoctor {
                                detail: "The crash happened in \(dll), the engine's translation of DirectX 10 and 11, not in the program. If it also has a DirectX 9 renderer, as many games from around 2006–2010 do, Use DirectX 9 avoids that translation.",
                                fix: .useDX9, evidence: line))
             }
-            if ["easyanticheat", "battleye", "beservice"].contains(where: lower.contains) {
+            if linux {
+                if lower.contains("linuxhost: steam is not running") {
+                    add(LogFinding(id: "linux-steam", title: "Steam wasn't running",
+                                   detail: "On the Linux engine, a Steam game connects to the Steam in Ferry. Start Steam from your library, sign in, then press Play again.",
+                                   fix: .none, evidence: line))
+                }
+                if lower.contains("[eac bootstrapper]") && lower.contains("[error]") {
+                    add(LogFinding(id: "linux-eac", title: "Easy Anti-Cheat didn't start",
+                                   detail: "The game's anti-cheat stopped on the Linux engine. It runs there only in games whose developer allows Linux players (as on Steam Deck); areweanticheatyet.com lists which do. If this game allows them, start it again: after a force quit, wait a minute first, since some games' servers refuse a new session until the old one times out. \(AntiCheat.offline)",
+                                   fix: .none, evidence: line))
+                }
+                if lower.contains("has no whole linux engine") {
+                    add(LogFinding(id: "linux-missing", title: "MetalSharp Wine's Linux engine is incomplete",
+                                   detail: "Part of the Linux engine is missing from the installed MetalSharp Wine. Update or reinstall Mullion in Settings ▸ Engines.",
+                                   fix: .none, evidence: line))
+                }
+            } else if ["easyanticheat", "battleye", "beservice"].contains(where: lower.contains) {
                 add(LogFinding(id: "anticheat", title: "The game uses anti-cheat",
                                detail: AntiCheat.logDetail,
-                               fix: .none, evidence: line))
+                               fix: lower.contains("easyanticheat") ? .linuxEngine : .none, evidence: line))
             }
         }
 
@@ -183,9 +201,14 @@ extension AppModel {
         let order = fallbackOrder(for: g)
         let next = order.firstIndex(of: current).flatMap { $0 + 1 < order.count ? order[$0 + 1] : nil }
             ?? order.first(where: { $0 != current })
-        var found = LogDoctor.diagnose(LogDoctor.read(logURL(g.id, "game")), next: g.sharedWith == nil ? next : nil)
+        var found = LogDoctor.diagnose(LogDoctor.read(logURL(g.id, "game")), next: g.sharedWith == nil && !usesLinuxEngine(g) ? next : nil)
             .filter { !($0.fix == .webView2 && g.settings.webView2) && !($0.fix == .fastSyncOff && !g.settings.fastSync)
                 && !($0.fix == .useDX9 && (g.settings.useDX9 || !g.graphics.hasDX9Fallback)) }
+            .filter { f in !usesLinuxEngine(g) || ![.webView2, .fastSyncOff, .useDX9].contains(f.fix) && { if case .library = f.fix { return false }; return true }() }
+            .map { f in
+                f.fix == .linuxEngine && (linuxEngineWine() == nil || g.framework == GDKGame.framework)
+                    ? LogFinding(id: f.id, title: f.title, detail: f.detail, fix: .none, evidence: f.evidence) : f
+            }
         if !found.contains(where: { $0.id == "diskFull" }) {
             if let mark = setupLogMark[g.id], let line = DiskSpace.fullDiskLine(in: Self.tail(of: logURL(g.id, "setup"), from: mark)) {
                 found.insert(LogDoctor.diskFull(line), at: 0)
@@ -226,6 +249,8 @@ extension AppModel {
             guard var g = game(id) else { return }
             g.settings.useDX9 = true
             update(g)
+        case .linuxEngine:
+            turnOnLinuxEngine(id)
         case .freeSpace:
             showStorage = true
         case .none:

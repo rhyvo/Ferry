@@ -9,7 +9,7 @@ MetalSharp Wine 11.12 (December 2026):
 New: a Linux engine for anti-cheat games
 - MetalSharp Wine 11.12 adds a Linux engine to its Apple-silicon build. It runs a Linux build of Wine inside normal Mac processes, with no virtual machine, so Easy Anti-Cheat takes the path it takes on Steam Deck.
 - It only helps games whose developers allow Linux players. Games whose anti-cheat has no Linux version are still refused, and kernel-level anti-cheat still can't run on a Mac.
-- Ferry doesn't use the Linux engine yet. It needs a Windows environment of its own (it refuses one the normal engine made), so turning it on with an environment variable in Ferry's settings doesn't work. In Ferry, online play in games with Easy Anti-Cheat or BattlEye usually still fails; single-player or offline modes may work.
+- In Ferry it's the Anti-cheat (Linux engine) setting, a beta, on Mullion. The game gets a Windows environment of its own, since the Linux engine refuses one the normal engine made; Steam games connect to the Steam in Ferry. Turning the engine on with an environment variable doesn't work, so use the setting. See the doc on playing Easy Anti-Cheat games online.
 
 Fixes that apply in Ferry
 - Mullion: some games that hung at startup while generating code now start, and a crash some games hit shortly after starting, caused by how FEX translates memory ordering, is fixed for the game it affected.

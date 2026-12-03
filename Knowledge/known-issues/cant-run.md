@@ -7,13 +7,14 @@ An online game won't connect or closes, or the Compatibility Check says somethin
 
 ## Why
 - Kernel-level anti-cheat (for example Riot Vanguard, ACE, EA Anti-Cheat) can't run on a Mac at all.
-- Easy Anti-Cheat and BattlEye can run outside Windows only in games whose developers allow Linux players, as on Steam Deck. On a Mac that needs MetalSharp Wine's Linux engine (added in MetalSharp Wine 11.12), which Ferry doesn't start games with yet. So in Ferry, online play in these games usually doesn't work.
+- Easy Anti-Cheat and BattlEye can run outside Windows only in games whose developers allow Linux players, as on Steam Deck. On a Mac that needs MetalSharp Wine's Linux engine (added in MetalSharp Wine 11.12), which Ferry offers as a beta setting: Anti-cheat (Linux engine). Without it, online play in these games doesn't work.
 - 16-bit DOS and Windows 3.x programs can't run on modern Wine.
 - Microsoft Store packages need the Store and Xbox services, which don't exist outside Windows.
 - Windows drivers, and programs that need them, can't run.
 
 ## Fix in Ferry
 - The Compatibility Check warns about these before you add a game, and Troubleshoot can spot anti-cheat in the log.
+- Easy Anti-Cheat games that allow Linux players: set the game's engine to Mullion and turn on Anti-cheat (Linux engine, beta). See the doc on playing Easy Anti-Cheat games online.
 - Single-player or offline modes of anti-cheat games may still work.
 - 16-bit programs: DOSBox can run them.
 - An .exe that wraps a Java program needs Java for Windows inside its environment; or run its .jar with Java for Mac.
@@ -21,4 +22,4 @@ An online game won't connect or closes, or the Compatibility Check says somethin
 - On some engines (D3DMetal and WineD3D with DirectX 10 to 12), Ferry's VSync and frame rate limit work through helper files next to the game. Ferry leaves those out for games with anti-cheat; use the game's own settings there. Engines' own frame rate limits still apply. Controller remapping isn't used for anti-cheat games either.
 
 ## What Ferry can't fix
-Kernel-level anti-cheat, drivers and Store packages are limits of Wine on a Mac. No engine or setting changes them. Easy Anti-Cheat and BattlEye games that allow Linux players need an engine mode Ferry doesn't offer yet.
+Kernel-level anti-cheat, drivers and Store packages are limits of Wine on a Mac. No engine or setting changes them. Easy Anti-Cheat and BattlEye games that don't allow Linux players can't play online on any Mac engine.

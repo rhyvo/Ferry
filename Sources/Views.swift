@@ -369,6 +369,18 @@ struct ErrorAlert: ViewModifier {
             } message: { _ in
                 Text("Part of it waited more than a minute for another part. With Fast Sync on, that can leave textures blurry, loading screens stuck or sounds missing. Turning Fast Sync off for this game usually fixes it; you can turn it back on in its settings, and Troubleshoot keeps this suggestion.")
             }
+            .alert("Turn on Anti-cheat (Linux engine) for \(model.linuxEngineOffer?.gameName ?? "this game")?",
+                   isPresented: Binding(get: { model.linuxEngineOffer != nil }, set: { if !$0 { model.linuxEngineOffer = nil } }),
+                   presenting: model.linuxEngineOffer) { offer in
+                Button("Turn On") {
+                    model.turnOnLinuxEngine(offer.gameID)
+                    if offer.play { model.play(offer.gameID) }
+                }
+                .keyboardShortcut(.defaultAction)
+                Button("Not Now", role: .cancel) { if offer.play { model.play(offer.gameID) } }
+            } message: { offer in
+                Text("\(offer.gameName) uses Easy Anti-Cheat. Its online play can only work on MetalSharp Wine's Linux engine, a beta, and only if the game allows Linux players (as on Steam Deck). Turn On sets its engine to Mullion with Anti-cheat (Linux engine) on, in a Windows environment of its own. You can change this in its settings.")
+            }
             .alert("Also add \(model.pairOffer?.role.label?.lowercased() ?? "the other program")?",
                    isPresented: Binding(get: { model.pairOffer != nil }, set: { if !$0 { model.pairOffer = nil } }),
                    presenting: model.pairOffer) { offer in
@@ -1167,7 +1179,8 @@ extension AppModel {
                        webView2Installed: webView2Installed, usesSDKXAudio2: usesSDKXAudio2(g),
                        hasFrameLimiter: hasFrameLimiter(g), displayHz: Platform.displayHz,
                        betaDXVKVersion: betaDXVKVersion, upstreamDXMTVersion: upstreamDXMTVersion,
-                       isGDK: g.framework == GDKGame.framework)
+                       isGDK: g.framework == GDKGame.framework, ownEngine: ownEngineChoice(g),
+                       linuxEngineInstalled: linuxEngineWine() != nil)
     }
 }
 
@@ -1177,7 +1190,7 @@ extension AppModel {
                    lowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled, rovSeen: g.rovSeen,
                    learnedTessellation: g.learnedTessellation, usesUpstreamDXMT: usesUpstreamDXMT(g, engine: resolvedEngine(g)),
                    componentInstalled: Set(componentStatus.filter { $0.value.installed }.map { $0.key.rawValue }),
-                   freeBytes: freeBytes)
+                   freeBytes: freeBytes, hasEasyAntiCheat: hasEasyAntiCheat(g))
     }
 }
 
@@ -1290,7 +1303,7 @@ struct GameSettingsView: View {
                             let recommended = model.recommendedEngine(game.wrappedValue)
                             let autoNeeds: String? = engine == .auto ? "Already on Automatic, which uses it."
                                 : engine == recommended ? "Already using it."
-                                : game.wrappedValue.sharedWith != nil ? "Set in \(model.environmentOwner(of: game.wrappedValue).name)'s settings, whose Windows environment this uses."
+                                : game.wrappedValue.sharedWith != nil && !c.onLinuxEngine ? "Set in \(model.environmentOwner(of: game.wrappedValue).name)'s settings, whose Windows environment this uses."
                                 : nil
                             LabeledContent {
                                 Button("Use Auto") { game.wrappedValue.settings.engine = .auto }
@@ -1298,25 +1311,44 @@ struct GameSettingsView: View {
                             } label: {
                                 settingLabel("Recommended: \(recommended.short)", needs: autoNeeds)
                             }
+                            if c.applies("linuxEngine") {
+                                Toggle(isOn: game.settings.linuxEngine) {
+                                    settingLabel(c.title("linuxEngine"), needs: c.needs("linuxEngine"))
+                                }
+                                .disabled(c.needs("linuxEngine") != nil && !game.wrappedValue.settings.linuxEngine)
+                                .info(c.info("linuxEngine"))
+                            }
                         } header: {
                             Text("Engine")
                         } footer: {
-                            Text("Using \(model.resolvedEngine(game.wrappedValue).short). Each engine keeps its own Windows environment; saves are shared between them.")
+                            if c.onLinuxEngine {
+                                Text("Using Mullion on MetalSharp Wine's Linux engine (beta), in a Windows environment of its own. Settings it doesn't use are hidden.")
+                            } else {
+                                Text("Using \(model.resolvedEngine(game.wrappedValue).short). Each engine keeps its own Windows environment; saves are shared between them.")
+                            }
                         }
                         AssistantChangesView(game: gameID)
                     }
                     if tab == .graphics {
                         let g = game.wrappedValue
                         Section {
+                            if c.onLinuxEngine {
+                                Text("On the Linux engine, use the \(g.noun)'s own graphics settings. Its renderer is under Advanced.")
+                                    .foregroundStyle(.secondary)
+                            }
                             if c.applies("useDX9") {
                                 Toggle(c.title("useDX9"), isOn: game.settings.useDX9)
                                     .info(c.info("useDX9"))
                             }
-                            Toggle(c.title("metalFX"), isOn: game.settings.metalFX)
-                                .info(c.info("metalFX"))
-                            Toggle(isOn: game.settings.retina) { settingLabel(c.title("retina"), needs: c.needs("retina")) }
-                                .disabled(c.needs("retina") != nil)
-                                .info(c.info("retina"))
+                            if c.applies("metalFX") {
+                                Toggle(c.title("metalFX"), isOn: game.settings.metalFX)
+                                    .info(c.info("metalFX"))
+                            }
+                            if c.applies("retina") {
+                                Toggle(isOn: game.settings.retina) { settingLabel(c.title("retina"), needs: c.needs("retina")) }
+                                    .disabled(c.needs("retina") != nil)
+                                    .info(c.info("retina"))
+                            }
                             if c.applies("gameMode") {
                                 Picker(selection: game.settings.gameMode) {
                                     Text(g.usesGameMode && g.settings.gameMode == 0 ? "Automatic (on: it's a game)"
@@ -1329,20 +1361,26 @@ struct GameSettingsView: View {
                                 .disabled(c.needs("gameMode") != nil)
                                 .info(c.info("gameMode"))
                             }
-                            Picker(selection: game.settings.uiScale) {
-                                Text("Automatic").tag(0)
-                                Text("Normal (100%)").tag(100)
-                                Text("Large (200%)").tag(200)
-                            } label: {
-                                settingLabel(c.title("uiScale"), needs: c.needs("uiScale"))
+                            if c.applies("uiScale") {
+                                Picker(selection: game.settings.uiScale) {
+                                    Text("Automatic").tag(0)
+                                    Text("Normal (100%)").tag(100)
+                                    Text("Large (200%)").tag(200)
+                                } label: {
+                                    settingLabel(c.title("uiScale"), needs: c.needs("uiScale"))
+                                }
+                                .disabled(c.needs("uiScale") != nil)
+                                .info(c.info("uiScale"))
                             }
-                            .disabled(c.needs("uiScale") != nil)
-                            .info(c.info("uiScale"))
-                            Toggle(c.title("metalHUD"), isOn: game.settings.metalHUD)
-                                .info(c.info("metalHUD"))
-                            FrameLimitPicker(game: game, c: c)
-                            Toggle(c.title("macFullScreenButton"), isOn: game.settings.macFullScreenButton)
-                                .info(c.info("macFullScreenButton"))
+                            if c.applies("metalHUD") {
+                                Toggle(c.title("metalHUD"), isOn: game.settings.metalHUD)
+                                    .info(c.info("metalHUD"))
+                            }
+                            if !c.onLinuxEngine { FrameLimitPicker(game: game, c: c) }
+                            if c.applies("macFullScreenButton") {
+                                Toggle(c.title("macFullScreenButton"), isOn: game.settings.macFullScreenButton)
+                                    .info(c.info("macFullScreenButton"))
+                            }
                         } header: {
                             Text("Graphics")
                         } footer: {
@@ -1543,42 +1581,56 @@ struct GameSettingsView: View {
                     if tab == .compatibility {
                         let g = game.wrappedValue
                         Section("Compatibility") {
-                            Picker(selection: game.settings.windowsVersion) {
-                                Text("Windows 11").tag("win11")
-                                Text("Windows 10").tag("win10")
-                                Text("Windows 8.1").tag("win81")
-                                Text("Windows 7").tag("win7")
-                                Text("Windows XP").tag("winxp64")
-                            } label: {
-                                settingLabel(c.title("windowsVersion"), needs: c.needs("windowsVersion"))
+                            if c.applies("windowsVersion") {
+                                Picker(selection: game.settings.windowsVersion) {
+                                    Text("Windows 11").tag("win11")
+                                    Text("Windows 10").tag("win10")
+                                    Text("Windows 8.1").tag("win81")
+                                    Text("Windows 7").tag("win7")
+                                    Text("Windows XP").tag("winxp64")
+                                } label: {
+                                    settingLabel(c.title("windowsVersion"), needs: c.needs("windowsVersion"))
+                                }
+                                .disabled(c.needs("windowsVersion") != nil)
+                                .info(c.info("windowsVersion"))
                             }
-                            .disabled(c.needs("windowsVersion") != nil)
-                            .info(c.info("windowsVersion"))
                             Picker(c.title("windowsLanguage"), selection: game.settings.windowsLanguage) {
                                 Text("Same as this Mac").tag("")
                                 Divider()
                                 ForEach(GameSettings.windowsLanguages, id: \.code) { Text($0.name).tag($0.code) }
                             }
                             .info(c.info("windowsLanguage"))
-                            Toggle(isOn: game.settings.commandIsCtrl) { settingLabel(c.title("commandIsCtrl"), needs: c.needs("commandIsCtrl")) }
-                                .disabled(c.needs("commandIsCtrl") != nil)
-                                .info(c.info("commandIsCtrl"))
-                            Toggle(isOn: game.settings.optionIsAlt) { settingLabel(c.title("optionIsAlt"), needs: c.needs("optionIsAlt")) }
-                                .disabled(c.needs("optionIsAlt") != nil)
-                                .info(c.info("optionIsAlt"))
-                            Toggle(isOn: game.settings.captureFullscreen) { settingLabel(c.title("captureFullscreen"), needs: c.needs("captureFullscreen")) }
-                                .disabled(c.needs("captureFullscreen") != nil)
-                                .info(c.info("captureFullscreen"))
-                            if c.sharedEnvironmentOwner == nil && g.settings.captureFullscreen && g.graphics == .unknown {
+                            if c.applies("commandIsCtrl") {
+                                Toggle(isOn: game.settings.commandIsCtrl) { settingLabel(c.title("commandIsCtrl"), needs: c.needs("commandIsCtrl")) }
+                                    .disabled(c.needs("commandIsCtrl") != nil)
+                                    .info(c.info("commandIsCtrl"))
+                            }
+                            if c.applies("optionIsAlt") {
+                                Toggle(isOn: game.settings.optionIsAlt) { settingLabel(c.title("optionIsAlt"), needs: c.needs("optionIsAlt")) }
+                                    .disabled(c.needs("optionIsAlt") != nil)
+                                    .info(c.info("optionIsAlt"))
+                            }
+                            if c.applies("captureFullscreen") {
+                                Toggle(isOn: game.settings.captureFullscreen) { settingLabel(c.title("captureFullscreen"), needs: c.needs("captureFullscreen")) }
+                                    .disabled(c.needs("captureFullscreen") != nil)
+                                    .info(c.info("captureFullscreen"))
+                            }
+                            if c.applies("captureFullscreen") && c.sharedEnvironmentOwner == nil && g.settings.captureFullscreen && g.graphics == .unknown {
                                 Text("Meant for games. In an app like this one, a maximized window can trap the mouse and stop resizing, so it's best left off.")
                                     .font(.caption).foregroundStyle(.orange)
                             }
-                            Toggle(c.title("fastSync"), isOn: game.settings.fastSync)
-                                .info(c.info("fastSync"))
-                            Toggle(c.title("advertiseAVX"), isOn: game.settings.advertiseAVX)
-                                .info(c.info("advertiseAVX"))
-                            Toggle(c.title("explorerFileDialogs"), isOn: game.settings.explorerFileDialogs)
-                                .info(c.info("explorerFileDialogs"))
+                            if c.applies("fastSync") {
+                                Toggle(c.title("fastSync"), isOn: game.settings.fastSync)
+                                    .info(c.info("fastSync"))
+                            }
+                            if c.applies("advertiseAVX") {
+                                Toggle(c.title("advertiseAVX"), isOn: game.settings.advertiseAVX)
+                                    .info(c.info("advertiseAVX"))
+                            }
+                            if c.applies("explorerFileDialogs") {
+                                Toggle(c.title("explorerFileDialogs"), isOn: game.settings.explorerFileDialogs)
+                                    .info(c.info("explorerFileDialogs"))
+                            }
                             if c.applies("nativeDirectMusic") {
                                 Toggle(isOn: game.settings.nativeDirectMusic) { settingLabel(c.title("nativeDirectMusic"), needs: c.needs("nativeDirectMusic")) }
                                     .disabled(c.needs("nativeDirectMusic") != nil && !g.settings.nativeDirectMusic)
@@ -1595,9 +1647,11 @@ struct GameSettingsView: View {
                                 .id("args-\(gameID)")
                             EnvEditor(text: game.settings.extraEnv)
                                 .id(gameID)
-                            Toggle(isOn: game.settings.webView2) { settingLabel(c.title("webView2"), needs: c.needs("webView2")) }
-                                .disabled(c.needs("webView2") != nil)
-                                .info(c.info("webView2"))
+                            if c.applies("webView2") {
+                                Toggle(isOn: game.settings.webView2) { settingLabel(c.title("webView2"), needs: c.needs("webView2")) }
+                                    .disabled(c.needs("webView2") != nil)
+                                    .info(c.info("webView2"))
+                            }
                         }
                     }
                     if tab == .tools {
@@ -1608,8 +1662,10 @@ struct GameSettingsView: View {
                                 Button("Windows Controller Panel") { model.runTool(gameID, ["control", "joy.cpl"]) }
                                     .help("Wine's own game controller panel, to check that Windows sees the controller")
                             }
-                            Button("Add Program to This Environment…") { model.addProgram(toEnvironmentOf: gameID) }
-                                .help("Add a game or app this launcher installed, so it can start straight from Ferry")
+                            if !c.onLinuxEngine {
+                                Button("Add Program to This Environment…") { model.addProgram(toEnvironmentOf: gameID) }
+                                    .help("Add a game or app this launcher installed, so it can start straight from Ferry")
+                            }
                         }
                         if c.isGDK && xboxSignedIn {
                             Section("Xbox") {
@@ -1641,8 +1697,10 @@ struct GameSettingsView: View {
                                     dismiss()
                                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.troubleshootGame = gameID }
                                 }
-                                Button("Reinstall Windows Libraries") { model.reinstallLibraries(gameID) }
-                                    .help("Visual C++, DirectX, .NET, XNA and OpenAL")
+                                if !c.onLinuxEngine {
+                                    Button("Reinstall Windows Libraries") { model.reinstallLibraries(gameID) }
+                                        .help("Visual C++, DirectX, .NET, XNA and OpenAL")
+                                }
                             }
                             HStack {
                                 Button("Show Log") { model.showLog(gameID, "game") }

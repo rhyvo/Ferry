@@ -9,6 +9,7 @@ struct PreparedGame {
     let wine: URL
     let prefix: URL
     let env: [String: String]
+    var linuxEngine = false
 }
 
 struct PairOffer {
@@ -50,6 +51,7 @@ final class AppModel: ObservableObject {
     @Published var stallPrompt: UUID? = nil
     @Published var installedOffer: InstalledOffer? = nil
     @Published var pairOffer: PairOffer? = nil
+    @Published var linuxEngineOffer: LinuxEngineOffer? = nil
     private let backdrop = FullscreenBackdrop()
     private var installWatches: [UUID: (before: InstalledPrograms.Snapshot, engine: EngineID, driveC: URL)] = [:]
     @Published var troubleshootGame: UUID? = nil
@@ -93,6 +95,7 @@ final class AppModel: ObservableObject {
 
     private var processes: [UUID: Process] = [:]
     private var handoffPIDs: [UUID: [Int32]] = [:]
+    var linuxSessions: Set<UUID> = []
     private var helpers: [UUID: Process] = [:]
     private var padKeysHelpers: [UUID: Process] = [:]
     let fm = FileManager.default
@@ -288,6 +291,10 @@ final class AppModel: ObservableObject {
             games.insert(g, at: 0)
             save()
             refreshAutoIcon(g)
+            if linuxEngineOffer == nil && shouldOfferLinuxEngine(g) {
+                linuxEngineOffer = LinuxEngineOffer(gameID: g.id, gameName: g.name, play: launch)
+                return g.id
+            }
             if launch { play(g.id) }
             await offerPartnerProgram(for: g)
             return g.id
@@ -332,7 +339,7 @@ final class AppModel: ObservableObject {
         panel.allowedContentTypes = Self.acceptedExtensions.compactMap { UTType(filenameExtension: $0) }
         panel.message = "Choose the .exe Ferry should start for \(game.name)"
         let exe = URL(fileURLWithPath: game.exePath)
-        let driveC = prefixURL(game.id, runtimeKind(game)).appendingPathComponent("drive_c")
+        let driveC = activePrefix(game).appendingPathComponent("drive_c")
         let installed = !fm.exists(exe) || ModLayout.looksLikeInstaller(exe)
         panel.directoryURL = installed && fm.exists(driveC) ? driveC : programFolder(for: exe)
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
@@ -359,6 +366,7 @@ final class AppModel: ObservableObject {
     }
 
     func runtimeKind(_ g: Game) -> RuntimeKind {
+        if usesLinuxEngine(g) { return .arm64 }
         let engine = resolvedEngine(g)
         return engine == .mullion && mullionOnRosetta(g) ? .x64 : engine.runtime
     }
@@ -369,6 +377,7 @@ final class AppModel: ObservableObject {
 
     func resolvedEngine(_ g: Game) -> EngineID {
         let own = ownEngine(g)
+        if usesLinuxEngine(g) { return own }
         let owner = environmentOwner(of: g)
         if owner.id != g.id {
             let ownerEngine = ownEngine(owner)
@@ -376,6 +385,12 @@ final class AppModel: ObservableObject {
         }
         return own
     }
+
+    func usesLinuxEngine(_ g: Game) -> Bool {
+        g.settings.linuxEngine && g.framework != GDKGame.framework && ownEngine(g) == .mullion
+    }
+
+    func ownEngineChoice(_ g: Game) -> EngineID { ownEngine(g) }
 
     private func ownEngine(_ g: Game) -> EngineID {
         let stored = g.framework == GDKGame.framework
@@ -406,7 +421,8 @@ final class AppModel: ObservableObject {
 
     func subtitle(for g: Game) -> String {
         let engine = resolvedEngine(g)
-        let engineText = g.settings.engine == .auto ? "\(engine.short) (Automatic)" : engine.short
+        let engineText = usesLinuxEngine(g) ? "\(engine.short) on the Linux engine"
+            : g.settings.engine == .auto ? "\(engine.short) (Automatic)" : engine.short
         var parts = (g.framework == GDKGame.framework ? [GDKGame.framework] : [])
             + (g.drawsWith == .unknown ? [] : [g.drawsWith.label]) + [g.arch.label, engineText]
         let owner = environmentOwner(of: g)
@@ -674,8 +690,9 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func prepare(_ id: UUID) async throws -> PreparedGame {
+    func prepare(_ id: UUID, forLaunch: Bool = false) async throws -> PreparedGame {
         guard var g = game(id) else { throw FerryError("That program isn't in the library anymore.") }
+        if usesLinuxEngine(g) { return try await prepareLinuxEngine(g, forLaunch: forLaunch) }
         let engine = resolvedEngine(g)
         let kind = runtimeKind(g)
         if kind.needsRosetta {
@@ -844,8 +861,13 @@ final class AppModel: ObservableObject {
         setupLogMark[id] = (try? FileManager.default.attributesOfItem(atPath: logURL(id, "setup").path)[.size] as? UInt64) ?? 0
         var prepared: PreparedGame?
         do {
-            let p = try await prepare(id)
+            let p = try await prepare(id, forLaunch: true)
             prepared = p
+            if p.linuxEngine {
+                status = "Starting \(p.game.name)…"
+                try launch(p)
+                return
+            }
             let autoRuntimes = UserDefaults.standard.object(forKey: "autoRuntimes") as? Bool ?? true
             if autoRuntimes && p.game.sharedWith == nil && !p.game.runtimesInstalled.contains(p.kind.rawValue) {
                 _ = await installLibraries(p)
@@ -875,6 +897,7 @@ final class AppModel: ObservableObject {
 
     func pendingDownloads(_ id: UUID) -> [String] {
         guard let g = game(id) else { return [] }
+        if usesLinuxEngine(g) { return runtimes.info[.arm64] == nil ? [RuntimeKind.arm64.title] : [] }
         let engine = resolvedEngine(g), kind = runtimeKind(g)
         let prefix = prefixURL(id, kind), template = templateURL(kind)
         let hasEnvironment = fm.exists(prefix.appendingPathComponent("system.reg"))
@@ -976,7 +999,7 @@ final class AppModel: ObservableObject {
     }
 
     private func checkForStall(_ id: UUID) {
-        guard let g = game(id), g.settings.fastSync, !g.stallPrompted else { return }
+        guard let g = game(id), g.settings.fastSync, !g.stallPrompted, !usesLinuxEngine(g) else { return }
         let log = logURL(id, "game")
         Task {
             let stalled = await Task.detached { LogDoctor.diagnose(LogDoctor.read(log), next: nil).contains { $0.fix == .fastSyncOff } }.value
@@ -1265,7 +1288,7 @@ final class AppModel: ObservableObject {
         default: args = [exe.path]
         }
         args += splitArguments(p.game.settings.arguments)
-        if p.game.drawsWith != p.game.graphics && !args.contains(where: { $0.lowercased() == "-dx9" }) { args.append("-dx9") }
+        if p.game.drawsWith != p.game.graphics && !p.linuxEngine && !args.contains(where: { $0.lowercased() == "-dx9" }) { args.append("-dx9") }
 
         let process = Process()
         let gameMode = (game(p.game.id) ?? p.game).usesGameMode
@@ -1274,6 +1297,7 @@ final class AppModel: ObservableObject {
         process.environment = p.env
         process.currentDirectoryURL = exe.deletingLastPathComponent()
         let log = Shell.openLog(logURL(p.game.id, "game"), truncate: true)
+        if p.linuxEngine { log?.write(Data((LinuxEngine.logHeader + "\n").utf8)) }
         process.standardOutput = log ?? FileHandle.nullDevice
         process.standardError = log ?? FileHandle.nullDevice
         process.standardInput = FileHandle.nullDevice
@@ -1293,8 +1317,12 @@ final class AppModel: ObservableObject {
         processes[id] = process
         startedAt[id] = started
         running.insert(id)
-        if p.game.settings.macFullScreenButton { startWindowButtonsHelper(p) }
-        if PadKeys.isOn && !hasAntiCheat(p.game) { startPadKeysHelper(p) }
+        if p.linuxEngine {
+            linuxSessions.insert(id)
+            watchLinuxEngineWindow(id, env: p.env)
+        }
+        if p.game.settings.macFullScreenButton && !p.linuxEngine { startWindowButtonsHelper(p) }
+        if PadKeys.isOn && !hasAntiCheat(p.game) && !p.linuxEngine { startPadKeysHelper(p) }
         discordGameStarted(p.game)
 
         if var g = game(p.game.id) {
@@ -1321,6 +1349,7 @@ final class AppModel: ObservableObject {
                 if handedOff { status = 0 }
                 seconds = Date().timeIntervalSince(started)
             }
+            if prefix.lastPathComponent == LinuxEngine.folderName { appendLinuxEngineLogs(id, prefix: prefix, since: started) }
             await storeGDKSignIn(launched, prefix: prefix)
             gameEnded(id, status: status, seconds: seconds, engine: engine)
         }
@@ -1385,6 +1414,7 @@ final class AppModel: ObservableObject {
     }
 
     private func gameEnded(_ id: UUID, status: Int32, seconds: TimeInterval, engine: EngineID) {
+        linuxSessions.remove(id)
         helpers.removeValue(forKey: id)?.terminate()
         padKeysHelpers.removeValue(forKey: id)?.terminate()
         startedAt[id] = nil
@@ -1469,7 +1499,7 @@ final class AppModel: ObservableObject {
     func stop(_ id: UUID) {
         guard let g = game(id) else { return }
         if running.contains(id) { stopping.insert(id) }
-        if g.sharedWith != nil {
+        if g.sharedWith != nil || linuxSessions.contains(id) {
             processes[id]?.terminate()
             for pid in handoffPIDs[id] ?? [] { kill(pid, SIGTERM) }
             return
@@ -1484,7 +1514,16 @@ final class AppModel: ObservableObject {
     }
 
     func runTool(_ id: UUID, _ args: [String]) {
+        let linux = game(id).map(usesLinuxEngine) ?? false
+        if linux {
+            guard !preparing.contains(id), !running.contains(id) else {
+                errorMessage = "Quit \(game(id)?.name ?? "it") first, or close the tool already open: on the Linux engine its Windows environment can only run one thing at a time."
+                return
+            }
+            preparing.insert(id)
+        }
         Task {
+            defer { if linux { preparing.remove(id) } }
             do {
                 let p = try await prepare(id)
                 status = nil
@@ -1498,7 +1537,7 @@ final class AppModel: ObservableObject {
 
     func openDriveC(_ id: UUID) {
         guard let g = game(id) else { return }
-        let driveC = prefixURL(id, runtimeKind(g)).appendingPathComponent("drive_c")
+        let driveC = activePrefix(g).appendingPathComponent("drive_c")
         if fm.exists(driveC) {
             NSWorkspace.shared.open(driveC)
         } else {
@@ -1524,7 +1563,7 @@ final class AppModel: ObservableObject {
     func addProgram(toEnvironmentOf id: UUID) {
         guard let picked = game(id) else { return }
         let owner = environmentOwner(of: picked)
-        let driveC = prefixURL(owner.id, runtimeKind(owner)).appendingPathComponent("drive_c")
+        let driveC = activePrefix(owner).appendingPathComponent("drive_c")
         guard fm.exists(driveC) else {
             errorMessage = "\(owner.name) doesn't have a Windows environment yet. Start it once, then add programs to it."
             return
@@ -1547,6 +1586,8 @@ final class AppModel: ObservableObject {
             let index = (games.lastIndex { $0.id == owner.id || $0.sharedWith == owner.id } ?? -1) + 1
             games.insert(g, at: min(index, games.count))
             save()
+            refreshAutoIcon(g)
+            if linuxEngineOffer == nil && shouldOfferLinuxEngine(g) { linuxEngineOffer = LinuxEngineOffer(gameID: g.id, gameName: g.name, play: false) }
         }
     }
 

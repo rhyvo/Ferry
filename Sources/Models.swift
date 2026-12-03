@@ -178,6 +178,7 @@ struct GameSettings: Codable, Equatable {
     var webView2: Bool = false
     var showOnDiscord: Bool = true
     var explorerFileDialogs: Bool = true
+    var linuxEngine: Bool = false
 
     static func defaults() -> GameSettings {
         let d = UserDefaults.standard
@@ -238,6 +239,7 @@ extension GameSettings {
         windowsLanguage = (try? c.decodeIfPresent(String.self, forKey: .windowsLanguage)) ?? d.windowsLanguage
         showOnDiscord = (try? c.decodeIfPresent(Bool.self, forKey: .showOnDiscord)) ?? d.showOnDiscord
         explorerFileDialogs = (try? c.decodeIfPresent(Bool.self, forKey: .explorerFileDialogs)) ?? d.explorerFileDialogs
+        linuxEngine = (try? c.decodeIfPresent(Bool.self, forKey: .linuxEngine)) ?? d.linuxEngine
         webView2 = (try? c.decodeIfPresent(Bool.self, forKey: .webView2)) ?? d.webView2
         nativeXAudio2 = (try? c.decodeIfPresent(Bool.self, forKey: .nativeXAudio2)) ?? d.nativeXAudio2
     }

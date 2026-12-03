@@ -22,6 +22,10 @@ struct SettingContext {
     var betaDXVKVersion: String?
     var upstreamDXMTVersion: String?
     var isGDK: Bool = false
+    var ownEngine: EngineID? = nil
+    var linuxEngineInstalled: Bool = false
+
+    var onLinuxEngine: Bool { settings.linuxEngine && (ownEngine ?? engine) == .mullion && !isGDK && linuxEngineInstalled }
 
     var hasDX9Fallback: Bool { graphics.hasDX9Fallback }
     var drawsWith: GraphicsAPI { settings.useDX9 && graphics.hasDX9Fallback ? .dx9 : graphics }
@@ -38,7 +42,9 @@ struct SettingContext {
         return e
     }
 
-    func applies(_ key: String) -> Bool { entry(key).appliesTo(self) }
+    func applies(_ key: String) -> Bool {
+        entry(key).appliesTo(self) && (!onLinuxEngine || SettingsCatalog.linuxEngineKeys.contains(key))
+    }
     func needs(_ key: String) -> String? { entry(key).needs(self) }
     func title(_ key: String) -> String { let e = entry(key); return fill(e.shownTitle(self) ?? e.title) }
     func info(_ key: String) -> String { let e = entry(key); return fill(e.shownInfo(self) ?? e.info) }
@@ -102,6 +108,9 @@ enum SettingsCatalog {
     static let xboxSignOutInfo = "Ferry keeps your Xbox sign-in in your Mac's Keychain and gives it to the game while it runs. Sign Out removes it from this Mac, for every game that uses it."
 
     static func entry(_ key: String) -> SettingEntry? { byKey[key] }
+    static let linuxEngineKeys: Set<String> = ["engine", "linuxEngine", "metalSharpBackend", "windowsLanguage", "showOnDiscord",
+                                               "arguments", "extraEnv"]
+    static let linuxEngineNeedsText = "Needs MetalSharp Wine 11.12 or later: update Mullion in Settings ▸ Engines."
     private static let byKey = Dictionary(uniqueKeysWithValues: all.map { ($0.key, $0) })
 
     private typealias Access = (get: (GameSettings) -> SettingValue, set: (inout GameSettings, SettingValue) -> Void)
@@ -159,6 +168,11 @@ enum SettingsCatalog {
              ({ .string($0.engine.rawValue) }, { s, v in if case .string(let t) = v, let e = EngineID(rawValue: t) { s.engine = e } }),
              info: "Which translator runs this {noun}. Automatic picks the best one for its graphics and architecture; the compatibility check shows why.",
              choices: EngineID.allCases.map { (.string($0.rawValue), $0.title) }),
+
+        make("linuxEngine", "Anti-cheat (Linux engine, beta)", engineSection, bool(\.linuxEngine),
+             info: "For online games with Easy Anti-Cheat that allow Linux players (as on Steam Deck). The {noun} runs on MetalSharp Wine's Linux engine, a Linux build of Wine running in macOS processes, so its anti-cheat takes the path it takes on Linux. It gets a Windows environment of its own, and saves made there aren't shared with its other engines (Steam Cloud still syncs them). A Steam {noun} connects to the Steam in Ferry, which must be running and signed in. Most other settings don't apply while it's on. The first start takes a minute or two. Beta: tested with Easy Anti-Cheat, not BattlEye; games whose anti-cheat doesn't allow Linux are still refused.",
+             appliesTo: { ($0.ownEngine ?? $0.engine) == .mullion && !$0.isGDK },
+             needs: { $0.linuxEngineInstalled ? nil : linuxEngineNeedsText }, needsTexts: [linuxEngineNeedsText]),
 
         make("useDX9", "Use DirectX 9", graphicsSection, bool(\.useDX9),
              info: "Makes a DirectX 10 or 11 {noun} use its older DirectX 9 renderer, for games with no setting of their own to switch. Ferry hides DirectX 10 and 11 from it and starts it with -dx9. Try it if the {noun} crashes or draws wrong; turn it off if it won't start, since not every game still has a DirectX 9 renderer.",

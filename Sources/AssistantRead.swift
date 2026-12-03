@@ -51,11 +51,16 @@ extension AppModel {
         let ctx = settingContext(g)
         var out = ["\(g.name) (id \(g.id.uuidString))", "Program: \(g.exePath)", "Runs as: \(subtitle(for: g))"]
         if let f = g.framework, !f.isEmpty { out.append("Built with: \(f)") }
-        if g.sharedWith != nil { out.append("Runs inside \(environmentOwner(of: g).name)'s Windows environment.") }
+        if usesLinuxEngine(g) {
+            out.append("Runs on MetalSharp Wine's Linux engine (Anti-cheat (Linux engine), beta), in a Windows environment of its own that only that engine uses. Settings it doesn't read aren't listed.")
+            if g.sharedWith != nil && environmentOwner(of: g).exePath.lowercased().hasSuffix("/steam.exe") {
+                out.append("A Steam game: it connects to \(environmentOwner(of: g).name) in Ferry, which must be running and signed in.")
+            }
+        } else if g.sharedWith != nil { out.append("Runs inside \(environmentOwner(of: g).name)'s Windows environment.") }
         out.append(running.contains(g.id) ? "Running now." : "Not running.")
         out.append("\nSettings (key, title = current value; choices; what a greyed-out one needs):")
         var section = ""
-        for e in SettingsCatalog.all where e.appliesTo(ctx) {
+        for e in SettingsCatalog.all where ctx.applies(e.key) {
             if e.section != section { section = e.section; out.append("\n## \(section)") }
             func shown(_ v: SettingValue) -> String {
                 let text = v.text.isEmpty ? "(empty)" : v.text
@@ -130,7 +135,7 @@ extension AppModel {
     }
 
     func configRoots(_ g: Game) -> (game: URL, driveC: URL, users: URL, saves: URL) {
-        let driveC = prefixURL(g.id, runtimeKind(g)).appendingPathComponent("drive_c", isDirectory: true)
+        let driveC = activePrefix(g).appendingPathComponent("drive_c", isDirectory: true)
         return (gameFolders(g).root, driveC, driveC.appendingPathComponent("users", isDirectory: true), savesURL(environmentOwner(of: g).id))
     }
 
