@@ -228,7 +228,7 @@ extension AppModel {
 extension AppModel {
     func assistantInstallComponent(_ c: AssistantCall) async throws -> String {
         guard let asked = string(c, "name") else { throw AssistantFailure("Say which component (name), as engines_and_components lists it.") }
-        let optional = Component.allCases.filter { $0.tier != .required }
+        let optional = Component.allCases.filter { $0.tier != .required && (!Platform.isIntel || $0.availableHere) }
         let q = AssistantLookup.normalized(asked)
         let found = optional.filter { AssistantLookup.normalized($0.title) == q || $0.rawValue.lowercased() == asked.lowercased() }
         let containing = optional.filter { AssistantLookup.normalized($0.title).contains(q) }

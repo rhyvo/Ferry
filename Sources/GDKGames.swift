@@ -31,8 +31,11 @@ enum GDKGame {
     """
 
     static func engineChoices(x64Installed: Bool, rosetta: Bool) -> [EngineID] {
-        x64Installed && rosetta ? [.auto, .d3dmetal, .mullion] : [.auto, .mullion]
+        if Platform.isIntel { return [.auto] }
+        return x64Installed && rosetta ? [.auto, .d3dmetal, .mullion] : [.auto, .mullion]
     }
+
+    static let intelMessage = "Xbox PC games don't run on Intel Macs: they need Mullion or D3DMetal 4, which only run on Apple silicon."
 
     static func storedEngine(_ stored: EngineID, x64Installed: Bool, rosetta: Bool) -> EngineID {
         engineChoices(x64Installed: x64Installed, rosetta: rosetta).contains(stored) ? stored : .auto

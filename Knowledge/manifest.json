@@ -1,6 +1,6 @@
 {
-  "version": 10,
-  "minFerry": "1.5.0",
+  "version": 11,
+  "minFerry": "1.5.1",
   "suggestedModels": {
     "claude": "claude-opus-5-5",
     "chatgpt": "gpt-6.2-astra",
@@ -40,6 +40,7 @@
     "known-issues/tessellation-shards.md",
     "known-issues/tessellation.md",
     "ferry/about.md",
+    "ferry/intel-macs.md",
     "ferry/assistant.md",
     "ferry/release-notes.md",
     "how-it-works/engine-updates.md"

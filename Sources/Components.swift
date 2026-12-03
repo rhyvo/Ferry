@@ -131,10 +131,15 @@ enum Component: String, CaseIterable, Identifiable {
         }
     }
 
+    var availableHere: Bool {
+        if Platform.isIntel { return ![.rosetta, .gptk, .metalSharp, .mach9, .dxvk3, .d3dmetal4, .dxmt].contains(self) }
+        return self != .mach9 || Platform.mach9Available
+    }
+
     var defaultsKey: String { "component.\(rawValue)" }
 
     static func isOn(_ component: Component) -> Bool {
-        if component == .mach9 && !Platform.mach9Available { return false }
+        if !component.availableHere { return false }
         if component.tier == .required { return true }
         if component.tier == .beta { return false }
         return UserDefaults.standard.object(forKey: component.defaultsKey) as? Bool ?? (component.tier == .recommended)
@@ -152,3 +157,62 @@ enum Component: String, CaseIterable, Identifiable {
         }
     }
 }
+
+enum SetupStep: Int, CaseIterable, Identifiable {
+    case rosetta, gstreamer, sevenZip, gptk, staging, dxvk, arm64, mach9, libraries, stagingTemplate, gptkTemplate, arm64Template, mach9Template
+
+    var id: Int { rawValue }
+
+    var availableHere: Bool {
+        switch self {
+        case .rosetta: return !Platform.isIntel
+        case .gptk, .gptkTemplate: return RuntimeKind.gptk.availableHere
+        case .arm64, .arm64Template: return RuntimeKind.arm64.availableHere
+        case .mach9, .mach9Template: return RuntimeKind.mach9.availableHere
+        default: return true
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .rosetta: return "Rosetta 2"
+        case .gstreamer: return "GStreamer"
+        case .sevenZip: return "7-Zip"
+        case .gptk: return "Game Porting Toolkit (D3DMetal)"
+        case .staging: return "Wine Staging"
+        case .dxvk: return "DXVK"
+        case .arm64: return "MetalSharp Wine (no Rosetta)"
+        case .mach9: return "Mach9 Wine (no Rosetta)"
+        case .libraries: return "Download Windows libraries"
+        case .gptkTemplate: return "Windows environment for D3DMetal"
+        case .stagingTemplate: return "Windows environment for Wine Staging"
+        case .arm64Template: return "Windows environment for Mullion"
+        case .mach9Template: return "Windows environment for Mach9"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .rosetta: return "Lets Apple silicon run Windows' Intel code"
+        case .gstreamer: return "Video cutscenes for Wine Staging games (asks for your password)"
+        case .sevenZip: return "Faster unpacking for games that come as archives, including multi-part ones"
+        case .gptk: return "DirectX 11/12 → Metal, for modern 64-bit games"
+        case .staging: return "32-bit games, older DirectX, OpenGL"
+        case .dxvk: return "DirectX 10/11 → Vulkan → Metal"
+        case .arm64: return "Native Apple-silicon Wine with Mullion (DXMT); doesn't need Rosetta"
+        case .mach9: return "DirectX 9 → Metal (mtld3d) and DirectX 10–12 → Metal (DXMT, vkd3d-proton); doesn't need Rosetta"
+        case .libraries:
+            let names: [(Component, String)] = [(.visualCpp, "Visual C++ 2005–2022"), (.directX, "DirectX 2010"),
+                (.shaderCompiler, "its shader compiler"), (.dotNet48, ".NET Framework 2.0–4.8"), (.dotNetModern, ".NET 6 and 8"),
+                (.xna, "XNA 4.0"), (.openAL, "OpenAL"), (.physX, "PhysX"), (.lav, "LAV video codecs")]
+            let ticked = names.filter { Component.isOn($0.0) }.map(\.1).joined(separator: ", ")
+            return ticked + ". Installed into each Windows environment below."
+        case .gptkTemplate: return "64-bit Visual C++ (copied from Wine Staging's), the shader compiler and fonts"
+        case .stagingTemplate: return "Every library and font, plus DXVK, so new games and apps start instantly" + (Component.isOn(.dotNet48) ? " (.NET takes several minutes)" : "")
+        case .arm64Template: return "Every library and font, including the 32-bit ones (macOS 26.4 and later)"
+        case .mach9Template: return "Every library and font, 32- and 64-bit, for DirectX 9–12 games on Metal"
+        }
+    }
+}
+
+enum StepState { case pending, running, done, failed, skipped, off }

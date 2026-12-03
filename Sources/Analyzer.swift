@@ -365,6 +365,16 @@ enum Analyzer {
             libraries.append("Windows video playback")
         }
 
+        if Platform.isIntel {
+            if framework == GDKGame.framework {
+                findings.append(Finding(level: .blocker, text: GDKGame.intelMessage))
+            } else if arch == .arm64 {
+                findings.append(Finding(level: .blocker, text: EngineAdvisor.intelARM64Message))
+            } else if graphics == .dx12 {
+                findings.append(Finding(level: .warning, text: EngineAdvisor.intelDX12Message))
+            }
+        }
+
         let pick = EngineAdvisor.pick(arch: arch, graphics: graphics, framework: framework, isExe: ext == "exe", rosetta: rosetta)
         let engine = pick.engine
         reasons.append(pick.reason)
@@ -420,7 +430,29 @@ enum EngineAdvisor {
         var reason: String
     }
 
+    static let intelDX12Message = "DirectX 12 games don't run on Intel Macs: D3DMetal and Mach9, which run them, only run on Apple silicon. Ferry tries DXVK, which works only if the game can also use DirectX 11 (some have a launch option such as -dx11)."
+    static let intelARM64Message = "This is an ARM64 Windows program, which only runs on Apple-silicon Macs."
+
+    static func intelPick(arch: PEArch, graphics: GraphicsAPI, framework: String?, isExe: Bool) -> Pick {
+        if framework == GDKGame.framework { return Pick(engine: .dxvk, reason: GDKGame.intelMessage) }
+        if arch == .arm64 { return Pick(engine: .wined3d, reason: intelARM64Message) }
+        if !isExe { return Pick(engine: .wined3d, reason: "Installers and scripts run on Wine Staging.") }
+        switch graphics {
+        case .dx12:
+            return Pick(engine: .dxvk, reason: intelDX12Message)
+        case .dx10, .dx11:
+            return Pick(engine: .dxvk, reason: "\(graphics.label): DXVK on Wine Staging handles it best. WineD3D is the backup.")
+        case .unknown:
+            return Pick(engine: .wined3d, reason: "Program whose graphics Ferry can't see in the file: Wine Staging's WineD3D, the most tested route. If it shows nothing, try DXVK.")
+        case .vulkan:
+            return Pick(engine: .wined3d, reason: "Vulkan game: Wine Staging runs it through MoltenVK (Vulkan → Metal).")
+        case .dx9, .dx8, .opengl:
+            return Pick(engine: .wined3d, reason: "\(graphics.label): Wine's built-in WineD3D handles it.")
+        }
+    }
+
     static func pick(arch: PEArch, graphics: GraphicsAPI, framework: String?, isExe: Bool, rosetta: Bool) -> Pick {
+        if Platform.isIntel { return intelPick(arch: arch, graphics: graphics, framework: framework, isExe: isExe) }
         let mach9 = Platform.mach9Available
         let mullion32 = Platform.metalSharpRuns32bit
         if framework == GDKGame.framework {

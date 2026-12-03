@@ -7,6 +7,16 @@ if ! xcrun --find swiftc >/dev/null 2>&1; then
   exit 1
 fi
 
+ARCH="${FERRY_ARCH:-arm64}"
+case "$ARCH" in
+  arm64|x86_64) ;;
+  *) echo "FERRY_ARCH must be arm64 or x86_64."; exit 1 ;;
+esac
+if [[ "$ARCH" != "arm64" && "${1:-}" != "--no-install" ]]; then
+  echo "The Intel build is never installed over Ferry in /Applications. Use: FERRY_ARCH=$ARCH ./build.sh --no-install"
+  exit 1
+fi
+
 APP="build/Ferry.app"
 rm -rf build
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
@@ -14,15 +24,15 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 FLAGS=()
 if [[ "${FERRY_RELEASE:-}" == "1" ]]; then FLAGS=(-D FERRY_RELEASE); fi
 
-echo "Compiling…"
+echo "Compiling ($ARCH)…"
 xcrun swiftc -O -swift-version 5 -parse-as-library ${FLAGS[@]+"${FLAGS[@]}"} \
-  -target arm64-apple-macos14.0 \
+  -target "$ARCH-apple-macos14.0" \
   -framework SwiftUI -framework AppKit -framework GameController \
   -Xlinker -weak_framework -Xlinker FoundationModels \
   Sources/*.swift \
   -o "$APP/Contents/MacOS/Ferry"
 xcrun swiftc -O -swift-version 5 ${FLAGS[@]+"${FLAGS[@]}"} \
-  -target arm64-apple-macos14.0 \
+  -target "$ARCH-apple-macos14.0" \
   -Xlinker -weak_framework -Xlinker FoundationModels \
   Helpers/ferry-mcp/main.swift Sources/MCPProtocol.swift Sources/AssistantWire.swift \
   -o "$APP/Contents/MacOS/ferry-mcp"

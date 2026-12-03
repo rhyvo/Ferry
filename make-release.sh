@@ -1,15 +1,23 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-FERRY_RELEASE=1 ./build.sh --no-install
 VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Info.plist)
-STAGE="build/dmg"
-rm -rf "$STAGE"
-mkdir -p "$STAGE"
-ditto build/Ferry.app "$STAGE/Ferry.app"
-ln -s /Applications "$STAGE/Applications"
-DMG="build/Ferry-$VERSION.dmg"
-rm -f "$DMG"
-hdiutil create -volname "Ferry $VERSION" -srcfolder "$STAGE" -format UDZO -ov "$DMG" >/dev/null
-rm -rf "$STAGE"
-echo "Done: $(pwd)/$DMG"
+
+OUT=$(mktemp -d)
+trap 'rm -rf "$OUT"' EXIT
+
+pack() {
+  FERRY_RELEASE=1 FERRY_ARCH="$1" ./build.sh --no-install
+  local stage="build/dmg"
+  rm -rf "$stage"
+  mkdir -p "$stage"
+  ditto build/Ferry.app "$stage/Ferry.app"
+  ln -s /Applications "$stage/Applications"
+  hdiutil create -volname "Ferry $VERSION" -srcfolder "$stage" -format UDZO -ov "$OUT/$2" >/dev/null
+  rm -rf "$stage"
+}
+
+pack x86_64 "Ferry-$VERSION-Intel.dmg"
+pack arm64 "Ferry-$VERSION.dmg"
+mv "$OUT"/*.dmg build/
+echo "Done: $(pwd)/build/Ferry-$VERSION.dmg (Apple silicon) and $(pwd)/build/Ferry-$VERSION-Intel.dmg (Intel, beta)"

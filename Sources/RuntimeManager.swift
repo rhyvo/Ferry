@@ -551,6 +551,7 @@ final class RuntimeManager: ObservableObject {
     }
 
     func checkRosetta() async {
+        if Platform.isIntel { rosetta = true; return }
         rosetta = await Shell.run("/usr/bin/arch", ["-x86_64", "/usr/bin/true"]) == 0
     }
 

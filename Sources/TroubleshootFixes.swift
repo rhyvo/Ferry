@@ -286,6 +286,14 @@ enum TroubleshootFixes {
                 }
                 if keys.contains(where: { !SettingsCatalog.linuxEngineKeys.contains($0) }) { return }
             }
+            if Platform.isIntel {
+                switch action {
+                case .settings(let changes), .install(_, let changes):
+                    if changes.contains(where: { $0.key == "engine" && EngineID(rawValue: $0.value)?.offeredHere == false }) { return }
+                default: break
+                }
+                if case .install(let component, _) = action, Component(rawValue: component)?.availableHere == false { return }
+            }
             steps.append(FixStep(id: id, title: title, detail: detail, action: action, button: button, inEffect: inEffect, afterInstall: afterInstall))
         }
 
@@ -366,6 +374,10 @@ enum TroubleshootFixes {
 
         mutating func linuxEngine() {
             guard c.hasEasyAntiCheat, !c.setting.isGDK else { return }
+            if Platform.isIntel {
+                note("This \(noun) uses Easy Anti-Cheat, which only runs on MetalSharp Wine's Linux engine. That engine only runs on Apple-silicon Macs, so online play that needs it isn't possible on this Mac.")
+                return
+            }
             let detail = "This \(noun) uses Easy Anti-Cheat, which only runs on MetalSharp Wine's Linux engine, and only if the \(noun) allows Linux players. Sets the engine to Mullion and turns on Anti-cheat (Linux engine), a beta: the \(noun) gets a Windows environment of its own, and a Steam \(noun) connects to the Steam in Ferry."
             if c.setting.linuxEngineInstalled {
                 add("linuxengine", "Anti-cheat (Linux engine, beta)", detail,

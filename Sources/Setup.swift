@@ -1,49 +1,5 @@
 import Foundation
 
-enum SetupStep: Int, CaseIterable, Identifiable {
-    case rosetta, gstreamer, sevenZip, gptk, staging, dxvk, arm64, mach9, libraries, stagingTemplate, gptkTemplate, arm64Template, mach9Template
-
-    var id: Int { rawValue }
-
-    var title: String {
-        switch self {
-        case .rosetta: return "Rosetta 2"
-        case .gstreamer: return "GStreamer"
-        case .sevenZip: return "7-Zip"
-        case .gptk: return "Game Porting Toolkit (D3DMetal)"
-        case .staging: return "Wine Staging"
-        case .dxvk: return "DXVK"
-        case .arm64: return "MetalSharp Wine (no Rosetta)"
-        case .mach9: return "Mach9 Wine (no Rosetta)"
-        case .libraries: return "Windows libraries"
-        case .gptkTemplate: return "Windows environment for D3DMetal"
-        case .stagingTemplate: return "Windows environment for Wine Staging"
-        case .arm64Template: return "Windows environment for Mullion"
-        case .mach9Template: return "Windows environment for Mach9"
-        }
-    }
-
-    var detail: String {
-        switch self {
-        case .rosetta: return "Lets Apple silicon run Windows' Intel code"
-        case .gstreamer: return "Video cutscenes for Wine Staging games (asks for your password)"
-        case .sevenZip: return "Faster unpacking for games that come as archives, including multi-part ones"
-        case .gptk: return "DirectX 11/12 → Metal, for modern 64-bit games"
-        case .staging: return "32-bit games, older DirectX, OpenGL"
-        case .dxvk: return "DirectX 10/11 → Vulkan → Metal"
-        case .arm64: return "Native Apple-silicon Wine with Mullion (DXMT); doesn't need Rosetta"
-        case .mach9: return "DirectX 9 → Metal (mtld3d) and DirectX 10–12 → Metal (DXMT, vkd3d-proton); doesn't need Rosetta"
-        case .libraries: return "Visual C++ 2005–2022, DirectX 2010 and its shader compiler, .NET Framework 2.0–4.8, .NET 6 and 8, XNA 4.0, OpenAL, PhysX, LAV video codecs"
-        case .gptkTemplate: return "64-bit Visual C++ (copied from Wine Staging's), the shader compiler and fonts"
-        case .stagingTemplate: return "Every library and font, plus DXVK, so new games and apps start instantly (.NET takes several minutes)"
-        case .arm64Template: return "Every library and font, including the 32-bit ones (macOS 26.4 and later)"
-        case .mach9Template: return "Every library and font, 32- and 64-bit, for DirectX 9–12 games on Metal"
-        }
-    }
-}
-
-enum StepState { case pending, running, done, failed, skipped, off }
-
 extension AppModel {
     static let templateSignature = GameSettings().registrySignature
 
@@ -58,7 +14,7 @@ extension AppModel {
     func refreshSetupState() {
         refreshComponentStatus()
         let finished = UserDefaults.standard.bool(forKey: "setupComplete")
-        setupComplete = finished && templateReady(.gptk) && templateReady(.staging)
+        setupComplete = finished && (!RuntimeKind.gptk.availableHere || templateReady(.gptk)) && templateReady(.staging)
         let current = "libs\(Self.librarySetVersion)"
         librariesOutdated = setupComplete && [RuntimeKind.gptk, .staging, .arm64, .mach9, .x64].contains { kind in
             guard templateReady(kind) else { return false }
@@ -89,20 +45,22 @@ extension AppModel {
         guard !setupRunning else { return }
         setupRunning = true
         setupError = nil
-        for step in SetupStep.allCases { setupSteps[step] = .pending }
+        for step in SetupStep.allCases { setupSteps[step] = step.availableHere ? .pending : .off }
 
         Task {
             defer { setupRunning = false; status = nil; buildStatus = [:] }
             var current = SetupStep.rosetta
             do {
-                current = .rosetta
-                setupSteps[.rosetta] = .running
-                await runtimes.checkRosetta()
-                if !runtimes.rosetta { await runtimes.installRosetta() }
-                guard runtimes.rosetta else {
-                    throw FerryError("Rosetta 2 didn't install. macOS asks for your password to install it; click Try Again and enter it.")
+                if SetupStep.rosetta.availableHere {
+                    current = .rosetta
+                    setupSteps[.rosetta] = .running
+                    await runtimes.checkRosetta()
+                    if !runtimes.rosetta { await runtimes.installRosetta() }
+                    guard runtimes.rosetta else {
+                        throw FerryError("Rosetta 2 didn't install. macOS asks for your password to install it; click Try Again and enter it.")
+                    }
+                    setupSteps[.rosetta] = .done
                 }
-                setupSteps[.rosetta] = .done
                 var skipped: [String] = []
 
                 current = .gstreamer
@@ -133,7 +91,7 @@ extension AppModel {
                     setupSteps[.sevenZip] = .off
                 }
 
-                for (step, kind) in [(SetupStep.gptk, RuntimeKind.gptk), (.staging, .staging)] {
+                for (step, kind) in [(SetupStep.gptk, RuntimeKind.gptk), (.staging, .staging)] where step.availableHere {
                     current = step
                     setupSteps[step] = .running
                     try await runtimes.ensure(kind)
@@ -219,7 +177,7 @@ extension AppModel {
 
                 var buildError: Error? = nil
                 do {
-                    for (step, kind) in [(SetupStep.stagingTemplate, RuntimeKind.staging), (.gptkTemplate, .gptk)] {
+                    for (step, kind) in [(SetupStep.stagingTemplate, RuntimeKind.staging), (.gptkTemplate, .gptk)] where step.availableHere {
                         current = step
                         setupSteps[step] = .running
                         skipped += try await buildTemplate(kind)
@@ -335,3 +293,30 @@ extension AppModel {
         refreshSetupState()
     }
 }
+
+#if !FERRY_RELEASE
+import AppKit
+
+extension AppModel {
+    func devLaunchActions() {
+        let env = ProcessInfo.processInfo.environment
+        Task {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            if let tab = env["FERRY_DEV_SETTINGS"] {
+                UserDefaults.standard.set(tab, forKey: SettingsView.tabKey)
+                if let appMenu = NSApp.mainMenu?.items.first?.submenu,
+                   let i = appMenu.items.firstIndex(where: { $0.keyEquivalent == "," }) {
+                    appMenu.performActionForItem(at: i)
+                }
+            }
+            if env["FERRY_DEV_SETUP"] == "1" && !setupComplete { runSetup() }
+            guard let paths = env["FERRY_DEV_ADD"] else { return }
+            while setupRunning || !setupComplete { try? await Task.sleep(nanoseconds: 2_000_000_000) }
+            for path in paths.split(separator: ":") {
+                _ = await add(URL(fileURLWithPath: String(path))).value
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+            }
+        }
+    }
+}
+#endif

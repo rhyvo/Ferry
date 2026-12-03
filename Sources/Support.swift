@@ -1,11 +1,18 @@
 import AppKit
 
 enum Platform {
+    #if arch(x86_64)
+    static let builtForIntel = true
+    #else
+    static let builtForIntel = false
+    #endif
+    nonisolated(unsafe) static var isIntel = builtForIntel
+
     static var metalSharpRuns32bit: Bool {
         ProcessInfo.processInfo.isOperatingSystemAtLeast(OperatingSystemVersion(majorVersion: 26, minorVersion: 4, patchVersion: 0))
     }
 
-    static var mach9Available: Bool { metalSharpRuns32bit }
+    static var mach9Available: Bool { !isIntel && metalSharpRuns32bit }
 
     static var memoryGB: Int { Int(ProcessInfo.processInfo.physicalMemory / 1_073_741_824) }
 
@@ -23,6 +30,11 @@ struct FerryError: LocalizedError {
 
 enum Paths {
     static let root: URL = {
+        #if !FERRY_RELEASE
+        if let dir = ProcessInfo.processInfo.environment["FERRY_DATA_DIR"], dir.hasPrefix("/") {
+            return URL(fileURLWithPath: dir, isDirectory: true)
+        }
+        #endif
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return base.appendingPathComponent("Ferry", isDirectory: true)
     }()

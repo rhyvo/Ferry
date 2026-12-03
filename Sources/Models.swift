@@ -55,7 +55,10 @@ enum RuntimeKind: String, CaseIterable, Codable, Identifiable {
 
     var supports32bit: Bool { self == .staging || self == .mach9 || self == .x64 || (self == .arm64 && Platform.metalSharpRuns32bit) }
 
-    var availableHere: Bool { self != .mach9 || Platform.mach9Available }
+    var availableHere: Bool {
+        if Platform.isIntel { return self == .staging || self == .dxvk }
+        return self != .mach9 || Platform.mach9Available
+    }
 
     var blurb: String {
         switch self {
@@ -83,7 +86,7 @@ enum RuntimeKind: String, CaseIterable, Codable, Identifiable {
         let n = assetName.lowercased()
         switch self {
         case .gptk: return n.hasSuffix(".tar.xz")
-        case .staging: return n.hasPrefix("wine-staging-") && n.hasSuffix("osx64.tar.xz")
+        case .staging: return n.hasPrefix("wine-staging-") && (n.hasSuffix("osx64.tar.xz") || n.hasSuffix("macos-x64.tar.xz"))
         case .dxvk: return n.contains("dxvk") && !n.contains("async") && (n.hasSuffix(".tar.gz") || n.hasSuffix(".tar.xz"))
         case .arm64: return n.hasPrefix("metalsharp-wine") && n.hasSuffix("arm64.zip")
         case .mach9: return n.hasPrefix("wine-") && n.hasSuffix("-macos-arm64.tar.xz") && !n.contains("symbol") && !n.contains("debug")
@@ -118,6 +121,10 @@ enum EngineID: String, Codable, CaseIterable, Identifiable {
         case .wined3d: return "WineD3D"
         }
     }
+
+    static var offered: [EngineID] { Platform.isIntel ? [.auto, .dxvk, .wined3d] : allCases }
+
+    var offeredHere: Bool { Self.offered.contains(self) }
 
     var runtime: RuntimeKind {
         switch self {

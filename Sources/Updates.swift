@@ -52,7 +52,7 @@ extension AppModel {
                 return
             }
             if runtimes.availableUpdates.isEmpty {
-                noticeMessage = ferryUpdate.map { "Ferry \($0) is available. Download it from the banner at the top of Ferry's window." }
+                noticeMessage = ferryUpdate.map { "Ferry \($0) is available. Download it from the banner at the top of Ferry's window\(Platform.isIntel ? " (Ferry-\($0)-Intel.dmg, the Intel Mac version)" : "")." }
                     ?? "Everything is up to date."
             } else {
                 showUpdatePrompt = true
@@ -61,6 +61,12 @@ extension AppModel {
     }
 
     static let releasesPage = URL(string: "https://github.com/rhyvo/Ferry/releases/latest")!
+
+    static func updateHowTo(_ version: String) -> String {
+        Platform.isIntel
+            ? "Download Ferry-\(version)-Intel.dmg (the Intel Mac version, not the other .dmg) and drag it into Applications; your games and settings are kept."
+            : "Download it and drag it into Applications; your games and settings are kept."
+    }
 
     func checkFerryVersion() async {
         guard let (tag, _) = try? await GitHub.latestAssets(repo: "rhyvo/Ferry"), !tag.isEmpty else { return }

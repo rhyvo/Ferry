@@ -30,7 +30,7 @@ struct SettingContext {
     var hasDX9Fallback: Bool { graphics.hasDX9Fallback }
     var drawsWith: GraphicsAPI { settings.useDX9 && graphics.hasDX9Fallback ? .dx9 : graphics }
     var engineChoices: [EngineID] {
-        isGDK ? GDKGame.engineChoices(x64Installed: intelMullionInstalled, rosetta: rosettaAvailable) : EngineID.allCases
+        isGDK ? GDKGame.engineChoices(x64Installed: intelMullionInstalled, rosetta: rosettaAvailable) : EngineID.offered
     }
     var shownEngine: EngineID {
         isGDK ? GDKGame.storedEngine(settings.engine, x64Installed: intelMullionInstalled, rosetta: rosettaAvailable) : settings.engine
@@ -167,7 +167,7 @@ enum SettingsCatalog {
         make("engine", "Graphics engine", engineSection,
              ({ .string($0.engine.rawValue) }, { s, v in if case .string(let t) = v, let e = EngineID(rawValue: t) { s.engine = e } }),
              info: "Which translator runs this {noun}. Automatic picks the best one for its graphics and architecture; the compatibility check shows why.",
-             choices: EngineID.allCases.map { (.string($0.rawValue), $0.title) }),
+             choices: EngineID.offered.map { (.string($0.rawValue), $0.title) }),
 
         make("linuxEngine", "Anti-cheat (Linux engine, beta)", engineSection, bool(\.linuxEngine),
              info: "For online games with Easy Anti-Cheat that allow Linux players (as on Steam Deck). The {noun} runs on MetalSharp Wine's Linux engine, a Linux build of Wine running in macOS processes, so its anti-cheat takes the path it takes on Linux. It gets a Windows environment of its own, and saves made there aren't shared with its other engines (Steam Cloud still syncs them). A Steam {noun} connects to the Steam in Ferry, which must be running and signed in. Most other settings don't apply while it's on. The first start takes a minute or two. Beta: tested with Easy Anti-Cheat, not BattlEye; games whose anti-cheat doesn't allow Linux are still refused.",
@@ -179,6 +179,7 @@ enum SettingsCatalog {
              appliesTo: { $0.graphics.hasDX9Fallback }),
         make("metalFX", "DLSS via MetalFX", graphicsSection, bool(\.metalFX),
              info: "When DLSS is selected in the {noun}'s graphics options, D3DMetal upscales with Apple's MetalFX instead.",
+             appliesTo: { _ in !Platform.isIntel },
              shownTitle: { $0.engine == .mach9 ? "MetalFX upscaling" : nil },
              shownInfo: { $0.engine == .mach9 ? "Renders at 75% resolution and upscales with MetalFX for a higher frame rate." : nil }),
         make("retina", "Retina resolution", graphicsSection, bool(\.retina),
@@ -298,7 +299,7 @@ enum SettingsCatalog {
              needsTexts: ["Install it in Settings ▸ Components first."]),
         make("dxmtUpstream", "DirectX 10/11 via DXMT (beta)", advancedSection, bool(\.dxmtUpstream),
              info: "Draws DirectX 10 and 11 with the newest official DXMT{dxmtVersion} straight to Metal, instead of DXVK through Vulkan. Often much faster. Experimental: turn it off if the {noun} crashes or draws wrong.",
-             appliesTo: { $0.graphics.hasDX9Fallback && [EngineID.dxvk, .wined3d].contains($0.engine) },
+             appliesTo: { !Platform.isIntel && $0.graphics.hasDX9Fallback && [EngineID.dxvk, .wined3d].contains($0.engine) },
              needs: { c in
                  c.settings.useDX9 ? turnOffDX9 : c.dxmtInstalled ? nil : "Install DXMT (beta) in Settings ▸ Components first."
              },
@@ -335,7 +336,8 @@ enum SettingsCatalog {
         make("fastSync", "Fast synchronization (MSync)", compatibilitySection, bool(\.fastSync),
              info: "Handles Windows synchronization with Mach semaphores instead of Wine's server. Faster; rarely incompatible."),
         make("advertiseAVX", "Advertise AVX (Rosetta)", compatibilitySection, bool(\.advertiseAVX),
-             info: "Reports AVX support to programs that require it. Applies to engines that run through Rosetta."),
+             info: "Reports AVX support to programs that require it. Applies to engines that run through Rosetta.",
+             appliesTo: { _ in !Platform.isIntel }),
         make("explorerFileDialogs", "Explorer file dialogs", compatibilitySection, bool(\.explorerFileDialogs),
              info: "Open and Save dialogs get Wine's Explorer-style window, with large icons, list and details views, sortable columns and a Desktop/Documents bar. They start in your Mac's Downloads folder unless the {noun} picks a folder. Dialogs with controls this window can't show (folder pickers, extra buttons or lists) stay Wine's simpler one. Turn it off if a {noun}'s Open or Save dialog misbehaves."),
         make("nativeDirectMusic", "Microsoft's DirectMusic", compatibilitySection, bool(\.nativeDirectMusic),

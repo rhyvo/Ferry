@@ -294,11 +294,11 @@ extension AppModel {
     }
 
     func assistantEngines() -> String {
-        var out = ["Engines:"]
-        out += RuntimeKind.allCases.map { "- \($0.title): " + (runtimes.info[$0].map { "version \($0.version)" } ?? "not installed") }
-        out.append("Rosetta 2: " + (runtimes.rosetta ? "installed" : "not installed"))
+        var out = [Platform.isIntel ? "This is Ferry's Intel Mac version (beta): only Wine Staging (DXVK and WineD3D) runs here.\nEngines:" : "Engines:"]
+        out += RuntimeKind.allCases.filter { !Platform.isIntel || $0.availableHere }.map { "- \($0.title): " + (runtimes.info[$0].map { "version \($0.version)" } ?? "not installed") }
+        if !Platform.isIntel { out.append("Rosetta 2: " + (runtimes.rosetta ? "installed" : "not installed")) }
         out.append("Components:")
-        for comp in Component.allCases {
+        for comp in Component.allCases where !Platform.isIntel || comp.availableHere {
             guard let s = componentStatus[comp] else { continue }
             let state = s.installed ? "installed"
                 : s.missingFrom.isEmpty ? "not installed"

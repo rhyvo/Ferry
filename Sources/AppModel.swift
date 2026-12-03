@@ -119,6 +119,9 @@ final class AppModel: ObservableObject {
         startUpdateChecks()
         startDiscordStatus()
         updateAssistantServer()
+        #if !FERRY_RELEASE
+        devLaunchActions()
+        #endif
         NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.updateAssistantServer() }
         }
@@ -1656,7 +1659,7 @@ final class AppModel: ObservableObject {
                 let installer = try await runtimes.cachedInstaller(url, name: "SteamSetup.exe")
 
                 var found: URL? = nil
-                for engine in [EngineID.d3dmetal, .dxvk] {
+                for engine in [EngineID.d3dmetal, .dxvk].filter(\.offeredHere) {
                     if var g = game(id) {
                         g.settings.engine = engine
                         update(g)

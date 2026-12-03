@@ -76,12 +76,12 @@ More on the [Rhyvo YouTube channel](https://www.youtube.com/@rhyvo_ferry).
 
 ## Install
 
-1. [Download **Ferry**](https://github.com/rhyvo/Ferry/releases/latest) (the `.dmg` file) and open it.
+1. [Download **Ferry**](https://github.com/rhyvo/Ferry/releases/latest) (`Ferry-<version>.dmg`, or `Ferry-<version>-Intel.dmg` on an Intel Mac) and open it.
 2. Drag **Ferry** into **Applications**.
 3. The first time you open it, macOS blocks it because it isn't from the App Store or a registered developer. Open **System Settings ▸ Privacy & Security**, scroll down, and click **Open Anyway** next to Ferry. You only need to do this once.
 4. Ferry's setup screen lists what it will install. Click **Install** and let it finish. It takes a while the first time, mostly for .NET.
 
-**Needs:** a Mac with Apple silicon (M1 or later) and macOS 14 or later. Mach9 needs macOS 26.4 or later. D3DMetal 4 needs macOS 27; on older macOS, that download uses D3DMetal 3.
+**Needs:** a Mac with Apple silicon (M1 or later) and macOS 14 or later. Mach9 needs macOS 26.4 or later. D3DMetal 4 needs macOS 27; on older macOS, that download uses D3DMetal 3. **Intel Macs (beta):** the `-Intel.dmg` runs Wine Staging only (DXVK for DirectX 10/11, WineD3D for older games); D3DMetal, Mullion, Mach9, DirectX 12, Xbox PC games and anti-cheat need Apple silicon. It hasn't been tested on a real Intel Mac yet.
 
 ## How Ferry picks an engine
 

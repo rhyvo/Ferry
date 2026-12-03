@@ -10,7 +10,9 @@ enum AntiCheat {
         return .unknown
     }
 
-    static let linuxWhy = "Easy Anti-Cheat and BattlEye only work outside Windows in games that allow Linux players (as on Steam Deck). For those, set the game's engine to Mullion and turn on Anti-cheat (Linux engine) in its settings: a beta that runs it on MetalSharp Wine's Linux engine. It's tested with Easy Anti-Cheat, not yet with BattlEye."
+    static var linuxWhy: String { Platform.isIntel ? intelWhy : appleSiliconWhy }
+    private static let intelWhy = "Easy Anti-Cheat and BattlEye only work outside Windows in games that allow Linux players (as on Steam Deck), on MetalSharp Wine's Linux engine, which only runs on Apple-silicon Macs."
+    private static let appleSiliconWhy = "Easy Anti-Cheat and BattlEye only work outside Windows in games that allow Linux players (as on Steam Deck). For those, set the game's engine to Mullion and turn on Anti-cheat (Linux engine) in its settings: a beta that runs it on MetalSharp Wine's Linux engine. It's tested with Easy Anti-Cheat, not yet with BattlEye."
     static let offline = "Single-player or offline modes may still work."
 
     static func warning(_ label: String) -> String {
@@ -24,7 +26,10 @@ enum AntiCheat {
         }
     }
 
-    static let logDetail = "This engine can't run it, so online play won't work here. \(linuxWhy) \(offline)"
+    static var logDetail: String { "This engine can't run it, so online play won't work here. \(linuxWhy) \(offline)" }
 
-    static let multiplayerNote = "Online games with Easy Anti-Cheat that allow Linux players can try Anti-cheat (Linux engine) in their settings (a beta, on Mullion); other anti-cheat games usually can't play online in Ferry, and kernel-level anti-cheat can't run on a Mac at all."
+    static var multiplayerNote: String {
+        Platform.isIntel ? "Games with anti-cheat usually can't play online in Ferry on an Intel Mac, and kernel-level anti-cheat can't run on a Mac at all." : appleSiliconMultiplayerNote
+    }
+    private static let appleSiliconMultiplayerNote = "Online games with Easy Anti-Cheat that allow Linux players can try Anti-cheat (Linux engine) in their settings (a beta, on Mullion); other anti-cheat games usually can't play online in Ferry, and kernel-level anti-cheat can't run on a Mac at all."
 }

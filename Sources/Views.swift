@@ -179,7 +179,7 @@ struct ContentView: View {
                 Menu {
                     Button("Add Windows Program…") { model.chooseFile() }
                         .keyboardShortcut("o", modifiers: [.command])
-                    Button("Add Xbox PC Game…") { addingXboxGame = true }
+                    if !Platform.isIntel { Button("Add Xbox PC Game…") { addingXboxGame = true } }
                     Button("Install Steam") { model.installSteam() }
                 } label: {
                     Label("Add", systemImage: "plus")
@@ -236,7 +236,7 @@ struct ToolbarShortcuts: CustomizableToolbarContent {
             tabButton("New Games", "plus.app", "newGames", "Settings ▸ New Games: what newly added games and apps start with")
         }
         ToolbarItem(id: "system", showsByDefault: false) {
-            tabButton("System", "lock.shield", "system", "Settings ▸ System: Rosetta, folder access and repair")
+            tabButton("System", "lock.shield", "system", Platform.isIntel ? "Settings ▸ System: folder access and repair" : "Settings ▸ System: Rosetta, folder access and repair")
         }
         ToolbarItem(id: "checkUpdates", showsByDefault: false) {
             Button { model.checkForUpdatesNow() } label: { Label("Check for Updates", systemImage: "arrow.triangle.2.circlepath") }
@@ -558,7 +558,7 @@ struct FerryUpdateBanner: View {
                 .foregroundStyle(.tint)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Ferry \(model.ferryUpdate ?? "") is available").font(.callout.weight(.semibold))
-                Text("You have \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "an older version"). Download it and drag it into Applications; your games and settings are kept.")
+                Text("You have \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "an older version"). \(AppModel.updateHowTo(model.ferryUpdate ?? ""))")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -595,7 +595,9 @@ struct SetupView: View {
                     VStack(spacing: 6) {
                         Text("Set up Ferry")
                             .font(.largeTitle.weight(.bold))
-                        Text("Install everything Windows games and programs need, once. After this, dropping in a game or app just works.")
+                        Text(Platform.isIntel
+                             ? "Install what Windows games and programs need on an Intel Mac, once. Ferry runs them on Wine Staging here; DirectX 12 games, Xbox PC games and anti-cheat need Apple silicon."
+                             : "Install everything Windows games and programs need, once. After this, dropping in a game or app just works.")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -610,7 +612,7 @@ struct SetupView: View {
                             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.secondary.opacity(0.07)))
                     } else {
                     VStack(alignment: .leading, spacing: 10) {
-                        ForEach(SetupStep.allCases.filter { Platform.mach9Available || ![.mach9, .mach9Template].contains($0) }) { step in
+                        ForEach(SetupStep.allCases.filter(\.availableHere)) { step in
                             HStack(alignment: .top, spacing: 10) {
                                 stateIcon(model.setupSteps[step] ?? .pending)
                                     .frame(width: 18, height: 18)
@@ -632,7 +634,7 @@ struct SetupView: View {
                     .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.secondary.opacity(0.07)))
                     }
 
-                    Text("Engines come from the free, open-source Wine, Game Porting Toolkit, DXVK and MetalSharp builds on GitHub; Visual C++, DirectX and .NET come from Microsoft. You can keep using your Mac while it installs.")
+                    Text("Engines come from the free, open-source \(Platform.isIntel ? "Wine and DXVK" : "Wine, Game Porting Toolkit, DXVK and MetalSharp") builds on GitHub; Visual C++, DirectX and .NET come from Microsoft. You can keep using your Mac while it installs.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -716,7 +718,7 @@ struct ComponentChecklist: View {
         VStack(alignment: .leading, spacing: 16) {
             ForEach(showsStatus ? [ComponentTier.required, .recommended, .optional, .beta] : [.required, .recommended, .optional],
                     id: \.self) { tier in
-                let components = Component.allCases.filter { $0.tier == tier && ($0 != .mach9 || Platform.mach9Available) }
+                let components = Component.allCases.filter { $0.tier == tier && $0.availableHere }
                 VStack(alignment: .leading, spacing: 10) {
                     Text(tier.label)
                         .font(.headline)
@@ -2090,12 +2092,16 @@ struct NewGameSettings: View {
             Section {
                 Toggle("Fast synchronization (MSync)", isOn: $fastSync)
                     .info("Handles Windows synchronization with Mach semaphores instead of Wine's server. Faster; rarely incompatible.")
-                Toggle("Advertise AVX (Rosetta)", isOn: $avx)
-                    .info("Reports AVX support to programs that require it. Applies to engines that run through Rosetta.")
+                if !Platform.isIntel {
+                    Toggle("Advertise AVX (Rosetta)", isOn: $avx)
+                        .info("Reports AVX support to programs that require it. Applies to engines that run through Rosetta.")
+                }
                 Toggle("Retina resolution", isOn: $retina)
                     .info("Renders at the display's full pixel resolution. Sharper, but slower.")
-                Toggle("DLSS → MetalFX upscaling", isOn: $metalFX)
-                    .info("Lets games that offer NVIDIA DLSS use Apple's MetalFX upscaling instead (D3DMetal), and upscales with MetalFX on Mach9.")
+                if !Platform.isIntel {
+                    Toggle("DLSS → MetalFX upscaling", isOn: $metalFX)
+                        .info("Lets games that offer NVIDIA DLSS use Apple's MetalFX upscaling instead (D3DMetal), and upscales with MetalFX on Mach9.")
+                }
                 Toggle("VSync", isOn: $vsync)
                     .info("Shows each frame in step with the display's refresh, so the picture doesn't tear, and keeps games from drawing more frames than the display can show (\(Platform.displayHz) a second on this Mac's display). The time they'd spend on frames you never see goes to the game and macOS instead: cooler, quieter, and longer on battery.")
                 Toggle("⌘ Command as Ctrl", isOn: $commandIsCtrl)
@@ -2117,6 +2123,7 @@ struct SystemSettings: View {
     var body: some View {
         Form {
             Section {
+                if !Platform.isIntel {
                 LabeledContent {
                     if runtimes.rosetta {
                         Label("Installed", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
@@ -2126,6 +2133,7 @@ struct SystemSettings: View {
                     }
                 } label: {
                     Text("Rosetta 2").info("Windows games and programs are Intel code; Rosetta 2 translates it for Apple silicon. MetalSharp Wine uses FEX instead and doesn't need it.")
+                }
                 }
                 LabeledContent {
                     if runtimes.gstreamerInstalled {
