@@ -163,6 +163,13 @@ enum TroubleshootFixes {
             if c.setting.applies("fullMemory32") {
                 b.toggle("laa", c.setting.title("fullMemory32"), c.setting.info("fullMemory32"), key: "fullMemory32", isOn: s.fullMemory32)
             }
+            if c.setting.applies("reportMultiplyAdd"), c.setting.needs("reportMultiplyAdd") == nil {
+                b.toggle("dx9caps", c.setting.title("reportMultiplyAdd"), c.setting.info("reportMultiplyAdd"), key: "reportMultiplyAdd", isOn: s.reportMultiplyAdd)
+            }
+            if c.setting.applies("reportAllDX9Features"), c.setting.needs("reportAllDX9Features") == nil {
+                b.toggle("dx9caps-all", c.setting.title("reportAllDX9Features"), c.setting.info("reportAllDX9Features"), key: "reportAllDX9Features",
+                         isOn: s.reportAllDX9Features)
+            }
             if engine == .d3dmetal { b.nvidia() }
             if c.setting.graphics.hasDX9Fallback {
                 b.toggle("usedx9", "Use DirectX 9",

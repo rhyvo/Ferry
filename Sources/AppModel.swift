@@ -594,6 +594,7 @@ final class AppModel: ObservableObject {
         }
         if s.vsync && (engine == .mach9 || env["VK_DRIVER_FILES"] != nil) { env["MESA_VK_WSI_PRESENT_MODE"] = "fifo" }
         if usesD3D9Helper(g) && !drawsCopies(g) { env["FERRY_D3D9_COPIES"] = "off" }
+        if reportsMultiplyAdd(g) { env["FERRY_D3D9_MULTIPLYADD"] = "1" }
         if usesD3D9Helper(g) && !overrides.contains("d3d9=n,b") {
             overrides = overrides.replacingOccurrences(of: "d3d9,", with: "")
             overrides += overrides.isEmpty ? "d3d9=n,b" : ";d3d9=n,b"
@@ -676,6 +677,9 @@ final class AppModel: ObservableObject {
             if s.retina && graphics == .dx9 {
                 env["MTLD3D_CONFIG"] = ["display.maxResolutions=32", env["MTLD3D_CONFIG"]].compactMap { $0 }.joined(separator: ";")
             }
+        }
+        if s.mach9Direct3D != "wined3d" && graphics == .dx9 && s.reportMultiplyAdd && s.reportAllDX9Features {
+            env["MTLD3D_CONFIG"] = ["debug.capsAll=true", env["MTLD3D_CONFIG"]].compactMap { $0 }.joined(separator: ";")
         }
         if s.mach9Direct3D != "wined3d", let cap {
             env["MTLD3D_CONFIG"] = ["present.maxFps=\(cap)", env["MTLD3D_CONFIG"]].compactMap { $0 }.joined(separator: ";")
@@ -1124,7 +1128,11 @@ final class AppModel: ObservableObject {
     }
 
     func usesD3D9Helper(_ g: Game) -> Bool {
-        drawsCopies(g) || (frameCap(g) != nil && g.drawsWith == .dx9)
+        drawsCopies(g) || (frameCap(g) != nil && g.drawsWith == .dx9) || reportsMultiplyAdd(g)
+    }
+
+    func reportsMultiplyAdd(_ g: Game) -> Bool {
+        g.settings.reportMultiplyAdd && g.drawsWith == .dx9 && resolvedEngine(g) == .mach9 && g.settings.mach9Direct3D != "wined3d"
     }
 
     func frameCap(_ g: Game) -> Int? {
@@ -1434,13 +1442,15 @@ final class AppModel: ObservableObject {
         checkTessellation(id, engine: engine)
         discordGameEnded(id)
         let stoppedByUser = stopping.remove(id) != nil
-        lastEnded[id] = AssistantRuns.GameEnd(status: status, seconds: seconds, stoppedByFerry: stoppedByUser, at: Date())
-        let crashed = !stoppedByUser && status != 0 && seconds < 20
+        let end = AssistantRuns.GameEnd(status: status, seconds: seconds, stoppedByFerry: stoppedByUser, at: Date())
+        lastEnded[id] = end
+        let crashed = end.closedTooSoon
+        if crashed, status == 0 { noteQuietDX9Quit(id, engine: engine, seconds: seconds) }
         if let watch = installWatches.removeValue(forKey: id) {
             Task {
                 if await offerInstalledProgram(id, watch) { return }
                 checkForReclaimableStorage()
-                if crashed, let g = game(id) { offerAnotherEngine(for: g, failed: engine, status: status) }
+                if crashed && status != 0, let g = game(id) { offerAnotherEngine(for: g, failed: engine, status: status) }
             }
             return
         }
@@ -1448,6 +1458,19 @@ final class AppModel: ObservableObject {
         refreshFreeSpace()
         guard crashed, let g = game(id) else { return }
         offerAnotherEngine(for: g, failed: engine, status: status)
+    }
+
+    private func noteQuietDX9Quit(_ id: UUID, engine: EngineID, seconds: TimeInterval) {
+        guard engine == .mach9, let g = game(id), g.drawsWith == .dx9, g.settings.mach9Direct3D != "wined3d",
+              !(g.settings.reportMultiplyAdd && g.settings.reportAllDX9Features)
+        else { return }
+        let logs = URL(fileURLWithPath: g.exePath).deletingLastPathComponent().appendingPathComponent("mtld3d-logs")
+        guard LogDoctor.mtld3dMadeDevice(logs: logs, since: Date().addingTimeInterval(-seconds)),
+              let out = try? FileHandle(forWritingTo: logURL(id, "game")) else { return }
+        defer { try? out.close() }
+        _ = try? out.seekToEnd()
+        let again = g.settings.reportMultiplyAdd ? " \(LogDoctor.dx9QuitAgain)" : ""
+        try? out.write(contentsOf: Data("\n\(LogDoctor.dx9QuitNote) \(Int(seconds.rounded())) seconds after starting, without an error code.\(again)\n".utf8))
     }
 
     private func watchInstaller(_ p: PreparedGame) async {

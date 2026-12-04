@@ -249,6 +249,19 @@ enum SettingsCatalog {
              info: "How Mach9 draws DirectX. Metal uses mtld3d for DirectX 9 and DXMT for DirectX 10 and 11, straight to Metal. WineD3D uses Wine's own DirectX through OpenGL: slower, but worth trying if the {noun} draws incorrectly.",
              appliesTo: { $0.engine == .mach9 },
              choices: [(.string(""), "Metal: mtld3d, DXMT (default)"), (.string("wined3d"), "WineD3D")]),
+        make("reportMultiplyAdd", "Report MULTIPLYADD blending", advancedSection, bool(\.reportMultiplyAdd),
+             info: "Tells the {noun} the graphics can blend textures with MULTIPLYADD. RenderWare games (GTA San Andreas among them) check for it and close by themselves right after starting without it. Mach9's DirectX 9 can't draw that blend yet, so where the {noun} uses it, it gets a simpler one instead: a reflection or shine may look plainer. Ferry turns this on for RenderWare games, and offers it when a DirectX 9 game closes like that.",
+             appliesTo: { $0.engine == .mach9 && $0.drawsWith == .dx9 },
+             needs: { $0.settings.mach9Direct3D == "wined3d" ? "Needs Mach9 renderer set to Metal." : nil },
+             needsTexts: ["Needs Mach9 renderer set to Metal."]),
+        make("reportAllDX9Features", "Report all DirectX 9 features (fallback)", advancedSection, bool(\.reportAllDX9Features),
+             info: "A last try on Mach9 for a DirectX 9 {noun} that still closes by itself right after starting with Report MULTIPLYADD blending on: it's checking for some other feature Mach9 leaves out. This tells it the graphics can do everything DirectX 9 offers, including things Mach9 can't draw, so parts of the {noun} may look wrong. If it still closes, or looks wrong, set Mach9 renderer to WineD3D instead (slower).",
+             appliesTo: { $0.engine == .mach9 && $0.drawsWith == .dx9 },
+             needs: { c in
+                 c.settings.mach9Direct3D == "wined3d" ? "Needs Mach9 renderer set to Metal."
+                     : c.settings.reportMultiplyAdd ? nil : "Turn on Report MULTIPLYADD blending first."
+             },
+             needsTexts: ["Needs Mach9 renderer set to Metal.", "Turn on Report MULTIPLYADD blending first."]),
         make("maxTessellation", "Tessellation detail", advancedSection, int(\.maxTessellation),
              info: "The most extra shape detail (DirectX 11 tessellation) the {noun} gets. Apple's graphics chips can only draw so much detail at once: above that, objects blink, vanish or show only from some angles. Automatic starts at \(autoTessellationStart) and, if objects were still skipped, uses less the next time. Higher numbers look smoother up close; 64 is the {noun}'s own maximum and can make objects vanish.",
              appliesTo: { $0.engine == .mach9 && $0.graphics == .dx11 },

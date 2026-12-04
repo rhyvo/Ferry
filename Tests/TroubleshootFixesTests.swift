@@ -28,6 +28,18 @@ func runTroubleshootFixesTests() {
     c = fixContext(arch: .x64)
     check(!TroubleshootFixes.steps(for: .crashes, c).contains { $0.id == "laa" }, "crashes: no laa on 64-bit")
 
+    c = fixContext()
+    let caps = TroubleshootFixes.steps(for: .crashes, c).first { $0.id == "dx9caps" }
+    check(caps?.action == .settings([SettingChange(key: "reportMultiplyAdd", value: "on")]) && caps?.inEffect == false, "crashes: MULTIPLYADD")
+    check(!TroubleshootFixes.steps(for: .crashes, fixContext { $0.setting.settings.mach9Direct3D = "wined3d" }).contains { $0.id == "dx9caps" },
+          "crashes: no MULTIPLYADD step on WineD3D")
+    check(!TroubleshootFixes.steps(for: .crashes, fixContext(engine: .dxvk)).contains { $0.id == "dx9caps" }, "crashes: none off Mach9")
+    check(!TroubleshootFixes.steps(for: .crashes, fixContext()).contains { $0.id == "dx9caps-all" }, "crashes: no fallback before MULTIPLYADD")
+    let fallback = TroubleshootFixes.steps(for: .crashes, fixContext { $0.setting.settings.reportMultiplyAdd = true }).first { $0.id == "dx9caps-all" }
+    check(fallback?.action == .settings([SettingChange(key: "reportAllDX9Features", value: "on")]) && fallback?.inEffect == false,
+          "crashes: fallback once MULTIPLYADD is on")
+    check(!TroubleshootFixes.steps(for: .crashes, fixContext(graphics: .dx11, arch: .x64)).contains { $0.id == "dx9caps" }, "crashes: none for DirectX 11")
+
     c = fixContext(graphics: .dx11, arch: .x64)
     let dx9 = TroubleshootFixes.steps(for: .crashes, c).first { $0.id == "usedx9" }
     check(dx9?.action == .settings([SettingChange(key: "useDX9", value: "on")]), "crashes: dx9 fallback")

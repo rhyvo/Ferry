@@ -4,13 +4,15 @@ tags: release notes, changelog, what's new, update, version, new features, fixed
 ---
 Newest first. Every version includes the changes before it.
 
+1.5.3: DirectX 9 games that close by themselves right after starting on Mach9. The "closed right after starting" message now also shows when a game quits without an error. RenderWare games need the MULTIPLYADD texture blend, which Mach9 leaves out: Report MULTIPLYADD blending adds it, and the Compatibility Check turns it on for them. Ferry offers it for other games that close this way, with Report all DirectX 9 features as a fallback.
+
 1.5.2: Troubleshoot's anti-cheat page gives a straight answer. Ferry searches the game's folders for anti-cheat, checks AreWeAntiCheatYet's list of games (refreshed every few days), and says whether online play can work and what to turn on. The Compatibility Check and the assistant say the same. On Intel Macs, Install Steam is hidden for now: its window stays black under Wine Staging.
 
 1.5.1: A version for Intel Macs, as a beta: Ferry-1.5.1-Intel.dmg. It runs Wine Staging, with DXVK for DirectX 10/11 and WineD3D for older games. D3DMetal, Mullion, Mach9, Xbox PC games and the Linux engine need Apple silicon. "Ferry on Intel Macs" lists what works.
 
 1.5.0: Online play in games with Easy Anti-Cheat that allow Linux players (as on Steam Deck), as a beta: set the game's engine to Mullion and turn on Anti-cheat (Linux engine). The game runs on MetalSharp Wine 11.12's Linux engine in a Windows environment of its own; Steam games connect to the Steam in Ferry. Ferry offers it for games with Easy Anti-Cheat, and Troubleshoot has a page for anti-cheat. Programs added to an environment get their icon.
 
-1.4.2: Clearer anti-cheat messages: Easy Anti-Cheat and BattlEye games that allow Linux players need an engine mode Ferry doesn't have yet; kernel anti-cheat can't run on a Mac.
+1.4.2: Clearer anti-cheat messages.
 
 1.4.1: Warnings when the Mac is low on space (games can crash or lose progress without room), a check before playing or updating with almost none, and a Troubleshoot page for it. Window ▸ Logs shows every game's logs and Ferry's own, with a filter. Xbox PC games log far less.
 
@@ -24,11 +26,11 @@ Newest first. Every version includes the changes before it.
 
 1.2.4: Windows language per game. Visual Basic 6 runtime in every engine. Optional Microsoft DirectMusic and DirectPlay, old 3D game fix (dgVoodoo2), and DirectX 10/11 via DXMT (beta). Troubleshoot pages for missing music, garbled text and multiplayer. Settings that wait on another setting are greyed out with what they need.
 
-1.2.3: Use DirectX 9 for DirectX 10/11 games with a DirectX 9 renderer. Ferry spots a game stuck waiting on itself and offers to turn off Fast Sync. Troubleshoot page for blurry textures; the log check recognises crashes inside DirectX 10/11.
+1.2.3: Use DirectX 9 for DirectX 10/11 games with a DirectX 9 renderer; Ferry offers to turn off Fast Sync for a game stuck waiting on itself.
 
 1.2.1–1.2.2: Faster downloads that resume, with progress; a clearer Storage page; search always shown (⌘F).
 
-1.2.0: A cleaner Ferry: slimmer drop bar, real game names, last played and play time, a ⋯ menu per game, keyboard shortcuts, sorting, game settings in four pages with Advanced options and ⓘ explanations.
+1.2.0: A cleaner Ferry: real game names, play time, a ⋯ menu per game, keyboard shortcuts, and game settings in four pages with ⓘ explanations.
 
 1.1.0–1.1.1: Ferry checks for its own updates, daily or when it opens; Report a Bug… in Troubleshoot.
 

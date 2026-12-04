@@ -57,6 +57,7 @@ More on the [Rhyvo YouTube channel](https://www.youtube.com/@rhyvo_ferry).
 - 🧭 **Smart program picking:** for games with several programs, Ferry finds the real game, and offers single-player and multiplayer as separate entries.
 - 🚂 **One-click Steam:** installs Steam for Windows, and lets you add its games to your library (Apple silicon; not yet on Intel Macs).
 - ⚡ **Faster DirectX 9:** Ferry's own fix makes DirectX 9 games that copy the screen a lot several times faster on Apple GPUs.
+- 🧩 **RenderWare games on Mach9:** RenderWare games (e.g. GTA San Andreas) check for a texture blend Mach9 leaves out and close right after starting. Ferry spots them and reports it, so they run on Mach9's fast DirectX 9; other games that close the same way get the same offer, with a fallback.
 - 🧩 **Mods:** install mods and remove them again cleanly, with the original files put back.
 - 📊 **Task Manager:** every Windows program that's running, with memory, CPU and GPU use, and a way to end stuck ones.
 - 💾 **Storage:** see what Ferry keeps on disk, and clear out old environments and leftovers in one click.

@@ -160,6 +160,8 @@ struct GameSettings: Codable, Equatable {
     var mullionRosetta: Bool = false
     var mach9Direct3D: String = ""
     var maxTessellation: Int = 0
+    var reportMultiplyAdd: Bool = false
+    var reportAllDX9Features: Bool = false
     var useDX9: Bool = false
     var fullMemory32: Bool = true
     var macFullScreenButton: Bool = true
@@ -226,6 +228,8 @@ extension GameSettings {
         mullionVulkan = (try? c.decodeIfPresent(String.self, forKey: .mullionVulkan)) ?? d.mullionVulkan
         mullionRosetta = (try? c.decodeIfPresent(Bool.self, forKey: .mullionRosetta)) ?? d.mullionRosetta
         mach9Direct3D = (try? c.decodeIfPresent(String.self, forKey: .mach9Direct3D)) ?? d.mach9Direct3D
+        reportMultiplyAdd = (try? c.decodeIfPresent(Bool.self, forKey: .reportMultiplyAdd)) ?? d.reportMultiplyAdd
+        reportAllDX9Features = (try? c.decodeIfPresent(Bool.self, forKey: .reportAllDX9Features)) ?? d.reportAllDX9Features
         maxTessellation = (try? c.decodeIfPresent(Int.self, forKey: .maxTessellation)).flatMap { $0 }.map { $0 > 0 ? max(4, $0) : 0 } ?? d.maxTessellation
         useDX9 = (try? c.decodeIfPresent(Bool.self, forKey: .useDX9)) ?? d.useDX9
         fullMemory32 = (try? c.decodeIfPresent(Bool.self, forKey: .fullMemory32)) ?? d.fullMemory32

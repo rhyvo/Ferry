@@ -105,6 +105,7 @@ enum AssistantRuns {
         let at: Date
 
         var crashed: Bool { !stoppedByFerry && status != 0 }
+        var closedTooSoon: Bool { !stoppedByFerry && seconds < 20 && (status != 0 || seconds < 10) }
     }
 
     enum WaitOutcome: Equatable {
@@ -147,7 +148,9 @@ enum AssistantRuns {
         let s = Int(e.seconds.rounded())
         let time = s < 120 ? "\(s) second\(s == 1 ? "" : "s")" : "\(s / 60) minutes"
         if e.stoppedByFerry { return "was stopped after \(time)" }
-        return e.crashed ? "ended after \(time): it crashed (exit code \(e.status))" : "closed normally after \(time)"
+        if e.crashed { return "ended after \(time): it crashed (exit code \(e.status))" }
+        if e.closedTooSoon { return "closed by itself after \(time) without an error code, which usually means it couldn't start on this engine" }
+        return "closed normally after \(time)"
     }
 
     static func settingsPane(_ name: String) -> (url: String, title: String)? {

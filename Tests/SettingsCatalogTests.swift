@@ -20,6 +20,23 @@ func runSettingsCatalogTests() {
     c.settings.mach9Direct3D = ""
     check(SettingsCatalog.entry("maxTessellation")!.needs(c) == nil, "tessellation ready on Mach9 Metal")
 
+    var caps = SettingContext.test(engine: .mach9, graphics: .dx9)
+    check(SettingsCatalog.entry("reportMultiplyAdd")!.appliesTo(caps) && SettingsCatalog.entry("reportMultiplyAdd")!.needs(caps) == nil, "MULTIPLYADD on Mach9 Metal")
+    caps.settings.mach9Direct3D = "wined3d"
+    check(SettingsCatalog.entry("reportMultiplyAdd")!.needs(caps) == "Needs Mach9 renderer set to Metal.", "MULTIPLYADD needs Metal renderer")
+    check(!SettingsCatalog.entry("reportMultiplyAdd")!.appliesTo(SettingContext.test(engine: .mach9, graphics: .dx11)), "MULTIPLYADD hidden for DirectX 11")
+    check(!SettingsCatalog.entry("reportMultiplyAdd")!.appliesTo(SettingContext.test(engine: .wined3d, graphics: .dx9)), "MULTIPLYADD hidden off Mach9")
+    var all = SettingContext.test(engine: .mach9, graphics: .dx9)
+    check(SettingsCatalog.entry("reportAllDX9Features")!.needs(all) == "Turn on Report MULTIPLYADD blending first.", "fallback waits on MULTIPLYADD")
+    all.settings.reportMultiplyAdd = true
+    check(SettingsCatalog.entry("reportAllDX9Features")!.needs(all) == nil, "fallback ready once MULTIPLYADD is on")
+    all.settings.mach9Direct3D = "wined3d"
+    check(SettingsCatalog.entry("reportAllDX9Features")!.needs(all) == "Needs Mach9 renderer set to Metal.", "fallback needs Metal renderer")
+    check(!SettingsCatalog.entry("reportAllDX9Features")!.appliesTo(SettingContext.test(engine: .d3dmetal, graphics: .dx9)), "fallback hidden off Mach9")
+    check(EngineAdvisor.needsMultiplyAdd(engine: .mach9, graphics: .dx9, framework: "RenderWare"), "RenderWare DirectX 9 on Mach9 gets MULTIPLYADD")
+    check(!EngineAdvisor.needsMultiplyAdd(engine: .mach9, graphics: .dx9, framework: nil), "other DirectX 9 games don't")
+    check(!EngineAdvisor.needsMultiplyAdd(engine: .dxvk, graphics: .dx9, framework: "RenderWare"), "not off Mach9")
+
     let d3d = SettingContext.test(engine: .d3dmetal, graphics: .dx11)
     check(!SettingsCatalog.entry("maxTessellation")!.appliesTo(d3d), "tessellation hidden off Mach9")
     check(SettingsCatalog.entry("hideROV")!.needs(d3d) == "Needs Report graphics card as NVIDIA on.", "hide ROV needs NVIDIA")

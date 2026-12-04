@@ -295,6 +295,11 @@ struct AppleReply {
         case .engine(let e): return set("engine", e.rawValue, "Switch", model.resolvedEngine(g) == e)
         case .useDX9: return set("useDX9", "on", "Turn On", g.settings.useDX9)
         case .fastSyncOff: return set("fastSync", "off", "Turn Off", !g.settings.fastSync)
+        case .reportMultiplyAdd: return set("reportMultiplyAdd", "on", "Turn On", g.settings.reportMultiplyAdd)
+        case .reportAllDX9Features:
+            return FixStep(id: id, title: f.title, detail: f.detail,
+                           action: .settings([SettingChange(key: "reportMultiplyAdd", value: "on"), SettingChange(key: "reportAllDX9Features", value: "on")]),
+                           button: "Turn On", inEffect: g.settings.reportAllDX9Features)
         case .linuxEngine:
             return FixStep(id: id, title: f.title, detail: f.detail,
                            action: .settings([SettingChange(key: "engine", value: EngineID.mullion.rawValue), SettingChange(key: "linuxEngine", value: "on")]),

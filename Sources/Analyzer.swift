@@ -277,6 +277,8 @@ enum Analyzer {
         } else if exeContains("Clickteam") || exeContains("mmfs2") || (exeContains("MMF2") && (exeContains("PAMU") || exeContains("PAME"))) {
             framework = "Clickteam Fusion"
             if exeContains("mmf2d3d9") { graphics = .dx9 }
+        } else if exeContains("//RenderWare/") {
+            framework = "RenderWare"
         } else if exeContains("Microsoft.Xna.Framework") || anyFile({ $0.hasPrefix("microsoft.xna.framework") }) {
             framework = "XNA"
         } else if exists("FNA.dll") {
@@ -374,6 +376,10 @@ enum Analyzer {
         let engine = pick.engine
         reasons.append(pick.reason)
         settings = EngineAdvisor.tune(settings, engine: engine, arch: arch, graphics: graphics, reasons: &reasons)
+        if EngineAdvisor.needsMultiplyAdd(engine: engine, graphics: graphics, framework: framework) {
+            settings.reportMultiplyAdd = true
+            reasons.append("Report MULTIPLYADD blending on: RenderWare games check that the graphics can blend textures with MULTIPLYADD and close right after starting without it. Mach9 can't draw that blend yet, so where the game uses it, it gets a simpler one.")
+        }
         settings.engine = .auto
         let drawsWithSomethingNewer = ["d3d8", "d3d9", "d3d10", "d3d11", "d3d12", "opengl32", "vulkan-1"].contains(where: loads)
         if loads("ddraw") && arch == .x86 && !drawsWithSomethingNewer {
@@ -535,6 +541,10 @@ enum EngineAdvisor {
             order.append(engine)
         }
         return order
+    }
+
+    static func needsMultiplyAdd(engine: EngineID, graphics: GraphicsAPI, framework: String?) -> Bool {
+        engine == .mach9 && graphics == .dx9 && framework == "RenderWare"
     }
 
     static func tune(_ base: GameSettings, engine: EngineID, arch: PEArch, graphics: GraphicsAPI, reasons: inout [String]) -> GameSettings {

@@ -204,6 +204,12 @@ struct TroubleshootView: View {
                 case .useDX9:
                     Button(g.settings.useDX9 ? "Turned On" : "Use DirectX 9") { model.apply(f.fix, to: g.id); done.insert("log-" + f.id) }
                         .disabled(g.settings.useDX9)
+                case .reportMultiplyAdd:
+                    Button(g.settings.reportMultiplyAdd ? "Turned On" : "Turn On") { model.apply(f.fix, to: g.id); done.insert("log-" + f.id) }
+                        .disabled(g.settings.reportMultiplyAdd)
+                case .reportAllDX9Features:
+                    Button(g.settings.reportAllDX9Features ? "Turned On" : "Turn On Fallback") { model.apply(f.fix, to: g.id); done.insert("log-" + f.id) }
+                        .disabled(g.settings.reportAllDX9Features)
                 case .linuxEngine:
                     let on = model.usesLinuxEngine(g) || done.contains("log-" + f.id)
                     Button(on ? "Turned On" : "Turn On Linux Engine") { model.apply(f.fix, to: g.id); done.insert("log-" + f.id) }

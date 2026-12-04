@@ -23,6 +23,12 @@ extension AppModel {
                                       findings: logFindings(g))
     }
 
+    func retryWithFix(_ failure: LaunchFailure) {
+        guard let fix = failure.findings.first?.fix else { return }
+        apply(fix, to: failure.gameID)
+        play(failure.gameID)
+    }
+
     func retry(_ failure: LaunchFailure) {
         guard let next = failure.next, var g = game(failure.gameID) else { return }
         g.settings.engine = next

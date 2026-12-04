@@ -9,6 +9,8 @@ struct LogFinding: Identifiable, Equatable {
         case useDX9
         case linuxEngine
         case freeSpace
+        case reportMultiplyAdd
+        case reportAllDX9Features
         case none
     }
     let id: String
@@ -92,6 +94,15 @@ enum LogDoctor {
                                detail: "One part of the program waited more than a minute for another. With Fast Sync on, a busy part can keep a shared lock to itself, so the waiting part never gets its turn: textures stay blurry because the sharp ones never load, loading screens hang, or sounds go missing. Turning off Fast Sync for this program usually fixes it; if it doesn't, turn it back on.",
                                fix: .fastSyncOff, evidence: line))
             }
+            if line.hasPrefix(dx9QuitNote), line.contains(dx9QuitAgain) {
+                add(LogFinding(id: "dx9caps-all", title: "It still closed by itself with MULTIPLYADD reported",
+                               detail: "With Report MULTIPLYADD blending on, the program still closed by itself, with no error, right after its DirectX 9 graphics started on Mach9. It's checking for some other feature Mach9 leaves out. Report all DirectX 9 features, the fallback, tells it the graphics can do everything DirectX 9 offers, including things Mach9 can't draw, so parts of it may look wrong. If it still closes, or looks wrong, WineD3D (slower) reports features like a Windows graphics card.",
+                               fix: .reportAllDX9Features, evidence: line))
+            } else if line.hasPrefix(dx9QuitNote) {
+                add(LogFinding(id: "dx9caps", title: "It closed by itself right after its DirectX 9 graphics started",
+                               detail: "Mach9's DirectX 9 started without a problem, then the program closed by itself, with no error, a few seconds in. RenderWare games do that when the graphics don't list the MULTIPLYADD texture blend, which Mach9 can't draw yet. Report MULTIPLYADD blending lists it: the game then starts, and wherever it uses that blend it gets a simpler one. Other games that close like this may be checking for something else.",
+                               fix: .reportMultiplyAdd, evidence: line))
+            }
             if lower.contains("=>0"), let dll = capture(line, #"=>0 0x[0-9a-f]+ in (d3d10core|d3d10_1|d3d10|d3d11|dxgi) "#) {
                 add(LogFinding(id: "dx10crash", title: "It crashed inside DirectX 10/11",
                                detail: "The crash happened in \(dll), the engine's translation of DirectX 10 and 11, not in the program. If it also has a DirectX 9 renderer, as many games from around 2006–2010 do, Use DirectX 9 avoids that translation.",
@@ -150,6 +161,19 @@ enum LogDoctor {
         return findings
     }
 
+    static let dx9QuitNote = "Ferry: Mach9's DirectX 9 (mtld3d) set up the graphics, then the program closed by itself"
+    static let dx9QuitAgain = "(MULTIPLYADD was already reported.)"
+
+    static func mtld3dMadeDevice(logs folder: URL, since: Date) -> Bool {
+        let fm = FileManager.default
+        let newest = ((try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? [])
+            .filter { $0.pathExtension == "log" }
+            .map { ($0, (try? $0.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast) }
+            .max { $0.1 < $1.1 }
+        guard let (url, modified) = newest, modified >= since.addingTimeInterval(-2) else { return false }
+        return read(url).contains("CreateDevice succeeded")
+    }
+
     private static func library(_ c: Component, _ title: String, _ why: String, _ line: String) -> LogFinding {
         LogFinding(id: c.rawValue, title: title,
                    detail: "\(why) Ferry can install it into its Windows environment (this reinstalls its Windows libraries and can take a few minutes).",
@@ -203,8 +227,11 @@ extension AppModel {
             ?? order.first(where: { $0 != current })
         var found = LogDoctor.diagnose(LogDoctor.read(logURL(g.id, "game")), next: g.sharedWith == nil && !usesLinuxEngine(g) ? next : nil)
             .filter { !($0.fix == .webView2 && g.settings.webView2) && !($0.fix == .fastSyncOff && !g.settings.fastSync)
-                && !($0.fix == .useDX9 && (g.settings.useDX9 || !g.graphics.hasDX9Fallback)) }
-            .filter { f in !usesLinuxEngine(g) || ![.webView2, .fastSyncOff, .useDX9].contains(f.fix) && { if case .library = f.fix { return false }; return true }() }
+                && !($0.fix == .useDX9 && (g.settings.useDX9 || !g.graphics.hasDX9Fallback))
+                && !($0.fix == .reportMultiplyAdd && (g.settings.reportMultiplyAdd || current != .mach9 || g.settings.mach9Direct3D == "wined3d"))
+                && !($0.fix == .reportAllDX9Features && (g.settings.reportAllDX9Features || !g.settings.reportMultiplyAdd || current != .mach9
+                     || g.settings.mach9Direct3D == "wined3d")) }
+            .filter { f in !usesLinuxEngine(g) || ![.webView2, .fastSyncOff, .useDX9, .reportMultiplyAdd, .reportAllDX9Features].contains(f.fix) && { if case .library = f.fix { return false }; return true }() }
             .map { f in
                 f.fix == .linuxEngine && (linuxEngineWine() == nil || g.framework == GDKGame.framework)
                     ? LogFinding(id: f.id, title: f.title, detail: f.detail, fix: .none, evidence: f.evidence) : f
@@ -248,6 +275,15 @@ extension AppModel {
         case .useDX9:
             guard var g = game(id) else { return }
             g.settings.useDX9 = true
+            update(g)
+        case .reportMultiplyAdd:
+            guard var g = game(id) else { return }
+            g.settings.reportMultiplyAdd = true
+            update(g)
+        case .reportAllDX9Features:
+            guard var g = game(id) else { return }
+            g.settings.reportMultiplyAdd = true
+            g.settings.reportAllDX9Features = true
             update(g)
         case .linuxEngine:
             turnOnLinuxEngine(id)

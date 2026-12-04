@@ -315,13 +315,23 @@ struct ErrorAlert: ViewModifier {
                    isPresented: Binding(get: { model.launchFailure != nil }, set: { if !$0 { model.launchFailure = nil } }),
                    presenting: model.launchFailure) { failure in
                 let logFix = failure.findings.first.map { !$0.switchesEngine } ?? false
+                let firstFix = failure.findings.first?.fix
+                let quickFix = firstFix == .reportMultiplyAdd || firstFix == .reportAllDX9Features
+                if quickFix {
+                    Button(firstFix == .reportAllDX9Features ? "Report Everything and Retry" : "Report MULTIPLYADD and Retry") {
+                        model.retryWithFix(failure)
+                    }
+                    .keyboardShortcut(.defaultAction)
+                }
                 if let next = failure.next {
-                    Button("Try \(next.short)") { model.retry(failure) }.keyboardShortcut(logFix ? nil : .defaultAction)
+                    Button("Try \(next.short)") { model.retry(failure) }.keyboardShortcut(logFix || quickFix ? nil : .defaultAction)
                 }
-                Button("Troubleshoot…") {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.troubleshootGame = failure.gameID }
+                if !quickFix || failure.next == nil {
+                    Button("Troubleshoot…") {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.troubleshootGame = failure.gameID }
+                    }
+                    .keyboardShortcut(!quickFix && (logFix || failure.next == nil) ? .defaultAction : nil)
                 }
-                .keyboardShortcut(logFix || failure.next == nil ? .defaultAction : nil)
                 Button("I Closed It", role: .cancel) {}
             } message: { failure in
                 Text(launchFailureMessage(failure))
@@ -420,6 +430,12 @@ struct ErrorAlert: ViewModifier {
     }
 
     private func launchFailureMessage(_ f: LaunchFailure) -> String {
+        if f.findings.first?.fix == .reportAllDX9Features {
+            return "If you closed it yourself, you can ignore this.\n\nIt closed by itself again right after its DirectX 9 graphics started, even with MULTIPLYADD reported, so it's checking for something else Mach9 leaves out. As a fallback, Report Everything tells it the graphics can do everything DirectX 9 offers and starts it again on \(f.failed.short); parts of it may then look wrong, since Mach9 can't draw all of that. If it still closes or looks wrong, \(f.next.map { "try \($0.short), which is slower but reports features like a Windows graphics card" } ?? "set Mach9 renderer to WineD3D in its settings (slower)"). You can turn the fallback off again in its settings, under Advanced."
+        }
+        if f.findings.first?.fix == .reportMultiplyAdd {
+            return "If you closed it yourself, you can ignore this.\n\nIt closed by itself a few seconds after its DirectX 9 graphics started, without an error. RenderWare games do that when the graphics don't list the MULTIPLYADD texture blend, which Mach9 can't draw yet. Report MULTIPLYADD lists it and starts it again on \(f.failed.short); wherever the game uses that blend, it gets a simpler one. You can turn it off again in its settings, under Advanced."
+        }
         var text = "If you closed it yourself, you can ignore this.\n\nIf it closed on its own, or you closed it because it wasn't working (a black screen, an error, a freeze), \(f.failed.short) probably can't run it."
         if let next = f.next {
             text += " Try \(next.short): it becomes its engine if it works."
@@ -1461,6 +1477,19 @@ struct GameSettingsView: View {
                                         Text("WineD3D").tag("wined3d")
                                     }
                                     .info(c.info("mach9Direct3D"))
+                                }
+                                if c.applies("reportMultiplyAdd") {
+                                    let capsNeeds = c.needs("reportMultiplyAdd")
+                                    Toggle(isOn: game.settings.reportMultiplyAdd) { settingLabel(c.title("reportMultiplyAdd"), needs: capsNeeds) }
+                                        .disabled(capsNeeds != nil)
+                                        .info(c.info("reportMultiplyAdd"))
+                                }
+                                if c.applies("reportAllDX9Features") {
+                                    let allNeeds = c.needs("reportAllDX9Features")
+                                    Toggle(isOn: game.settings.reportAllDX9Features) { settingLabel(c.title("reportAllDX9Features"), needs: allNeeds) }
+                                        .disabled(allNeeds != nil && !g.settings.reportAllDX9Features)
+                                        .padding(.leading, 18)
+                                        .info(c.info("reportAllDX9Features"))
                                 }
                                 if c.applies("maxTessellation") {
                                     let tessNeeds = c.needs("maxTessellation")

@@ -10,7 +10,7 @@
 #include "vsync-pace.h"
 
 static HMODULE self, real;
-static int logging, enabled = 1, vsync;
+static int logging, enabled = 1, vsync, multiplyAdd;
 static volatile LONG converted, passed;
 
 static void note(const char *format, ...) {
@@ -61,12 +61,15 @@ typedef HRESULT (WINAPI *CreateDeviceFn)(IDirect3D9 *, UINT, D3DDEVTYPE, HWND, D
                                          IDirect3DDevice9 **);
 typedef HRESULT (WINAPI *CreateDeviceExFn)(IDirect3D9Ex *, UINT, D3DDEVTYPE, HWND, DWORD, D3DPRESENT_PARAMETERS *,
                                            D3DDISPLAYMODEEX *, IDirect3DDevice9Ex **);
+typedef HRESULT (WINAPI *FactoryCapsFn)(IDirect3D9 *, UINT, D3DDEVTYPE, D3DCAPS9 *);
+typedef HRESULT (WINAPI *DeviceCapsFn)(IDirect3DDevice9 *, D3DCAPS9 *);
 
 #define TABLES 8
 static struct {
     void *table; StretchRectFn stretchRect; ResetFn reset; ResetExFn resetEx; PresentFn present; PresentExFn presentEx;
+    DeviceCapsFn caps;
 } devices[TABLES];
-static struct { void *table; CreateDeviceFn createDevice; CreateDeviceExFn createDeviceEx; } factories[TABLES];
+static struct { void *table; CreateDeviceFn createDevice; CreateDeviceExFn createDeviceEx; FactoryCapsFn caps; } factories[TABLES];
 
 static void patch(void **slot, void *hook, void **saved) {
     if (*slot == hook) return;
@@ -339,12 +342,36 @@ static HRESULT WINAPI hookResetEx(IDirect3DDevice9Ex *d, D3DPRESENT_PARAMETERS *
     return devices[i].resetEx(d, params, mode);
 }
 
+static void addMultiplyAdd(D3DCAPS9 *caps) {
+    if (caps && !(caps->TextureOpCaps & D3DTEXOPCAPS_MULTIPLYADD)) {
+        caps->TextureOpCaps |= D3DTEXOPCAPS_MULTIPLYADD;
+        note("reported the MULTIPLYADD texture blend");
+    }
+}
+
+static HRESULT WINAPI hookFactoryCaps(IDirect3D9 *f, UINT adapter, D3DDEVTYPE type, D3DCAPS9 *caps) {
+    int i = factoryTable(f);
+    if (i < 0) return D3DERR_INVALIDCALL;
+    HRESULT hr = factories[i].caps(f, adapter, type, caps);
+    if (SUCCEEDED(hr)) addMultiplyAdd(caps);
+    return hr;
+}
+
+static HRESULT WINAPI hookDeviceCaps(IDirect3DDevice9 *d, D3DCAPS9 *caps) {
+    int i = deviceTable(d);
+    if (i < 0) return D3DERR_INVALIDCALL;
+    HRESULT hr = devices[i].caps(d, caps);
+    if (SUCCEEDED(hr)) addMultiplyAdd(caps);
+    return hr;
+}
+
 static void hookDevice(IDirect3DDevice9 *d) {
     if (deviceTable(d) >= 0) return;
     int i = newSlot(d, 1);
     if (i < 0) return;
     if (enabled) patch((void **)&d->lpVtbl->StretchRect, hookStretchRect, (void **)&devices[i].stretchRect);
     patch((void **)&d->lpVtbl->Reset, hookReset, (void **)&devices[i].reset);
+    if (multiplyAdd) patch((void **)&d->lpVtbl->GetDeviceCaps, hookDeviceCaps, (void **)&devices[i].caps);
     if (vsync) patch((void **)&d->lpVtbl->Present, hookPresent, (void **)&devices[i].present);
     IDirect3DDevice9Ex *ex = NULL;
     if (SUCCEEDED(IDirect3DDevice9_QueryInterface(d, &IID_IDirect3DDevice9Ex, (void **)&ex)) && ex) {
@@ -376,10 +403,11 @@ static HRESULT WINAPI hookCreateDeviceEx(IDirect3D9Ex *f, UINT adapter, D3DDEVTY
 }
 
 static void hookFactory(IDirect3D9 *f, int isEx) {
-    if (!f || !(enabled || vsync)) return;
+    if (!f || !(enabled || vsync || multiplyAdd)) return;
     int i = factoryTable(f);
     if (i < 0 && (i = newSlot(f, 0)) < 0) return;
     patch((void **)&f->lpVtbl->CreateDevice, hookCreateDevice, (void **)&factories[i].createDevice);
+    if (multiplyAdd) patch((void **)&f->lpVtbl->GetDeviceCaps, hookFactoryCaps, (void **)&factories[i].caps);
     note("watching for the game's DirectX 9 device");
     if (isEx) patch((void **)&((IDirect3D9Ex *)f)->lpVtbl->CreateDeviceEx, hookCreateDeviceEx,
                     (void **)&factories[i].createDeviceEx);
@@ -463,6 +491,7 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID reserved) {
         logging = GetEnvironmentVariableA("FERRY_D3D9_LOG", value, sizeof value) > 0;
         if (GetEnvironmentVariableA("FERRY_D3D9_COPIES", value, sizeof value) > 0 && !lstrcmpiA(value, "off")) enabled = 0;
         vsync = vsync_read_settings();
+        multiplyAdd = GetEnvironmentVariableA("FERRY_D3D9_MULTIPLYADD", value, sizeof value) > 0 && value[0] == '1';
         DisableThreadLibraryCalls(instance);
     } else if (reason == DLL_PROCESS_DETACH && (converted || passed)) {
         note("finished: drew %ld copies, passed %ld on", converted, passed);
