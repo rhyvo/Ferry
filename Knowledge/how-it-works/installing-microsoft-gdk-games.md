@@ -34,7 +34,7 @@ Part 3: on the Mac
 Part 4: sign in to Xbox (for online play)
 11. In the game, click Sign In. A small window shows a code.
 12. On your phone or computer, go to microsoft.com/link, sign in to your Microsoft account and type the code.
-13. Done. The game signs in by itself from now on. Ferry keeps the sign-in safely in your Mac's Keychain.
+13. Done. The game signs in by itself from now on. Ferry keeps the sign-in in a private file on your Mac that only your user account can open.
     After Ferry updates, macOS may ask for your Mac password once. Type it and click Always Allow.
 
 Bringing your saves:

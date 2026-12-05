@@ -192,6 +192,12 @@ struct GHRelease: Decodable {
     let draft: Bool
     let prerelease: Bool
     let assets: [GHAsset]
+    var body: String? = nil
+
+    static func neededMacOS(_ body: String?) -> Int? {
+        guard let body, let r = body.range(of: #"needs macOS (\d+)"#, options: [.regularExpression, .caseInsensitive]) else { return nil }
+        return Int(body[r].split(separator: " ").last ?? "")
+    }
 }
 
 enum GitHub {
@@ -201,7 +207,8 @@ enum GitHub {
             throw FerryError("GitHub didn't answer for \(repo). If you've installed a lot today you may be rate-limited; try again in an hour.")
         }
         let releases = try decodeReleases(data)
-        for release in releases where !release.draft && !release.prerelease {
+        let mac = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+        for release in releases where !release.draft && !release.prerelease && (GHRelease.neededMacOS(release.body) ?? 0) <= mac {
             if let asset = release.assets.first(where: { match($0.name) }) {
                 return (release.tagName, asset)
             }

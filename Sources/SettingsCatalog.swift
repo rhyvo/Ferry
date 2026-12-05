@@ -105,7 +105,7 @@ struct SettingEntry {
 enum SettingsCatalog {
     static let autoTessellationStart = 28
     static let tessellationLevels = [4, 8, 16, 24, 32, 48, 64]
-    static let xboxSignOutInfo = "Ferry keeps your Xbox sign-in in your Mac's Keychain and gives it to the game while it runs. Sign Out removes it from this Mac, for every game that uses it."
+    static let xboxSignOutInfo = "Ferry keeps your Xbox sign-in in a private file on this Mac that only your user account can open, and gives it to the game while it runs. Sign Out removes it from this Mac, for every game that uses it."
 
     static func entry(_ key: String) -> SettingEntry? { byKey[key] }
     static let linuxEngineKeys: Set<String> = ["engine", "linuxEngine", "metalSharpBackend", "windowsLanguage", "showOnDiscord",

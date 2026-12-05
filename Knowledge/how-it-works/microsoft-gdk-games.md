@@ -27,7 +27,7 @@ At every start Ferry puts its Xbox runtime and file-picker helpers into the game
 
 Signing in to Xbox:
 - The game's own Sign In button shows a small window with a code. Enter it at microsoft.com/link. After that the game signs in by itself.
-- Ferry keeps the sign-in in your Mac's Keychain. It is put into the game's environment only while the game runs.
+- Ferry keeps the sign-in in a private file on your Mac that only your user account can open, so the Mac never asks for your password for it. It is put into the game's environment only while the game runs.
 - The game's settings ▸ Tools & Saves ▸ Xbox ▸ Sign Out removes it. It's greyed out while a GDK game is running.
 - Online play works (online servers and friends), and so does offline play with no network.
 

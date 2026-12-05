@@ -88,15 +88,12 @@ extension AppModel {
         }
         lockSignIn(dir)
         let hasFiles = signInFromFiles(files) != nil
-        let saved: KeyRead = hasFiles ? .missing : await Task.detached {
-            Keychain.hasKey(Self.signInAccount, service: Self.signInService)
-                ? Keychain.read(Self.signInAccount, service: Self.signInService) : .missing
-        }.value
-        if saved == .unreadable { gdkNote("Ferry couldn't read the saved Xbox sign-in from the Keychain, so the game starts signed out.", log: log) }
-        switch GDKGame.signInAction(keychain: saved, prefixHasFiles: hasFiles) {
+        let saved: KeyRead = hasFiles ? .missing : await Task.detached { Self.savedXboxSignIn() }.value
+        if saved == .unreadable { gdkNote("Ferry couldn't read the saved Xbox sign-in, so the game starts signed out.", log: log) }
+        switch GDKGame.signInAction(saved: saved, prefixHasFiles: hasFiles) {
         case .keepPrefixFiles:
             lockSignIn(dir)
-        case .placeFromKeychain(let blob):
+        case .placeSaved(let blob):
             guard let s = XboxSignIn.decode(blob) else { return }
             for (url, data) in zip(files, [Data(s.account.utf8), s.proofkey]) {
                 fm.removeIfPresent(url)
@@ -107,17 +104,23 @@ extension AppModel {
         }
     }
 
+    nonisolated private static func savedXboxSignIn() -> KeyRead {
+        let file = XboxSignInFile.standard
+        if file.exists { return file.read() }
+        guard Keychain.hasKey(signInAccount, service: signInService) else { return .missing }
+        let r = Keychain.read(signInAccount, service: signInService)
+        if case .found(let s) = r, (try? file.write(s)) != nil { Keychain.delete(signInAccount, service: signInService) }
+        return r
+    }
+
     func storeGDKSignIn(_ g: Game, prefix: URL) async {
         guard g.framework == GDKGame.framework else { return }
         let files = signInFileURLs(prefix)
         lockSignIn(files[0].deletingLastPathComponent())
         guard files.contains(where: { fm.exists($0) }) else { return }
         if let signIn = signInFromFiles(files) {
-            let saved = await Task.detached {
-                (try? Keychain.write(signIn.encoded(), account: Self.signInAccount, service: Self.signInService)) != nil
-            }.value
-            if !saved {
-                gdkNote("Ferry couldn't save the Xbox sign-in to the Keychain, so it stays in the game's Windows environment for next time.", log: logURL(g.id, "setup"))
+            do { try XboxSignInFile.standard.write(signIn.encoded()) } catch {
+                gdkNote("Ferry couldn't save the Xbox sign-in (\(error.localizedDescription)), so it stays in the game's Windows environment for next time.", log: logURL(g.id, "setup"))
                 return
             }
         } else {
@@ -138,7 +141,8 @@ extension AppModel {
 
     func xboxSignedIn(_ id: UUID) -> Bool {
         guard let g = game(id), g.framework == GDKGame.framework else { return false }
-        return Keychain.hasKey(Self.signInAccount, service: Self.signInService) || !xboxSignInFiles(g).isEmpty
+        return XboxSignInFile.standard.exists || Keychain.hasKey(Self.signInAccount, service: Self.signInService)
+            || !xboxSignInFiles(g).isEmpty
     }
 
     var gdkGameActive: Bool {
@@ -149,10 +153,12 @@ extension AppModel {
         for other in games where other.framework == GDKGame.framework || other.id == g.id {
             xboxSignInFiles(other).forEach { fm.removeIfPresent($0) }
         }
-        return await Task.detached {
-            Keychain.delete(Self.signInAccount, service: Self.signInService)
+        let fileGone = XboxSignInFile.standard.delete()
+        let keychainGone = await Task.detached {
+            if Keychain.hasKey(Self.signInAccount, service: Self.signInService) { Keychain.delete(Self.signInAccount, service: Self.signInService) }
             return !Keychain.hasKey(Self.signInAccount, service: Self.signInService)
         }.value
+        return fileGone && keychainGone
     }
 
     private func gdkNote(_ text: String, log: URL) {

@@ -4,6 +4,8 @@ tags: release notes, changelog, what's new, update, version, new features, fixed
 ---
 Newest first. Every version includes the changes before it.
 
+1.5.4: The Xbox sign-in is kept in a private file only your Mac account can open, not the Keychain, which asked for your password after every Ferry update. Engine updates skip versions made for a newer macOS than yours (Mach9 0.5.0 needs macOS 27); they're offered once you upgrade.
+
 1.5.3: DirectX 9 games that close by themselves right after starting on Mach9. The "closed right after starting" message now also shows when a game quits without an error. RenderWare games need the MULTIPLYADD texture blend, which Mach9 leaves out: Report MULTIPLYADD blending adds it, and the Compatibility Check turns it on for them. Ferry offers it for other games that close this way, with Report all DirectX 9 features as a fallback.
 
 1.5.2: Troubleshoot's anti-cheat page gives a straight answer. Ferry searches the game's folders for anti-cheat, checks AreWeAntiCheatYet's list of games (refreshed every few days), and says whether online play can work and what to turn on. The Compatibility Check and the assistant say the same. On Intel Macs, Install Steam is hidden for now: its window stays black under Wine Staging.
@@ -24,16 +26,14 @@ Newest first. Every version includes the changes before it.
 
 1.2.5: .NET programs start, with Managed DirectX for older .NET launchers. Auto picks the engine for the game a launcher starts. Tessellation detail setting for DirectX 11 games on Mach9.
 
-1.2.4: Windows language per game. Visual Basic 6 runtime in every engine. Optional Microsoft DirectMusic and DirectPlay, old 3D game fix (dgVoodoo2), and DirectX 10/11 via DXMT (beta). Troubleshoot pages for missing music, garbled text and multiplayer. Settings that wait on another setting are greyed out with what they need.
+1.2.4: Windows language per game. Visual Basic 6 runtime in every engine. Optional DirectMusic and DirectPlay, dgVoodoo2 for old 3D games, and DXMT (beta). Troubleshoot pages for music, garbled text and multiplayer.
 
 1.2.3: Use DirectX 9 for DirectX 10/11 games with a DirectX 9 renderer; Ferry offers to turn off Fast Sync for a game stuck waiting on itself.
 
-1.2.1–1.2.2: Faster downloads that resume, with progress; a clearer Storage page; search always shown (⌘F).
-
-1.2.0: A cleaner Ferry: real game names, play time, a ⋯ menu per game, keyboard shortcuts, and game settings in four pages with ⓘ explanations.
+1.2.0–1.2.2: Real game names, play time, a ⋯ menu per game, shortcuts, settings pages with ⓘ explanations, and downloads that resume.
 
 1.1.0–1.1.1: Ferry checks for its own updates, daily or when it opens; Report a Bug… in Troubleshoot.
 
-1.0.1–1.0.9: VSync and a frame rate limit on every engine, PlayStation controllers as Xbox controllers, the Controller window with rebinding, cleanup after crashes, and Mullion fixes on Rosetta 2.
+1.0.1–1.0.9: VSync and a frame rate limit, PlayStation controllers, controller rebinding, and cleanup after crashes.
 
 1.0: First release.

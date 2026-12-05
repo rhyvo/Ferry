@@ -64,7 +64,7 @@ More on the [Rhyvo YouTube channel](https://www.youtube.com/@rhyvo_ferry).
 - 📜 **Logs:** Window ▸ Logs shows every game's logs and Ferry's own, with a filter and a problems-only view. Ferry also warns before your Mac runs out of space, since games can't save or start without room.
 - 🎯 **Per-game settings:** engine, MetalFX upscaling, Retina, the Metal FPS HUD, ⌘ as Ctrl, FEX or Rosetta 2 for Mullion, launch arguments and more.
 - 🛡️ **Easy Anti-Cheat online play (beta):** games whose anti-cheat allows Linux players (as on Steam Deck) can play online on MetalSharp Wine's Linux engine. Set the game's engine to Mullion and turn on **Anti-cheat (Linux engine)**; Steam games connect to the Steam in Ferry. Not sure? **Troubleshoot ▸ Anti-cheat** names the game's anti-cheat, checks [AreWeAntiCheatYet](https://areweanticheatyet.com)'s list, and tells you whether online play can work.
-- 🟩 **Xbox PC games:** games from the Xbox app or Microsoft Store on PC (made with Microsoft's GDK, e.g. Minecraft: Bedrock Edition) run with Xbox sign-in for online play, kept in your Mac's Keychain. **+ ▸ Add Xbox PC Game…** walks you through copying one from Windows, or from Windows in a free UTM virtual machine.
+- 🟩 **Xbox PC games:** games from the Xbox app or Microsoft Store on PC (made with Microsoft's GDK, e.g. Minecraft: Bedrock Edition) run with Xbox sign-in for online play, kept in a private file only your Mac account can open. **+ ▸ Add Xbox PC Game…** walks you through copying one from Windows, or from Windows in a free UTM virtual machine.
 - 🗂️ **Explorer file dialogs:** programs' Open and Save windows get large icons, sortable columns and your Mac's Downloads folder first.
 - 🕹️ **Controllers** for Xbox and PlayStation work automatically, and **Discord** shows what you're playing.
 - 🎨 **Native and polished:** made for macOS, with Mac shortcuts for your games and a theme color you can pick.
@@ -118,7 +118,7 @@ Ferry's Compatibility Check tells you about these before you add a game.
 
 **Does it work with Steam games?** Yes. Ferry installs Steam for Windows in one click and lets you add its games to your library. Games with kernel anti-cheat can't run on any Mac translation layer, and online play with Easy Anti-Cheat needs a game that allows Linux players and the **Anti-cheat (Linux engine)** setting, a beta (see [What can't run](#what-cant-run)).
 
-**Can it run Xbox app or Microsoft Store games?** Yes, games made with Microsoft's GDK (e.g. Minecraft: Bedrock Edition), online play included. Copy the game from Windows once, then add it with **+ ▸ Add Xbox PC Game…**, which walks you through every step. No Windows PC? Windows in a free [UTM](https://mac.getutm.app) virtual machine works for making the copy. Your Xbox sign-in stays in your Mac's Keychain.
+**Can it run Xbox app or Microsoft Store games?** Yes, games made with Microsoft's GDK (e.g. Minecraft: Bedrock Edition), online play included. Copy the game from Windows once, then add it with **+ ▸ Add Xbox PC Game…**, which walks you through every step. No Windows PC? Windows in a free [UTM](https://mac.getutm.app) virtual machine works for making the copy. Your Xbox sign-in stays on your Mac, in a private file only your account can open.
 
 **Is it really free?** Yes. Ferry costs nothing, and so do all the engines and libraries it downloads.
 

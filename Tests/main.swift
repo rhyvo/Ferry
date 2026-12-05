@@ -29,6 +29,7 @@ func make(_ root: URL, _ paths: [String]) {
 }
 
 runLayoutTests()
+runEngineUpdateTests()
 runFilesTests()
 runSearchTests()
 runSafetyTests()

@@ -79,12 +79,25 @@ func runGDKGamesTests() {
           && GDKGame.unpackedName(folder: "My Game", archive: "x") == "My Game", "zipped_content_takes_archive_name")
 
     let saved = s.encoded()
-    check(GDKGame.signInAction(keychain: .unreadable, prefixHasFiles: false) == .startSignedOut, "signin_unreadable_starts_signed_out")
-    check(GDKGame.signInAction(keychain: .found(saved), prefixHasFiles: true) == .keepPrefixFiles
-          && GDKGame.signInAction(keychain: .unreadable, prefixHasFiles: true) == .keepPrefixFiles, "prefix_files_win_over_keychain")
-    check(GDKGame.signInAction(keychain: .missing, prefixHasFiles: false) == .startSignedOut
-          && GDKGame.signInAction(keychain: .found("garbage"), prefixHasFiles: false) == .startSignedOut, "signin_missing_starts_signed_out")
-    check(GDKGame.signInAction(keychain: .found(saved), prefixHasFiles: false) == .placeFromKeychain(saved), "signin_found_places_from_keychain")
+    check(GDKGame.signInAction(saved: .unreadable, prefixHasFiles: false) == .startSignedOut, "signin_unreadable_starts_signed_out")
+    check(GDKGame.signInAction(saved: .found(saved), prefixHasFiles: true) == .keepPrefixFiles
+          && GDKGame.signInAction(saved: .unreadable, prefixHasFiles: true) == .keepPrefixFiles, "prefix_files_win_over_saved")
+    check(GDKGame.signInAction(saved: .missing, prefixHasFiles: false) == .startSignedOut
+          && GDKGame.signInAction(saved: .found("garbage"), prefixHasFiles: false) == .startSignedOut, "signin_missing_starts_signed_out")
+    check(GDKGame.signInAction(saved: .found(saved), prefixHasFiles: false) == .placeSaved(saved), "signin_found_places_saved")
+
+    let signInDir = tempDir().appendingPathComponent("Xbox")
+    let signInFile = XboxSignInFile(url: signInDir.appendingPathComponent("sign-in.json"))
+    let perms = { (u: URL) in ((try? FileManager.default.attributesOfItem(atPath: u.path))?[.posixPermissions] as? Int) ?? -1 }
+    check(signInFile.read() == .missing && !signInFile.exists, "signin_file_missing")
+    try? signInFile.write(saved)
+    check(signInFile.read() == .found(saved) && perms(signInFile.url) == 0o600 && perms(signInDir) == 0o700, "signin_file_private_round_trip")
+    try? signInFile.write("{\"newer\":1}")
+    check(signInFile.read() == .found("{\"newer\":1}") && perms(signInFile.url) == 0o600
+          && !FileManager.default.fileExists(atPath: signInFile.url.path + ".new"), "signin_file_overwrite_stays_private")
+    try? Data(" \n".utf8).write(to: signInFile.url)
+    check(signInFile.read() == .missing, "signin_file_blank_is_missing")
+    check(signInFile.delete() && signInFile.read() == .missing && signInFile.delete(), "signin_file_delete")
 
     let key = Data([9, 8, 7])
     check(XboxSignIn.fromFiles(account: "{\"token\":\"abc\"", proofkey: key) == nil

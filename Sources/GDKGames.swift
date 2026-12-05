@@ -83,11 +83,11 @@ enum GDKGame {
         return best?.0
     }
 
-    enum SignInAction: Equatable { case placeFromKeychain(String), keepPrefixFiles, startSignedOut }
+    enum SignInAction: Equatable { case placeSaved(String), keepPrefixFiles, startSignedOut }
 
-    static func signInAction(keychain: KeyRead, prefixHasFiles: Bool) -> SignInAction {
+    static func signInAction(saved: KeyRead, prefixHasFiles: Bool) -> SignInAction {
         if prefixHasFiles { return .keepPrefixFiles }
-        if case .found(let s) = keychain, XboxSignIn.decode(s) != nil { return .placeFromKeychain(s) }
+        if case .found(let s) = saved, XboxSignIn.decode(s) != nil { return .placeSaved(s) }
         return .startSignedOut
     }
 
@@ -129,5 +129,39 @@ struct XboxSignIn: Codable, Equatable {
         guard let v = try? JSONDecoder().decode(XboxSignIn.self, from: Data(s.utf8)),
               !v.account.isEmpty, !v.proofkey.isEmpty else { return nil }
         return v
+    }
+}
+
+struct XboxSignInFile {
+    let url: URL
+    static let standard = XboxSignInFile(url: Paths.root.appendingPathComponent("Xbox/sign-in.json"))
+
+    var exists: Bool { FileManager.default.fileExists(atPath: url.path) }
+
+    func read() -> KeyRead {
+        guard exists else { return .missing }
+        guard let d = try? Data(contentsOf: url) else { return .unreadable }
+        guard let s = String(data: d, encoding: .utf8), !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return .missing }
+        return .found(s)
+    }
+
+    func write(_ value: String) throws {
+        let fm = FileManager.default, dir = url.deletingLastPathComponent()
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        try fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: dir.path)
+        let fresh = dir.appendingPathComponent(url.lastPathComponent + ".new")
+        try? fm.removeItem(at: fresh)
+        guard fm.createFile(atPath: fresh.path, contents: Data(value.utf8), attributes: [.posixPermissions: 0o600]) else {
+            throw FerryError("Couldn't write \(fresh.path)")
+        }
+        guard rename(fresh.path, url.path) == 0 else {
+            try? fm.removeItem(at: fresh)
+            throw FerryError("Couldn't replace \(url.path)")
+        }
+    }
+
+    @discardableResult func delete() -> Bool {
+        try? FileManager.default.removeItem(at: url)
+        return !exists
     }
 }
