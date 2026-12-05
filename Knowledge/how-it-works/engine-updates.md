@@ -2,7 +2,7 @@
 title: What's new in the engines (MetalSharp Wine 11.12)
 tags: update, engine update, new version, metalsharp, metalsharp wine, 11.12, mullion, d3dmetal 4, linux engine, anti-cheat, easy anti-cheat, battleye, opengl, winemetalgl, vr, crash report
 ---
-Ferry's Mullion engine (MetalSharp Wine for Apple silicon) and its D3DMetal 4 engine (MetalSharp Wine x86_64, the optional beta) both update from MetalSharp's releases. When a new version is out, Ferry shows Updates available at the top of the library. Installing it needs a few GB free per engine; quit running games first. Each game picks up the new version the next time it starts, and that first start can be slower while its Windows environment is brought up to date.
+Ferry's Mullion engine (MetalSharp Wine for Apple silicon) and its D3DMetal 4 engine (MetalSharp Wine x86_64, the optional beta) both update from MetalSharp's releases. When a new version is out, Ferry shows Updates available at the top of the library. Installing it needs a few GB free per engine; quit running games first. Each game picks up the new version the next time it starts, and that first start can be slower while its Windows environment is brought up to date. Since Ferry 1.5.5, the ready-made environments new games copy are updated the same way, in about a minute, keeping their installed libraries (Visual C++, DirectX, .NET) instead of installing them all again.
 
 MetalSharp Wine 11.12 (December 2026):
 

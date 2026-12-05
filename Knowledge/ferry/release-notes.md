@@ -4,9 +4,11 @@ tags: release notes, changelog, what's new, update, version, new features, fixed
 ---
 Newest first. Every version includes the changes before it.
 
+1.5.5: Faster engine updates: Windows environments are updated to the new Wine in about a minute instead of rebuilt, and a DXVK update only swaps its files. Storage has Open Games Folder; Tools & Saves has the game's folder and Show in Finder.
+
 1.5.4: The Xbox sign-in is kept in a private file only your Mac account can open, not the Keychain, which asked for your password after every Ferry update. Engine updates skip versions made for a newer macOS than yours (Mach9 0.5.0 needs macOS 27); they're offered once you upgrade.
 
-1.5.3: DirectX 9 games that close by themselves right after starting on Mach9. The "closed right after starting" message now also shows when a game quits without an error. RenderWare games need the MULTIPLYADD texture blend, which Mach9 leaves out: Report MULTIPLYADD blending adds it, and the Compatibility Check turns it on for them. Ferry offers it for other games that close this way, with Report all DirectX 9 features as a fallback.
+1.5.3: DirectX 9 games that close right after starting on Mach9 get the crash message and a fix: Report MULTIPLYADD blending (turned on for RenderWare games by the Compatibility Check), with Report all DirectX 9 features as a fallback.
 
 1.5.2: Troubleshoot's anti-cheat page gives a straight answer. Ferry searches the game's folders for anti-cheat, checks AreWeAntiCheatYet's list of games (refreshed every few days), and says whether online play can work and what to turn on. The Compatibility Check and the assistant say the same. On Intel Macs, Install Steam is hidden for now: its window stays black under Wine Staging.
 

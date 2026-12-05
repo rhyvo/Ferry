@@ -236,6 +236,14 @@ enum UnpackDestination: String, CaseIterable, Identifiable {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Games", isDirectory: true)
     }
 
+    static var shownFolder: URL {
+        if current == .custom, let path = UserDefaults.standard.string(forKey: customFolderKey), !path.isEmpty,
+           FileManager.default.isDirectory(URL(fileURLWithPath: path, isDirectory: true)) {
+            return URL(fileURLWithPath: path, isDirectory: true)
+        }
+        return gamesFolder
+    }
+
     static func folder(for archive: URL) -> (url: URL, note: String?) {
         let fm = FileManager.default
         func usable(_ url: URL) -> Bool { fm.isDirectory(url) && fm.isWritableFile(atPath: url.path) }

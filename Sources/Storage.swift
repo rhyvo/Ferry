@@ -425,9 +425,9 @@ struct StorageView: View {
 
             Divider()
             ViewThatFits(in: .horizontal) {
-                HStack { selectButtons; Spacer(); deleteButtons }
+                HStack { selectButtons; gamesFolderButton; Spacer(); deleteButtons }
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack { selectButtons }
+                    HStack { selectButtons; gamesFolderButton }
                     HStack { Spacer(); deleteButtons }
                 }
             }
@@ -518,6 +518,11 @@ struct StorageView: View {
                 Text("· \(DiskUsage.text(free)) free on this Mac").foregroundStyle(.secondary).monospacedDigit()
             }
         }
+    }
+
+    private var gamesFolderButton: some View {
+        Button("Open Games Folder") { model.openGamesFolder() }
+            .help("Opens \((UnpackDestination.shownFolder.path as NSString).abbreviatingWithTildeInPath), where Ferry puts the games it unpacks. A game added from somewhere else stays there: its Settings ▸ Tools & Saves ▸ Show in Finder finds it.")
     }
 
     private var filters: some View {

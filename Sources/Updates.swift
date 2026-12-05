@@ -102,7 +102,7 @@ extension AppModel {
         updating = true
         Task {
             defer { updating = false; status = nil }
-            for kind in stale { _ = try? await buildTemplate(kind) }
+            for kind in stale { _ = try? await updateTemplate(kind) }
             for kind in unfilled { await fillMissingLibraries(kind) }
             refreshSetupState()
             refreshComponentStatus()
@@ -127,10 +127,10 @@ extension AppModel {
             defer { updating = false; status = nil }
             do {
                 for kind in kinds { try await runtimes.install(kind) }
-                let rebuild = Set(kinds.map { $0 == .dxvk ? RuntimeKind.staging : $0 })
-                for kind in [RuntimeKind.staging, .gptk, .arm64, .mach9, .x64] where rebuild.contains(kind) && runtimes.info[kind] != nil {
-                    try await buildTemplate(kind)
+                for kind in [RuntimeKind.staging, .gptk, .arm64, .mach9, .x64] where kinds.contains(kind) && runtimes.info[kind] != nil {
+                    try await updateTemplate(kind)
                 }
+                if kinds.contains(.dxvk) && !kinds.contains(.staging) { updateDXVKInTemplate() }
                 refreshSetupState()
                 noticeMessage = "Updated \(kinds.map(\.title).joined(separator: ", ")). Games and apps pick up the new version the next time they start."
             } catch {

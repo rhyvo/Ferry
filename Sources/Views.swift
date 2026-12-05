@@ -1688,6 +1688,15 @@ struct GameSettingsView: View {
                         }
                     }
                     if tab == .tools {
+                        Section("Files") {
+                            HStack {
+                                Text((URL(fileURLWithPath: game.wrappedValue.exePath).deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath)
+                                    .foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle).textSelection(.enabled)
+                                Spacer()
+                                Button("Show in Finder") { model.showGameInFinder(gameID) }
+                                    .help("Opens the folder with this \(game.wrappedValue.noun)'s files on your Mac")
+                            }
+                        }
                         Section("Windows") {
                             HStack {
                                 Button("Open C: Drive") { model.openDriveC(gameID) }

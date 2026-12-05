@@ -1574,6 +1574,12 @@ final class AppModel: ObservableObject {
         }
     }
 
+    func openGamesFolder() {
+        let dir = UnpackDestination.shownFolder
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        NSWorkspace.shared.open(dir)
+    }
+
     func showGameInFinder(_ id: UUID) {
         guard let g = game(id) else { return }
         NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: g.exePath)])

@@ -238,15 +238,7 @@ extension AppModel {
             if let server { await Shell.run(server.path, ["-w"], env: env, log: log) }
         }
 
-        let label: String
-        switch kind {
-        case .gptk: label = "D3DMetal"
-        case .arm64: label = "Mullion"
-        case .mach9: label = "Mach9"
-        case .x64: label = "D3DMetal 4"
-        default: label = "Wine Staging"
-        }
-        report("Creating the \(label) Windows environment…", for: kind)
+        report("Creating the \(templateLabel(kind)) Windows environment…", for: kind)
         await Shell.run(wine.path, ["wineboot", "--init"], env: env, log: log)
         await waitForWine()
         guard fm.exists(building.appendingPathComponent("system.reg")) else {
@@ -262,14 +254,65 @@ extension AppModel {
         if kind == .staging, runtimes.info[.dxvk] != nil { installDXVK(into: building) }
         await waitForWine()
 
-        try? "\(runtimes.info[kind]?.version ?? "?") \(runtimes.info[kind]?.asset ?? "") libs\(Self.librarySetVersion)".write(to: building.appendingPathComponent(".ferry-template"),
-                                                          atomically: true, encoding: .utf8)
+        writeTemplateMarker(kind, in: building)
         try? kept.joined(separator: " ").write(to: building.appendingPathComponent(".ferry-keep"), atomically: true, encoding: .utf8)
         fm.removeIfPresent(destination)
         try fm.moveItem(at: building, to: destination)
         await fillMissingLibraries(kind)
         report(nil, for: kind)
         return skipped
+    }
+
+    private func templateLabel(_ kind: RuntimeKind) -> String {
+        switch kind {
+        case .gptk: return "D3DMetal"
+        case .arm64: return "Mullion"
+        case .mach9: return "Mach9"
+        case .x64: return "D3DMetal 4"
+        default: return "Wine Staging"
+        }
+    }
+
+    private func writeTemplateMarker(_ kind: RuntimeKind, in prefix: URL) {
+        try? "\(runtimes.info[kind]?.version ?? "?") \(runtimes.info[kind]?.asset ?? "") libs\(Self.librarySetVersion)"
+            .write(to: prefix.appendingPathComponent(".ferry-template"), atomically: true, encoding: .utf8)
+    }
+
+    @discardableResult
+    func updateTemplate(_ kind: RuntimeKind) async throws -> [String] {
+        let destination = templateURL(kind)
+        let marker = try? String(contentsOf: destination.appendingPathComponent(".ferry-template"), encoding: .utf8)
+        guard fm.exists(destination.appendingPathComponent("system.reg")),
+              TemplateUpdate.decide(marker: marker, newAsset: runtimes.info[kind]?.asset, librarySet: Self.librarySetVersion) == .refresh,
+              let wine = runtimes.wine(for: kind, arch: .x64) else { return try await buildTemplate(kind) }
+        let building = Paths.templates.appendingPathComponent("windows-\(kind.rawValue).building", isDirectory: true)
+        let log = Paths.logs.appendingPathComponent("setup-\(kind.rawValue).log")
+        fm.removeIfPresent(building)
+        _ = Shell.openLog(log, truncate: true).map { try? $0.close() }
+        report("Updating the \(templateLabel(kind)) Windows environment…", for: kind)
+        let env = baseEnvironment(prefix: building)
+        var updated: Int32 = -1
+        if await Shell.run("/bin/cp", ["-cR", destination.path, building.path], log: log) == 0 {
+            updated = await Shell.run(wine.path, ["wineboot", "--update"], env: env, log: log)
+            if let server = runtimes.wineserver(for: kind) { await Shell.run(server.path, ["-w"], env: env, log: log) }
+        }
+        guard updated == 0, fm.exists(building.appendingPathComponent("system.reg")) else {
+            fm.removeIfPresent(building)
+            report(nil, for: kind)
+            return try await buildTemplate(kind)
+        }
+        if kind == .staging, runtimes.info[.dxvk] != nil { installDXVK(into: building) }
+        writeTemplateMarker(kind, in: building)
+        fm.removeIfPresent(destination)
+        try fm.moveItem(at: building, to: destination)
+        await fillMissingLibraries(kind)
+        report(nil, for: kind)
+        return []
+    }
+
+    func updateDXVKInTemplate() {
+        let staging = templateURL(.staging)
+        if fm.exists(staging.appendingPathComponent("system.reg")) { installDXVK(into: staging) }
     }
 
     func updateEngine(_ kind: RuntimeKind) async throws {
@@ -280,10 +323,7 @@ extension AppModel {
         updating = true
         defer { updating = false; status = nil }
         try await runtimes.install(kind)
-        let templateKind: RuntimeKind = kind == .dxvk ? .staging : kind
-        if runtimes.info[templateKind] != nil {
-            try await buildTemplate(templateKind)
-        }
+        if kind == .dxvk { updateDXVKInTemplate() } else if runtimes.info[kind] != nil { try await updateTemplate(kind) }
         refreshSetupState()
     }
 

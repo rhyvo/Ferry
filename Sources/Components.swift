@@ -216,3 +216,18 @@ enum SetupStep: Int, CaseIterable, Identifiable {
 }
 
 enum StepState { case pending, running, done, failed, skipped, off }
+
+enum TemplateUpdate: Equatable {
+    case refresh, rebuild
+
+    static func decide(marker: String?, newAsset: String?, librarySet: Int) -> TemplateUpdate {
+        let parts = (marker ?? "").split(separator: " ").map(String.init)
+        guard let libs = parts.last(where: { $0.hasPrefix("libs") }), libs == "libs\(librarySet)" else { return .rebuild }
+        func type(_ name: String?) -> String? {
+            guard let n = name?.lowercased(), !n.isEmpty else { return nil }
+            return n.hasSuffix(".zip") ? "zip" : n.contains(".tar") ? "tar" : nil
+        }
+        if let old = parts.dropFirst().compactMap({ type($0) }).first, let new = type(newAsset), old != new { return .rebuild }
+        return .refresh
+    }
+}
