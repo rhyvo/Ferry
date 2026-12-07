@@ -174,6 +174,23 @@
     ol.steps { grid-template-columns: 1fr; }
     th, td { font-size: 14px; padding-right: 10px; }
   }
+  .news { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; margin: 0 0 22px; padding: 6px 14px 6px 6px; border-radius: 999px; background: rgba(223, 244, 250, 0.08); border: 1px solid rgba(223, 244, 250, 0.22); color: var(--foam); font-size: 14px; }
+  .news:hover { text-decoration: none; background: rgba(223, 244, 250, 0.14); }
+  .news b { background: var(--sea); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .news span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .news[hidden] { display: none; }
+  .stores { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 34px; padding: 26px 0 0; color: var(--muted); }
+  .stores .label { margin: 0; }
+  .stores span { font-weight: 700; color: var(--foam); letter-spacing: 0.02em; }
+  .stores small { color: var(--muted); font-weight: 400; }
+  .engine { display: grid; grid-template-columns: 180px 1fr; gap: 44px; align-items: center; margin-top: 70px; padding: 44px; border-radius: 24px; border: 1px solid var(--line); background: linear-gradient(135deg, rgba(120, 22, 48, 0.22), rgba(36, 150, 179, 0.10)); }
+  .engine img { width: 180px; height: 180px; filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.4)); }
+  .engine ul { margin: 10px 0 0; padding: 0; list-style: none; columns: 2; column-gap: 34px; }
+  .engine li { padding-left: 22px; position: relative; color: var(--muted); margin: 6px 0; break-inside: avoid; }
+  .engine li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 10px; height: 2px; background: #e05a78; }
+  @media (max-width: 900px) { .engine { grid-template-columns: 1fr; padding: 28px 22px; } .engine img { width: 120px; height: 120px; } .engine ul { columns: 1; } }
+  .copy { margin-left: 6px; padding: 1px 9px; border-radius: 6px; border: 1px solid rgba(223, 244, 250, 0.35); background: none; color: #bfe0ea; font: inherit; font-size: 12px; cursor: pointer; }
+  .copy:hover { background: rgba(223, 244, 250, 0.1); }
 </style>
 </head>
 <body>
@@ -185,7 +202,9 @@
       <a href="#features">Features</a>
       <a href="#assistant">AI assistant</a>
       <a href="#engines">How it works</a>
+      <a href="games.html">Games</a>
       <a href="#faq">FAQ</a>
+      <a href="https://github.com/rhyvo/Ferry#learn-more">Docs</a>
       <a href="https://github.com/rhyvo/Ferry">GitHub</a>
     </div>
     <a class="nav-dl" href="https://github.com/rhyvo/Ferry/releases/latest">Download</a>
@@ -196,6 +215,7 @@
   <div class="wrap">
     <div>
       <div class="hello"><img src="icon.png" alt="Ferry's icon: a ferry carrying Windows panes across the sea" width="64" height="64"><span>Ferry</span></div>
+      <a class="news" id="news" href="https://github.com/rhyvo/Ferry/releases/latest" hidden><b>New</b><span id="news-text"></span></a>
       <h1>Windows games on your Mac, made simple.</h1>
       <p class="intro">Drop in a game, or install Steam, and press Play. Ferry reads the game, picks the best way to run it on your Mac, and installs what it needs. Free, and no Windows licence.</p>
       <div class="cta">
@@ -203,6 +223,7 @@
         <a class="btn ghost" href="#watch">Watch it run</a>
       </div>
       <div class="meta"><span id="version">Latest version</span> · macOS 14 or later · Apple silicon (M1 or later)</div>
+      <div class="meta" style="margin-top:6px">Or with Homebrew: <code>brew install --cask rhyvo/tap/ferry</code> <button class="copy" type="button" data-copy="brew install --cask rhyvo/tap/ferry">Copy</button></div>
       <div class="meta" style="margin-top:6px">Intel Mac? <a id="download-intel" href="https://github.com/rhyvo/Ferry/releases/latest" style="color:#fff">Download the Intel version (beta)</a></div>
     </div>
     <div class="shot"><img src="ferry-demo.gif" alt="Ferry's library, Compatibility Check, game settings, Troubleshoot, mods, controller mapping, Task Manager and settings" width="1440" height="900"></div>
@@ -217,6 +238,13 @@
 
 <main>
 <section class="wrap section" id="watch" style="padding-top: 70px">
+  <div class="stores" style="padding:0 0 60px">
+    <p class="label">Plays games from</p>
+    <span>Steam <small>· one click</small></span>
+    <span>The Xbox app <small>· Xbox PC games</small></span>
+    <span>GOG <small>· and other DRM-free installers</small></span>
+    <span>Any .exe, installer or archive</span>
+  </div>
   <p class="label">See it next to CrossOver</p>
   <h2>Same Mac. Same game. Different result.</h2>
   <div class="videos">
@@ -301,7 +329,7 @@
 
 <section class="wrap section" id="assistant">
   <div class="ai">
-    <p class="label">New in 1.3</p>
+    <p class="label">AI assistant</p>
     <h2>Ask why a game won't run.</h2>
     <p class="muted" style="max-width:40em">An assistant lives at the bottom of Ferry's window. Type what's wrong in plain words, and it explains it and helps fix it.</p>
     <div class="ai-bar" aria-hidden="true"><span class="spark">✦</span><span class="menu">No game ⌄</span><span class="field">Ask the assistant about a game…</span><span class="up">⌃</span></div>
@@ -331,6 +359,22 @@
   </div>
   <p class="muted" style="margin-top:34px;font-size:16px"><b style="color:var(--text)">What can't run:</b> games with kernel anti-cheat (Valorant and many competitive shooters), online play with Easy Anti-Cheat or BattlEye in games that don't allow Linux players (games that do can try the Linux engine, a beta), Windows drivers, 16-bit programs and Microsoft Store apps packaged as UWP (Xbox PC games made with Microsoft's GDK do run). The Compatibility Check tells you before you add a game.</p>
   <p class="muted" style="margin-top:14px;font-size:16px"><b style="color:var(--text)">On Intel Macs (beta):</b> only Wine Staging runs there, with DXVK and WineD3D. D3DMetal, Mullion, Mach9, DirectX 12 games, Xbox PC games and the anti-cheat Linux engine need Apple silicon. Steam isn't supported on Intel Macs yet: it installs, but its window stays black under Wine Staging.</p>
+
+  <div class="engine" id="ferry-engine">
+    <img src="img/ferry-wine-engine.png" alt="Ferry's Wine Engine logo: Windows panes floating in a glass of wine" width="180" height="180" loading="lazy">
+    <div>
+      <p class="label">Coming in Ferry 1.6</p>
+      <h2>An engine of Ferry's own.</h2>
+      <p class="muted">Ferry's Wine Engine is Wine Staging with fixes made for Ferry, built and tested in the open. It joins the four engines as a fifth choice, on Apple silicon and Intel Macs.</p>
+      <ul>
+        <li>MSync, for faster waits between a game's threads</li>
+        <li>Windows programs' menus in the Mac menu bar</li>
+        <li>Fixes from CodeWeavers' open-source Wine for Rosetta 2, 32-bit games and launchers</li>
+        <li>A 4 GB switch for 32-bit games that run out of memory</li>
+      </ul>
+      <p style="margin:18px 0 0;font-size:16px"><a href="https://github.com/rhyvo/ferry-wine">See the engine on GitHub →</a></p>
+    </div>
+  </div>
 </section>
 
 <section class="wrap section" id="faq">
@@ -378,11 +422,14 @@
 <footer>
   <div class="wrap">
     <div>Ferry isn't affiliated with Apple, Microsoft, Valve or CodeWeavers. Please only run games you own.<br>Built on <a href="https://www.winehq.org">Wine</a>, <a href="https://developer.apple.com/games/game-porting-toolkit/">Game Porting Toolkit</a>, <a href="https://github.com/metalsharp/MetalSharp-Wine">MetalSharp Wine</a>, <a href="https://github.com/athei/mach9">Mach9</a>, <a href="https://github.com/Gcenx">Gcenx</a>'s builds and <a href="https://github.com/doitsujin/dxvk">DXVK</a>.</div>
-    <div class="links2"><a href="https://github.com/rhyvo/Ferry/releases">Releases</a><a href="https://github.com/rhyvo/Ferry/issues/new/choose">Report a bug</a><a href="https://www.youtube.com/@rhyvo_ferry">YouTube</a><a href="https://ko-fi.com/rhyvo">Ko-fi</a></div>
+    <div class="links2"><a href="https://github.com/rhyvo/Ferry/releases">Releases</a><a href="games.html">Games</a><a href="https://github.com/rhyvo/Ferry#learn-more">Docs</a><a href="https://github.com/rhyvo/Ferry/issues/new/choose">Report a bug</a><a href="https://www.youtube.com/@rhyvo_ferry">YouTube</a><a href="https://ko-fi.com/rhyvo">Ko-fi</a></div>
   </div>
 </footer>
 
 <script>
+  document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () => {
+    navigator.clipboard.writeText(b.dataset.copy).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); });
+  }));
   fetch("https://api.github.com/repos/rhyvo/Ferry/releases/latest")
     .then(r => r.ok ? r.json() : null)
     .then(rel => {
@@ -394,6 +441,14 @@
       if (apple) document.getElementById("download").href = apple.browser_download_url;
       if (intel) document.getElementById("download-intel").href = intel.browser_download_url;
       if (rel.tag_name) document.getElementById("version").textContent = "Version " + rel.tag_name.replace(/^v/, "");
+      // The release notes' first line is a one-sentence summary of the release.
+      const summary = (rel.body || "").split("\n").map(s => s.trim()).find(s => s && !s.startsWith("#"));
+      if (rel.tag_name && summary) {
+        const news = document.getElementById("news");
+        news.href = rel.html_url;
+        document.getElementById("news-text").textContent = rel.tag_name.replace(/^v/, "") + " · " + summary.replace(/\*\*/g, "");
+        news.hidden = false;
+      }
     })
     .catch(() => {});
 </script>

@@ -83,6 +83,8 @@ More on the [Rhyvo YouTube channel](https://www.youtube.com/@rhyvo_ferry).
 3. The first time you open it, macOS blocks it because it isn't from the App Store or a registered developer. Open **System Settings ▸ Privacy & Security**, scroll down, and click **Open Anyway** next to Ferry. You only need to do this once.
 4. Ferry's setup screen lists what it will install. Click **Install** and let it finish. It takes a while the first time, mostly for .NET.
 
+Or with [Homebrew](https://brew.sh): `brew install --cask rhyvo/tap/ferry` (the Intel beta on an Intel Mac), then steps 3 and 4.
+
 **Needs:** a Mac with Apple silicon (M1 or later) and macOS 14 or later. Mach9 needs macOS 26.4 or later. D3DMetal 4 needs macOS 27; on older macOS, that download uses D3DMetal 3. **Intel Macs:** a beta, with fewer engines; see [Ferry on Intel Macs](guide/intel-macs.md).
 
 ## Learn more

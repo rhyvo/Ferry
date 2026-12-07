@@ -8,10 +8,13 @@ on:
       - "media/**"
       - "Resources/AppIcon.png"
       - ".github/workflows/pages.yml"
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled, deleted]
   workflow_dispatch:
 
 permissions:
   contents: read
+  issues: read
   pages: write
   id-token: write
 
@@ -33,6 +36,31 @@ jobs:
           cp -R site/. _site/
           cp media/banner.png media/ferry-demo.gif _site/
           cp Resources/AppIcon.png _site/icon.png
+      - name: Collect game reports for the Games page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/issues?labels=game%20report&state=all&per_page=100" --paginate --slurp > reports.json
+          python3 - <<'PY'
+          import json, re
+          out = []
+          for page in json.load(open("reports.json")):
+              for i in page:
+                  if "pull_request" in i or i.get("state_reason") == "not_planned":
+                      continue
+                  f = dict(re.findall(r"^### (.+?)\s*\n+(.*?)(?=\n### |\Z)", i.get("body") or "", re.S | re.M))
+                  f = {k.strip(): v.strip() for k, v in f.items() if v.strip() != "_No response_"}
+                  if not f.get("Game") or f.get("How does it run?") not in ("Works great", "Works with tweaks", "Starts, but has problems", "Doesn't start"):
+                      continue
+                  out.append({"game": f["Game"][:80], "status": f["How does it run?"], "engine": f.get("Engine", "")[:40],
+                              "store": f.get("Where it's from", "")[:60], "mac": f.get("Your Mac and macOS", "")[:80],
+                              "ferry": f.get("Ferry version", "")[:20], "notes": f.get("Notes", "").split("\n")[0][:200],
+                              "url": i["html_url"]})
+          json.dump(out, open("_site/games.json", "w"))
+          print(len(out), "game reports")
+          PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

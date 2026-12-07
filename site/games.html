@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games that run in Ferry</title>
+<meta name="description" content="Windows games people have run on their Mac with Ferry: how well each runs, on which engine and which Mac.">
+<link rel="canonical" href="https://rhyvo.github.io/Ferry/games.html">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#16244f">
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+  :root { --night: #0c1433; --navy: #16244f; --sea: #2496b3; --foam: #dff4fa; --text: #edf6f9; --muted: #9fbfcc; --line: rgba(223, 244, 250, 0.13); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--night); color: var(--text); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: #8ad9ec; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(12, 20, 51, 0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; gap: 26px; height: 58px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 750; font-size: 18px; }
+  .brand:hover { text-decoration: none; }
+  .brand img { width: 28px; height: 28px; border-radius: 22.5%; }
+  .links { display: flex; gap: 24px; margin-left: auto; font-size: 15px; }
+  .links a { color: var(--muted); }
+  .nav-dl { background: #fff; color: var(--navy); font-weight: 700; font-size: 14px; border-radius: 7px; padding: 5px 13px; }
+  header { background: linear-gradient(170deg, #1d2659 0%, #1a467a 60%, #15809a 100%); padding: 64px 0 54px; }
+  .label { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #6fd0e6; margin: 0 0 12px; }
+  h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 14px; }
+  header p { color: #d3ebf2; max-width: 40em; margin: 0 0 22px; }
+  .btn { display: inline-flex; padding: 11px 20px; border-radius: 10px; font-weight: 700; background: #fff; color: var(--navy); }
+  .btn:hover { text-decoration: none; opacity: 0.92; }
+  .tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 34px 0 10px; }
+  input[type=search] { flex: 1; min-width: 220px; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line); background: #121c40; color: var(--text); font: inherit; font-size: 16px; }
+  .chip { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: none; font: inherit; font-size: 14px; cursor: pointer; }
+  .chip[aria-pressed=true] { background: var(--sea); border-color: var(--sea); color: #fff; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 60px; }
+  th, td { text-align: left; padding: 14px 14px 14px 0; border-top: 1px solid var(--line); vertical-align: top; font-size: 16px; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; border-top: none; }
+  td small { display: block; color: var(--muted); font-size: 14px; margin-top: 3px; }
+  .s { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .s0 { background: rgba(46, 164, 79, 0.2); color: #7ee09a; }
+  .s1 { background: rgba(36, 150, 179, 0.22); color: #8ad9ec; }
+  .s2 { background: rgba(227, 179, 65, 0.2); color: #f2cd72; }
+  .s3 { background: rgba(224, 90, 120, 0.2); color: #f39ab0; }
+  .empty { color: var(--muted); padding: 30px 0; }
+  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; padding: 30px 0 46px; }
+  @media (max-width: 760px) { .links { display: none; } .nav-dl { margin-left: auto; } .hide-sm { display: none; } }
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="./"><img src="icon.png" alt="">Ferry</a>
+    <div class="links">
+      <a href="./#features">Features</a>
+      <a href="./#engines">How it works</a>
+      <a href="games.html" style="color:var(--text)">Games</a>
+      <a href="./#faq">FAQ</a>
+      <a href="https://github.com/rhyvo/Ferry">GitHub</a>
+    </div>
+    <a class="nav-dl" href="https://github.com/rhyvo/Ferry/releases/latest">Download</a>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <p class="label">Games</p>
+    <h1>Does my game run?</h1>
+    <p>Games people have played on their Mac with Ferry: how well each one runs, on which engine and which Mac. Ferry's own Compatibility Check also tells you about a game before you add it.</p>
+    <a class="btn" href="https://github.com/rhyvo/Ferry/issues/new?template=game_report.yml">Add your game</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tools">
+    <input type="search" id="q" placeholder="Search games" aria-label="Search games">
+    <button class="chip" data-s="" aria-pressed="true">All</button>
+    <button class="chip" data-s="0" aria-pressed="false">Works great</button>
+    <button class="chip" data-s="1" aria-pressed="false">With tweaks</button>
+    <button class="chip" data-s="2" aria-pressed="false">Has problems</button>
+    <button class="chip" data-s="3" aria-pressed="false">Doesn't start</button>
+  </div>
+  <table>
+    <thead><tr><th>Game</th><th>How it runs</th><th>Engine</th><th class="hide-sm">Mac</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="empty" id="empty" hidden>No games match. <a href="https://github.com/rhyvo/Ferry/issues/new?template=game_report.yml">Add yours</a>.</p>
+</main>
+
+<footer>
+  <div class="wrap">Reports come from Ferry's users through GitHub and aren't checked one by one; "Tested by Ferry" ones were. Please only run games you own.</div>
+</footer>
+
+<script>
+  const STATUS = ["Works great", "Works with tweaks", "Starts, but has problems", "Doesn't start"];
+  const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  let games = [], filter = "";
+
+  function draw() {
+    const q = document.getElementById("q").value.trim().toLowerCase();
+    const shown = games.filter(g => (!q || g.game.toLowerCase().includes(q)) && (filter === "" || String(STATUS.indexOf(g.status)) === filter));
+    document.getElementById("rows").innerHTML = shown.map(g => {
+      const i = Math.max(0, STATUS.indexOf(g.status));
+      const by = g.url ? `<a href="${esc(g.url)}">Report</a>` : esc(g.source);
+      return `<tr><td><b>${esc(g.game)}</b><small>${esc(g.store)}${g.notes ? " · " + esc(g.notes) : ""}</small></td>` +
+        `<td><span class="s s${i}">${esc(g.status)}</span><small>${by}${g.ferry ? " · Ferry " + esc(g.ferry) : ""}</small></td>` +
+        `<td>${esc(g.engine)}</td><td class="hide-sm">${esc(g.mac || "")}</td></tr>`;
+    }).join("");
+    document.getElementById("empty").hidden = shown.length > 0;
+  }
+
+  document.getElementById("q").addEventListener("input", draw);
+  document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+    filter = b.dataset.s;
+    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b));
+    draw();
+  }));
+
+  // games-tested.json: games Ferry was tested with. games.json: reports from GitHub, built when the site is published.
+  Promise.all(["games-tested.json", "games.json"].map(f => fetch(f).then(r => r.ok ? r.json() : []).catch(() => [])))
+    .then(([tested, reports]) => {
+      games = [...tested, ...reports].sort((a, b) => a.game.localeCompare(b.game));
+      draw();
+    });
+</script>
+</body>
+</html>

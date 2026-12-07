@@ -1,0 +1,6 @@
+[
+  {"game": "BioShock", "status": "Works great", "engine": "Mach9", "store": "Steam", "notes": "60 FPS; picked automatically.", "source": "Tested by Ferry"},
+  {"game": "Call of Duty: Modern Warfare 2 (2009)", "status": "Works great", "engine": "Mach9", "store": "Steam", "notes": "60 FPS; picked automatically.", "source": "Tested by Ferry"},
+  {"game": "Grand Theft Auto: San Andreas", "status": "Works with tweaks", "engine": "Mach9", "store": "Another installer or folder", "notes": "Ferry turns on Report MULTIPLYADD blending for RenderWare games, so it doesn't close at start.", "source": "Tested by Ferry"},
+  {"game": "Minecraft: Bedrock Edition", "status": "Works great", "engine": "D3DMetal 4 or Mullion", "store": "Xbox app or Microsoft Store", "notes": "Copied from Windows with + ▸ Add Xbox PC Game…; Xbox sign-in and online play work.", "source": "Tested by Ferry"}
+]

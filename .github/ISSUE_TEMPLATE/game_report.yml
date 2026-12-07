@@ -1,0 +1,70 @@
+name: Game report
+description: Tell others how a game runs in Ferry. Reports show on Ferry's Games page.
+title: "[Game] "
+labels: ["game report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Your report shows on the [Games page](https://rhyvo.github.io/Ferry/games.html) within a few minutes. For a bug in Ferry itself, use **Report a bug** instead.
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      description: The game's name, as the store shows it.
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: How does it run?
+      options:
+        - Works great
+        - Works with tweaks
+        - Starts, but has problems
+        - Doesn't start
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Engine
+      description: Shown under the game's name in Ferry's library.
+      options:
+        - D3DMetal
+        - Wine Staging
+        - Mullion
+        - Mach9
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: store
+    attributes:
+      label: Where it's from
+      options:
+        - Steam
+        - Xbox app or Microsoft Store
+        - GOG
+        - Another installer or folder
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Your Mac and macOS
+      placeholder: e.g. MacBook Air M2, 16 GB, macOS 26.1
+    validations:
+      required: true
+  - type: input
+    id: ferry
+    attributes:
+      label: Ferry version
+      placeholder: e.g. 1.5.6
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Settings you changed, frame rate, what doesn't work. Please don't post download links.
