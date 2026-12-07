@@ -82,6 +82,7 @@
     <button class="chip" data-s="1" aria-pressed="false">With tweaks</button>
     <button class="chip" data-s="2" aria-pressed="false">Has problems</button>
     <button class="chip" data-s="3" aria-pressed="false">Doesn't start</button>
+    <button class="chip" data-s="4" aria-pressed="false">Mac version or unknown</button>
     <button class="chip" data-s="p" aria-pressed="false">Tested or reported only</button>
   </div>
   <table>
@@ -98,7 +99,7 @@
 <script>
   const STATUS = ["Works great", "Works with tweaks", "Starts, but has problems", "Doesn't start"];
   // Predictions (games-predicted.json) are guesses from public evidence, shown outlined.
-  const PREDICTED = { "Likely works": 0, "Likely works with tweaks": 1, "Likely won't run": 3, "Unknown": 4 };
+  const PREDICTED = { "Likely works": 0, "Likely works with tweaks": 1, "Likely won't run": 3, "Unknown": 4, "Has a Mac version": 4 };
   const bucket = g => g.source === "Predicted" ? (PREDICTED[g.status] ?? 4) : Math.max(0, STATUS.indexOf(g.status));
   const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let games = [], filter = "";

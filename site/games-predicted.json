@@ -1,0 +1,738 @@
+[
+ {
+  "game": "Counter-Strike 2",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "VAC",
+  "native_mac": false,
+  "reason": "Several Mac reports run it well under CrossOver and D3DMetal; Valve's VAC is fine on Linux-style layers.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Counter-Strike_2",
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Dota 2",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "VAC",
+  "native_mac": false,
+  "reason": "Steam has a macOS version, so it doesn't need Ferry.",
+  "sources": [
+   "https://store.steampowered.com/app/570",
+   "https://www.applegamingwiki.com/wiki/Dota_2"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "PUBG: BATTLEGROUNDS",
+  "status": "Likely won't run",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "BattlEye",
+  "native_mac": false,
+  "reason": "Its anti-cheat is listed as broken on Linux-style layers, so online matches will not start.",
+  "sources": [
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Deadlock",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "VAC",
+  "native_mac": false,
+  "reason": "Mac reports show it playable to perfect under CrossOver and Whisky, with VAC accepted.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Deadlock",
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Apex Legends",
+  "status": "Likely won't run",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "Easy Anti-Cheat + Hyperion",
+  "native_mac": false,
+  "reason": "The developer denies Linux-style layers and a Mac report says it will not boot because of anti-cheat.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Apex_Legends",
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Slay the Spire 2",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam has a macOS version, so it doesn't need Ferry.",
+  "sources": [
+   "https://store.steampowered.com/app/2868840"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Tom Clancy's Rainbow Six Siege",
+  "status": "Likely won't run",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "BattlEye + FairFight",
+  "native_mac": false,
+  "reason": "BattlEye is denied on Linux-style layers, so online play is blocked even though the game can render.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Tom_Clancy's_Rainbow_Six_Siege",
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Call of Duty",
+  "status": "Likely won't run",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "Ricochet",
+  "native_mac": false,
+  "reason": "Ricochet is a kernel-level anti-cheat that is denied on Linux-style layers, so multiplayer cannot work.",
+  "sources": [
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "War Thunder",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "BattlEye",
+  "native_mac": false,
+  "reason": "Steam has a macOS version, so it doesn't need Ferry.",
+  "sources": [
+   "https://store.steampowered.com/app/236390"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Grand Theft Auto V Enhanced",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "BattlEye",
+  "native_mac": false,
+  "reason": "The newer DirectX 12 build has no reports I could find, and BattlEye blocks online play.",
+  "sources": [
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Red Dead Redemption 2",
+  "status": "Likely works with tweaks",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "A recent report ran it well under CrossOver with D3DMetal and a few shadow glitches, only on the latest game version.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Red_Dead_Redemption_2"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Cyberpunk 2077",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam has a macOS version, so it doesn't need Ferry.",
+  "sources": [
+   "https://store.steampowered.com/app/1091500"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Marvel Rivals",
+  "status": "Likely works with tweaks",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "NetEase Game Security",
+  "native_mac": false,
+  "reason": "Reports say it is playable at low settings under CrossOver, with login quirks; the anti-cheat is listed as running on Linux.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Marvel_Rivals",
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Geometry Dash",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam has a macOS version, so it doesn't need Ferry.",
+  "sources": [
+   "https://store.steampowered.com/app/322170"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Dead by Daylight",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "Easy Anti-Cheat",
+  "native_mac": false,
+  "reason": "Easy Anti-Cheat allows Linux but Mac reports say it will not start; Ferry's anti-cheat beta might change that.",
+  "sources": [
+   "https://areweanticheatyet.com",
+   "https://docs.getwhisky.app/game-support/dead-by-daylight.html"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Overwatch®",
+  "status": "Likely works with tweaks",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "Warden",
+  "native_mac": false,
+  "reason": "One recent report runs it under a CrossOver preview on macOS 26.4, and its anti-cheat is accepted on Linux.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Overwatch_2",
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Limbus Company",
+  "status": "Likely works with tweaks",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Runs stable under CrossOver once a CoreMessaging override is applied and frame rate is set to auto.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Limbus_Company"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Rust",
+  "status": "Unknown",
+  "engine": "Native macOS",
+  "store": "Steam",
+  "anticheat": "Easy Anti-Cheat + VAC",
+  "native_mac": true,
+  "reason": "Steam lists a macOS build, but Easy Anti-Cheat is denied on Linux and I found no solid Mac play reports.",
+  "sources": [
+   "https://store.steampowered.com/app/252490",
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Warframe",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "custom (Linux-friendly)",
+  "native_mac": false,
+  "reason": "CrossOver added official support and users report it playing well with only brief asset-load freezes.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Warframe"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Stardew Valley",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam has a macOS version, so it doesn't need Ferry.",
+  "sources": [
+   "https://store.steampowered.com/app/413150"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Grand Theft Auto V Legacy",
+  "status": "Likely works with tweaks",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "BattlEye (online)",
+  "native_mac": false,
+  "reason": "Story mode is reported perfect under CrossOver and Wine, but GTA Online is blocked by BattlEye.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Grand_Theft_Auto_V",
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "The Binding of Isaac: Rebirth",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam has a macOS version, so it doesn't need Ferry.",
+  "sources": [
+   "https://store.steampowered.com/app/250900"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Terraria",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam has a macOS version, so it doesn't need Ferry.",
+  "sources": [
+   "https://store.steampowered.com/app/105600"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Euro Truck Simulator 2",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam has a macOS version, so it doesn't need Ferry.",
+  "sources": [
+   "https://store.steampowered.com/app/227300"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "VRChat",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "Easy Anti-Cheat",
+  "native_mac": false,
+  "reason": "Anti-cheat is accepted on Linux, but a Mac report says it will not boot; this is the game Ferry's anti-cheat beta targets.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/VRChat",
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Left 4 Dead 2",
+  "status": "Likely works",
+  "engine": "Mach9",
+  "store": "Steam",
+  "anticheat": "VAC",
+  "native_mac": false,
+  "reason": "Playable under CrossOver and Wine per Mac reports; it is an older 32-bit DirectX 9 game.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Left_4_Dead_2",
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "EA SPORTS FC™ 27",
+  "status": "Likely won't run",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "EA Javelin anti-cheat",
+  "native_mac": false,
+  "reason": "EA's kernel anti-cheat is denied on Linux-style layers, so online play is blocked.",
+  "sources": [
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Battlefield™ 6",
+  "status": "Likely won't run",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "EA Javelin anti-cheat",
+  "native_mac": false,
+  "reason": "EA's kernel anti-cheat is denied on Linux-style layers, so matches cannot start.",
+  "sources": [
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Delta Force",
+  "status": "Likely won't run",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "Anti-Cheat Expert",
+  "native_mac": false,
+  "reason": "Its anti-cheat is listed as denied on Linux-style layers.",
+  "sources": [
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Team Fortress 2",
+  "status": "Likely works with tweaks",
+  "engine": "Mach9",
+  "store": "Steam",
+  "anticheat": "VAC",
+  "native_mac": false,
+  "reason": "Mac reports are mixed: smooth under Wine but laggy under CrossOver, so expect to tune settings.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Team_Fortress_2",
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "R.E.P.O.",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Reports say it runs perfectly under CrossOver and Wine as long as it is launched through Steam.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/R.E.P.O."
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "HELLDIVERS™ 2",
+  "status": "Likely works with tweaks",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "nProtect GameGuard",
+  "native_mac": false,
+  "reason": "CodeWeavers says it supports it and most Mac testers call it playable, but anti-cheat reports conflict and a patch slowed it.",
+  "sources": [
+   "https://macgamingdb.app/games/helldivers-2",
+   "https://www.codeweavers.com/compatibility/crossover/helldivers-2",
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Don't Starve Together",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam has a macOS version, so it doesn't need Ferry.",
+  "sources": [
+   "https://store.steampowered.com/app/322330"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Baldur's Gate 3",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam has a macOS version, so it doesn't need Ferry.",
+  "sources": [
+   "https://store.steampowered.com/app/1086940"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "BeamNG.drive",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Several reports show it running at high frame rates under CrossOver and D3DMetal.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/BeamNG.drive"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Hearts of Iron IV",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam has a macOS version, so it doesn't need Ferry.",
+  "sources": [
+   "https://store.steampowered.com/app/394360"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "NARAKA: BLADEPOINT",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "NEAC Protect",
+  "native_mac": false,
+  "reason": "CodeWeavers' rating and Mac guides disagree, and its anti-cheat is kernel-level.",
+  "sources": [
+   "https://www.codeweavers.com/compatibility/crossover/naraka-bladepoint",
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Project Zomboid",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam has a macOS version, so it doesn't need Ferry.",
+  "sources": [
+   "https://store.steampowered.com/app/108600",
+   "https://www.applegamingwiki.com/wiki/Project_Zomboid"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "ARC Raiders",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "Easy Anti-Cheat",
+  "native_mac": false,
+  "reason": "Reports found so far suggest it does not run on Mac, but none are conclusive.",
+  "sources": [
+   "https://www.codeweavers.com/compatibility/crossover/forum/arc-raiders",
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Garry's Mod",
+  "status": "Likely works",
+  "engine": "Mach9",
+  "store": "Steam",
+  "anticheat": "VAC",
+  "native_mac": false,
+  "reason": "Mac reports say it runs smoothly under CrossOver; some addons may lag or miss textures.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Garry's_Mod",
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Yu-Gi-Oh! Master Duel",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "unknown",
+  "native_mac": false,
+  "reason": "Only an old CrossOver 21 rating and a guide; not enough recent evidence.",
+  "sources": [
+   "https://codeweavers.com/compatibility/crossover/yu-gi-oh-master-duel"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Rocket League®",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "Easy Anti-Cheat",
+  "native_mac": false,
+  "reason": "One Mac report says its anti-cheat closes the game, but Linux accepts it, so Ferry's beta may help.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Rocket_League",
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "The Elder Scrolls V: Skyrim Special Edition",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Reports say it plays perfectly under CrossOver and GPTK-based Wine on Apple silicon.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/The_Elder_Scrolls_V:_Skyrim_Special_Edition"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Valheim",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam has a macOS version, so it doesn't need Ferry.",
+  "sources": [
+   "https://store.steampowered.com/app/892970"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Bloons TD 6",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam has a macOS version, so it doesn't need Ferry.",
+  "sources": [
+   "https://store.steampowered.com/app/960090"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "eFootball™",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "Denuvo Anti-Cheat",
+  "native_mac": false,
+  "reason": "Its anti-cheat is listed as running on Linux but I found no Mac reports.",
+  "sources": [
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "The Sims™ 4",
+  "status": "Likely works with tweaks",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "One report runs it under Wine on an M1, and it needs the EA app launcher.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/The_Sims_4"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "EA SPORTS FC™ 26",
+  "status": "Likely won't run",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "EA Javelin anti-cheat",
+  "native_mac": false,
+  "reason": "EA's kernel anti-cheat is denied on Linux-style layers, so online play is blocked.",
+  "sources": [
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "ELDEN RING",
+  "status": "Likely works with tweaks",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "Easy Anti-Cheat",
+  "native_mac": false,
+  "reason": "Runs well offline under CrossOver, but online play with Easy Anti-Cheat does not work there.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Elden_Ring",
+   "https://areweanticheatyet.com"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "The Witcher 3: Wild Hunt — Remastered",
+  "status": "Likely works with tweaks",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "CodeWeavers says the new build defaults to DirectX 12 and works best switched to DirectX 11.",
+  "sources": [
+   "https://codeweavers.com/compatibility/crossover/tips/the-witcher-3-wild-hunt/next-gen-update"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "It Takes Two",
+  "status": "Likely works with tweaks",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Runs at 50-60 fps under CrossOver; the Wine route needs the EA app tools removed.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/It_Takes_Two"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Ready or Not",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Reports say it runs well under both CrossOver and Wine, with small stutters.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Ready_or_Not"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Forza Horizon 6",
+  "status": "Likely won't run",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "CodeWeavers' latest test says it installs but will not run.",
+  "sources": [
+   "https://www.codeweavers.com/compatibility/crossover/forza-horizon-6"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Palworld",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Reports say it runs great under CrossOver and Wine in single player after initial stutter.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Palworld"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Street Fighter™ 6",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none (Denuvo DRM)",
+  "native_mac": false,
+  "reason": "One user got it running in CrossOver, but others report crashes and failed online matchmaking.",
+  "sources": [
+   "https://codeweavers.com/compatibility/crossover/street-fighter-6"
+  ],
+  "source": "Predicted"
+ }
+]
