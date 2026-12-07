@@ -86,7 +86,7 @@
     <button class="chip" data-s="p" aria-pressed="false">Tested or reported only</button>
   </div>
   <table>
-    <thead><tr><th>Game</th><th>How it runs</th><th>Engine</th><th class="hide-sm">Mac</th></tr></thead>
+    <thead><tr><th>Game</th><th>How it runs</th><th>Engine</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
   <p class="empty" id="empty" hidden>No games match. <a href="https://github.com/rhyvo/Ferry/issues/new?template=game_report.yml">Add yours</a>.</p>
@@ -113,8 +113,8 @@
       const by = g.url ? `<a href="${esc(g.url)}">Report</a>` : predicted ? `Predicted${srcs ? " · sources " + srcs : ""}` : esc(g.source);
       if (predicted) g = { ...g, notes: g.reason + (g.native_mac ? " Has a Mac version." : "") };
       return `<tr><td><b>${esc(g.game)}</b><small>${esc(g.store)}${g.notes ? " · " + esc(g.notes) : ""}</small></td>` +
-        `<td><span class="s s${i}${predicted ? " p" : ""}">${esc(g.status)}</span><small>${by}${g.ferry ? " · Ferry " + esc(g.ferry) : ""}</small></td>` +
-        `<td>${esc(g.engine)}</td><td class="hide-sm">${esc(g.mac || "")}</td></tr>`;
+        `<td><span class="s s${i}${predicted ? " p" : ""}">${esc(g.status)}</span><small>${by}${g.ferry ? " · Ferry " + esc(g.ferry) : ""}${g.mac ? " · " + esc(g.mac) : ""}</small></td>` +
+        `<td>${esc(g.engine)}</td></tr>`;
     }).join("");
     document.getElementById("empty").hidden = shown.length > 0;
   }
