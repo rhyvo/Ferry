@@ -335,6 +335,7 @@ extension AppModel {
                 let names = ListFormatter.localizedString(byJoining: busy.map(\.name))
                 throw FerryError("Quit \(names) first: \(busy.count == 1 ? "it uses" : "they use") the same Windows environment as \(g.name), and the installer needs it to itself.")
             }
+            if let refusal = EngineUpdateGate.startRefusal(updating: self.updating) { throw FerryError(refusal) }
             preparing.insert(gameID)
             defer { preparing.remove(gameID); discardModPreparation(prep) }
             let log = logURL(gameID, "mod-installer")

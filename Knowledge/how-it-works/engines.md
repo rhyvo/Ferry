@@ -6,7 +6,7 @@ Ferry has four engines. Auto picks one for each game from its graphics and wheth
 
 D3DMetal
 - Apple's own DirectX 11 and 12 to Metal translator, from its Game Porting Toolkit. Closed source; the only engine made by Apple.
-- Runs on the Game Porting Toolkit's Wine (Wine 7.7 with CrossOver's changes), or on MetalSharp's Wine 11 when the optional D3DMetal 4 (beta) is installed from Settings ▸ Components.
+- Runs on the Game Porting Toolkit's Wine (Wine 7.7 with changes from CodeWeavers' open-source Wine), or on MetalSharp's Wine 11 when the optional D3DMetal 4 (beta) is installed from Settings ▸ Components.
 - 64-bit programs only. Uses Rosetta 2. Auto's choice for 64-bit DirectX 11 and 12 games.
 
 Wine Staging (WineD3D or DXVK)

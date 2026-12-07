@@ -484,7 +484,7 @@ struct LowDiskAlert: ViewModifier {
         case .play:
             return "Only \(DiskSpace.text(model.freeBytes ?? 0)) is free. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress, and Ferry may not get a log to say why. Free up a few GB first."
         case .update(let needed, let free):
-            return "Updating needs about \(DiskSpace.text(needed)) free while it downloads and sets up, and this Mac has \(DiskSpace.text(free)). If space runs out partway, games can stop starting until there's room again."
+            return DiskSpace.updateMessage(needed: needed, free: free)
         }
     }
 }
@@ -1874,6 +1874,9 @@ struct EngineSettings: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var runtimes: RuntimeManager
     @State private var error: String? = nil
+    @State private var spaceAsk: SpaceAsk? = nil
+    @State private var goingBack: RuntimeKind? = nil
+    @State private var chosenGoBack: (RuntimeKind, String)? = nil
     @AppStorage("autoUpdateCheck") private var autoUpdateCheck = true
     @AppStorage("checkOnLaunch") private var checkOnLaunch = true
 
@@ -1935,29 +1938,8 @@ struct EngineSettings: View {
                                     .font(.caption)
                                     .foregroundStyle(.tint)
                             }
-                            HStack {
-                                if runtimes.updateAvailable(kind) {
-                                    Button(actionTitle(kind)) { perform { try await model.updateEngine(kind) } }
-                                        .buttonStyle(.borderedProminent)
-                                } else {
-                                    Button(actionTitle(kind)) { perform { try await model.updateEngine(kind) } }
-                                }
-                                Button("Remove", role: .destructive) { model.removeEngine(kind) }
-                                    .disabled(runtimes.info[kind] == nil)
-                                    .help(runtimes.info[kind] == nil ? "It isn't installed." : "Deletes this engine; Ferry downloads it again if a game needs it.")
-                                if kind == .gptk {
-                                    let d3dmetal4 = runtimes.info[.x64] != nil
-                                    Button("Import Newer D3DMetal…") { importD3DMetal() }
-                                        .disabled(d3dmetal4)
-                                        .help(d3dmetal4 ? "D3DMetal games run on D3DMetal 4 (beta) while it's installed. Remove it to use an imported D3DMetal."
-                                              : "Use the D3DMetal from Apple's \"Evaluation environment for Windows games\" .dmg")
-                                    Button("Restore Bundled Version") { runtimes.restoreBundledD3DMetal() }
-                                        .disabled(d3dmetal4 || !runtimes.hasD3DMetalBackup)
-                                        .help(runtimes.hasD3DMetalBackup ? "Goes back to the D3DMetal the Game Porting Toolkit came with."
-                                              : "Only after importing a newer D3DMetal: it goes back to the one the Game Porting Toolkit came with.")
-                                }
-                            }
-                            .disabled(busy)
+                            engineButtons(kind)
+                            if kind == .gptk { d3dmetalButtons }
                         }
                     }
                 }
@@ -1979,9 +1961,90 @@ struct EngineSettings: View {
         } message: {
             Text(error ?? "")
         }
+        .task {
+            await runtimes.lookUpEarlierReleases()
+            #if !FERRY_RELEASE
+            if let raw = ProcessInfo.processInfo.environment["FERRY_DEV_GOBACK"], let kind = RuntimeKind(rawValue: raw) { goingBack = kind }
+            #endif
+        }
+        .sheet(item: $goingBack, onDismiss: {
+            if let (kind, tag) = chosenGoBack {
+                chosenGoBack = nil
+                withSpaceCheck(kind, action: "Go Back Anyway") { try await model.goBack(kind, to: tag) }
+            }
+        }) { kind in
+            EngineGoBackSheet(kind: kind, installed: runtimes.info[kind]?.version ?? "",
+                              releases: runtimes.earlier[kind] ?? [], skipped: runtimes.skipped(kind)) { tag in
+                chosenGoBack = (kind, tag)
+            }
+        }
+        .alert("Not enough space to update", isPresented: Binding(get: { spaceAsk != nil }, set: { if !$0 { spaceAsk = nil } }),
+               presenting: spaceAsk) { ask in
+            Button("Free Up Space…") { model.showStorage = true }
+            Button(ask.action) { perform(ask.run) }
+            Button("Cancel", role: .cancel) {}
+        } message: { ask in
+            Text(DiskSpace.updateMessage(needed: ask.needed, free: ask.free))
+        }
+    }
+
+    struct SpaceAsk {
+        let needed: Int64
+        let free: Int64
+        let action: String
+        let run: () async throws -> Void
+    }
+
+    private func withSpaceCheck(_ kind: RuntimeKind, action: String = "Update Anyway", _ work: @escaping () async throws -> Void) {
+        if let free = DiskUsage.free(at: Paths.root), let needed = DiskSpace.updateShortfall(free: free, engines: [kind]) {
+            spaceAsk = SpaceAsk(needed: needed, free: free, action: action, run: work)
+        } else {
+            perform(work)
+        }
     }
 
     private var busy: Bool { runtimes.task != nil || model.setupRunning || model.updating }
+
+    private func engineButtons(_ kind: RuntimeKind) -> some View {
+        HStack {
+            if runtimes.updateAvailable(kind) {
+                Button(actionTitle(kind)) { withSpaceCheck(kind) { try await model.updateEngine(kind) } }
+                    .buttonStyle(.borderedProminent)
+            } else {
+                Button(actionTitle(kind)) { withSpaceCheck(kind) { try await model.updateEngine(kind) } }
+            }
+            let unavailable = goBackUnavailable(kind)
+            Button("Go Back to an Earlier Version…") { goingBack = kind }
+                .disabled(unavailable != nil)
+                .help(unavailable ?? "Lists the earlier versions of \(kind.title) to choose one to go back to.")
+            Button("Remove", role: .destructive) { model.removeEngine(kind) }
+                .disabled(runtimes.info[kind] == nil)
+                .help(runtimes.info[kind] == nil ? "It isn't installed." : "Deletes this engine; Ferry downloads it again if a game needs it.")
+        }
+        .disabled(busy)
+    }
+
+    private var d3dmetalButtons: some View {
+        let d3dmetal4 = runtimes.info[.x64] != nil
+        return HStack {
+            Button("Import Newer D3DMetal…") { importD3DMetal() }
+                .disabled(d3dmetal4)
+                .help(d3dmetal4 ? "D3DMetal games run on D3DMetal 4 (beta) while it's installed. Remove it to use an imported D3DMetal."
+                      : "Use the D3DMetal from Apple's \"Evaluation environment for Windows games\" .dmg")
+            Button("Restore Bundled Version") { runtimes.restoreBundledD3DMetal() }
+                .disabled(d3dmetal4 || !runtimes.hasD3DMetalBackup)
+                .help(runtimes.hasD3DMetalBackup ? "Goes back to the D3DMetal the Game Porting Toolkit came with."
+                      : "Only after importing a newer D3DMetal: it goes back to the one the Game Porting Toolkit came with.")
+        }
+        .disabled(busy)
+    }
+
+    private func goBackUnavailable(_ kind: RuntimeKind) -> String? {
+        if runtimes.info[kind] == nil { return "It isn't installed." }
+        if runtimes.earlierUnreachable.contains(kind) { return "Couldn't reach GitHub to list earlier versions. Check your connection, then open Settings again." }
+        guard let list = runtimes.earlier[kind] else { return "Looking up earlier versions…" }
+        return list.isEmpty ? "There's no earlier version of \(kind.title) for this Mac." : nil
+    }
 
     static func firstSentence(_ text: String) -> String {
         guard let end = text.range(of: ". ") else { return text }

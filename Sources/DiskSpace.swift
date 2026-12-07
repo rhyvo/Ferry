@@ -26,4 +26,14 @@ enum DiskSpace {
     static func text(_ bytes: Int64) -> String { ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file) }
 
     static func neededForUpdate(engines count: Int) -> Int64 { perEngineUpdate * Int64(max(count, 1)) }
+
+    static func updateShortfall(free: Int64?, engines: [RuntimeKind]) -> Int64? {
+        let needed = neededForUpdate(engines: engines.filter { $0 != .dxvk }.count)
+        guard let free, free < needed else { return nil }
+        return needed
+    }
+
+    static func updateMessage(needed: Int64, free: Int64) -> String {
+        "Updating needs about \(text(needed)) free while it downloads and sets up, and this Mac has \(text(free)). If space runs out partway, games can stop starting until there's room again."
+    }
 }

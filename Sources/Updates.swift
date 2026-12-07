@@ -90,35 +90,72 @@ extension AppModel {
     }
 
     func finishInterruptedRebuilds() {
-        guard setupComplete, !updating, !setupRunning, running.isEmpty else { return }
+        guard setupComplete, !updating, !setupRunning, updateRefusal == nil else { return }
         let stale = [RuntimeKind.staging, .gptk, .arm64, .mach9, .x64].filter { kind in
             guard let installed = runtimes.info[kind]?.version,
                   fm.exists(templateURL(kind).appendingPathComponent("system.reg")) else { return false }
             let marker = (try? String(contentsOf: templateURL(kind).appendingPathComponent(".ferry-template"), encoding: .utf8)) ?? ""
             return marker.split(separator: " ").first.map(String.init) != installed
+                && RefreshAttempts.mayRetry(UserDefaults.standard.string(forKey: Self.refreshKey(kind)), version: installed)
         }
         let unfilled = [RuntimeKind.staging, .gptk, .arm64, .mach9, .x64].filter { runtimes.info[$0] != nil && !stale.contains($0) && needsFilling($0) }
         guard !stale.isEmpty || !unfilled.isEmpty else { return }
         updating = true
         Task {
             defer { updating = false; status = nil }
-            for kind in stale { _ = try? await updateTemplate(kind) }
+            for kind in stale {
+                do { try await refreshTemplate(kind, byUser: false) } catch {
+                    if errorMessage == nil, refreshGaveUp(kind) { errorMessage = error.localizedDescription }
+                }
+            }
             for kind in unfilled { await fillMissingLibraries(kind) }
             refreshSetupState()
             refreshComponentStatus()
         }
     }
 
+    static func refreshKey(_ kind: RuntimeKind) -> String { "templateRefresh.\(kind.rawValue)" }
+
+    func refreshGaveUp(_ kind: RuntimeKind) -> Bool {
+        RefreshAttempts.isLastTry(UserDefaults.standard.string(forKey: Self.refreshKey(kind)), version: runtimes.info[kind]?.version ?? "?")
+    }
+
+    @discardableResult
+    func refreshTemplate(_ kind: RuntimeKind, byUser: Bool) async throws -> [String] {
+        let key = Self.refreshKey(kind), version = runtimes.info[kind]?.version ?? "?"
+        let defaults = UserDefaults.standard
+        guard byUser || RefreshAttempts.mayRetry(defaults.string(forKey: key), version: version) else {
+            throw FerryError(refreshHelp(kind))
+        }
+        defaults.set(RefreshAttempts.started(defaults.string(forKey: key), version: version, byUser: byUser), forKey: key)
+        do {
+            let missed = try await updateTemplate(kind)
+            defaults.removeObject(forKey: key)
+            return missed
+        } catch {
+            guard refreshGaveUp(kind) else { throw error }
+            throw FerryError("\(error.localizedDescription)\n\n\(refreshHelp(kind))")
+        }
+    }
+
+    func refreshHelp(_ kind: RuntimeKind) -> String {
+        "Ferry couldn't bring the \(templateLabel(kind)) Windows environment up to \(kind.title) \(runtimes.info[kind]?.version ?? ""), and won't keep trying by itself. Games still start with the environment they have. To try again, click Reinstall or Update next to \(kind.title) in Settings ▸ Engines."
+    }
+
+    var updateRefusal: String? {
+        EngineUpdateGate.refusal(running: !running.isEmpty, preparing: !preparing.isEmpty || gettingReady > 0)
+    }
+
     func installUpdates(spaceChecked: Bool = false) {
         guard !updating, !setupRunning else { return }
-        guard running.isEmpty else {
-            errorMessage = "Quit the games and apps running in Ferry first, then update. Updating Wine underneath a running program can crash it."
+        if let refusal = updateRefusal {
+            errorMessage = refusal
             return
         }
         let kinds = runtimes.availableUpdates
         guard !kinds.isEmpty else { return }
-        let needed = DiskSpace.neededForUpdate(engines: kinds.filter { $0 != .dxvk }.count)
-        if !spaceChecked, let free = DiskUsage.free(at: Paths.root), free < needed {
+        let free = DiskUsage.free(at: Paths.root)
+        if !spaceChecked, let free, let needed = DiskSpace.updateShortfall(free: free, engines: kinds) {
             lowDiskPrompt = .update(needed: needed, free: free)
             return
         }
@@ -126,11 +163,12 @@ extension AppModel {
         Task {
             defer { updating = false; status = nil }
             do {
-                for kind in kinds { try await runtimes.install(kind) }
-                for kind in [RuntimeKind.staging, .gptk, .arm64, .mach9, .x64] where kinds.contains(kind) && runtimes.info[kind] != nil {
-                    try await updateTemplate(kind)
+                let order = [RuntimeKind.staging, .gptk, .arm64, .mach9, .x64, .dxvk]
+                for kind in kinds.sorted(by: { (order.firstIndex(of: $0) ?? 9) < (order.firstIndex(of: $1) ?? 9) }) {
+                    try await runtimes.install(kind)
+                    if kind == .dxvk { updateDXVKInTemplate() }
+                    else if runtimes.info[kind] != nil { try await refreshTemplate(kind, byUser: true) }
                 }
-                if kinds.contains(.dxvk) && !kinds.contains(.staging) { updateDXVKInTemplate() }
                 refreshSetupState()
                 noticeMessage = "Updated \(kinds.map(\.title).joined(separator: ", ")). Games and apps pick up the new version the next time they start."
             } catch {

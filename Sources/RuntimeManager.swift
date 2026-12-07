@@ -20,11 +20,14 @@ final class RuntimeManager: ObservableObject {
     @Published private(set) var latest: [RuntimeKind: String] = [:]
     @Published private(set) var lastUpdateCheck: Date? = nil
     @Published private(set) var checkingForUpdates = false
+    @Published private(set) var earlier: [RuntimeKind: [EarlierRelease]] = [:]
+    @Published private(set) var earlierUnreachable: Set<RuntimeKind> = []
 
     private var inflight: [RuntimeKind: Task<Void, Error>] = [:]
     private let fm = FileManager.default
 
     init() {
+        fm.deleteInBackground(fm.restoreInterruptedSwaps(in: Paths.runtimes))
         reload()
         lastUpdateCheck = UserDefaults.standard.object(forKey: "lastUpdateCheck") as? Date
         if let saved = UserDefaults.standard.dictionary(forKey: "latestVersions") as? [String: String] {
@@ -34,8 +37,38 @@ final class RuntimeManager: ObservableObject {
     }
 
     func updateAvailable(_ kind: RuntimeKind) -> Bool {
-        guard let installed = info[kind]?.version, let newest = latest[kind] else { return false }
-        return installed != newest
+        EngineReleases.isUpdate(installed: info[kind]?.version, latest: latest[kind], skipped: skipped(kind))
+    }
+
+    func skipped(_ kind: RuntimeKind) -> Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: "skippedReleases.\(kind.rawValue)") ?? [])
+    }
+
+    func setSkipped(_ tags: Set<String>, for kind: RuntimeKind) {
+        UserDefaults.standard.set(tags.sorted(), forKey: "skippedReleases.\(kind.rawValue)")
+        objectWillChange.send()
+    }
+
+    @discardableResult
+    private func lookUpReleases(_ kind: RuntimeKind) async -> [String]? {
+        guard let list = try? await GitHub.releases(repo: kind.repo) else {
+            earlierUnreachable.insert(kind)
+            return nil
+        }
+        earlierUnreachable.remove(kind)
+        let tags = EngineReleases.usable(list, mac: GitHub.macOSMajor, matching: kind.matches).map(\.release.tagName)
+        if let installed = info[kind]?.version {
+            earlier[kind] = EngineReleases.earlier(list, installed: installed, mac: GitHub.macOSMajor, matching: kind.matches)
+        }
+        guard let offered = EngineReleases.offered(tags, installed: info[kind]?.version, skipped: skipped(kind)) else { return nil }
+        latest[kind] = offered
+        return tags
+    }
+
+    func lookUpEarlierReleases() async {
+        for kind in RuntimeKind.allCases where info[kind] != nil && earlier[kind] == nil {
+            await lookUpReleases(kind)
+        }
     }
 
     var availableUpdates: [RuntimeKind] { RuntimeKind.allCases.filter { updateAvailable($0) } }
@@ -46,10 +79,7 @@ final class RuntimeManager: ObservableObject {
         defer { checkingForUpdates = false }
         var reached = false
         for kind in RuntimeKind.allCases where info[kind] != nil {
-            if let found = try? await GitHub.latestAsset(repo: kind.repo, matching: kind.matches) {
-                latest[kind] = found.tag
-                reached = true
-            }
+            if await lookUpReleases(kind) != nil { reached = true }
         }
         if reached {
             let now = Date()
@@ -140,18 +170,26 @@ final class RuntimeManager: ObservableObject {
     func ensure(_ kind: RuntimeKind) async throws {
         if info[kind] != nil { return }
         if let running = inflight[kind] { return try await running.value }
-        let job = Task { try await self.install(kind) }
+        let job = Task { _ = try await self.install(kind) }
         inflight[kind] = job
         defer { inflight[kind] = nil }
         try await job.value
     }
 
-    func install(_ kind: RuntimeKind) async throws {
+    @discardableResult
+    func install(_ kind: RuntimeKind, tag wanted: String? = nil) async throws -> [String] {
         task = "Looking up the latest \(kind.title)…"
         progress = nil
         defer { task = nil; progress = nil }
 
-        let (tag, asset) = try await GitHub.latestAsset(repo: kind.repo, matching: kind.matches)
+        let list = EngineReleases.usable(try await GitHub.releases(repo: kind.repo), mac: GitHub.macOSMajor, matching: kind.matches)
+        let tags = list.map(\.release.tagName)
+        let pick = wanted ?? EngineReleases.offered(tags, installed: info[kind]?.version, skipped: skipped(kind))
+        guard let found = list.first(where: { $0.release.tagName == pick }) else {
+            throw FerryError(wanted.map { "\(kind.title) \($0) can't be downloaded anymore: it isn't among its releases for this Mac." }
+                             ?? "Couldn't find a macOS download in \(kind.repo)'s releases.")
+        }
+        let (tag, asset) = (found.release.tagName, found.asset)
         guard let url = URL(string: asset.browserDownloadUrl) else { throw FerryError("Bad download link for \(kind.title).") }
 
         let archive = Paths.cache.appendingPathComponent(asset.name)
@@ -179,9 +217,8 @@ final class RuntimeManager: ObservableObject {
         await Shell.run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", staging.path])
 
         let dest = folder(kind)
-        fm.removeIfPresent(dest)
         if kind == .gptk { fm.removeIfPresent(gptkBackup) }
-        try fm.moveItem(at: staging, to: dest)
+        try fm.swapIn(staging, for: dest)
 
         var newInfo = RuntimeInfo(version: tag)
         newInfo.asset = asset.name
@@ -215,10 +252,13 @@ final class RuntimeManager: ObservableObject {
         latest[kind] = tag
         saveLatest()
         reload()
+        earlier[kind] = nil
+        return tags
     }
 
     func remove(_ kind: RuntimeKind) {
         fm.removeIfPresent(folder(kind))
+        fm.removeIfPresent(folder(kind).appendingPathExtension("old"))
         if kind == .gptk { fm.removeIfPresent(gptkBackup) }
         reload()
     }

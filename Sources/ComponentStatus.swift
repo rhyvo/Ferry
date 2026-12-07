@@ -67,6 +67,17 @@ extension AppModel {
         }
     }
 
+    func retryableGaps(in kind: RuntimeKind) -> [String] {
+        let prefix = templateURL(kind)
+        guard fm.exists(prefix.appendingPathComponent("system.reg")), let version = runtimes.info[kind]?.version else { return [] }
+        let gaps = LibraryGaps.parse(try? String(contentsOf: prefix.appendingPathComponent(LibraryGaps.fileName), encoding: .utf8))
+        let record = try? String(contentsOf: prefix.appendingPathComponent(LibraryGaps.retriedFileName), encoding: .utf8)
+        let ordered = Self.windowsLibraries.filter { lib in
+            gaps.contains(lib.file) && !Self.checkableLibraries.contains(lib.component) && !(lib.needs32bitWine && !kind.supports32bit)
+        }.map(\.file)
+        return LibraryGaps.retryPlan(gaps: ordered, retried: record, version: version).toTry
+    }
+
     private func untriedLibraries(in kind: RuntimeKind) -> [Component] {
         let marker = templateURL(kind).appendingPathComponent(".ferry-filled")
         guard let text = try? String(contentsOf: marker, encoding: .utf8) else { return missingLibraries(in: kind) }
@@ -75,25 +86,42 @@ extension AppModel {
         return missingLibraries(in: kind).filter { !tried.contains($0.rawValue) }
     }
 
-    func needsFilling(_ kind: RuntimeKind) -> Bool { !untriedLibraries(in: kind).isEmpty }
+    func needsFilling(_ kind: RuntimeKind) -> Bool { !untriedLibraries(in: kind).isEmpty || !retryableGaps(in: kind).isEmpty }
 
     func fillMissingLibraries(_ kind: RuntimeKind) async {
         guard needsFilling(kind), let wine = runtimes.wine(for: kind, arch: .x64) else { return }
         let prefix = templateURL(kind)
+        let marker = prefix.appendingPathComponent(".ferry-filled")
+        let triedBefore = LibraryGaps.parse(try? String(contentsOf: marker, encoding: .utf8))
+        let trying = untriedLibraries(in: kind).map(\.rawValue)
         let log = Paths.logs.appendingPathComponent("fill-\(kind.rawValue).log")
         _ = Shell.openLog(log, truncate: true).map { try? $0.close() }
-        for c in untriedLibraries(in: kind) {
+        var stopped = false
+        for c in untriedLibraries(in: kind) where !stopped {
             installingComponent = c
-            _ = await installWindowsLibraries(wine: wine, env: baseEnvironment(prefix: prefix), prefix: prefix,
-                                              kind: kind, log: log, only: c)
+            stopped = await installWindowsLibraries(wine: wine, env: baseEnvironment(prefix: prefix), prefix: prefix, kind: kind,
+                                                    log: log, only: c, onlyFiles: nil, stopAfterTimeout: true).timedOut
             installingComponent = nil
             refreshComponentStatus()
         }
-        if let server = runtimes.wineserver(for: kind) {
-            await Shell.run(server.path, ["-w"], env: baseEnvironment(prefix: prefix), log: log)
+        let gaps = retryableGaps(in: kind)
+        if !gaps.isEmpty, let version = runtimes.info[kind]?.version {
+            let recordFile = prefix.appendingPathComponent(LibraryGaps.retriedFileName)
+            let plan = LibraryGaps.retryPlan(gaps: gaps, retried: try? String(contentsOf: recordFile, encoding: .utf8), version: version)
+            try? plan.record.write(to: recordFile, atomically: true, encoding: .utf8)
+            for file in plan.toTry where !stopped {
+                installingComponent = Self.windowsLibraries.first { $0.file == file }?.component
+                stopped = await installWindowsLibraries(wine: wine, env: baseEnvironment(prefix: prefix), prefix: prefix, kind: kind,
+                                                        log: log, only: nil, onlyFiles: [file], stopAfterTimeout: true).timedOut
+                installingComponent = nil
+            }
         }
-        try? Self.checkableLibraries.map(\.rawValue).joined(separator: " ")
-            .write(to: prefix.appendingPathComponent(".ferry-filled"), atomically: true, encoding: .utf8)
+        if let server = runtimes.wineserver(for: kind) {
+            _ = try? await runLimited(server.path, ["-w"], env: baseEnvironment(prefix: prefix), log: log, kind: kind,
+                                      limit: Self.wineWaitLimit, what: "finishing the library installs")
+        }
+        try? Array(Set(Self.checkableLibraries.map(\.rawValue) + triedBefore + trying)).sorted().joined(separator: " ")
+            .write(to: marker, atomically: true, encoding: .utf8)
         report(nil, for: kind)
     }
 

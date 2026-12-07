@@ -234,15 +234,23 @@ extension AppModel {
 
         let env = baseEnvironment(prefix: building)
         let server = runtimes.wineserver(for: kind)
-        func waitForWine() async {
-            if let server { await Shell.run(server.path, ["-w"], env: env, log: log) }
+        let what = "setting up the \(templateLabel(kind)) Windows environment"
+        func waitForWine() async throws {
+            if let server { try await runLimited(server.path, ["-w"], env: env, log: log, kind: kind, limit: Self.wineWaitLimit, what: what) }
+        }
+        func giveUp(_ error: Error) -> Error {
+            fm.removeIfPresent(building)
+            report(nil, for: kind)
+            return error
         }
 
         report("Creating the \(templateLabel(kind)) Windows environment…", for: kind)
-        await Shell.run(wine.path, ["wineboot", "--init"], env: env, log: log)
-        await waitForWine()
+        do {
+            try await runLimited(wine.path, ["wineboot", "--init"], env: env, log: log, kind: kind, limit: Self.winebootLimit, what: what)
+            try await waitForWine()
+        } catch { throw giveUp(error) }
         guard fm.exists(building.appendingPathComponent("system.reg")) else {
-            throw FerryError("Wine couldn't create a Windows environment. Details are in \(log.path).")
+            throw giveUp(FerryError("Wine couldn't create a Windows environment. Details are in \(log.path)."))
         }
 
         report("Applying default settings…", for: kind)
@@ -252,18 +260,39 @@ extension AppModel {
         report("Adding fonts…", for: kind)
         await installFonts(wine: wine, env: env, prefix: building, log: log)
         if kind == .staging, runtimes.info[.dxvk] != nil { installDXVK(into: building) }
-        await waitForWine()
+        do { try await waitForWine() } catch { throw giveUp(error) }
 
         writeTemplateMarker(kind, in: building)
         try? kept.joined(separator: " ").write(to: building.appendingPathComponent(".ferry-keep"), atomically: true, encoding: .utf8)
-        fm.removeIfPresent(destination)
-        try fm.moveItem(at: building, to: destination)
+        let gaps = LibraryGaps.parse(try? String(contentsOf: building.appendingPathComponent(LibraryGaps.fileName), encoding: .utf8))
+        if !gaps.isEmpty {
+            try? LibraryGaps.markTried(gaps, retried: nil, version: runtimes.info[kind]?.version ?? "?")
+                .write(to: building.appendingPathComponent(LibraryGaps.retriedFileName), atomically: true, encoding: .utf8)
+        }
+        try fm.swapIn(building, for: destination)
         await fillMissingLibraries(kind)
         report(nil, for: kind)
         return skipped
     }
 
-    private func templateLabel(_ kind: RuntimeKind) -> String {
+    static let winebootLimit: TimeInterval = 10 * 60
+    static let wineWaitLimit: TimeInterval = 2 * 60
+    nonisolated static let wineKillLimit: TimeInterval = 30
+
+    @discardableResult
+    func runLimited(_ path: String, _ args: [String], env: [String: String], log: URL, kind: RuntimeKind,
+                    limit: TimeInterval, what: String) async throws -> Int32 {
+        let server = runtimes.wineserver(for: kind)?.path
+        let status = await Shell.run(path, args, env: env, log: log, limit: limit, stop: {
+            if let server { _ = await Shell.run(server, ["-k"], env: env, log: log, limit: Self.wineKillLimit, stop: {}) }
+        })
+        guard let status else {
+            throw FerryError("Wine stopped responding while \(what), so Ferry stopped it after \(Int(limit / 60)) minutes. Details are in \(log.path).")
+        }
+        return status
+    }
+
+    func templateLabel(_ kind: RuntimeKind) -> String {
         switch kind {
         case .gptk: return "D3DMetal"
         case .arm64: return "Mullion"
@@ -292,9 +321,19 @@ extension AppModel {
         report("Updating the \(templateLabel(kind)) Windows environment…", for: kind)
         let env = baseEnvironment(prefix: building)
         var updated: Int32 = -1
-        if await Shell.run("/bin/cp", ["-cR", destination.path, building.path], log: log) == 0 {
-            updated = await Shell.run(wine.path, ["wineboot", "--update"], env: env, log: log)
-            if let server = runtimes.wineserver(for: kind) { await Shell.run(server.path, ["-w"], env: env, log: log) }
+        let what = "updating the \(templateLabel(kind)) Windows environment"
+        do {
+            if await Shell.run("/bin/cp", ["-cR", destination.path, building.path], log: log) == 0 {
+                updated = try await runLimited(wine.path, ["wineboot", "--update"], env: env, log: log, kind: kind,
+                                               limit: Self.winebootLimit, what: what)
+                if let server = runtimes.wineserver(for: kind) {
+                    try await runLimited(server.path, ["-w"], env: env, log: log, kind: kind, limit: Self.wineWaitLimit, what: what)
+                }
+            }
+        } catch {
+            fm.removeIfPresent(building)
+            report(nil, for: kind)
+            throw error
         }
         guard updated == 0, fm.exists(building.appendingPathComponent("system.reg")) else {
             fm.removeIfPresent(building)
@@ -303,8 +342,7 @@ extension AppModel {
         }
         if kind == .staging, runtimes.info[.dxvk] != nil { installDXVK(into: building) }
         writeTemplateMarker(kind, in: building)
-        fm.removeIfPresent(destination)
-        try fm.moveItem(at: building, to: destination)
+        try fm.swapIn(building, for: destination)
         await fillMissingLibraries(kind)
         report(nil, for: kind)
         return []
@@ -316,20 +354,37 @@ extension AppModel {
     }
 
     func updateEngine(_ kind: RuntimeKind) async throws {
-        guard running.isEmpty else {
-            throw FerryError("Quit the games and apps running in Ferry first. Updating Wine underneath a running program can crash it.")
-        }
+        if let refusal = updateRefusal { throw FerryError(refusal) }
         guard !updating else { return }
         updating = true
         defer { updating = false; status = nil }
-        try await runtimes.install(kind)
-        if kind == .dxvk { updateDXVKInTemplate() } else if runtimes.info[kind] != nil { try await updateTemplate(kind) }
+        try await runtimes.install(kind, tag: EngineReleases.installTarget(installed: runtimes.info[kind]?.version,
+                                                                            updateAvailable: runtimes.updateAvailable(kind)))
+        if kind == .dxvk { updateDXVKInTemplate() } else if runtimes.info[kind] != nil { try await refreshTemplate(kind, byUser: true) }
         refreshSetupState()
+    }
+
+    func goBack(_ kind: RuntimeKind, to tag: String) async throws {
+        if let refusal = updateRefusal { throw FerryError(refusal) }
+        guard !updating, !setupRunning, let installed = runtimes.info[kind]?.version else {
+            throw FerryError("Ferry is already installing something. Try again when it's done.")
+        }
+        updating = true
+        defer { updating = false; status = nil }
+        let tags = try await runtimes.install(kind, tag: tag)
+        runtimes.setSkipped(EngineReleases.skippedAfterGoingBack(runtimes.skipped(kind), tagsNewestFirst: tags,
+                                                                 installed: installed, chosen: tag), for: kind)
+        if kind == .dxvk { updateDXVKInTemplate() } else { try await refreshTemplate(kind, byUser: true) }
+        refreshSetupState()
+        noticeMessage = "\(kind.title) is back to \(tag). Games and apps pick it up the next time they start."
     }
 
     func removeEngine(_ kind: RuntimeKind) {
         runtimes.remove(kind)
-        if kind != .dxvk { fm.removeIfPresent(templateURL(kind)) }
+        if kind != .dxvk {
+            fm.removeIfPresent(templateURL(kind))
+            fm.removeIfPresent(templateURL(kind).appendingPathExtension("old"))
+        }
         refreshSetupState()
     }
 }

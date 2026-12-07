@@ -74,11 +74,52 @@ extension FileManager {
         if exists(url) { try? removeItem(at: url) }
     }
 
+    func swapIn(_ new: URL, for destination: URL) throws {
+        let old = destination.deletingLastPathComponent().appendingPathComponent(destination.lastPathComponent + ".old")
+        removeIfPresent(old)
+        let hadOld = exists(destination)
+        if hadOld { try moveItem(at: destination, to: old) }
+        do {
+            try moveItem(at: new, to: destination)
+        } catch {
+            if hadOld { try? moveItem(at: old, to: destination) }
+            throw error
+        }
+        guard hadOld else { return }
+        let deleting = destination.deletingLastPathComponent().appendingPathComponent(destination.lastPathComponent + ".deleting")
+        removeIfPresent(deleting)
+        removeIfPresent((try? moveItem(at: old, to: deleting)) != nil ? deleting : old)
+    }
+
+    @discardableResult
+    func restoreInterruptedSwaps(in parent: URL) -> [URL] {
+        var leftovers: [URL] = []
+        for item in (try? contentsOfDirectory(at: parent, includingPropertiesForKeys: nil)) ?? [] {
+            if item.pathExtension == "deleting" { leftovers.append(item); continue }
+            guard item.pathExtension == "old" else { continue }
+            let original = item.deletingPathExtension()
+            if !exists(original) { try? moveItem(at: item, to: original) }
+        }
+        return leftovers
+    }
+
+    func deleteInBackground(_ urls: [URL]) {
+        guard !urls.isEmpty else { return }
+        Task.detached { for url in urls { try? FileManager.default.removeItem(at: url) } }
+    }
+
     func firstItem(under root: URL, where match: (URL) -> Bool) -> URL? {
         guard let walker = enumerator(at: root, includingPropertiesForKeys: nil) else { return nil }
         for case let url as URL in walker where match(url) { return url }
         return nil
     }
+}
+
+final class Flag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = false
+    var isSet: Bool { lock.lock(); defer { lock.unlock() }; return value }
+    func set() { lock.lock(); value = true; lock.unlock() }
 }
 
 enum Shell {
@@ -104,6 +145,43 @@ enum Shell {
                 cont.resume(returning: -1)
             }
         }
+    }
+
+    static func run(_ path: String, _ args: [String], env: [String: String]? = nil, log: URL? = nil,
+                    limit: TimeInterval, stopLimit: TimeInterval = 30, stop: @escaping @Sendable () async -> Void) async -> Int32? {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: path)
+        p.arguments = args
+        if let env { p.environment = env }
+        let handle = log.flatMap { Shell.openLog($0, truncate: false) }
+        p.standardOutput = handle ?? FileHandle.nullDevice
+        p.standardError = handle ?? FileHandle.nullDevice
+        p.standardInput = FileHandle.nullDevice
+        let watchdog = Task { () -> Bool in
+            try? await Task.sleep(nanoseconds: UInt64(limit * 1_000_000_000))
+            if Task.isCancelled { return false }
+            let stopped = Flag()
+            Task { await stop(); stopped.set() }
+            let stopBy = Date().addingTimeInterval(stopLimit)
+            while !stopped.isSet, Date() < stopBy { try? await Task.sleep(nanoseconds: 100_000_000) }
+            if p.isRunning { p.terminate() }
+            let killBy = Date().addingTimeInterval(5)
+            while p.isRunning, Date() < killBy { try? await Task.sleep(nanoseconds: 100_000_000) }
+            if p.isRunning { kill(p.processIdentifier, SIGKILL) }
+            return true
+        }
+        let status = await withCheckedContinuation { (cont: CheckedContinuation<Int32, Never>) in
+            p.terminationHandler = { proc in
+                try? handle?.close()
+                cont.resume(returning: proc.terminationStatus)
+            }
+            do { try p.run() } catch {
+                try? handle?.close()
+                cont.resume(returning: -1)
+            }
+        }
+        watchdog.cancel()
+        return await watchdog.value ? nil : status
     }
 
     static func runStreaming(_ path: String, _ args: [String], separators: Set<UInt8> = [10],
@@ -193,6 +271,7 @@ struct GHRelease: Decodable {
     let prerelease: Bool
     let assets: [GHAsset]
     var body: String? = nil
+    var publishedAt: String? = nil
 
     static func neededMacOS(_ body: String?) -> Int? {
         guard let body, let r = body.range(of: #"needs macOS (\d+)"#, options: [.regularExpression, .caseInsensitive]) else { return nil }
@@ -200,20 +279,97 @@ struct GHRelease: Decodable {
     }
 }
 
+struct EarlierRelease: Equatable, Identifiable {
+    let tag: String
+    let published: Date?
+    var id: String { tag }
+}
+
+enum EngineReleases {
+    static func usable(_ releases: [GHRelease], mac: Int, matching match: (String) -> Bool) -> [(release: GHRelease, asset: GHAsset)] {
+        releases.compactMap { r in
+            guard !r.draft, !r.prerelease, (GHRelease.neededMacOS(r.body) ?? 0) <= mac,
+                  let asset = r.assets.first(where: { match($0.name) }) else { return nil }
+            return (r, asset)
+        }
+    }
+
+    static func earlier(_ releases: [GHRelease], installed: String, mac: Int, matching match: (String) -> Bool) -> [EarlierRelease] {
+        let found = usable(releases, mac: mac, matching: match).map(\.release)
+        let older: [GHRelease]
+        if let i = found.firstIndex(where: { $0.tagName == installed }) {
+            older = Array(found[(i + 1)...])
+        } else {
+            older = found.filter { isNewer(installed, than: $0.tagName) }
+        }
+        let dates = ISO8601DateFormatter()
+        return older.map { EarlierRelease(tag: $0.tagName, published: $0.publishedAt.flatMap { dates.date(from: $0) }) }
+    }
+
+    static func offered(_ tagsNewestFirst: [String], installed: String?, skipped: Set<String>) -> String? {
+        for tag in tagsNewestFirst where tag == installed || !skipped.contains(tag) {
+            if let installed, tag != installed, isOlder(tag, than: installed) { return installed }
+            return tag
+        }
+        return installed ?? tagsNewestFirst.first
+    }
+
+    static func isUpdate(installed: String?, latest: String?, skipped: Set<String>) -> Bool {
+        guard let installed, let latest else { return false }
+        return installed != latest && !skipped.contains(latest) && !isOlder(latest, than: installed)
+    }
+
+    static func isOlder(_ tag: String, than other: String) -> Bool {
+        func hasNumber(_ s: String) -> Bool { s.contains(where: \.isNumber) }
+        return hasNumber(tag) && hasNumber(other) && isNewer(other, than: tag)
+    }
+
+    static func skippedAfterGoingBack(_ skipped: Set<String>, tagsNewestFirst: [String], installed: String, chosen: String) -> Set<String> {
+        let between: [String]
+        if tagsNewestFirst.contains(installed) {
+            between = Array(tagsNewestFirst.drop { $0 != installed }.prefix { $0 != chosen })
+        } else {
+            between = tagsNewestFirst.prefix { $0 != chosen }.filter { !isNewer($0, than: installed) }
+        }
+        return skipped.union(between).union([installed]).subtracting([chosen])
+    }
+
+    static func installTarget(installed: String?, updateAvailable: Bool) -> String? {
+        updateAvailable ? nil : installed
+    }
+
+    static func isNewer(_ a: String, than b: String) -> Bool {
+        func numbers(_ s: String) -> [Int] { s.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) } }
+        let x = numbers(a), y = numbers(b)
+        for i in 0..<max(x.count, y.count) {
+            let p = i < x.count ? x[i] : 0, q = i < y.count ? y[i] : 0
+            if p != q { return p > q }
+        }
+        return false
+    }
+}
+
 enum GitHub {
     static func latestAsset(repo: String, matching match: (String) -> Bool) async throws -> (tag: String, asset: GHAsset) {
+        guard let found = EngineReleases.usable(try await releases(repo: repo), mac: macOSMajor, matching: match).first else {
+            throw FerryError("Couldn't find a macOS download in \(repo)'s releases.")
+        }
+        return (found.release.tagName, found.asset)
+    }
+
+    static var macOSMajor: Int { ProcessInfo.processInfo.operatingSystemVersion.majorVersion }
+
+    static func releases(repo: String) async throws -> [GHRelease] {
+        #if !FERRY_RELEASE
+        if let path = ProcessInfo.processInfo.environment["FERRY_DEV_RELEASES"] {
+            return try decodeReleases(try Data(contentsOf: URL(fileURLWithPath: path)))
+        }
+        #endif
         let (data, response) = try await URLSession.shared.data(for: try releasesRequest(repo: repo, perPage: 40, timeout: 60))
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {
             throw FerryError("GitHub didn't answer for \(repo). If you've installed a lot today you may be rate-limited; try again in an hour.")
         }
-        let releases = try decodeReleases(data)
-        let mac = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
-        for release in releases where !release.draft && !release.prerelease && (GHRelease.neededMacOS(release.body) ?? 0) <= mac {
-            if let asset = release.assets.first(where: { match($0.name) }) {
-                return (release.tagName, asset)
-            }
-        }
-        throw FerryError("Couldn't find a macOS download in \(repo)'s releases.")
+        return try decodeReleases(data)
     }
 
     static func latestAssets(repo: String) async throws -> (tag: String, assets: [GHAsset]) {

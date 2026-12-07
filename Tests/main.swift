@@ -30,6 +30,16 @@ func make(_ root: URL, _ paths: [String]) {
 
 runLayoutTests()
 runEngineUpdateTests()
+runEngineSafetyTests()
+runSwapTests()
+runSwapRestoreTests()
+runMullion32Tests()
+runLibraryGapTests()
+runEngineSpaceTests()
+runEngineSwapGuardTests()
+runSteamRestartTests()
+runEngineGoBackTests()
+runEngineNamingTests()
 runFilesTests()
 runSearchTests()
 runSafetyTests()
@@ -72,5 +82,6 @@ runLinuxEngineAssistantTests()
 runLinuxEngineTroubleshootTests()
 runLinuxEngineSafetyTests()
 runIntelBuildTests()
+await runTimeLimitTests()
 
 if failures == 0 { print("ALL PASSED") } else { print("\(failures) FAILED"); exit(1) }

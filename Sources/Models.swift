@@ -62,7 +62,7 @@ enum RuntimeKind: String, CaseIterable, Codable, Identifiable {
 
     var blurb: String {
         switch self {
-        case .gptk: return "Apple's DirectX 11/12 → Metal translator on a CrossOver-based Wine. Fastest for modern 64-bit games."
+        case .gptk: return "Apple's DirectX 11/12 → Metal translator on Apple's Game Porting Toolkit Wine. Fastest for modern 64-bit games."
         case .staging: return "Latest WineHQ build with extra patches. Runs 32- and 64-bit programs, older DirectX and OpenGL."
         case .dxvk: return "DirectX 10/11 → Vulkan → Metal. Used with Wine Staging when D3DMetal can't run a game."
         case .arm64: return "A native Apple-silicon Wine that runs game code through FEX instead of Rosetta, with Mullion (a DXMT fork) for DirectX 10/11/12 → Metal and an OpenGL-on-Metal layer for older games. Runs 32-bit programs on macOS 26.4 and later."

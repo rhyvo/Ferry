@@ -189,16 +189,28 @@ extension AppModel {
     @discardableResult
     func installWindowsLibraries(wine: URL, env: [String: String], prefix: URL, kind: RuntimeKind, log: URL,
                                  only: Component? = nil) async -> [String] {
+        await installWindowsLibraries(wine: wine, env: env, prefix: prefix, kind: kind, log: log, only: only,
+                                      onlyFiles: nil, stopAfterTimeout: false).skipped
+    }
+
+    func installWindowsLibraries(wine: URL, env: [String: String], prefix: URL, kind: RuntimeKind, log: URL,
+                                 only: Component?, onlyFiles: Set<String>?, stopAfterTimeout: Bool) async -> (skipped: [String], timedOut: Bool) {
         var skipped: [String] = []
+        var timedOut = false
+        var tried: Set<String> = [], failed: Set<String> = []
         let server = runtimes.wineserver(for: kind)
         func waitForWine() async {
             if let server { await Shell.run(server.path, ["-w"], env: env, log: log) }
         }
         let windows = prefix.appendingPathComponent("drive_c/windows")
 
-        for lib in Self.windowsLibraries where (only.map { lib.component == $0 } ?? Self.isEnabled(lib))
+        for lib in Self.windowsLibraries where (onlyFiles.map { $0.contains(lib.file) } ?? only.map { lib.component == $0 } ?? Self.isEnabled(lib))
                                                 && !(lib.needs32bitWine && !kind.supports32bit) {
             if case .cacheOnly = lib.method { continue }
+            if timedOut && stopAfterTimeout { break }
+            tried.insert(lib.file)
+            let skippedBefore = skipped.count
+            defer { if skipped.count > skippedBefore { failed.insert(lib.file) } }
             if !runtimes.isCached(lib.file) { report("Downloading \(lib.name)…", for: kind) }
             guard let file = await cachedFile(for: lib) else {
                 skipped.append(lib.name)
@@ -206,11 +218,11 @@ extension AppModel {
             }
             report(lib.slow ? "Installing \(lib.name). This one takes several minutes…" : "Installing \(lib.name)…", for: kind)
 
-            let limit: UInt64 = lib.slow ? 30 * 60 : 10 * 60
+            let limit = lib.component.installerLimit
             let watchdog = Task { () -> Bool in
-                try? await Task.sleep(nanoseconds: limit * 1_000_000_000)
+                try? await Task.sleep(nanoseconds: UInt64(limit * 1_000_000_000))
                 if Task.isCancelled { return false }
-                if let server { await Shell.run(server.path, ["-k"], env: env, log: log) }
+                if let server { _ = await Shell.run(server.path, ["-k"], env: env, log: log, limit: Self.wineKillLimit, stop: {}) }
                 return true
             }
             defer { watchdog.cancel() }
@@ -302,8 +314,13 @@ extension AppModel {
             watchdog.cancel()
             if await watchdog.value {
                 skipped.append("\(lib.name) (it stopped responding, so Ferry skipped it)")
+                timedOut = true
             }
         }
+
+        let gapsFile = prefix.appendingPathComponent(LibraryGaps.fileName)
+        let gaps = LibraryGaps.updated(try? String(contentsOf: gapsFile, encoding: .utf8), tried: tried, failed: failed)
+        if gaps.isEmpty { fm.removeIfPresent(gapsFile) } else { try? gaps.write(to: gapsFile, atomically: true, encoding: .utf8) }
 
         if !kind.supports32bit {
             copyVisualCpp(into: prefix)
@@ -314,7 +331,7 @@ extension AppModel {
                 + (Self.visualCppDLLs + ["d3dcompiler_47"]).map { "\"\($0)\"=\"native,builtin\"" },
             name: "ferry-dlls", wine: wine, env: env, prefix: prefix, log: log)
         report(nil, for: kind)
-        return skipped
+        return (skipped, timedOut)
     }
 
     func copyVisualCpp(into prefix: URL) {

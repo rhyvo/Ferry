@@ -82,9 +82,10 @@ extension AppModel {
         if !environmentBuildRunning {
             for parent in [Paths.runtimes, Paths.templates] {
                 let folders = (try? fm.contentsOfDirectory(at: parent, includingPropertiesForKeys: nil)) ?? []
-                for folder in folders where folder.pathExtension == "building" && fm.isDirectory(folder) {
+                for folder in folders where ["building", "old", "deleting"].contains(folder.pathExtension) && fm.isDirectory(folder) {
                     items.append(StorageItem(url: folder, group: "Ferry", title: "Interrupted install (\(folder.deletingPathExtension().lastPathComponent))",
-                                             note: "An interrupted install; Ferry starts it again from scratch next time.", status: .leftover))
+                                             note: folder.pathExtension != "building" ? "The copy an interrupted update was replacing; the new one is in place."
+                                                 : "An interrupted install; Ferry starts it again from scratch next time.", status: .leftover))
                 }
             }
         }

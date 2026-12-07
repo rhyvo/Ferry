@@ -108,6 +108,14 @@ enum AssistantRuns {
         var closedTooSoon: Bool { !stoppedByFerry && seconds < 20 && (status != 0 || seconds < 10) }
     }
 
+    static func mayRestartThroughSteam(status: Int32, seconds: TimeInterval, steamRunning: Bool) -> Bool {
+        steamRunning && status == 0 && seconds < 10
+    }
+
+    static func steamClientRunning(psOutput: String) -> Bool { psOutput.contains("\\steam.exe") }
+
+    static let steamRestartWait: TimeInterval = 30
+
     enum WaitOutcome: Equatable {
         case started, ended(GameEnd), crashedRunning, notStarting, notRunning, startFailed(String)
     }

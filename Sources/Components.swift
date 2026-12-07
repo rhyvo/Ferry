@@ -145,6 +145,14 @@ enum Component: String, CaseIterable, Identifiable {
         return UserDefaults.standard.object(forKey: component.defaultsKey) as? Bool ?? (component.tier == .recommended)
     }
 
+    var installerLimit: TimeInterval {
+        switch self {
+        case .visualCpp: return 3 * 60
+        case .dotNet48: return 30 * 60
+        default: return 10 * 60
+        }
+    }
+
     var runtime: RuntimeKind? {
         switch self {
         case .gptk: return .gptk
@@ -229,5 +237,100 @@ enum TemplateUpdate: Equatable {
         }
         if let old = parts.dropFirst().compactMap({ type($0) }).first, let new = type(newAsset), old != new { return .rebuild }
         return .refresh
+    }
+    static func isCurrent(marker: String?, asset: String, librarySet: Int) -> Bool {
+        let parts = (marker ?? "").split(separator: " ").map(String.init)
+        return parts.contains(asset) && parts.contains("libs\(librarySet)")
+    }
+}
+
+enum Mullion32 {
+    static func lacks32Bit(_ prefix: URL) -> Bool {
+        let fm = FileManager.default
+        return fm.exists(prefix.appendingPathComponent("system.reg"))
+            && !fm.isDirectory(prefix.appendingPathComponent("drive_c/windows/syswow64"))
+    }
+
+    static func moveAsideIfLacks32Bit(_ prefix: URL, now: Date = Date()) throws -> URL? {
+        guard lacks32Bit(prefix) else { return nil }
+        let fm = FileManager.default
+        let day = ISO8601DateFormatter.string(from: now, timeZone: .current, formatOptions: [.withFullDate])
+        let parent = prefix.deletingLastPathComponent()
+        var aside = parent.appendingPathComponent("Old Windows environment \(day)", isDirectory: true)
+        var n = 2
+        while fm.exists(aside) {
+            aside = parent.appendingPathComponent("Old Windows environment \(day) (\(n))", isDirectory: true)
+            n += 1
+        }
+        try fm.moveItem(at: prefix, to: aside)
+        return aside
+    }
+}
+
+enum EngineUpdateGate {
+    static func refusal(running: Bool, preparing: Bool) -> String? {
+        if running { return "Quit the games and apps running in Ferry first, then update. Updating Wine underneath a running program can crash it." }
+        if preparing { return "Wait until the games and apps getting ready in Ferry have started, then update. Updating Wine while one is being set up can break its Windows environment." }
+        return nil
+    }
+
+    static func startRefusal(updating: Bool) -> String? {
+        updating ? "Ferry is installing updates. It can start once they finish." : nil
+    }
+
+    static func swapRefusal(othersUsingEngine: Int) -> String? {
+        othersUsingEngine == 0 ? nil
+            : "MetalSharp Wine has to be updated before it can run 32-bit programs. Quit the games and apps using Mullion first, then try again. Updating Wine underneath a running program can crash it."
+    }
+}
+
+enum RefreshAttempts {
+    static let limit = 2
+
+    private static func parse(_ stored: String?) -> (version: String, count: Int)? {
+        let parts = (stored ?? "").split(separator: " ")
+        guard parts.count == 2, let n = Int(parts[1]) else { return nil }
+        return (String(parts[0]), n)
+    }
+
+    static func mayRetry(_ stored: String?, version: String) -> Bool {
+        guard let s = parse(stored), s.version == version else { return true }
+        return s.count < limit
+    }
+
+    static func isLastTry(_ stored: String?, version: String) -> Bool { !mayRetry(stored, version: version) }
+
+    static func started(_ stored: String?, version: String, byUser: Bool = false) -> String {
+        guard !byUser, let s = parse(stored), s.version == version else { return "\(version) 1" }
+        return "\(version) \(s.count + 1)"
+    }
+}
+
+enum LibraryGaps {
+    static let fileName = ".ferry-missing"
+    static let retriedFileName = ".ferry-retried"
+
+    static func parse(_ text: String?) -> [String] { (text ?? "").split(separator: " ").map(String.init) }
+
+    static func updated(_ existing: String?, tried: Set<String>, failed: Set<String>) -> String {
+        Set(parse(existing)).subtracting(tried).union(failed).sorted().joined(separator: " ")
+    }
+
+    static func retried(_ record: String?, version: String) -> [String] {
+        let parts = parse(record)
+        guard parts.first == version else { return [] }
+        return Array(parts.dropFirst())
+    }
+
+    static func markTried(_ files: [String], retried record: String?, version: String) -> String {
+        var all = retried(record, version: version)
+        for f in files where !all.contains(f) { all.append(f) }
+        return ([version] + all).joined(separator: " ")
+    }
+
+    static func retryPlan(gaps: [String], retried record: String?, version: String) -> (toTry: [String], record: String) {
+        let done = retried(record, version: version)
+        let toTry = gaps.filter { !done.contains($0) }
+        return (toTry, markTried(toTry, retried: record, version: version))
     }
 }

@@ -34,6 +34,7 @@ final class AppModel: ObservableObject {
     @Published var games: [Game] = []
     @Published var running: Set<UUID> = []
     @Published var preparing: Set<UUID> = []
+    @Published var gettingReady = 0
     @Published var status: String? = nil
     @Published var errorMessage: String? = nil
     @Published var iconRevision = 0
@@ -104,6 +105,7 @@ final class AppModel: ObservableObject {
 
     init() {
         Paths.ensure()
+        fm.deleteInBackground(fm.restoreInterruptedSwaps(in: Paths.templates))
         clearModWork()
         load()
         detectMissingFrameworks()
@@ -702,6 +704,9 @@ final class AppModel: ObservableObject {
 
     func prepare(_ id: UUID, forLaunch: Bool = false) async throws -> PreparedGame {
         guard var g = game(id) else { throw FerryError("That program isn't in the library anymore.") }
+        if let refusal = EngineUpdateGate.startRefusal(updating: updating) { throw FerryError(refusal) }
+        gettingReady += 1
+        defer { gettingReady -= 1 }
         if usesLinuxEngine(g) { return try await prepareLinuxEngine(g, forLaunch: forLaunch) }
         let engine = resolvedEngine(g)
         let kind = runtimeKind(g)
@@ -722,18 +727,40 @@ final class AppModel: ObservableObject {
         }
         try await runtimes.ensure(kind)
         if engine == .dxvk { try await runtimes.ensure(.dxvk) }
-        if engine == .mullion && g.arch == .x86 {
+        if engine == .mullion && g.arch == .x86 && kind == .arm64 {
             if runtimes.info[.arm64]?.asset?.lowercased().hasSuffix(".zip") != true {
+                let others = games.filter { $0.id != id && (running.contains($0.id) || preparing.contains($0.id)) && runtimeKind($0) == .arm64 }
+                if let refusal = EngineUpdateGate.swapRefusal(othersUsingEngine: others.count) { throw FerryError(refusal) }
                 status = "Updating MetalSharp Wine to the version that runs 32-bit games…"
+                updating = true
+                defer { updating = false }
                 try await runtimes.install(.arm64)
             }
-            let asset = runtimes.info[.arm64]?.asset ?? "?"
-            let marker = (try? String(contentsOf: templateURL(.arm64).appendingPathComponent(".ferry-template"), encoding: .utf8)) ?? ""
-            if !marker.contains(asset) || !marker.contains("libs\(Self.librarySetVersion)") {
-                status = "Rebuilding the Mullion Windows environment for 32-bit games…"
+            let template = templateURL(.arm64)
+            let marker = try? String(contentsOf: template.appendingPathComponent(".ferry-template"), encoding: .utf8)
+            if !fm.exists(template.appendingPathComponent("system.reg")) || Mullion32.lacks32Bit(template) {
+                status = "Building the Mullion Windows environment for 32-bit games…"
                 try await buildTemplate(.arm64)
-                fm.removeIfPresent(prefixURL(id, .arm64))
-                g.applied[RuntimeKind.arm64.rawValue] = nil
+            } else if !TemplateUpdate.isCurrent(marker: marker, asset: runtimes.info[.arm64]?.asset ?? "?", librarySet: Self.librarySetVersion) {
+                status = "Updating the Mullion Windows environment for 32-bit games…"
+                _ = try? await refreshTemplate(.arm64, byUser: false)
+            }
+            let own = prefixURL(id, .arm64)
+            if Mullion32.lacks32Bit(own) {
+                let owner = environmentOwner(of: g)
+                let users = games.filter { $0.id != id && (running.contains($0.id) || preparing.contains($0.id)) && prefixURL($0.id, .arm64) == own }
+                if !users.isEmpty {
+                    throw FerryError("\(owner.name)'s Windows environment can't run 32-bit programs and has to be replaced. Quit \(ListFormatter.localizedString(byJoining: users.map(\.name))) first: \(users.count == 1 ? "it uses" : "they use") it.")
+                }
+                if let aside = try Mullion32.moveAsideIfLacks32Bit(own) {
+                    let moved = "\(owner.name)'s Windows environment was made by an older MetalSharp Wine that can't run 32-bit programs, so Ferry moved it aside to \(aside.path). Anything saved in it is still there."
+                    status = "Moved \(owner.name)'s old Windows environment aside; making a new one…"
+                    g.applied[RuntimeKind.arm64.rawValue] = nil
+                    if g.sharedWith != nil {
+                        throw FerryError(moved + " Start \(owner.name) once to make a new one, then reinstall what was in it.")
+                    }
+                    noticeMessage = moved + " A new one is being made; reinstall anything that was installed into the old one."
+                }
             }
         }
         guard let wine = runtimes.wine(for: kind, arch: g.arch) else {
@@ -775,8 +802,11 @@ final class AppModel: ObservableObject {
         if !fm.exists(prefix.appendingPathComponent("system.reg")) {
             status = "Creating a Windows environment for \(g.name)…"
             try? fm.createDirectory(at: bottleURL(id), withIntermediateDirectories: true)
-            await Shell.run(wine.path, ["wineboot", "--init"], env: env, log: setupLog)
-            if let server = runtimes.wineserver(for: kind) { await Shell.run(server.path, ["-w"], env: env, log: setupLog) }
+            let what = "creating \(g.name)'s Windows environment"
+            try await runLimited(wine.path, ["wineboot", "--init"], env: env, log: setupLog, kind: kind, limit: Self.winebootLimit, what: what)
+            if let server = runtimes.wineserver(for: kind) {
+                try await runLimited(server.path, ["-w"], env: env, log: setupLog, kind: kind, limit: Self.wineWaitLimit, what: what)
+            }
             guard fm.exists(prefix.appendingPathComponent("system.reg")) else {
                 throw FerryError("Wine couldn't create the Windows environment. Open its settings and click Show Setup Log for details.")
             }
@@ -861,7 +891,7 @@ final class AppModel: ObservableObject {
         if ProcessInfo.processInfo.isLowPowerModeEnabled && !lowPowerAcknowledged {
             throw FerryError("Low Power Mode is on. macOS slows the processor and graphics in Low Power Mode, so games run noticeably slower and their sound can crackle. Turn it off in System Settings ▸ Battery, or Control Center, for the best performance.")
         }
-        guard !updating else { throw FerryError("Ferry is installing updates. It can start once they finish.") }
+        if let refusal = EngineUpdateGate.startRefusal(updating: updating) { throw FerryError(refusal) }
         preparing.insert(id)
         startFailures[id] = nil
     }
@@ -1352,16 +1382,29 @@ final class AppModel: ObservableObject {
             var status = status, seconds = seconds
             if !stopping.contains(id), let g = game(id) {
                 var handedOff = false
+                var lookUntil: Date? = nil
+                if status == 0, seconds < 10 {
+                    let (_, ps) = await Shell.capture("/bin/ps", ["-axww", "-o", "command="])
+                    if AssistantRuns.mayRestartThroughSteam(status: status, seconds: seconds,
+                                                            steamRunning: AssistantRuns.steamClientRunning(psOutput: ps.lowercased())) {
+                        lookUntil = Date().addingTimeInterval(AssistantRuns.steamRestartWait)
+                    }
+                }
                 while true {
                     let pids = await Self.programsRunning(from: g)
                     self.handoffPIDs[id] = pids
-                    if pids.isEmpty { break }
-                    handedOff = true
+                    if pids.isEmpty {
+                        guard !handedOff, let until = lookUntil, Date() < until, !stopping.contains(id) else { break }
+                    } else {
+                        handedOff = true
+                    }
                     try? await Task.sleep(nanoseconds: 2_000_000_000)
                 }
                 self.handoffPIDs[id] = nil
-                if handedOff { status = 0 }
-                seconds = Date().timeIntervalSince(started)
+                if handedOff {
+                    status = 0
+                    seconds = Date().timeIntervalSince(started)
+                }
             }
             if prefix.lastPathComponent == LinuxEngine.folderName { appendLinuxEngineLogs(id, prefix: prefix, since: started) }
             await storeGDKSignIn(launched, prefix: prefix)

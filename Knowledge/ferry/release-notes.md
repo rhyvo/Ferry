@@ -4,6 +4,8 @@ tags: release notes, changelog, what's new, update, version, new features, fixed
 ---
 Newest first. Every version includes the changes before it.
 
+1.5.6: Settings ▸ Engines has Go Back to an Earlier Version…, for when an engine update breaks games; versions you leave aren't offered again, and Reinstall keeps your version. Updates never delete a game's Windows environment, wait for games still getting ready, can't hang for good, and reinstall libraries that failed.
+
 1.5.5: Faster engine updates: Windows environments are updated to the new Wine in about a minute instead of rebuilt, and a DXVK update only swaps its files. Storage has Open Games Folder; Tools & Saves has the game's folder and Show in Finder.
 
 1.5.4: The Xbox sign-in is kept in a private file only your Mac account can open, not the Keychain, which asked for your password after every Ferry update. Engine updates skip versions made for a newer macOS than yours (Mach9 0.5.0 needs macOS 27); they're offered once you upgrade.
@@ -14,7 +16,7 @@ Newest first. Every version includes the changes before it.
 
 1.5.1: A version for Intel Macs, as a beta: Ferry-1.5.1-Intel.dmg. It runs Wine Staging, with DXVK for DirectX 10/11 and WineD3D for older games. D3DMetal, Mullion, Mach9, Xbox PC games and the Linux engine need Apple silicon. "Ferry on Intel Macs" lists what works.
 
-1.5.0: Online play in games with Easy Anti-Cheat that allow Linux players (as on Steam Deck), as a beta: set the game's engine to Mullion and turn on Anti-cheat (Linux engine). The game runs on MetalSharp Wine 11.12's Linux engine in a Windows environment of its own; Steam games connect to the Steam in Ferry. Ferry offers it for games with Easy Anti-Cheat, and Troubleshoot has a page for anti-cheat. Programs added to an environment get their icon.
+1.5.0: Online play in games with Easy Anti-Cheat that allow Linux players, as a beta: set the engine to Mullion and turn on Anti-cheat (Linux engine). It runs on MetalSharp's Linux engine in a Windows environment of its own; Steam games connect to the Steam in Ferry.
 
 1.4.2: Clearer anti-cheat messages.
 
@@ -24,7 +26,7 @@ Newest first. Every version includes the changes before it.
 
 1.3.1: Explorer-style Open and Save dialogs, with large icons, sortable columns and your Mac's Downloads folder first.
 
-1.3.0: An AI assistant at the bottom of the main window. Apple's model on your Mac chats for free and offers Troubleshoot's fixes as buttons; with your own Claude, ChatGPT or Gemini key it reads logs and settings, changes settings (with Undo) and starts games. Other AI apps can use Ferry too (Settings ▸ AI). Large address aware is offered for crashes of older 32-bit games.
+1.3.0: An AI assistant in the main window: Apple's model chats for free; with your own Claude, ChatGPT or Gemini key it reads logs, changes settings (with Undo) and starts games. Other AI apps can use Ferry too (Settings ▸ AI).
 
 1.2.5: .NET programs start, with Managed DirectX for older .NET launchers. Auto picks the engine for the game a launcher starts. Tessellation detail setting for DirectX 11 games on Mach9.
 
