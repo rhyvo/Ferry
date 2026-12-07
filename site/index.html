@@ -189,8 +189,8 @@
   .engine li { padding-left: 22px; position: relative; color: var(--muted); margin: 6px 0; break-inside: avoid; }
   .engine li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 10px; height: 2px; background: #e05a78; }
   @media (max-width: 900px) { .engine { grid-template-columns: 1fr; padding: 28px 22px; } .engine img { width: 120px; height: 120px; } .engine ul { columns: 1; } }
-  .copy { margin-left: 6px; padding: 1px 9px; border-radius: 6px; border: 1px solid rgba(223, 244, 250, 0.35); background: none; color: #bfe0ea; font: inherit; font-size: 12px; cursor: pointer; }
-  .copy:hover { background: rgba(223, 244, 250, 0.1); }
+  .copy-btn { margin-left: 6px; padding: 1px 9px; border-radius: 6px; border: 1px solid rgba(223, 244, 250, 0.35); background: none; color: #bfe0ea; font: inherit; font-size: 12px; cursor: pointer; }
+  .copy-btn:hover { background: rgba(223, 244, 250, 0.1); }
 </style>
 </head>
 <body>
@@ -223,7 +223,7 @@
         <a class="btn ghost" href="#watch">Watch it run</a>
       </div>
       <div class="meta"><span id="version">Latest version</span> · macOS 14 or later · Apple silicon (M1 or later)</div>
-      <div class="meta" style="margin-top:6px">Or with Homebrew: <code>brew install --cask rhyvo/tap/ferry</code> <button class="copy" type="button" data-copy="brew install --cask rhyvo/tap/ferry">Copy</button></div>
+      <div class="meta" style="margin-top:6px">Or with Homebrew: <code>brew install --cask rhyvo/tap/ferry</code> <button class="copy-btn" type="button" data-copy="brew install --cask rhyvo/tap/ferry">Copy</button></div>
       <div class="meta" style="margin-top:6px">Intel Mac? <a id="download-intel" href="https://github.com/rhyvo/Ferry/releases/latest" style="color:#fff">Download the Intel version (beta)</a></div>
     </div>
     <div class="shot"><img src="ferry-demo.gif" alt="Ferry's library, Compatibility Check, game settings, Troubleshoot, mods, controller mapping, Task Manager and settings" width="1440" height="900"></div>
@@ -315,9 +315,9 @@
       <li><b>Kept up to date</b><span>Engines update from their own projects with one click, D3DMetal 4 (beta) included.</span></li>
       <li><b>Easy Anti-Cheat online (beta)</b><span>Online games whose Easy Anti-Cheat allows Linux players (as on Steam Deck) can play online on MetalSharp Wine's Linux engine: one switch in the game's settings, and Ferry offers it when you add one.</span></li>
       <li><b>Anti-cheat answers</b><span>Troubleshoot names a game's anti-cheat, checks AreWeAntiCheatYet's list, and tells you plainly whether online play can work in Ferry and what to turn on.</span></li>
-      <li><b>Xbox PC games</b><span>Games from the Xbox app or Microsoft Store on PC (e.g. Minecraft: Bedrock Edition) run with Xbox sign-in for online play. <b>+ ▸ Add Xbox PC Game…</b> shows how to copy one from Windows.</span></li>
     </ul>
     <ul class="plain">
+      <li><b>Xbox PC games</b><span>Games from the Xbox app or Microsoft Store on PC (e.g. Minecraft: Bedrock Edition) run with Xbox sign-in for online play. <strong>+ ▸ Add Xbox PC Game…</strong> shows how to copy one from Windows.</span></li>
       <li><b>Task Manager</b><span>Every Windows program that's running, with memory, CPU and GPU, and a way to end stuck ones.</span></li>
       <li><b>Storage</b><span>See what Ferry keeps on disk and clear out old environments in one click.</span></li>
       <li><b>Discord</b><span>Shows what you're playing.</span></li>
@@ -427,7 +427,7 @@
 </footer>
 
 <script>
-  document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".copy-btn").forEach(b => b.addEventListener("click", () => {
     navigator.clipboard.writeText(b.dataset.copy).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); });
   }));
   fetch("https://api.github.com/repos/rhyvo/Ferry/releases/latest")
