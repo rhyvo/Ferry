@@ -20,11 +20,9 @@
 
 <p align="center">
   <a href="https://github.com/rhyvo/Ferry/releases/latest"><img src="https://img.shields.io/github/v/release/rhyvo/Ferry?style=for-the-badge&label=latest&color=2E86DE" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-A42E2B?style=for-the-badge" alt="License: GPL-3.0"></a>
   <a href="#install"><img src="https://img.shields.io/badge/macOS-14%2B-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 14 or later"></a>
   <a href="#install"><img src="https://img.shields.io/badge/Apple%20silicon-M1%2B-555555?style=for-the-badge" alt="Apple silicon, M1 or later"></a>
   <a href="guide/intel-macs.md"><img src="https://img.shields.io/badge/Intel%20Macs-beta-orange?style=for-the-badge" alt="Intel Macs: beta"></a>
-  <img src="https://img.shields.io/badge/Swift-SwiftUI-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Built with Swift and SwiftUI">
 </p>
 
 <p align="center">
