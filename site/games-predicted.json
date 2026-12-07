@@ -734,5 +734,953 @@
    "https://codeweavers.com/compatibility/crossover/street-fighter-6"
   ],
   "source": "Predicted"
+ },
+ {
+  "game": "Enshrouded",
+  "status": "Unknown",
+  "engine": "Mach9",
+  "store": "Steam",
+  "anticheat": "none listed",
+  "native_mac": false,
+  "reason": "PCGamingWiki lists Vulkan only (64-bit), which Ferry sends to Mach9, and I found no Mac reports.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Enshrouded",
+   "https://store.steampowered.com/app/1203620"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Mount & Blade II: Bannerlord",
+  "status": "Likely works with tweaks",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "BattlEye",
+  "native_mac": false,
+  "reason": "64-bit DirectX 11 single player should run; BattlEye blocks online play on Mac. No direct Mac report found.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Mount_%26_Blade_II:_Bannerlord",
+   "https://areweanticheatyet.com",
+   "https://store.steampowered.com/app/261550"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Diablo® IV",
+  "status": "Likely works with tweaks",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "Warden",
+  "native_mac": false,
+  "reason": "Mac users report it runs perfectly under CrossOver with D3DMetal; it needs the Battle.net launcher and an always-online account.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Diablo_IV",
+   "https://www.applegamingwiki.com/wiki/Diablo_IV",
+   "https://areweanticheatyet.com",
+   "https://store.steampowered.com/app/2344520"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Escape from Tarkov",
+  "status": "Likely won't run",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "BattlEye",
+  "native_mac": false,
+  "reason": "Online-only game whose BattlEye support on Linux-style layers is only listed as planned, so it will not get into a raid.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Escape_from_Tarkov",
+   "https://areweanticheatyet.com",
+   "https://store.steampowered.com/app/3932890"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "7 Days to Die",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "Easy Anti-Cheat",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build, and Mac players report it running natively on Apple silicon.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/7_Days_to_Die",
+   "https://store.steampowered.com/app/251570"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Age of Empires II: Definitive Edition",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build, and Mac players report it playable natively on Apple silicon.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Age_of_Empires_II:_Definitive_Edition",
+   "https://store.steampowered.com/app/813780"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Crusader Kings III",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build, so Ferry is not needed.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Crusader_Kings_III",
+   "https://store.steampowered.com/app/1158310"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "The Isle",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "BattlEye",
+  "native_mac": false,
+  "reason": "Online survival game; BattlEye works on Linux per AreWeAntiCheatYet but nothing shows it working on Mac.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/The_Isle",
+   "https://areweanticheatyet.com",
+   "https://store.steampowered.com/app/376210"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Satisfactory",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Mac reports say it runs very well under CrossOver once D3DMetal is on; it supports DirectX 12 and has no anti-cheat.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Satisfactory",
+   "https://www.applegamingwiki.com/wiki/Satisfactory",
+   "https://store.steampowered.com/app/526870"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "World of Tanks",
+  "status": "Likely works with tweaks",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "Wargaming custom",
+  "native_mac": false,
+  "reason": "A recent Mac report says CrossOver plays it well; it is online-only with its own anti-cheat, listed as working on Linux.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/World_of_Tanks",
+   "https://www.applegamingwiki.com/wiki/World_of_Tanks",
+   "https://areweanticheatyet.com",
+   "https://store.steampowered.com/app/1407200"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Crimson Desert Enhanced",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none listed",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build for this edition, so Ferry is not needed.",
+  "sources": [
+   "https://store.steampowered.com/app/3321460"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Kingdom Come: Deliverance II",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none listed",
+  "native_mac": false,
+  "reason": "64-bit DirectX 12 game; I found no Mac reports for it, though the first game ran slowly under CrossOver.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Kingdom_Come:_Deliverance_II",
+   "https://store.steampowered.com/app/1771300"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Unturned",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "BattlEye + VAC",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build, so Ferry is not needed.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Unturned",
+   "https://store.steampowered.com/app/304930"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "PAYDAY 2",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none listed",
+  "native_mac": false,
+  "reason": "64-bit DirectX 11 on paper, but I found no Mac or Wine reports to judge it by.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Payday_2",
+   "https://store.steampowered.com/app/218620"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Monster Hunter Wilds",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none listed",
+  "native_mac": false,
+  "reason": "64-bit DirectX 12 game, but I found no reliable Mac reports for it.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Monster_Hunter_Wilds",
+   "https://store.steampowered.com/app/2246340"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Hollow Knight: Silksong",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build, so Ferry is not needed.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Hollow_Knight:_Silksong",
+   "https://store.steampowered.com/app/1030300"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Factorio",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build with native Apple silicon support.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Factorio",
+   "https://store.steampowered.com/app/427520"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Path of Exile 2",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none listed",
+  "native_mac": false,
+  "reason": "Supports DirectX 11, 12 and Vulkan on Windows, but I found no Mac reports for the Windows version.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Path_of_Exile_2",
+   "https://store.steampowered.com/app/2694490"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Black Desert",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "XIGNCODE3",
+  "native_mac": false,
+  "reason": "Online-only MMO; its XIGNCODE3 protection is listed as working on Linux but nothing confirms Mac.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Black_Desert",
+   "https://areweanticheatyet.com",
+   "https://store.steampowered.com/app/582660"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Grand Theft Auto IV: The Complete Edition",
+  "status": "Likely works with tweaks",
+  "engine": "Mach9",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "32-bit DirectX 9 game that Mac users report as playable (about 35 fps on M1) under CrossOver and Wine.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Grand_Theft_Auto_IV",
+   "https://www.applegamingwiki.com/wiki/Grand_Theft_Auto_IV",
+   "https://store.steampowered.com/app/12210"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Half-Life 2",
+  "status": "Likely works",
+  "engine": "Mach9",
+  "store": "Steam",
+  "anticheat": "VAC",
+  "native_mac": false,
+  "reason": "Old DirectX 9 game that Mac reports show running well under Wine and Parallels; Steam no longer lists a Mac build.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Half-Life_2",
+   "https://www.applegamingwiki.com/wiki/Half-Life_2",
+   "https://areweanticheatyet.com",
+   "https://store.steampowered.com/app/220"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Portal 2",
+  "status": "Likely works",
+  "engine": "Mach9",
+  "store": "Steam",
+  "anticheat": "VAC",
+  "native_mac": false,
+  "reason": "32-bit DirectX 9 game; Mac reports say it runs fine under CrossOver at high resolutions.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Portal_2",
+   "https://www.applegamingwiki.com/wiki/Portal_2",
+   "https://areweanticheatyet.com",
+   "https://store.steampowered.com/app/620"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Fallout 4",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "64-bit DirectX 11; Mac reports rate it perfect under CrossOver with a playable frame rate.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Fallout_4",
+   "https://www.applegamingwiki.com/wiki/Fallout_4",
+   "https://store.steampowered.com/app/377160"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Fallout: New Vegas",
+  "status": "Likely works",
+  "engine": "Mach9",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "32-bit DirectX 9 game that Mac reports show as playable under CrossOver and Wine.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Fallout:_New_Vegas",
+   "https://www.applegamingwiki.com/wiki/Fallout:_New_Vegas",
+   "https://store.steampowered.com/app/22380"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Mass Effect™ Legendary Edition",
+  "status": "Likely works with tweaks",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "A Mac report shows near-4K 60 fps under CrossOver after tweaks; it needs the EA app.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Mass_Effect_Legendary_Edition",
+   "https://www.applegamingwiki.com/wiki/Mass_Effect_Legendary_Edition",
+   "https://store.steampowered.com/app/1328670"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Hogwarts Legacy",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Mac reports rate it perfect under CrossOver and Wine, around 40-50 fps on an M3 Pro.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Hogwarts_Legacy",
+   "https://www.applegamingwiki.com/wiki/Hogwarts_Legacy",
+   "https://store.steampowered.com/app/990080"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Sekiro™: Shadows Die Twice - GOTY Edition",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "A late-2025 Mac report says it runs perfectly under CrossOver; it is a 64-bit DirectX 11 offline game.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Sekiro:_Shadows_Die_Twice",
+   "https://www.applegamingwiki.com/wiki/Sekiro:_Shadows_Die_Twice",
+   "https://store.steampowered.com/app/814380"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "DARK SOULS™ III",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none listed",
+  "native_mac": false,
+  "reason": "64-bit DirectX 11; Mac reports say it runs well under CrossOver.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Dark_Souls_III",
+   "https://www.applegamingwiki.com/wiki/Dark_Souls_III",
+   "https://store.steampowered.com/app/374320"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Hollow Knight",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build, so Ferry is not needed.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Hollow_Knight",
+   "https://store.steampowered.com/app/367520"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Resident Evil 4",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "A native Mac version is sold on the Mac App Store; the Steam copy is Windows-only and would need Ferry.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Resident_Evil_4",
+   "https://store.steampowered.com/app/2050650"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Starfield",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none listed",
+  "native_mac": false,
+  "reason": "64-bit DirectX 12 game with no Mac reports I could find.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Starfield",
+   "https://store.steampowered.com/app/1716740"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Red Dead Redemption",
+  "status": "Likely works with tweaks",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "A Mac report says it runs well under CrossOver after a graphics settings edit; it uses the Rockstar launcher.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Red_Dead_Redemption",
+   "https://www.applegamingwiki.com/wiki/Red_Dead_Redemption",
+   "https://store.steampowered.com/app/2668510"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Black Myth: Wukong",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none listed",
+  "native_mac": false,
+  "reason": "The only Mac report I found reaches the menu with big visual bugs, and that was on an older Apple toolkit.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Black_Myth:_Wukong",
+   "https://www.applegamingwiki.com/wiki/Black_Myth:_Wukong",
+   "https://store.steampowered.com/app/2358720"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "The Sims™ 3",
+  "status": "Unknown",
+  "engine": "Mach9",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "32-bit DirectX 9 game; Mac reports conflict, with CrossOver unplayable and Parallels fine.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/The_Sims_3",
+   "https://www.applegamingwiki.com/wiki/The_Sims_3",
+   "https://store.steampowered.com/app/47890"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Sid Meier's Civilization® VI",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build, so Ferry is not needed.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Civilization_VI",
+   "https://store.steampowered.com/app/289070"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Hades",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build, so Ferry is not needed.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Hades",
+   "https://store.steampowered.com/app/1145360"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Cuphead",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build, so Ferry is not needed.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Cuphead",
+   "https://store.steampowered.com/app/268910"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Disco Elysium - The Final Cut",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build with native Apple silicon support.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Disco_Elysium",
+   "https://store.steampowered.com/app/632470"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "CONTROL Ultimate Edition",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build, and players report it running well natively.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Control",
+   "https://store.steampowered.com/app/870780"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "DEATH STRANDING",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "A native Mac version is sold on the Mac App Store; the Steam copy is Windows-only and would need Ferry.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Death_Stranding",
+   "https://store.steampowered.com/app/1190460"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Devil May Cry 5",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "A Mac report says it runs at 60 fps on high settings under CrossOver with D3DMetal.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Devil_May_Cry_5",
+   "https://www.applegamingwiki.com/wiki/Devil_May_Cry_5",
+   "https://store.steampowered.com/app/601150"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Resident Evil 2",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "A native Mac version is sold on the Mac App Store; the Steam copy is Windows-only and would need Ferry.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Resident_Evil_2_(2019)",
+   "https://store.steampowered.com/app/883710"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Resident Evil Village",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "A native Mac version is sold on the Mac App Store; the Steam copy is Windows-only and would need Ferry.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Resident_Evil_Village",
+   "https://store.steampowered.com/app/1196590"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Lies of P",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build, so Ferry is not needed.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Lies_of_P",
+   "https://store.steampowered.com/app/1627720"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Batman™: Arkham Knight",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "64-bit DirectX 11 game; I found no Mac reports to judge it by.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Batman:_Arkham_Knight",
+   "https://store.steampowered.com/app/208650"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Mafia: Definitive Edition",
+  "status": "Likely works with tweaks",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Mac players got it playable under CrossOver with Apple's toolkit and by skipping the launcher; plain Wine was reported unplayable.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Mafia:_Definitive_Edition",
+   "https://www.applegamingwiki.com/wiki/Mafia:_Definitive_Edition",
+   "https://store.steampowered.com/app/1030840"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Sifu",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "64-bit DirectX 11; the Mac report rates it perfect under CrossOver.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Sifu",
+   "https://www.applegamingwiki.com/wiki/Sifu",
+   "https://store.steampowered.com/app/2138710"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Stray",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build, and players report it running smoothly natively.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Stray",
+   "https://store.steampowered.com/app/1332010"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Subnautica",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build, so Ferry is not needed.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Subnautica",
+   "https://store.steampowered.com/app/264710"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Lethal Company",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Mac reports rate it perfect under CrossOver and Wine, averaging 80 fps.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Lethal_Company",
+   "https://www.applegamingwiki.com/wiki/Lethal_Company",
+   "https://store.steampowered.com/app/1966720"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Phasmophobia",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "Custom anti-cheat",
+  "native_mac": false,
+  "reason": "A Mac user reports it running well through Wine; its anti-cheat is listed as working on Linux.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Phasmophobia",
+   "https://www.applegamingwiki.com/wiki/Phasmophobia",
+   "https://areweanticheatyet.com",
+   "https://store.steampowered.com/app/739630"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Schedule I",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Mac reports say it runs perfectly under CrossOver and Wine with D3DMetal.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Schedule_I",
+   "https://www.applegamingwiki.com/wiki/Schedule_I",
+   "https://store.steampowered.com/app/3164500"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Balatro",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build, so Ferry is not needed.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Balatro",
+   "https://store.steampowered.com/app/2379780"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "The Elder Scrolls IV: Oblivion Remastered",
+  "status": "Likely works with tweaks",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Playable under CrossOver per Mac reports, but loading screens can freeze until the screen resolution is toggled.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/The_Elder_Scrolls_IV:_Oblivion_Remastered",
+   "https://www.applegamingwiki.com/wiki/The_Elder_Scrolls_IV:_Oblivion_Remastered",
+   "https://store.steampowered.com/app/2623190"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Fallout 3",
+  "status": "Likely works with tweaks",
+  "engine": "Mach9",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "32-bit DirectX 9 game that is playable under CrossOver, though the Games for Windows Live edition fails there.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Fallout_3",
+   "https://www.applegamingwiki.com/wiki/Fallout_3",
+   "https://store.steampowered.com/app/22300"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Metro Exodus",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build, so Ferry is not needed.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Metro_Exodus",
+   "https://store.steampowered.com/app/412020"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Dishonored",
+  "status": "Likely works",
+  "engine": "Mach9",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "DirectX 9 game that Mac reports rate perfect under CrossOver.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Dishonored",
+   "https://www.applegamingwiki.com/wiki/Dishonored",
+   "https://store.steampowered.com/app/205100"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Cities: Skylines",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build, so Ferry is not needed.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Cities:_Skylines",
+   "https://store.steampowered.com/app/255710"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Stellaris",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build, so Ferry is not needed.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Stellaris",
+   "https://store.steampowered.com/app/281990"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Mafia III: Definitive Edition",
+  "status": "Has a Mac version",
+  "engine": "Not needed",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "Steam lists a macOS build, so Ferry is not needed.",
+  "sources": [
+   "https://www.applegamingwiki.com/wiki/Mafia_III",
+   "https://store.steampowered.com/app/360430"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Kingdom Come: Deliverance",
+  "status": "Likely works with tweaks",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none",
+  "native_mac": false,
+  "reason": "64-bit DirectX 11 game; Mac reports say it is playable under CrossOver but only around 15-35 fps.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Kingdom_Come:_Deliverance",
+   "https://www.applegamingwiki.com/wiki/Kingdom_Come:_Deliverance",
+   "https://store.steampowered.com/app/379430"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Sea of Thieves",
+  "status": "Likely won't run",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "Easy Anti-Cheat",
+  "native_mac": false,
+  "reason": "An online-only game that CrossOver reports say cannot sign in to Xbox Live.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Sea_of_Thieves",
+   "https://www.applegamingwiki.com/wiki/Sea_of_Thieves",
+   "https://areweanticheatyet.com",
+   "https://store.steampowered.com/app/1172620"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "TEKKEN 8",
+  "status": "Likely works",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "none listed",
+  "native_mac": false,
+  "reason": "A Mac report says it runs well under CrossOver, including online play.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Tekken_8",
+   "https://www.applegamingwiki.com/wiki/Tekken_8",
+   "https://store.steampowered.com/app/1778820"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "Fall Guys",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "Easy Anti-Cheat",
+  "native_mac": false,
+  "reason": "Online-only; Easy Anti-Cheat is listed as working on Linux, but I found no sign it starts on Mac.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/Fall_Guys",
+   "https://areweanticheatyet.com",
+   "https://store.steampowered.com/app/1097150"
+  ],
+  "source": "Predicted"
+ },
+ {
+  "game": "THE FINALS",
+  "status": "Unknown",
+  "engine": "D3DMetal",
+  "store": "Steam",
+  "anticheat": "Easy Anti-Cheat + Denuvo Anti-Cheat",
+  "native_mac": false,
+  "reason": "Online-only; its anti-cheat is listed as supported on Linux, but nothing shows it working on Mac.",
+  "sources": [
+   "https://www.pcgamingwiki.com/wiki/The_Finals",
+   "https://areweanticheatyet.com",
+   "https://store.steampowered.com/app/2073850"
+  ],
+  "source": "Predicted"
  }
 ]
