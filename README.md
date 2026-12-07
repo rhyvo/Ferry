@@ -11,11 +11,20 @@
   &nbsp;·&nbsp;
   <a href="#install">Install</a>
   &nbsp;·&nbsp;
-  <a href="#how-ferry-picks-an-engine">How it works</a>
+  <a href="guide/engines.md">How it works</a>
   &nbsp;·&nbsp;
-  <a href="#faq">FAQ</a>
+  <a href="guide/faq.md">FAQ</a>
   &nbsp;·&nbsp;
   <a href="https://github.com/rhyvo/Ferry/issues/new/choose">🐞 Report a bug</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/rhyvo/Ferry/releases/latest"><img src="https://img.shields.io/github/v/release/rhyvo/Ferry?style=for-the-badge&label=latest&color=2E86DE" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-A42E2B?style=for-the-badge" alt="License: GPL-3.0"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/macOS-14%2B-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 14 or later"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/Apple%20silicon-M1%2B-555555?style=for-the-badge" alt="Apple silicon, M1 or later"></a>
+  <a href="guide/intel-macs.md"><img src="https://img.shields.io/badge/Intel%20Macs-beta-orange?style=for-the-badge" alt="Intel Macs: beta"></a>
+  <img src="https://img.shields.io/badge/Swift-SwiftUI-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Built with Swift and SwiftUI">
 </p>
 
 <p align="center">
@@ -69,12 +78,6 @@ More on the [Rhyvo YouTube channel](https://www.youtube.com/@rhyvo_ferry).
 - 🕹️ **Controllers** for Xbox and PlayStation work automatically, and **Discord** shows what you're playing.
 - 🎨 **Native and polished:** made for macOS, with Mac shortcuts for your games and a theme color you can pick.
 
-## AI assistant
-
-- **Ask in plain words.** Type in the assistant bar at the bottom of Ferry's window, or right-click a game and choose **Ask the Assistant…**, to find out why it won't start or how to run it better. It can read the game's log and settings, and every change it makes shows as a card with **Undo**.
-- **Your choice of model.** Apple's model runs on your Mac for free (macOS 26.4 or later with Apple Intelligence on). It chats, remembers the conversation, and offers Ferry's own fixes from Troubleshoot as cards you apply, so nothing changes until you press a button. Or add your own Claude, ChatGPT or Gemini key, or point it at a model on your Mac, and it digs deeper: it reads logs and settings itself and can change settings and test games for you (with Undo), asking first. Set it up in **Settings ▸ AI**.
-- **Use Ferry from other AI apps.** Turn on **Use Ferry from other AI apps** in the same place to let Claude Code or Claude Desktop use Ferry too.
-
 ## Install
 
 1. [Download **Ferry**](https://github.com/rhyvo/Ferry/releases/latest) (`Ferry-<version>.dmg`, or `Ferry-<version>-Intel.dmg` on an Intel Mac) and open it.
@@ -82,65 +85,19 @@ More on the [Rhyvo YouTube channel](https://www.youtube.com/@rhyvo_ferry).
 3. The first time you open it, macOS blocks it because it isn't from the App Store or a registered developer. Open **System Settings ▸ Privacy & Security**, scroll down, and click **Open Anyway** next to Ferry. You only need to do this once.
 4. Ferry's setup screen lists what it will install. Click **Install** and let it finish. It takes a while the first time, mostly for .NET.
 
-**Needs:** a Mac with Apple silicon (M1 or later) and macOS 14 or later. Mach9 needs macOS 26.4 or later. D3DMetal 4 needs macOS 27; on older macOS, that download uses D3DMetal 3. **Intel Macs (beta):** the `-Intel.dmg` runs Wine Staging only (DXVK for DirectX 10/11, WineD3D for older games); D3DMetal, Mullion, Mach9, DirectX 12, Xbox PC games and anti-cheat need Apple silicon, and Steam isn't supported there yet (its window stays black under Wine Staging). It hasn't been tested on a real Intel Mac yet.
+**Needs:** a Mac with Apple silicon (M1 or later) and macOS 14 or later. Mach9 needs macOS 26.4 or later. D3DMetal 4 needs macOS 27; on older macOS, that download uses D3DMetal 3. **Intel Macs:** a beta, with fewer engines; see [Ferry on Intel Macs](guide/intel-macs.md).
 
-## How Ferry picks an engine
+## Learn more
 
-Ferry reads each program without running it, to see whether it's 32- or 64-bit and which graphics it uses:
-
-| Game | Engine | How it draws |
-|---|---|---|
-| 64-bit DirectX 11 / 12 | **D3DMetal** | Apple's own translator, straight to Metal |
-| DirectX 9, DirectX 10, 32-bit DirectX 11, Vulkan | **Mach9** | DirectX and Vulkan straight to Metal, no Rosetta |
-| OpenGL and Clickteam games | **Mullion** | DirectX and OpenGL 4.6 to Metal, no Rosetta |
-| Installers and older 32-bit games | **Wine Staging** | WineD3D or DXVK |
-
-If a game closes right after starting, Ferry shows why and offers the next engine to try. Whichever works becomes that game's setting. You can always choose an engine yourself in a game's settings.
-
-**Rosetta:** D3DMetal and Wine Staging run game code through Rosetta. Mullion and Mach9 use FEX instead, so they keep working on a Mac without Rosetta, and Ferry switches to them automatically.
-
-**D3DMetal 4 (beta):** install it from **Settings ▸ Components**. It's Apple's newest D3DMetal on a modern Wine 11, from MetalSharp's x86_64 build, and every D3DMetal game uses it while it's installed. Remove it in **Settings ▸ Engines** to go back.
-
-## What can't run
-
-- **Games with kernel anti-cheat** (Valorant and many competitive shooters). No Mac translation layer can run them.
-- **Online play in games with Easy Anti-Cheat or BattlEye that don't allow Linux players.** Games that do allow them can try **Anti-cheat (Linux engine)**, a beta tested with Easy Anti-Cheat but not yet BattlEye.
-- **Windows drivers**, and programs that need them.
-- **16-bit programs**, and **Microsoft Store apps packaged as UWP**. Xbox PC games made with Microsoft's GDK do run (see the [FAQ](#faq)).
-
-Ferry's Compatibility Check tells you about these before you add a game.
-
-## FAQ
-
-**How do I play Windows games on a Mac?** [Download Ferry](https://github.com/rhyvo/Ferry/releases/latest), drag the game's `.exe`, folder or archive onto its window (or install Steam from Ferry), and press **Play**. Ferry picks the engine and installs what the game needs.
-
-**Is Ferry a free alternative to CrossOver or Whisky?** Yes. Like them it runs Windows games through Wine and Apple's D3DMetal, but it's free, picks the engine and settings per game for you, and keeps its engines up to date with one click.
-
-**Does it work with Steam games?** Yes. Ferry installs Steam for Windows in one click and lets you add its games to your library. Games with kernel anti-cheat can't run on any Mac translation layer, and online play with Easy Anti-Cheat needs a game that allows Linux players and the **Anti-cheat (Linux engine)** setting, a beta (see [What can't run](#what-cant-run)).
-
-**Can it run Xbox app or Microsoft Store games?** Yes, games made with Microsoft's GDK (e.g. Minecraft: Bedrock Edition), online play included. Copy the game from Windows once, then add it with **+ ▸ Add Xbox PC Game…**, which walks you through every step. No Windows PC? Windows in a free [UTM](https://mac.getutm.app) virtual machine works for making the copy. Your Xbox sign-in stays on your Mac, in a private file only your account can open.
-
-**Is it really free?** Yes. Ferry costs nothing, and so do all the engines and libraries it downloads.
-
-**Do I need to know about Wine?** No. That's the point of Ferry. If you do, every engine and setting is there for you to change.
-
-**Where are my games and saves?** Games run from wherever you keep them. Ferry's engines and Windows environments live in `~/Library/Application Support/Ferry`. Each game's saves are kept apart from its environments, so switching engines never loses them. **Back Up Saves** in a game's settings zips them to Documents.
-
-**How do I uninstall it?** Delete `Ferry.app` from Applications, and `~/Library/Application Support/Ferry` if you want its engines and environments gone too.
-
-**A game doesn't work. What now?** Right-click it and choose **Troubleshoot…**. Ferry reads the game's log, suggests fixes, and can try another engine.
-
-## Building from source
-
-You need Xcode or the Xcode Command Line Tools.
-
-```bash
-git clone https://github.com/rhyvo/Ferry.git
-cd Ferry
-./build.sh
-```
-
-`build.sh` compiles Ferry and copies it to `/Applications`. Use `./build.sh --no-install` to only build it into `./build`, or `./make-release.sh` to make a `.dmg`.
+| Guide | What's in it |
+|---|---|
+| [How Ferry picks an engine](guide/engines.md) | Which of the four engines runs each game, Rosetta and FEX, and D3DMetal 4 (beta) |
+| [What can't run](guide/what-cant-run.md) | Kernel anti-cheat, some online play, drivers and other limits |
+| [FAQ](guide/faq.md) | Steam, Xbox PC games, saves, uninstalling, and what to do when a game doesn't work |
+| [AI assistant](guide/ai-assistant.md) | Asking Ferry for help in plain words, and the models it can use |
+| [Ferry on Intel Macs](guide/intel-macs.md) | What the Intel beta runs |
+| [Building from source](guide/building.md) | Build and test Ferry yourself |
+| [Contributing](.github/CONTRIBUTING.md) · [Code of conduct](.github/CODE_OF_CONDUCT.md) · [Security](.github/SECURITY.md) | Bug reports, pull requests and private security reports |
 
 ## Support Ferry
 
@@ -166,3 +123,7 @@ Ferry stands on the work of these projects, which it downloads from their own re
 - [DXVK](https://github.com/doitsujin/dxvk), [7-Zip](https://www.7-zip.org) and [cnc-ddraw](https://github.com/FunkyFr3sh/cnc-ddraw)
 
 Ferry isn't affiliated with Apple, Microsoft, Xbox, Valve or CodeWeavers. Please only run games you own: Ferry doesn't download or decrypt games.
+
+## License
+
+Ferry is free software under the [GNU General Public License, version 3](LICENSE): you can use, change and share it, and anything you build from it must be shared under the same license, with its source. The Xbox runtime parts in [`Helpers/gdk`](Helpers/gdk) keep their own licenses (LGPL-2.1 and MIT). The engines Ferry downloads come from their own projects, under their own licenses.
