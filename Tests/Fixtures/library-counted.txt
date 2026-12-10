@@ -1,0 +1,789 @@
+# the library window, first-run setup and the Settings views in Views.swift before its redesign (8741dd9): every condition (if, else if, guard, switch, case, for, while,
+# ForEach; up to its `{`), every .disabled, .help and .keyboardShortcut with the view it sits on (from that view's
+# first line), and the window's or sheet's size. Each block starts with how often 8741dd9 has it; the source must
+# have it at least as often (indentation aside). Blocks are separated by lines of #----.
+#----
+1
+if model.setupComplete && !model.setupRunning {
+#----
+1
+if !search.isEmpty {
+#----
+1
+if !query.isEmpty {
+#----
+1
+switch sort {
+#----
+1
+case .added: break
+#----
+1
+case .name: list.sort {
+#----
+1
+case .recent: list.sort {
+#----
+1
+if !runtimes.availableUpdates.isEmpty && !model.updating {
+#----
+1
+if model.ferryUpdate != nil && !model.ferryUpdateHidden {
+#----
+1
+if model.librariesOutdated {
+#----
+1
+if model.showsLowDiskBanner {
+#----
+1
+if !model.games.isEmpty {
+#----
+1
+if model.games.isEmpty {
+#----
+1
+if !Platform.steamWorks {
+#----
+1
+else if shownGames.isEmpty {
+#----
+1
+ForEach(shownGames) {
+#----
+1
+if let id = ids.first, let g = model.game(id) {
+#----
+1
+if let id = ids.first, !model.running.contains(id), !model.preparing.contains(id) {
+#----
+1
+for url in urls {
+#----
+1
+if FileManager.default.isDirectory(url) || AnalyzerModel.isArchive(url) {
+#----
+1
+if !checking {
+#----
+4
+if !Platform.isIntel {
+#----
+1
+if #available(macOS 26.0, *) {
+#----
+1
+case added, name, recent
+#----
+2
+switch self {
+#----
+1
+case .added: return String(localized: "Date Added")
+#----
+1
+case .name: return String(localized: "Name")
+#----
+1
+case .recent: return String(localized: "Recently Played")
+#----
+1
+if let link = model.noticeLink {
+#----
+1
+if quickFix {
+#----
+1
+if let next = failure.next {
+#----
+1
+if !quickFix || failure.next == nil {
+#----
+1
+if let url = URL(string: "x-apple.systempreferences:com.apple.Battery-Settings.extension") {
+#----
+1
+if var g = model.game(id) {
+#----
+2
+if offer.play {
+#----
+1
+ForEach(offer.programs, id: \.exe) {
+#----
+1
+if f.findings.first?.fix == .reportAllDX9Features {
+#----
+1
+if f.findings.first?.fix == .reportMultiplyAdd {
+#----
+1
+if let found = f.findings.first {
+#----
+1
+if !f.logTail.isEmpty {
+#----
+1
+switch prompt {
+#----
+1
+case .play(let id): Button("Play Anyway") {
+#----
+1
+case .update: Button("Update Anyway") {
+#----
+2
+switch p {
+#----
+1
+case .play: return String(localized: "Your Mac is almost out of space")
+#----
+1
+case .update: return String(localized: "Not enough space to update")
+#----
+2
+case .play:
+#----
+1
+case .update(let needed, let free):
+#----
+1
+ForEach(model.updateItems, id: \.title) {
+#----
+1
+if let url = item.url {
+#----
+1
+if let notes = ReleaseNotes.ferryURL(version: model.ferryUpdate ?? "") {
+#----
+1
+if !showingProgress {
+#----
+1
+ForEach(SetupStep.allCases.filter(\.availableHere)) {
+#----
+2
+if model.setupRunning {
+#----
+1
+else if let error = model.setupError {
+#----
+1
+if model.setupError != nil {
+#----
+1
+guard let measured else {
+#----
+1
+switch state {
+#----
+1
+case .pending:
+#----
+1
+case .running:
+#----
+1
+case .done:
+#----
+1
+case .failed:
+#----
+1
+case .skipped:
+#----
+1
+case .off:
+#----
+1
+if showsStatus {
+#----
+1
+ForEach([ComponentTier.required, .recommended, .optional, .beta], id: \.self) {
+#----
+2
+ForEach(components) {
+#----
+2
+if component != components.last {
+#----
+1
+ForEach([ComponentTier.required, .recommended, .optional], id: \.self) {
+#----
+1
+if tier == .required {
+#----
+1
+if model.installingComponent == component {
+#----
+1
+else if status?.installed == true {
+#----
+1
+if let missing = status?.missingFrom, !missing.isEmpty {
+#----
+1
+if component.tier == .required {
+#----
+1
+else if component.tier == .beta {
+#----
+1
+if showsStatus, EngineSettings.firstSentence(component.detail) != component.detail {
+#----
+1
+if let needs = component.needs {
+#----
+1
+else if component.tier != .required, !isOn, model.componentStatus[component]?.installed != true,
+#----
+1
+if showsStatus && component.tier != .required {
+#----
+1
+switch tier {
+#----
+1
+case .required, .optional: Badge(tier.badge, kind: .neutral)
+#----
+1
+case .recommended: Badge(tier.badge, color: Theme.tint(stored) ?? .accentColor)
+#----
+1
+case .beta: Badge(tier.badge, kind: .attention)
+#----
+1
+if let value {
+#----
+1
+if runtimes.task == nil {
+#----
+1
+if let message {
+#----
+2
+if slim {
+#----
+1
+else if slim {
+#----
+1
+if let image = model.icon(for: game) {
+#----
+1
+if model.preparing.contains(game.id) {
+#----
+1
+else if model.running.contains(game.id) {
+#----
+1
+if model.running.contains(game.id), let start = model.startedAt[game.id] {
+#----
+1
+else if let last = game.lastPlayed {
+#----
+1
+if minutes < 1 {
+#----
+1
+if minutes < 60 {
+#----
+2
+if model.running.contains(game.id) {
+#----
+1
+if !runtimes.availableUpdates.isEmpty {
+#----
+1
+ForEach([RuntimeKind.gptk, .x64, .staging, .ferry, .dxvk, .arm64, .mach9, .metalvr, .sunshine, .metalvulkan]
+#----
+1
+if let task = runtimes.task ?? model.status {
+#----
+1
+if let raw = ProcessInfo.processInfo.environment["FERRY_DEV_GOBACK"], let kind = RuntimeKind(rawValue: raw) {
+#----
+1
+if let (kind, tag) = chosenGoBack {
+#----
+1
+if let free = DiskUsage.free(at: Paths.root), let needed = DiskSpace.updateShortfall(free: free, engines: [kind]) {
+#----
+1
+if [.x64, .ferry, .metalvr].contains(kind) {
+#----
+1
+if runtimes.info[kind] != nil && !runtimes.updateAvailable(kind) {
+#----
+1
+if runtimes.updateAvailable(kind), let url = kind.notesURL(tag: runtimes.latest[kind] ?? "") {
+#----
+1
+if let waiting = runtimes.waitsForFerry[kind] {
+#----
+1
+if runtimes.info[kind] != nil && ![.metalvr, .sunshine, .metalvulkan].contains(kind) && !(users.isEmpty && usage != nil) {
+#----
+2
+if kind == .gptk, runtimes.info[.x64] != nil {
+#----
+1
+if runtimes.info[kind] != nil, let why = goBackUnavailable(kind) {
+#----
+1
+if kind == .gptk {
+#----
+1
+if runtimes.info[.x64] == nil && !runtimes.hasD3DMetalBackup {
+#----
+1
+if runtimes.updateAvailable(kind) {
+#----
+2
+if runtimes.info[kind] == nil {
+#----
+1
+if runtimes.earlierUnreachable.contains(kind) {
+#----
+1
+guard let list = runtimes.earlier[kind] else {
+#----
+1
+if let end = text.range(of: ". ") {
+#----
+1
+if let end = text.range(of: "。"), end.upperBound < text.endIndex {
+#----
+1
+guard let date = runtimes.lastUpdateCheck else {
+#----
+1
+guard let info = runtimes.info[kind] else {
+#----
+1
+if let imported = info.d3dmetalImported {
+#----
+1
+switch versionUsage(kind) {
+#----
+1
+case true?: return String(localized: "\(info.version) · D3DMetal \(runtimes.x64D3DMetalVersion ?? "") · Wine 11 · In use")
+#----
+1
+case false?: return String(localized: "\(info.version) · Not in use")
+#----
+1
+case nil: return info.version
+#----
+1
+guard let info = runtimes.info[kind], info.d3dmetalImported == nil else {
+#----
+1
+if kind == .x64, runtimes.x64D3DMetalVersion != nil {
+#----
+1
+guard panel.runModal() == .OK, let url = panel.url else {
+#----
+1
+case .gptk: return "apple.logo"
+#----
+1
+case .x64: return "cpu"
+#----
+1
+case .staging: return "wineglass"
+#----
+1
+case .ferry: return "ferry"
+#----
+1
+case .dxvk: return "square.stack.3d.up"
+#----
+1
+case .arm64: return "memorychip"
+#----
+1
+case .mach9: return "bolt"
+#----
+1
+case .metalvr: return "eyeglasses"
+#----
+1
+case .sunshine: return "sun.max"
+#----
+1
+case .metalvulkan: return "mountain.2"
+#----
+1
+ForEach(UnpackDestination.allCases) {
+#----
+1
+if let needs {
+#----
+2
+if !discordPresence {
+#----
+1
+else if discordFallbackID.isEmpty {
+#----
+1
+if panel.runModal() == .OK, let url = panel.url {
+#----
+1
+if runtimes.rosetta {
+#----
+1
+if runtimes.gstreamerInstalled {
+#----
+1
+if runtimes.sevenZipInstalled {
+#----
+1
+if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
+#----
+1
+Button {
+model.installSteam()
+} label: {
+Label("Install Steam", systemImage: "arrow.down.circle")
+}
+.disabled(!Platform.steamWorks)
+#----
+1
+Button("Add Windows Program…") { model.chooseFile() }
+.keyboardShortcut("o", modifiers: [.command])
+#----
+1
+Button("Install Steam") { model.installSteam() }
+.disabled(!Platform.steamWorks)
+#----
+1
+Button("Install Steam") { model.installSteam() }
+.disabled(!Platform.steamWorks)
+.help(Platform.steamWorks ? "" : translated(Platform.steamOnIntel))
+#----
+1
+Menu {
+Button("Add Windows Program…") { model.chooseFile() }
+.keyboardShortcut("o", modifiers: [.command])
+// Xbox PC games need Mullion or D3DMetal 4, which are Apple silicon only.
+if !Platform.isIntel { Button("Add Xbox PC Game…") { addingXboxGame = true } }
+// On Intel, Steam needs Ferry's Wine Engine (beta): greyed out until it's installed (Platform.steamWorks).
+Button("Install Steam") { model.installSteam() }
+.disabled(!Platform.steamWorks)
+.help(Platform.steamWorks ? "" : translated(Platform.steamOnIntel))
+} label: {
+Label("Add", systemImage: "plus")
+}
+.menuIndicator(.hidden)   // a plain +
+.help("Add a Windows game or program (⌘O), an Xbox PC game, or install Steam")
+#----
+1
+Button { openWindow(id: "analyzer") } label: { Label("Check Compatibility", systemImage: "stethoscope") }
+.help("Check a program, folder or archive before adding it (⌘K)")
+#----
+1
+Button { openWindow(id: "taskManager") } label: { Label("Task Manager", systemImage: "list.bullet.rectangle") }
+.help("See every Windows program Ferry is running, and end stuck ones")
+#----
+1
+Button { openWindow(id: "controller") } label: { Label("Controller", systemImage: "gamecontroller") }
+.help("Remap controller buttons for every game and app, and save keybinds")
+#----
+1
+SettingsLink { Label("Settings", systemImage: "gearshape") }
+.help("Engines, defaults and system setup")
+#----
+1
+Button { model.checkForUpdatesNow() } label: { Label("Check for Updates", systemImage: "arrow.triangle.2.circlepath") }
+.help("Check for a new Ferry and new engines now")
+#----
+1
+Button { NSWorkspace.shared.open(URL(string: "https://github.com/rhyvo/Ferry/issues/new/choose")!) } label: {
+Label("Report a Bug", systemImage: "ladybug")
+}
+.help("Open a bug report on Ferry's GitHub")
+#----
+1
+Button { openTab(tab) } label: { Label(title, systemImage: icon) }
+.help(help)
+#----
+1
+Button {
+UserDefaults.standard.set(tab, forKey: SettingsView.tabKey)
+openSettings()
+} label: { Label(title, systemImage: icon) }
+.help(help)
+#----
+1
+Button(firstFix == .reportAllDX9Features ? "Report Everything and Retry" : "Report MULTIPLYADD and Retry") {
+model.retryWithFix(failure)
+}
+.keyboardShortcut(.defaultAction)
+#----
+1
+Button("Troubleshoot…") {
+DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.troubleshootGame = failure.gameID }
+}
+.keyboardShortcut(!quickFix && (logFix || failure.next == nil) ? .defaultAction : nil)
+#----
+1
+Button("Turn Off Fast Sync") { model.apply(.fastSyncOff, to: id) }
+.keyboardShortcut(.defaultAction)
+#----
+1
+Button("Turn On") {
+model.turnOnLinuxEngine(offer.gameID)
+if offer.play { model.play(offer.gameID) }
+}
+.keyboardShortcut(.defaultAction)
+#----
+1
+Button("Add \(offer.role.label ?? String(localized: "It"))") { model.addPartnerProgram(offer) }
+.keyboardShortcut(.defaultAction)
+#----
+1
+Button("Use \(offer.programs[0].name) for This Entry") { model.useInstalledProgram(offer.programs[0], from: offer) }
+.keyboardShortcut(.defaultAction)
+#----
+1
+Button("Not Now") { model.lowDiskHiddenAt = model.diskLevel }
+.help("Hide this until Ferry next opens, or until space gets lower")
+#----
+1
+Button("Free Up Space…") { model.showStorage = true }
+.buttonStyle(.borderedProminent)
+.help("Ferry's Storage: old Windows environments and leftovers it doesn't need. macOS ▸ System Settings ▸ General ▸ Storage covers the rest of your Mac.")
+#----
+1
+Button("Not Now") { model.ferryUpdateHidden = true }
+.help("Hide this until Ferry next opens")
+#----
+1
+Button("What's New") { NSWorkspace.shared.open(notes) }
+.help("Open this version's release notes on GitHub")
+#----
+1
+Button("Download") { NSWorkspace.shared.open(AppModel.releasesPage) }
+.buttonStyle(.borderedProminent)
+.help("Open the new version's page on GitHub")
+#----
+1
+Button {
+model.runSetup()
+} label: {
+Text(buttonTitle).frame(minWidth: 220)
+}
+.buttonStyle(.borderedProminent)
+.controlSize(.large)
+.disabled(model.setupRunning)
+#----
+1
+Button("Install Now") { model.installComponentNow(component) }
+.controlSize(.small)
+.disabled(component.needs != nil || model.installingComponent != nil || model.setupRunning || model.updating || !model.setupComplete)
+#----
+1
+Image(systemName: "lock.fill")
+.foregroundStyle(.secondary)
+.frame(width: 16)
+.help("Required")
+#----
+1
+Image(systemName: "flask")
+.foregroundStyle(.orange)
+.frame(width: 16)
+.help("Optional beta download")
+#----
+1
+Toggle("", isOn: $isOn)
+.toggleStyle(.themedCheckbox)
+.labelsHidden()
+.disabled(component.needs != nil)
+#----
+1
+Button("Run Setup Again") { model.runSetup() }
+.disabled(model.setupRunning || model.updating || model.installingComponent != nil)
+#----
+1
+Button {
+if runtimes.task == nil { model.chooseFile() }
+} label: {
+#----
+1
+.contentShape(shape)
+}
+.buttonStyle(.plain)
+.help(message == nil ? "Add a Windows game or app (⌘O)" : "")
+#----
+1
+VStack(alignment: .leading, spacing: 2) {
+Text(game.name).font(.headline).lineLimit(1)
+details.font(.caption).lineLimit(1)
+}
+.help(game.name)
+#----
+1
+Button { model.settingsGame = game.id } label: {
+Image(systemName: "slider.horizontal.3")
+.font(.system(size: 14, weight: .medium))
+.foregroundStyle(.primary)   // the same colour as the ⋯ button beside it
+.frame(width: 28, height: 28)
+.contentShape(Rectangle())
+}
+.buttonStyle(.plain)   // .borderless dims the icon
+.help("Settings for \(game.name) (⌘I)")
+#----
+1
+Menu {
+GameActions(game: game)
+} label: {
+Image(systemName: "ellipsis.circle")
+.frame(width: 28, height: 28)
+.contentShape(Rectangle())
+}
+.menuStyle(.borderlessButton)
+.menuIndicator(.hidden)
+.fixedSize()
+.help("More for \(game.name): Troubleshoot, Mods, Show Log and more")
+#----
+1
+Button { model.checkForUpdatesNow() } label: { Label("Check for Updates", systemImage: "arrow.clockwise") }
+.disabled(runtimes.checkingForUpdates || busy)
+#----
+1
+Button { model.installUpdates() } label: { Label("Update All", systemImage: "arrow.down.circle") }
+.buttonStyle(.borderedProminent)
+.disabled(busy)
+#----
+1
+Toggle("Check for updates automatically", isOn: $autoUpdateCheck)
+.help("Checks for new versions of Ferry and its engines and components once a day, and tells you when updates are available.")
+#----
+1
+Toggle("Check for updates when Ferry opens", isOn: $checkOnLaunch)
+.help("Checks for new versions of Ferry and its engines and components each time Ferry opens, so updates show up as soon as they're out.")
+#----
+1
+Button { goingBack = kind } label: { Label("Go Back to an Earlier Version…", systemImage: "clock.arrow.circlepath") }
+.disabled(unavailable != nil)
+#----
+1
+Button { goingBack = kind } label: { Label("Go Back to an Earlier Version…", systemImage: "clock.arrow.circlepath") }
+.disabled(unavailable != nil)
+.help(unavailable ?? String(localized: "Lists the earlier versions of \(kind.title) to choose one to go back to."))
+#----
+1
+Button(role: .destructive) { model.removeEngine(kind) } label: { Label("Remove", systemImage: "trash") }
+.disabled(runtimes.info[kind] == nil)
+#----
+1
+Button(role: .destructive) { model.removeEngine(kind) } label: { Label("Remove", systemImage: "trash") }
+.disabled(runtimes.info[kind] == nil)
+.help(runtimes.info[kind] == nil ? String(localized: "It isn't installed.") : kind.removeHelp)
+#----
+1
+FlowRow {
+if runtimes.updateAvailable(kind) {
+Button { withSpaceCheck(kind) { try await model.updateEngine(kind) } } label: { Label(actionTitle(kind), systemImage: "arrow.down.circle") }
+.buttonStyle(.borderedProminent)
+} else {
+Button { withSpaceCheck(kind) { try await model.updateEngine(kind) } } label: { Label(actionTitle(kind), systemImage: "arrow.down.circle") }
+}
+// Shown greyed out when they can't be used, never hidden.
+let unavailable = goBackUnavailable(kind)
+Button { goingBack = kind } label: { Label("Go Back to an Earlier Version…", systemImage: "clock.arrow.circlepath") }
+.disabled(unavailable != nil)
+.help(unavailable ?? String(localized: "Lists the earlier versions of \(kind.title) to choose one to go back to."))
+Button(role: .destructive) { model.removeEngine(kind) } label: { Label("Remove", systemImage: "trash") }
+.disabled(runtimes.info[kind] == nil)
+.help(runtimes.info[kind] == nil ? String(localized: "It isn't installed.") : kind.removeHelp)
+}
+.disabled(busy)
+#----
+1
+Button { importD3DMetal() } label: { Label("Import Newer D3DMetal…", systemImage: "square.and.arrow.down") }
+.disabled(d3dmetal4)
+#----
+1
+Button { importD3DMetal() } label: { Label("Import Newer D3DMetal…", systemImage: "square.and.arrow.down") }
+.disabled(d3dmetal4)
+.help(d3dmetal4 ? "D3DMetal games run on D3DMetal 4 (beta) while it's installed. Remove it to use an imported D3DMetal."
+#----
+1
+Button { runtimes.restoreBundledD3DMetal() } label: { Label("Restore Bundled Version", systemImage: "arrow.uturn.backward") }
+.disabled(d3dmetal4 || !runtimes.hasD3DMetalBackup)
+#----
+1
+Button { runtimes.restoreBundledD3DMetal() } label: { Label("Restore Bundled Version", systemImage: "arrow.uturn.backward") }
+.disabled(d3dmetal4 || !runtimes.hasD3DMetalBackup)
+.help(runtimes.hasD3DMetalBackup ? "Goes back to the D3DMetal the Game Porting Toolkit came with."
+#----
+1
+return FlowRow {
+Button { importD3DMetal() } label: { Label("Import Newer D3DMetal…", systemImage: "square.and.arrow.down") }
+.disabled(d3dmetal4)
+.help(d3dmetal4 ? "D3DMetal games run on D3DMetal 4 (beta) while it's installed. Remove it to use an imported D3DMetal."
+: "Use the D3DMetal from Apple's \"Evaluation environment for Windows games\" .dmg")
+Button { runtimes.restoreBundledD3DMetal() } label: { Label("Restore Bundled Version", systemImage: "arrow.uturn.backward") }
+.disabled(d3dmetal4 || !runtimes.hasD3DMetalBackup)
+.help(runtimes.hasD3DMetalBackup ? "Goes back to the D3DMetal the Game Porting Toolkit came with."
+: "Only after importing a newer D3DMetal: it goes back to the one the Game Porting Toolkit came with.")
+}
+.disabled(busy)
+#----
+1
+Link("Report a Bad Translation…", destination: Self.translationReportURL)
+.help("Opens a new issue on Ferry's GitHub, with the language filled in")
+#----
+1
+LabeledContent {
+HStack {
+Text(unpackCustomFolder.isEmpty ? String(localized: "None chosen yet") : (unpackCustomFolder as NSString).abbreviatingWithTildeInPath)
+.lineLimit(1)
+.truncationMode(.middle)
+.foregroundStyle(.secondary)
+Button("Choose…") { chooseUnpackFolder() }
+}
+} label: {
+// settingLabel's title and needs line, drawn for a card (the needs line under the title).
+let needs = customFolder ? nil : String(localized: "Only with Unpack to set to \"\(UnpackDestination.custom.title)\".")
+Text(String(localized: "Folder")).foregroundStyle(needs == nil ? .primary : .tertiary)
+if let needs { Text(needs).font(.caption).foregroundStyle(.secondary) }
+}
+.disabled(!customFolder)
+#----
+1
+TextField("Ferry's Discord Application ID (optional)", text: $discordFallbackID,
+prompt: Text("For example, 1234567890123456789"))
+.labelsHidden()
+.disabled(!discordPresence)
+#----
+1
+Toggle("Show \"Playing Ferry\" while Ferry is open", isOn: $discordShowFerry)
+.info(String(localized: "Shows Ferry itself on Discord while it's open. Needs a Ferry application ID."))
+.disabled(!discordPresence || discordFallbackID.isEmpty)
+#----
+1
+Button("Install Rosetta") { Task { await runtimes.installRosetta() } }
+.disabled(runtimes.task != nil)
+#----
+1
+Button("Install GStreamer") {
+Task {
+do { try await runtimes.installGStreamer() } catch { model.errorMessage = error.localizedDescription }
+}
+}
+.disabled(runtimes.task != nil)
+#----
+1
+Button("Install 7-Zip") {
+Task {
+do { try await runtimes.installSevenZip() } catch { model.errorMessage = error.localizedDescription }
+}
+}
+.disabled(runtimes.task != nil)
+#----
+1
+Button { model.runSetup() } label: { Label("Run Setup Again", systemImage: "arrow.clockwise") }
+.disabled(model.setupRunning)

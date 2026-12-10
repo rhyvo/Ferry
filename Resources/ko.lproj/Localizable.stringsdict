@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%@ installed %lld programs</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%1$@이(가) %2$lld개의 프로그램을 설치했습니다</string>
+		</dict>
+	</dict>
+	<key>%@ is one part of a multi-part archive, and %@ aren't in the same folder. Put every part in one folder, then drop any of them again. [%lld]</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%1$@은(는) 분할 압축 파일의 한 부분이지만 %2$@이(가) 같은 폴더에 없습니다. 모든 파트를 한 폴더에 넣은 다음 아무 파트나 다시 끌어다 놓으세요.</string>
+		</dict>
+	</dict>
+	<key>%@'s Windows environment can't run 32-bit programs and has to be replaced. Quit %@ first: they use it. [%lld]</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%1$@의 Windows 환경은 32비트 프로그램을 실행할 수 없어서 교체해야 합니다. 먼저 이를 사용하는 %2$@을(를) 종료하세요.</string>
+		</dict>
+	</dict>
+	<key>%@: changed since the assistant set them, so Ferry left them as they are. [%lld]</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%1$@: 어시스턴트가 설정한 뒤에 바뀌었으므로 Ferry가 그대로 두었습니다.</string>
+		</dict>
+	</dict>
+	<key>%@: none of its tools are used: the assistant can take only %lld tools.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%1$@: 도구가 하나도 사용되지 않습니다. 어시스턴트는 도구를 %2$lld개까지만 가져올 수 있습니다.</string>
+		</dict>
+	</dict>
+	<key>%@: only its first %lld tools are used.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%1$@: 처음 %2$lld개의 도구만 사용됩니다.</string>
+		</dict>
+	</dict>
+	<key>%lld background programs</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>백그라운드 프로그램 %1$lld개</string>
+		</dict>
+	</dict>
+	<key>%lld files, in %@'s folder.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%2$@ 폴더에 파일 %1$lld개.</string>
+		</dict>
+	</dict>
+	<key>%lld games</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>게임 %1$lld개</string>
+		</dict>
+	</dict>
+	<key>%lld games are in Sunshine's list.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>Sunshine 목록에 게임이 %1$lld개 있습니다.</string>
+		</dict>
+	</dict>
+	<key>%lld programs</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>프로그램 %1$lld개</string>
+		</dict>
+	</dict>
+	<key>%lld tools</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>도구 %1$lld개</string>
+		</dict>
+	</dict>
+	<key>%lld updates available</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>사용 가능한 업데이트 %1$lld개</string>
+		</dict>
+	</dict>
+	<key>Delete %lld Items…</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>항목 %1$lld개 삭제…</string>
+		</dict>
+	</dict>
+	<key>Delete %lld items?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>항목 %1$lld개를 삭제할까요?</string>
+		</dict>
+	</dict>
+	<key>Its %lld files go into a new folder next to the game: %@. The game itself isn't changed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>파일 %1$lld개가 게임 옆의 새 폴더 %2$@에 들어갑니다. 게임 자체는 바뀌지 않습니다.</string>
+		</dict>
+	</dict>
+	<key>Its %lld files go into the game folder (%@), so it finds the game's data. None of the game's own files are replaced, and Remove in the Mods window takes them all out again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>파일 %1$lld개가 게임 폴더(%2$@)에 들어가므로 게임의 데이터를 찾습니다. 게임 자체 파일은 하나도 교체되지 않으며, 모드 창에서 제거하면 모두 다시 빠집니다.</string>
+		</dict>
+	</dict>
+	<key>Its %lld files go into the game folder, so it finds the game's data. None of the game's own files are replaced, and Remove in the Mods window takes them all out again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>파일 %1$lld개가 게임 폴더에 들어가므로 게임의 데이터를 찾습니다. 게임 자체 파일은 하나도 교체되지 않으며, 모드 창에서 제거하면 모두 다시 빠집니다.</string>
+		</dict>
+	</dict>
+	<key>Permanently delete the archive's %lld parts after adding (can't be undone)</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>추가한 뒤 압축 파일의 %1$lld개 파트를 완전히 삭제(되돌릴 수 없음)</string>
+		</dict>
+	</dict>
+	<key>The %lld programs added to its environment will be removed from Ferry too.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>환경에 추가된 프로그램 %1$lld개도 Ferry에서 제거됩니다.</string>
+		</dict>
+	</dict>
+	<key>The assistant stopped after %lld steps. Ask again to let it go on.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>어시스턴트가 %1$lld단계 후에 멈췄습니다. 계속하려면 다시 물어보세요.</string>
+		</dict>
+	</dict>
+	<key>Unpacking %@: %lld of %lld items (%lld%%)</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%1$@ 압축 푸는 중: %3$lld개 중 %2$lld개(%4$lld%%)</string>
+		</dict>
+	</dict>
+	<key>Wine stopped responding while %@, so Ferry stopped it after %lld minutes. Details are in %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>Wine이 %1$@ 중에 응답하지 않아서 Ferry가 %2$lld분 후에 중지했습니다. 자세한 내용은 %3$@에 있습니다.</string>
+		</dict>
+	</dict>
+	<key>it took longer than %lld seconds to answer.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>응답하는 데 %1$lld초 넘게 걸렸습니다.</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

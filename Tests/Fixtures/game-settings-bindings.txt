@@ -1,0 +1,148 @@
+# What the same code (3405ad6) bound and did, as GameSettingsViewTests extracts it: every binding (bindingExpressions),
+# every button's action (buttonActions), whitespace collapsed; and, in order, every row that hid on `if c.applies("…") {`.
+binding: isOn: $game.settings.vsync
+binding: isOn: game.settings.linuxEngine
+binding: isOn: game.settings.useDX9
+binding: isOn: game.settings.metalFX
+binding: isOn: game.settings.mullionDLSS
+binding: isOn: game.settings.retina
+binding: isOn: game.settings.metalHUD
+binding: isOn: game.settings.macFullScreenButton
+binding: isOn: game.settings.reportNVIDIA
+binding: isOn: game.settings.hideROV
+binding: isOn: game.settings.nativeXAudio2
+binding: isOn: Binding( get: { dx12Needs == nil && game.wrappedValue.settings.ferryVKD3D }, set: { if dx12Needs == nil { game.wrappedValue.settings.ferryVKD3D = $0 } })
+binding: isOn: game.settings.mach9D3D8Metal
+binding: isOn: game.settings.reportMultiplyAdd
+binding: isOn: game.settings.reportAllDX9Features
+binding: isOn: game.settings.fullMemory32
+binding: isOn: game.settings.windowsMenusInMenuBar
+binding: isOn: game.settings.dxvkD3D9
+binding: isOn: Binding( get: { betaNeeds == nil && game.wrappedValue.settings.dxvkBeta }, set: { if betaNeeds == nil { game.wrappedValue.settings.dxvkBeta = $0 } })
+binding: isOn: Binding( get: { game.wrappedValue.settings.cncDdraw }, set: { game.wrappedValue.settings.cncDdraw = $0; if $0 { game.wrappedValue.settings.dgVoodoo = false } })
+binding: isOn: Binding( get: { game.wrappedValue.settings.dgVoodoo }, set: { game.wrappedValue.settings.dgVoodoo = $0; if $0 { game.wrappedValue.settings.cncDdraw = false } })
+binding: isOn: game.settings.dxmtUpstream
+binding: isOn: game.settings.wined3dSingleThread
+binding: isOn: game.settings.openGLBackingStore
+binding: isOn: game.settings.commandIsCtrl
+binding: isOn: game.settings.optionIsAlt
+binding: isOn: game.settings.captureFullscreen
+binding: isOn: game.settings.fastSync
+binding: isOn: game.settings.advertiseAVX
+binding: isOn: game.settings.macFilePanels
+binding: isOn: game.settings.explorerFileDialogs
+binding: isOn: game.settings.macNotifications
+binding: isOn: game.settings.nativeDirectMusic
+binding: isOn: game.settings.nativeDirectPlay
+binding: isOn: game.settings.showOnDiscord
+binding: isOn: game.settings.webView2
+binding: isOn: game.settings.vrMetalVR
+binding: selection: $game.settings.fpsLimit
+binding: selection: $tab
+binding: selection: game.iconMode
+binding: selection: Binding(get: { c.shownEngine }, set: { game.wrappedValue.settings.engine = $0 })
+binding: selection: game.settings.gameMode
+binding: selection: game.settings.uiScale
+binding: selection: game.settings.mullionRosetta
+binding: selection: game.settings.metalSharpBackend
+binding: selection: game.settings.metalSharpOpenGL
+binding: selection: Binding( get: { onRosetta ? "" : game.wrappedValue.settings.mullionVulkan }, set: { if !onRosetta { game.wrappedValue.settings.mullionVulkan = $0 } })
+binding: selection: Binding( get: { vkNeeds != nil ? "" : game.wrappedValue.settings.ferryVulkanDriver }, set: { if vkNeeds == nil { game.wrappedValue.settings.ferryVulkanDriver = $0 } })
+binding: selection: game.settings.mach9Direct3D
+binding: selection: game.settings.maxTessellation
+binding: selection: game.settings.dxvkVideoMemory
+binding: selection: game.settings.drawCopies
+binding: selection: game.settings.wined3dVulkan
+binding: selection: game.settings.windowsVersion
+binding: selection: game.settings.windowsLanguage
+binding: selection: game.settings.vrHeadset
+binding: text: game.name
+binding: text: game.settings.arguments
+binding: text: game.settings.extraEnv
+binding: text: game.settings.vrHeadsetName
+binding: text: $row.value
+binding: text: field(row.id, \.key)
+binding: text: field(row.id, \.value)
+binding: Binding($draft)
+binding: Binding( get: { rows.first { $0.id == id }?[keyPath: part] ?? "" }, set: { value in guard let i = rows.firstIndex(where: { $0.id == id }) else { return } rows[i][keyPath: part] = value commit() })
+action: { if model.chooseCustomIcon(for: gameID) { game.wrappedValue.iconMode = .custom } }
+action: { let current = game.wrappedValue Task { draft = await model.retarget(current, to: program.url) } }
+action: { model.addPartnerProgram(PairOffer(gameID: gameID, gameName: game.wrappedValue.name, program: partner.url, role: partner.role)) }
+action: { let current = game.wrappedValue Task { if let changed = await model.pickExecutable(for: current) { draft = changed } } }
+action: { game.wrappedValue.settings.engine = .auto }
+action: { withAnimation(.easeOut(duration: 0.15)) { showAdvanced.toggle() } }
+action: { model.showGameInFinder(gameID) }
+action: { model.openDriveC(gameID) }
+action: { model.runTool(gameID, ["winecfg"]) }
+action: { model.runTool(gameID, ["control", "joy.cpl"]) }
+action: { model.addProgram(toEnvironmentOf: gameID) }
+action: { let g = game.wrappedValue Task { xboxSignOutFailed = !(await model.signOutXbox(g)) xboxSignedIn = model.xboxSignedIn(gameID) } }
+action: { // Save what's been changed here, then open the troubleshooter over the library. if let draft { model.saveSettings(draft, openedAs: opened) } dismiss() DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.troubleshootGame = gameID } }
+action: { model.reinstallLibraries(gameID) }
+action: { model.showLog(gameID, "game") }
+action: { model.showLog(gameID, "setup") }
+action: { model.makeShortcut(gameID) }
+action: { openWindow(id: "controller") }
+action: { model.backupSaves(gameID) }
+action: { model.openSavesFolder(gameID) }
+action: { model.clearShaderCache(gameID) }
+action: { confirmRemove = true }
+action: { dismiss() }
+action: { if let draft { model.saveSettings(draft, openedAs: opened) } dismiss() }
+action: { model.remove(gameID, deleteWindowsFiles: false) dismiss() }
+action: { model.remove(gameID, deleteWindowsFiles: false) dismiss() }
+action: { model.remove(gameID, deleteWindowsFiles: true) dismiss() }
+action: {}
+action: { rows.removeAll { $0.id == row.id } }
+action: { rows.append(Row()) }
+action: { rows.removeAll { $0.id == row.id }; commit() }
+action: { rows.append(Row()) }
+applies: fpsLimit
+applies: linuxEngine
+applies: useDX9
+applies: metalFX
+applies: mullionDLSS
+applies: retina
+applies: gameMode
+applies: uiScale
+applies: metalHUD
+applies: macFullScreenButton
+applies: reportNVIDIA
+applies: hideROV
+applies: nativeXAudio2
+applies: mullionRosetta
+applies: metalSharpBackend
+applies: metalSharpOpenGL
+applies: mullionVulkan
+applies: ferryVulkanDriver
+applies: ferryVKD3D
+applies: mach9Direct3D
+applies: mach9D3D8Metal
+applies: reportMultiplyAdd
+applies: reportAllDX9Features
+applies: maxTessellation
+applies: fullMemory32
+applies: windowsMenusInMenuBar
+applies: dxvkD3D9
+applies: dxvkBeta
+applies: dxvkVideoMemory
+applies: drawCopies
+applies: cncDdraw
+applies: dgVoodoo
+applies: dxmtUpstream
+applies: wined3dVulkan
+applies: wined3dSingleThread
+applies: openGLBackingStore
+applies: windowsVersion
+applies: commandIsCtrl
+applies: optionIsAlt
+applies: captureFullscreen
+applies: fastSync
+applies: advertiseAVX
+applies: macFilePanels
+applies: explorerFileDialogs
+applies: macNotifications
+applies: nativeDirectMusic
+applies: nativeDirectPlay
+applies: webView2
+applies: vrMetalVR

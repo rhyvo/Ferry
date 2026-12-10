@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%@ installed %lld programs</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%1$@ 安裝了 %2$lld 個程式</string>
+		</dict>
+	</dict>
+	<key>%@ is one part of a multi-part archive, and %@ aren't in the same folder. Put every part in one folder, then drop any of them again. [%lld]</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%1$@ 是分割壓縮檔的一部分，而 %2$@ 不在同一個檔案夾中。請把所有分割檔放進同一個檔案夾，然後再次拖入其中任意一個。</string>
+		</dict>
+	</dict>
+	<key>%@'s Windows environment can't run 32-bit programs and has to be replaced. Quit %@ first: they use it. [%lld]</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%1$@ 的 Windows 環境無法執行 32 位元程式，必須更換。請先結束使用它的 %2$@。</string>
+		</dict>
+	</dict>
+	<key>%@: changed since the assistant set them, so Ferry left them as they are. [%lld]</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%1$@：它們在助理設定之後被更改過，所以 Ferry 維持原樣。</string>
+		</dict>
+	</dict>
+	<key>%@: none of its tools are used: the assistant can take only %lld tools.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%1$@：它的工具一個也沒有用到：助理最多只能使用 %2$lld 個工具。</string>
+		</dict>
+	</dict>
+	<key>%@: only its first %lld tools are used.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%1$@：只會用到它的前 %2$lld 個工具。</string>
+		</dict>
+	</dict>
+	<key>%lld background programs</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%1$lld 個背景程式</string>
+		</dict>
+	</dict>
+	<key>%lld files, in %@'s folder.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%2$@ 的檔案夾中有 %1$lld 個檔案。</string>
+		</dict>
+	</dict>
+	<key>%lld games</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%1$lld 個遊戲</string>
+		</dict>
+	</dict>
+	<key>%lld games are in Sunshine's list.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>Sunshine 的清單中有 %1$lld 個遊戲。</string>
+		</dict>
+	</dict>
+	<key>%lld programs</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%1$lld 個程式</string>
+		</dict>
+	</dict>
+	<key>%lld tools</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%1$lld 個工具</string>
+		</dict>
+	</dict>
+	<key>%lld updates available</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>有 %1$lld 個可用更新</string>
+		</dict>
+	</dict>
+	<key>Delete %lld Items…</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>刪除 %1$lld 個項目…</string>
+		</dict>
+	</dict>
+	<key>Delete %lld items?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>要刪除 %1$lld 個項目嗎？</string>
+		</dict>
+	</dict>
+	<key>Its %lld files go into a new folder next to the game: %@. The game itself isn't changed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>它的 %1$lld 個檔案會放入遊戲旁邊的新檔案夾：%2$@。遊戲本身不會更改。</string>
+		</dict>
+	</dict>
+	<key>Its %lld files go into the game folder (%@), so it finds the game's data. None of the game's own files are replaced, and Remove in the Mods window takes them all out again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>它的 %1$lld 個檔案會放入遊戲檔案夾（%2$@），這樣它就能找到遊戲的資料。遊戲自己的檔案都不會被取代，在「模組」視窗中按一下「移除」會把它們全部取出。</string>
+		</dict>
+	</dict>
+	<key>Its %lld files go into the game folder, so it finds the game's data. None of the game's own files are replaced, and Remove in the Mods window takes them all out again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>它的 %1$lld 個檔案會放入遊戲檔案夾，這樣它就能找到遊戲的資料。遊戲自己的檔案都不會被取代，在「模組」視窗中按一下「移除」會把它們全部取出。</string>
+		</dict>
+	</dict>
+	<key>Permanently delete the archive's %lld parts after adding (can't be undone)</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>加入後永久刪除壓縮檔的 %1$lld 個分割檔（無法還原）</string>
+		</dict>
+	</dict>
+	<key>The %lld programs added to its environment will be removed from Ferry too.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>加入到它的環境中的 %1$lld 個程式也會從 Ferry 中移除。</string>
+		</dict>
+	</dict>
+	<key>The assistant stopped after %lld steps. Ask again to let it go on.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>助理在 %1$lld 步之後停止了。請再次詢問以讓它繼續。</string>
+		</dict>
+	</dict>
+	<key>Unpacking %@: %lld of %lld items (%lld%%)</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>正在解壓縮 %1$@：%3$lld 項中的 %2$lld 項（%4$lld%%）</string>
+		</dict>
+	</dict>
+	<key>Wine stopped responding while %@, so Ferry stopped it after %lld minutes. Details are in %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>Wine 在%1$@時停止回應，所以 Ferry 在 %2$lld 分鐘後將它停止。詳細資訊見 %3$@。</string>
+		</dict>
+	</dict>
+	<key>it took longer than %lld seconds to answer.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>回應時間超過了 %1$lld 秒。</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

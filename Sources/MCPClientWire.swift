@@ -121,8 +121,8 @@ enum MCPClientWire {
             tools += kept
             left -= kept.count
             if kept.count < list.count {
-                notes.append(kept.isEmpty ? "\(server): none of its tools are used: the assistant can take only \(maxTools) tools."
-                             : "\(server): only its first \(kept.count) tools are used.")
+                notes.append(kept.isEmpty ? String(localized: "\(server): none of its tools are used: the assistant can take only \(maxTools) tools.")
+                             : String(localized: "\(server): only its first \(kept.count) tools are used."))
             }
         }
         return (tools, notes)

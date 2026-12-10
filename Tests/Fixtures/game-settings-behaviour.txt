@@ -1,0 +1,72 @@
+# Every behaviour modifier of a game's settings sheet before its redesign (3405ad6), one per line as <file>: <text>
+# (GameSettingsViewTests.behaviourModifiers). GameSettingsView.swift holds what was GameSettingsView, settingLabel,
+# FrameLimitPicker, ArgsEditor and EnvEditor in Views.swift. GameSettingsViewTests checks each file has exactly these.
+GameSettingsView.swift: .onChange(of: game.wrappedValue.iconMode) { _, mode in
+GameSettingsView.swift: .task(id: game.wrappedValue.exePath) {
+GameSettingsView.swift: .disabled(needs != nil)
+GameSettingsView.swift: .disabled(autoNeeds != nil)
+GameSettingsView.swift: .disabled(c.needs("linuxEngine") != nil && !game.wrappedValue.settings.linuxEngine)
+GameSettingsView.swift: .disabled(c.needs("mullionDLSS") != nil && !game.wrappedValue.settings.mullionDLSS)
+GameSettingsView.swift: .disabled(c.needs("retina") != nil)
+GameSettingsView.swift: .disabled(c.needs("gameMode") != nil)
+GameSettingsView.swift: .disabled(c.needs("uiScale") != nil)
+GameSettingsView.swift: .disabled(c.needs("hideROV") != nil)
+# 2026-12-09: Frame rate limit and VSync greyed with what they need when Ferry's VSync helper can't go beside the game (WineD3D).
+GameSettingsView.swift: .disabled(c.needs("fpsLimit") != nil)
+GameSettingsView.swift: .disabled(c.needs("vsync") != nil)
+GameSettingsView.swift: .disabled(c.needs("mullionRosetta") != nil && !g.settings.mullionRosetta)
+GameSettingsView.swift: .disabled(c.needs("mullionVulkan") != nil)
+GameSettingsView.swift: .disabled(vkNeeds != nil)
+GameSettingsView.swift: .disabled(dx12Needs != nil)
+GameSettingsView.swift: .disabled(d3d8Needs != nil && !g.settings.mach9D3D8Metal)
+GameSettingsView.swift: .disabled(capsNeeds != nil)
+GameSettingsView.swift: .disabled(allNeeds != nil && !g.settings.reportAllDX9Features)
+GameSettingsView.swift: .disabled(tessNeeds != nil)
+GameSettingsView.swift: .disabled(c.needs("windowsMenusInMenuBar") != nil)
+GameSettingsView.swift: .disabled(c.needs("dxvkD3D9") != nil && !g.settings.dxvkD3D9)
+GameSettingsView.swift: .disabled(betaNeeds != nil)
+GameSettingsView.swift: .disabled(c.needs("dxvkVideoMemory") != nil)
+GameSettingsView.swift: .disabled(c.needs("drawCopies") != nil)
+GameSettingsView.swift: .disabled(c.needs("dgVoodoo") != nil && !g.settings.dgVoodoo)
+GameSettingsView.swift: .disabled(c.needs("dxmtUpstream") != nil && !g.settings.dxmtUpstream)
+GameSettingsView.swift: .disabled(c.needs("wined3dVulkan") != nil)
+GameSettingsView.swift: .disabled(c.needs("wined3dSingleThread") != nil)
+GameSettingsView.swift: .disabled(c.needs("openGLBackingStore") != nil)
+GameSettingsView.swift: .disabled(c.needs("windowsVersion") != nil)
+GameSettingsView.swift: .disabled(c.needs("commandIsCtrl") != nil)
+GameSettingsView.swift: .disabled(c.needs("optionIsAlt") != nil)
+GameSettingsView.swift: .disabled(c.needs("captureFullscreen") != nil)
+GameSettingsView.swift: .disabled(c.needs("fastSync") != nil)
+GameSettingsView.swift: .disabled(c.needs("macFilePanels") != nil)
+GameSettingsView.swift: .disabled(c.needs("macNotifications") != nil)
+GameSettingsView.swift: .disabled(c.needs("nativeDirectMusic") != nil && !g.settings.nativeDirectMusic)
+GameSettingsView.swift: .disabled(c.needs("nativeDirectPlay") != nil && !g.settings.nativeDirectPlay)
+GameSettingsView.swift: .id("args-\(gameID)")
+GameSettingsView.swift: .id(gameID)
+GameSettingsView.swift: .disabled(c.needs("webView2") != nil)
+GameSettingsView.swift: .disabled(c.needs("vrMetalVR") != nil && !g.settings.vrMetalVR)
+GameSettingsView.swift: .disabled(c.needs("vrHeadset") != nil)
+GameSettingsView.swift: .disabled(c.needs("vrHeadsetName") != nil)
+GameSettingsView.swift: .help("Opens the folder with this \(game.wrappedValue.shownNoun)'s files on your Mac")
+GameSettingsView.swift: .help("Wine's own game controller panel, to check that Windows sees the controller")
+GameSettingsView.swift: .help("Add a game or app this launcher installed, so it can start straight from Ferry")
+GameSettingsView.swift: .disabled(model.gdkGameActive)
+GameSettingsView.swift: .help("Visual C++, DirectX, .NET, XNA and OpenAL")
+GameSettingsView.swift: .help("Ferry's Controller window: rebind buttons for every game and app, or play with the controller as a keyboard and mouse")
+GameSettingsView.swift: .help("Clear it if a game flickers or glitches after an update. It stutters briefly while the cache rebuilds.")
+GameSettingsView.swift: .keyboardShortcut(.cancelAction)
+GameSettingsView.swift: .keyboardShortcut(.defaultAction)
+GameSettingsView.swift: .onAppear {
+GameSettingsView.swift: .onChange(of: model.assistantChangeRevision) {
+GameSettingsView.swift: .onChange(of: model.assistantHandoff?.id, initial: true) {
+GameSettingsView.swift: .onChange(of: confirmRemove) {
+GameSettingsView.swift: .onDisappear { removeHandoff?.finish("closed") }
+GameSettingsView.swift: .confirmationDialog("Remove \(draft?.name ?? String(localized: "this program")) from Ferry?", isPresented: $confirmRemove) {
+GameSettingsView.swift: .help("Remove this argument")
+GameSettingsView.swift: .help(translated(SettingsCatalog.entry("arguments")!.info))
+GameSettingsView.swift: .onAppear { rows = ArgsText.options(text).map { Row(value: $0) } }
+GameSettingsView.swift: .onChange(of: rows) {
+GameSettingsView.swift: .help("Remove this variable")
+GameSettingsView.swift: .help(translated(SettingsCatalog.entry("extraEnv")!.info))
+GameSettingsView.swift: .onAppear { load(text) }
+AssistantChangesView.swift: .alert("Some changes weren't undone", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {

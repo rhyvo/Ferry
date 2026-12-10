@@ -70,7 +70,7 @@ enum ModSearch {
             }
             results.append(ModResult(
                 id: "pcgw-\(results.count)",
-                title: description.isEmpty ? "Fix" : description,
+                title: description.isEmpty ? String(localized: "Fix") : description,
                 detail: body,
                 source: .pcgamingwiki,
                 link: bestLink(in: fix),
@@ -226,9 +226,9 @@ enum ModSearch {
     }
 
     static func failureMessage(status: Int?) -> String {
-        guard let status else { return "Couldn't reach GitHub. Check your internet connection." }
-        if status == 403 || status == 429 { return "GitHub's limit for apps without an account was reached. Try again in a few minutes." }
-        return "GitHub didn't answer (error \(status))."
+        guard let status else { return String(localized: "Couldn't reach GitHub. Check your internet connection.") }
+        if status == 403 || status == 429 { return String(localized: "GitHub's limit for apps without an account was reached. Try again in a few minutes.") }
+        return String(localized: "GitHub didn't answer (error \(status)).")
     }
 
     static func webSearchURL(game: String, query: String) -> URL {

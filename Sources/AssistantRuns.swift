@@ -116,6 +116,16 @@ enum AssistantRuns {
 
     static let steamRestartWait: TimeInterval = 30
 
+    static func restartLookDeadline(status: Int32, seconds: TimeInterval, steamRunning: Bool, now: Date) -> Date? {
+        mayRestartThroughSteam(status: status, seconds: seconds, steamRunning: steamRunning) ? now.addingTimeInterval(steamRestartWait) : nil
+    }
+
+    static func keepLooking(found: Bool, handedOff: inout Bool, now: Date, until: Date?, stoppedByFerry: Bool) -> Bool {
+        if found { handedOff = true; return true }
+        guard !handedOff, !stoppedByFerry, let until else { return false }
+        return now < until
+    }
+
     enum WaitOutcome: Equatable {
         case started, ended(GameEnd), crashedRunning, notStarting, notRunning, startFailed(String)
     }

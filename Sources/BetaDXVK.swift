@@ -27,20 +27,20 @@ extension AppModel {
         let (data, _) = try await URLSession.shared.data(from: api)
         guard let release = try? JSONDecoder().decode(Release.self, from: data),
               let asset = release.assets.first(where: { $0.name.hasPrefix("dxvk-") && $0.name.hasSuffix(".tar.gz") && !$0.name.contains("native") })
-        else { throw FerryError("Couldn't find DXVK's newest release on GitHub. Check your connection and try again.") }
+        else { throw FerryError(String(localized: "Couldn't find DXVK's newest release on GitHub. Check your connection and try again.")) }
 
-        status = "Downloading DXVK \(release.tag_name)…"
+        status = String(localized: "Downloading DXVK \(release.tag_name)…")
         let archive = Paths.cache.appendingPathComponent(asset.name)
         try await runtimes.download(asset.browser_download_url, to: archive, expectedBytes: asset.size)
 
-        status = "Unpacking DXVK \(release.tag_name)…"
+        status = String(localized: "Unpacking DXVK \(release.tag_name)…")
         let unpacked = Paths.runtimes.appendingPathComponent("dxvk3.new", isDirectory: true)
         fm.removeIfPresent(unpacked)
         try fm.createDirectory(at: unpacked, withIntermediateDirectories: true)
         guard await Shell.run("/usr/bin/tar", ["-xzf", archive.path, "-C", unpacked.path]) == 0,
               let x32 = fm.firstItem(under: unpacked, where: { $0.lastPathComponent == "x32" }) else {
             fm.removeIfPresent(unpacked)
-            throw FerryError("DXVK's download didn't unpack. Try Install Now again.")
+            throw FerryError(String(localized: "DXVK's download didn't unpack. Try Install Now again."))
         }
         let top = x32.deletingLastPathComponent()
         let ready = Paths.runtimes.appendingPathComponent("dxvk3.ready", isDirectory: true)

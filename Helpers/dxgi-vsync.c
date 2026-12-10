@@ -17,16 +17,59 @@ static void vsync_note(const char *text) {
     if (f) { fprintf(f, "%s\n", text); fclose(f); }
 }
 
+#ifdef _WIN64
+#define WINE_ARCH L"x86_64"
+#else
+#define WINE_ARCH L"i386"
+#endif
+
+static DWORD wine_lib(WCHAR *path, const char **from) {
+    static const WCHAR share[] = L"\\share\\wine";
+    const DWORD shareLen = sizeof share / sizeof *share - 1;
+    *from = "FERRY_WINE_LIB";
+    DWORD len = GetEnvironmentVariableW(L"FERRY_WINE_LIB", path, MAX_PATH);
+    if (len > 0 && len < MAX_PATH) return len;
+    *from = "WINEDATADIR";
+    len = GetEnvironmentVariableW(L"WINEDATADIR", path, MAX_PATH);
+    if (len == 0 || len >= MAX_PATH || len < shareLen || lstrcmpiW(path + len - shareLen, share)) return 0;
+    DWORD skip = (path[0] == L'\\' && path[1] == L'?' && path[2] == L'?' && path[3] == L'\\') ? 4 : 0;
+    len -= shareLen + skip;
+    for (DWORD i = 0; i < len; i++) path[i] = path[i + skip];
+    lstrcpyW(path + len, L"\\lib\\wine");
+    return len + 9;
+}
+
+static HMODULE wine_dxgi(void) {
+    static const WCHAR tail[] = L"\\" WINE_ARCH L"-windows\\dxgi.dll";
+    WCHAR path[MAX_PATH];
+    const char *from;
+    char note[96];
+    DWORD len = wine_lib(path, &from);
+    if (len == 0) { vsync_note("neither FERRY_WINE_LIB nor WINEDATADIR names Wine's folder: no dxgi to pass calls on to, so dxgi calls fail"); return NULL; }
+    if (len + sizeof tail / sizeof *tail > MAX_PATH) { vsync_note("Wine's folder is too long: dxgi calls fail"); return NULL; }
+    lstrcpyW(path + len, tail);
+    HMODULE m = LoadLibraryW(path);
+    if (m == self) { FreeLibrary(m); m = NULL; }
+    lstrcpyA(note, m ? "loaded Wine's own dxgi from " : "could not load Wine's own dxgi (dxgi calls fail) from ");
+    lstrcatA(note, from);
+    vsync_note(note);
+    return m;
+}
+
 static FARPROC original(const char *name) {
     if (!real) {
         WCHAR mine[MAX_PATH], path[MAX_PATH];
         DWORD n = GetModuleFileNameW(self, mine, MAX_PATH);
         while (n > 0 && mine[n - 1] != L'\\') n--;
-        UINT s = GetSystemDirectoryW(path, MAX_PATH);
-        path[s] = L'\\';
-        lstrcpyW(path + s + 1, mine + n);
-        real = LoadLibraryW(path);
-        vsync_note(real ? "loaded the real DLL from system32" : "could not load the real DLL from system32");
+        if (!lstrcmpiW(mine + n, L"dxgi.dll")) {
+            real = wine_dxgi();
+        } else {
+            UINT s = GetSystemDirectoryW(path, MAX_PATH);
+            path[s] = L'\\';
+            lstrcpyW(path + s + 1, mine + n);
+            real = LoadLibraryW(path);
+            vsync_note(real ? "loaded the real DLL from system32" : "could not load the real DLL from system32");
+        }
     }
     return real ? GetProcAddress(real, name) : NULL;
 }

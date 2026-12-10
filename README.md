@@ -53,28 +53,32 @@ More on the [Rhyvo YouTube channel](https://www.youtube.com/@rhyvo_ferry).
 ## Why Ferry
 
 - **No setup to figure out.** No bottles, prefixes or config files. Ferry checks each game before it runs and chooses the engine and settings for you.
-- **Four engines, one app.** Apple's D3DMetal, Wine Staging (with DXVK), Mullion and Mach9, each used for the games it runs best. Two of them don't need Rosetta at all.
+- **Five engines, one app.** Apple's D3DMetal, Wine Staging (with DXVK), Mullion, Mach9 and Ferry's own Wine Engine (beta), each used for the games it runs best. Two of them don't need Rosetta at all.
 - **Everything games need.** Visual C++, DirectX, .NET, XNA, PhysX, OpenAL and video codecs are installed once and shared by every game.
 - **Kept up to date.** Engines update from their own projects with one click, D3DMetal 4 (beta) included.
 
 ## Features
 
+- 🍷 **Ferry's Wine Engine (beta):** Ferry's own build of Wine Staging ([rhyvo/ferry-wine](https://github.com/rhyvo/ferry-wine)), with MSync for faster waits between a game's threads, fixes from CodeWeavers' open-source Wine for Rosetta 2, 32-bit games and launchers, a 4 GB switch for 32-bit games, and Windows programs' menus, Open and Save dialogs and notifications shown the Mac way. Install it in **Settings ▸ Components**.
 - 🎮 **Drag and drop:** `.exe`, `.msi` and `.bat` files, game folders, and `.zip`, `.rar` and `.7z` archives (multi-part too). Archives are unpacked for you.
 - 🩺 **Compatibility Check:** see a game's engine, graphics (DirectX, Vulkan or OpenGL), what it needs and what might block it, without running anything.
 - 🧭 **Smart program picking:** for games with several programs, Ferry finds the real game, and offers single-player and multiplayer as separate entries.
-- 🚂 **One-click Steam:** installs Steam for Windows, and lets you add its games to your library (Apple silicon; not yet on Intel Macs).
+- 🚂 **One-click Steam:** installs Steam for Windows, and lets you add its games to your library (on Intel Macs once Ferry's Wine Engine (beta) is installed in Settings ▸ Components).
 - ⚡ **Faster DirectX 9:** Ferry's own fix makes DirectX 9 games that copy the screen a lot several times faster on Apple GPUs.
 - 🧩 **RenderWare games on Mach9:** RenderWare games (e.g. GTA San Andreas) check for a texture blend Mach9 leaves out and close right after starting. Ferry spots them and reports it, so they run on Mach9's fast DirectX 9; other games that close the same way get the same offer, with a fallback.
 - 🧩 **Mods:** install mods and remove them again cleanly, with the original files put back.
-- 📊 **Task Manager:** every Windows program that's running, with memory, CPU and GPU use, and a way to end stuck ones.
+- 📊 **Task Manager:** every Windows program that's running, grouped by Windows environment, with memory, CPU and GPU use and a way to end stuck ones; its **Performance** tab graphs your Mac's CPU, memory, GPU, disk and network like Windows' own Task Manager.
 - 💾 **Storage:** see what Ferry keeps on disk, and clear out old environments and leftovers in one click.
 - 📜 **Logs:** Window ▸ Logs shows every game's logs and Ferry's own, with a filter and a problems-only view. Ferry also warns before your Mac runs out of space, since games can't save or start without room.
 - 🎯 **Per-game settings:** engine, MetalFX upscaling, Retina, the Metal FPS HUD, ⌘ as Ctrl, FEX or Rosetta 2 for Mullion, launch arguments and more.
 - 🛡️ **Easy Anti-Cheat online play (beta):** games whose anti-cheat allows Linux players (as on Steam Deck) can play online on MetalSharp Wine's Linux engine. Set the game's engine to Mullion and turn on **Anti-cheat (Linux engine)**; Steam games connect to the Steam in Ferry. Not sure? **Troubleshoot ▸ Anti-cheat** names the game's anti-cheat, checks [AreWeAntiCheatYet](https://areweanticheatyet.com)'s list, and tells you whether online play can work.
 - 🟩 **Xbox PC games:** games from the Xbox app or Microsoft Store on PC (made with Microsoft's GDK, e.g. Minecraft: Bedrock Edition) run with Xbox sign-in for online play, kept in a private file only your Mac account can open. **+ ▸ Add Xbox PC Game…** walks you through copying one from Windows, or from Windows in a free UTM virtual machine.
-- 🗂️ **Explorer file dialogs:** programs' Open and Save windows get large icons, sortable columns and your Mac's Downloads folder first.
+- 🗂️ **File dialogs:** on Ferry's Wine Engine, programs' Open and Save windows are the Mac's own panels; elsewhere they're Explorer-style, with large icons, sortable columns and your Mac's Downloads folder first.
+- 📺 **Play on another screen:** stream a game to a TV, phone or tablet with Sunshine and Moonlight, set up from **Settings ▸ Streaming** with a checklist that ticks itself.
+- ✨ **DLSS through MetalFX on Mullion**, **DirectX 8 through Metal on Mach9**, **VR (beta)** through MetalVR, and **DirectX 12 and newer Vulkan on Intel Macs** with AMD graphics, through the optional MetalVulkan download.
+- 🌍 **20 languages:** Ferry follows your Mac's language (machine-translated, not yet reviewed; Arabic is right to left).
 - 🕹️ **Controllers** for Xbox and PlayStation work automatically, and **Discord** shows what you're playing.
-- 🎨 **Native and polished:** made for macOS, with Mac shortcuts for your games and a theme color you can pick.
+- 🎨 **Native and polished:** made for macOS, redesigned in 1.6.0 with cards, status lines and settings that say what they need when they can't be used, plus Mac shortcuts for your games and a theme color you can pick.
 
 ## Install
 
@@ -97,6 +101,7 @@ Or with [Homebrew](https://brew.sh): `brew install --cask rhyvo/tap/ferry` (the 
 | [AI assistant](guide/ai-assistant.md) | Asking Ferry for help in plain words, and the models it can use |
 | [Ferry on Intel Macs](guide/intel-macs.md) | What the Intel beta runs |
 | [Building from source](guide/building.md) | Build and test Ferry yourself |
+| [Translating Ferry](guide/translations.md) | Fix a translation or add a language |
 | [Contributing](.github/CONTRIBUTING.md) · [Code of conduct](.github/CODE_OF_CONDUCT.md) · [Security](.github/SECURITY.md) | Bug reports, pull requests and private security reports |
 
 ## Support Ferry
@@ -115,11 +120,14 @@ Ferry stands on the work of these projects, which it downloads from their own re
 
 - [Wine](https://www.winehq.org): the Windows compatibility layer under every engine
 - [Apple's Game Porting Toolkit](https://developer.apple.com/games/game-porting-toolkit/): D3DMetal
+- [Wine Staging](https://gitlab.winehq.org/wine/wine-staging) and CodeWeavers' open-source Wine: the base of Ferry's Wine Engine
 - [Gcenx](https://github.com/Gcenx): Game Porting Toolkit, Wine Staging and DXVK-macOS builds for Mac
 - [MetalSharp Wine](https://github.com/metalsharp/MetalSharp-Wine): Mullion, and the Wine 11 build behind D3DMetal 4
 - [Mach9](https://github.com/athei/mach9): mtld3d, DXMT and KosmicKrisp on an Apple-silicon Wine
 - xgameruntime, WineGDK and BedrockOnLinux: the Xbox runtime parts behind Xbox PC games (LGPL; source and licences in [`Helpers/gdk`](Helpers/gdk))
 - [AreWeAntiCheatYet](https://github.com/AreWeAntiCheatYet/AreWeAntiCheatYet): the list of games and their anti-cheat that Troubleshoot checks (MIT)
+- [MetalVR](https://github.com/metalsharp/MetalVR) and [MetalVulkan](https://github.com/metalsharp/MetalVulkan): VR and DirectX 12 on Intel Macs, optional downloads
+- [Sunshine](https://github.com/LizardByte/Sunshine): streaming to another screen, an optional download
 - [DXVK](https://github.com/doitsujin/dxvk), [7-Zip](https://www.7-zip.org) and [cnc-ddraw](https://github.com/FunkyFr3sh/cnc-ddraw)
 
 Ferry isn't affiliated with Apple, Microsoft, Xbox, Valve or CodeWeavers. Please only run games you own: Ferry doesn't download or decrypt games.

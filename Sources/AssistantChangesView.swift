@@ -9,33 +9,46 @@ struct AssistantChangesView: View {
         let _ = model.assistantChangeRevision
         let rows = AssistantChangeLog(url: model.assistantChangeLogURL(game)).rows
         if !rows.isEmpty, let g = model.game(game) {
-            Section {
-                ForEach(rows, id: \.first!.id) { row in
-                    let change = row[0]
-                    HStack(alignment: .firstTextBaseline) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(row.map { model.assistantChangeSummary($0, game: g) }.joined(separator: "; "))
-                                .lineLimit(2)
-                                .truncationMode(.middle)
-                            Text(change.reason)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                            Text(change.date, format: .dateTime.day().month().year().hour().minute())
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: FerryUI.spacing) {
+                SectionHeading(String(localized: "Changes by the assistant"))
+                Card {
+                    CardRows {
+                        ForEach(rows, id: \.first!.id) { row in
+                            let change = row[0]
+                            CardRowDivider()
+                            CardRow(symbol: "sparkles") {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: FerryUI.textGap) {
+                                        Text(row.map { model.assistantChangeSummary($0, game: g) }.joined(separator: "; "))
+                                            .lineLimit(2)
+                                            .truncationMode(.middle)
+                                        Text(change.reason)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                        Text(change.date, format: .dateTime.day().month().year().hour().minute())
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    Button { undo { try model.undoAssistantChange(change.id) } } label: {
+                                        Label("Undo", systemImage: "arrow.uturn.backward")
+                                    }
+                                }
+                            }
                         }
-                        Spacer()
-                        Button("Undo") { undo { try model.undoAssistantChange(change.id) } }
+                        CardRowDivider()
+                        CardRow {
+                            HStack {
+                                Spacer()
+                                Button { undo { try model.undoAllAssistantChanges(game: game) } } label: {
+                                    Label("Undo All", systemImage: "arrow.uturn.backward.circle")
+                                }
+                            }
+                        }
                     }
                 }
-                HStack {
-                    Spacer()
-                    Button("Undo All") { undo { try model.undoAllAssistantChanges(game: game) } }
-                }
-            } header: {
-                Text("Changes by the assistant")
-            } footer: {
                 Text("Undo puts back the setting or file as it was. One changed since the assistant changed it is left as it is.")
+                    .cardFooter()
             }
             .alert("Some changes weren't undone", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
                 Button("OK", role: .cancel) {}

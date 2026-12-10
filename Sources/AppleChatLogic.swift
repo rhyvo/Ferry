@@ -8,7 +8,7 @@ enum AppleChatLogic {
     static let sortKinds = ["a problem with a game", "the same problem still happens", "a question", "thanks, it worked, nothing else, or chat"]
     static let sortInstructions = "Sort the person's new message in a chat about their games into one kind. Examples: \"the game crashes\" and \"it stutters\" are a problem with a game. \"still crashes\" and \"that didn't help\" mean the same problem still happens. \"what does VSync do?\" and \"which setting is it?\" are a question. \"thanks\", \"that fixed it\", \"nothing for now\", \"ok\" and \"hi\" are thanks or chat."
     static let symptomInstructions = "Pick the problem the person describes, from the list."
-    static var symptomOptions: [String] { Symptom.allCases.map(\.title) }
+    static var symptomOptions: [String] { Symptom.shownHere.map(\.title) }
     static let namedInstructions = "Pick the problem the person names, from the list. Pick none of these when the message doesn't name one."
     static let notNamedOption = "None of these, or it doesn't say"
 
@@ -63,7 +63,7 @@ enum AppleChatLogic {
     static func forAssistant(_ steps: [FixStep]) -> [FixStep] {
         steps.map { s in
             guard case .install(let component, let then) = s.action, component == "webView2", then.isEmpty else { return s }
-            let detail = s.detail.range(of: " Ferry installs it once").map { String(s.detail[..<$0.lowerBound]) + " Ferry shares it between games." } ?? s.detail
+            let detail = sentences(TroubleshootFixes.webView2Why, String(localized: "Ferry shares it between games."))
             return FixStep(id: s.id, title: s.title, detail: detail, action: .install(component: component, then: [SettingChange(key: "webView2", value: "on")]),
                            button: s.button, inEffect: s.inEffect)
         }
@@ -80,12 +80,14 @@ enum AppleChatLogic {
             case "legacyDirectX": ctx.legacyDirectXInstalled = true
             case "webView2": ctx.webView2Installed = true
             case "dgVoodoo": ctx.dgVoodooInstalled = true
+            case "ferryWine": ctx.ferryEngineInstalled = true
+            case "metalVR": ctx.metalVRInstalled = true
             default: break
             }
             changes = then
         case .picker(let key, _):
             guard let e = SettingsCatalog.entry(key) else { return "No setting \(key)." }
-            return ctx.applies(key) ? e.needs(ctx).map(ctx.fill) : "Not a setting for this game."
+            return ctx.applies(key) ? e.needs(ctx).map { ctx.fill($0) } : "Not a setting for this game."
         case .library, .open, .note: return nil
         }
         for change in changes {
@@ -96,6 +98,9 @@ enum AppleChatLogic {
             if new == old { continue }
             if change.key == "engine", case .string(let id) = new, let engine = EngineID(rawValue: id), !ctx.engineChoices.contains(engine) {
                 return "\(engine.title) can't run this \(ctx.noun)."
+            }
+            if change.key == "engine", case .string(let id) = new, let engine = EngineID(rawValue: id), let needs = ctx.engineNeeds(engine) {
+                return needs
             }
             if let needs = AssistantEdits.blocked(key: change.key, needs: e.needs(ctx), from: old, to: new) { return ctx.fill(needs) }
             e.set(&ctx.settings, new)

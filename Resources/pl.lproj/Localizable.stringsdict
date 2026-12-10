@@ -1,0 +1,486 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%@ installed %lld programs</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@: zainstalowano %2$lld program</string>
+			<key>few</key>
+			<string>%1$@: zainstalowano %2$lld programy</string>
+			<key>many</key>
+			<string>%1$@: zainstalowano %2$lld programów</string>
+			<key>other</key>
+			<string>%1$@: zainstalowano %2$lld programu</string>
+		</dict>
+	</dict>
+	<key>%@ is one part of a multi-part archive, and %@ aren't in the same folder. Put every part in one folder, then drop any of them again. [%lld]</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ to jedna część archiwum wieloczęściowego, a %2$@ nie jest w tym samym folderze. Umieść wszystkie części w jednym folderze i upuść dowolną z nich ponownie.</string>
+			<key>few</key>
+			<string>%1$@ to jedna część archiwum wieloczęściowego, a %2$@ nie są w tym samym folderze. Umieść wszystkie części w jednym folderze i upuść dowolną z nich ponownie.</string>
+			<key>many</key>
+			<string>%1$@ to jedna część archiwum wieloczęściowego, a %2$@ nie są w tym samym folderze. Umieść wszystkie części w jednym folderze i upuść dowolną z nich ponownie.</string>
+			<key>other</key>
+			<string>%1$@ to jedna część archiwum wieloczęściowego, a %2$@ nie są w tym samym folderze. Umieść wszystkie części w jednym folderze i upuść dowolną z nich ponownie.</string>
+		</dict>
+	</dict>
+	<key>%@'s Windows environment can't run 32-bit programs and has to be replaced. Quit %@ first: they use it. [%lld]</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Środowisko Windows (%1$@) nie może uruchamiać programów 32-bitowych i trzeba je wymienić. Najpierw zamknij: %2$@ (korzysta z tego środowiska).</string>
+			<key>few</key>
+			<string>Środowisko Windows (%1$@) nie może uruchamiać programów 32-bitowych i trzeba je wymienić. Najpierw zamknij: %2$@ (korzystają z tego środowiska).</string>
+			<key>many</key>
+			<string>Środowisko Windows (%1$@) nie może uruchamiać programów 32-bitowych i trzeba je wymienić. Najpierw zamknij: %2$@ (korzystają z tego środowiska).</string>
+			<key>other</key>
+			<string>Środowisko Windows (%1$@) nie może uruchamiać programów 32-bitowych i trzeba je wymienić. Najpierw zamknij: %2$@ (korzystają z tego środowiska).</string>
+		</dict>
+	</dict>
+	<key>%@: changed since the assistant set them, so Ferry left them as they are. [%lld]</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@: zmieniono od czasu ustawienia przez asystenta, więc Ferry zostawił to bez zmian.</string>
+			<key>few</key>
+			<string>%1$@: zmieniono od czasu ustawienia przez asystenta, więc Ferry zostawił je bez zmian.</string>
+			<key>many</key>
+			<string>%1$@: zmieniono od czasu ustawienia przez asystenta, więc Ferry zostawił je bez zmian.</string>
+			<key>other</key>
+			<string>%1$@: zmieniono od czasu ustawienia przez asystenta, więc Ferry zostawił je bez zmian.</string>
+		</dict>
+	</dict>
+	<key>%@: none of its tools are used: the assistant can take only %lld tools.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@: żadne z jego narzędzi nie jest używane: asystent może przyjąć tylko %2$lld narzędzie.</string>
+			<key>few</key>
+			<string>%1$@: żadne z jego narzędzi nie jest używane: asystent może przyjąć tylko %2$lld narzędzia.</string>
+			<key>many</key>
+			<string>%1$@: żadne z jego narzędzi nie jest używane: asystent może przyjąć tylko %2$lld narzędzi.</string>
+			<key>other</key>
+			<string>%1$@: żadne z jego narzędzi nie jest używane: asystent może przyjąć tylko %2$lld narzędzia.</string>
+		</dict>
+	</dict>
+	<key>%@: only its first %lld tools are used.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@: używane jest tylko jego pierwsze narzędzie.</string>
+			<key>few</key>
+			<string>%1$@: używane są tylko jego pierwsze %2$lld narzędzia.</string>
+			<key>many</key>
+			<string>%1$@: używanych jest tylko jego pierwszych %2$lld narzędzi.</string>
+			<key>other</key>
+			<string>%1$@: używanych jest tylko jego pierwszych %2$lld narzędzia.</string>
+		</dict>
+	</dict>
+	<key>%lld background programs</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld program w tle</string>
+			<key>few</key>
+			<string>%1$lld programy w tle</string>
+			<key>many</key>
+			<string>%1$lld programów w tle</string>
+			<key>other</key>
+			<string>%1$lld programu w tle</string>
+		</dict>
+	</dict>
+	<key>%lld files, in %@'s folder.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld plik w folderze: %2$@.</string>
+			<key>few</key>
+			<string>%1$lld pliki w folderze: %2$@.</string>
+			<key>many</key>
+			<string>%1$lld plików w folderze: %2$@.</string>
+			<key>other</key>
+			<string>%1$lld pliku w folderze: %2$@.</string>
+		</dict>
+	</dict>
+	<key>%lld games</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld gra</string>
+			<key>few</key>
+			<string>%1$lld gry</string>
+			<key>many</key>
+			<string>%1$lld gier</string>
+			<key>other</key>
+			<string>%1$lld gry</string>
+		</dict>
+	</dict>
+	<key>%lld games are in Sunshine's list.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld gra jest na liście Sunshine.</string>
+			<key>few</key>
+			<string>%1$lld gry są na liście Sunshine.</string>
+			<key>many</key>
+			<string>%1$lld gier jest na liście Sunshine.</string>
+			<key>other</key>
+			<string>%1$lld gry jest na liście Sunshine.</string>
+		</dict>
+	</dict>
+	<key>%lld programs</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld program</string>
+			<key>few</key>
+			<string>%1$lld programy</string>
+			<key>many</key>
+			<string>%1$lld programów</string>
+			<key>other</key>
+			<string>%1$lld programu</string>
+		</dict>
+	</dict>
+	<key>%lld tools</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld narzędzie</string>
+			<key>few</key>
+			<string>%1$lld narzędzia</string>
+			<key>many</key>
+			<string>%1$lld narzędzi</string>
+			<key>other</key>
+			<string>%1$lld narzędzia</string>
+		</dict>
+	</dict>
+	<key>%lld updates available</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld dostępna aktualizacja</string>
+			<key>few</key>
+			<string>%1$lld dostępne aktualizacje</string>
+			<key>many</key>
+			<string>%1$lld dostępnych aktualizacji</string>
+			<key>other</key>
+			<string>%1$lld dostępnej aktualizacji</string>
+		</dict>
+	</dict>
+	<key>Delete %lld Items…</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Usuń %1$lld element…</string>
+			<key>few</key>
+			<string>Usuń %1$lld elementy…</string>
+			<key>many</key>
+			<string>Usuń %1$lld elementów…</string>
+			<key>other</key>
+			<string>Usuń %1$lld elementu…</string>
+		</dict>
+	</dict>
+	<key>Delete %lld items?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Usunąć %1$lld element?</string>
+			<key>few</key>
+			<string>Usunąć %1$lld elementy?</string>
+			<key>many</key>
+			<string>Usunąć %1$lld elementów?</string>
+			<key>other</key>
+			<string>Usunąć %1$lld elementu?</string>
+		</dict>
+	</dict>
+	<key>Its %lld files go into a new folder next to the game: %@. The game itself isn't changed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Jego %1$lld plik trafi do nowego folderu obok gry: %2$@. Sama gra nie jest zmieniana.</string>
+			<key>few</key>
+			<string>Jego %1$lld pliki trafią do nowego folderu obok gry: %2$@. Sama gra nie jest zmieniana.</string>
+			<key>many</key>
+			<string>Jego %1$lld plików trafi do nowego folderu obok gry: %2$@. Sama gra nie jest zmieniana.</string>
+			<key>other</key>
+			<string>Jego %1$lld pliku trafi do nowego folderu obok gry: %2$@. Sama gra nie jest zmieniana.</string>
+		</dict>
+	</dict>
+	<key>Its %lld files go into the game folder (%@), so it finds the game's data. None of the game's own files are replaced, and Remove in the Mods window takes them all out again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Jego %1$lld plik trafi do folderu gry (%2$@), aby znalazł dane gry. Żaden z własnych plików gry nie jest zastępowany, a „Usuń” w oknie Mody usuwa go z powrotem.</string>
+			<key>few</key>
+			<string>Jego %1$lld pliki trafią do folderu gry (%2$@), aby znalazł dane gry. Żaden z własnych plików gry nie jest zastępowany, a „Usuń” w oknie Mody usuwa je wszystkie z powrotem.</string>
+			<key>many</key>
+			<string>Jego %1$lld plików trafi do folderu gry (%2$@), aby znalazł dane gry. Żaden z własnych plików gry nie jest zastępowany, a „Usuń” w oknie Mody usuwa je wszystkie z powrotem.</string>
+			<key>other</key>
+			<string>Jego %1$lld pliku trafi do folderu gry (%2$@), aby znalazł dane gry. Żaden z własnych plików gry nie jest zastępowany, a „Usuń” w oknie Mody usuwa go z powrotem.</string>
+		</dict>
+	</dict>
+	<key>Its %lld files go into the game folder, so it finds the game's data. None of the game's own files are replaced, and Remove in the Mods window takes them all out again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Jego %1$lld plik trafi do folderu gry, aby znalazł dane gry. Żaden z własnych plików gry nie jest zastępowany, a „Usuń” w oknie Mody usuwa go z powrotem.</string>
+			<key>few</key>
+			<string>Jego %1$lld pliki trafią do folderu gry, aby znalazł dane gry. Żaden z własnych plików gry nie jest zastępowany, a „Usuń” w oknie Mody usuwa je wszystkie z powrotem.</string>
+			<key>many</key>
+			<string>Jego %1$lld plików trafi do folderu gry, aby znalazł dane gry. Żaden z własnych plików gry nie jest zastępowany, a „Usuń” w oknie Mody usuwa je wszystkie z powrotem.</string>
+			<key>other</key>
+			<string>Jego %1$lld pliku trafi do folderu gry, aby znalazł dane gry. Żaden z własnych plików gry nie jest zastępowany, a „Usuń” w oknie Mody usuwa go z powrotem.</string>
+		</dict>
+	</dict>
+	<key>Permanently delete the archive's %lld parts after adding (can't be undone)</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Trwale usuń %1$lld część archiwum po dodaniu (nie można tego cofnąć)</string>
+			<key>few</key>
+			<string>Trwale usuń %1$lld części archiwum po dodaniu (nie można tego cofnąć)</string>
+			<key>many</key>
+			<string>Trwale usuń %1$lld części archiwum po dodaniu (nie można tego cofnąć)</string>
+			<key>other</key>
+			<string>Trwale usuń %1$lld części archiwum po dodaniu (nie można tego cofnąć)</string>
+		</dict>
+	</dict>
+	<key>The %lld programs added to its environment will be removed from Ferry too.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld program dodany do jego środowiska zostanie też usunięty z Ferry.</string>
+			<key>few</key>
+			<string>%1$lld programy dodane do jego środowiska zostaną też usunięte z Ferry.</string>
+			<key>many</key>
+			<string>%1$lld programów dodanych do jego środowiska zostanie też usuniętych z Ferry.</string>
+			<key>other</key>
+			<string>%1$lld programu dodanego do jego środowiska zostanie też usuniętego z Ferry.</string>
+		</dict>
+	</dict>
+	<key>The assistant stopped after %lld steps. Ask again to let it go on.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Asystent zatrzymał się po %1$lld kroku. Zapytaj ponownie, aby kontynuował.</string>
+			<key>few</key>
+			<string>Asystent zatrzymał się po %1$lld krokach. Zapytaj ponownie, aby kontynuował.</string>
+			<key>many</key>
+			<string>Asystent zatrzymał się po %1$lld krokach. Zapytaj ponownie, aby kontynuował.</string>
+			<key>other</key>
+			<string>Asystent zatrzymał się po %1$lld kroku. Zapytaj ponownie, aby kontynuował.</string>
+		</dict>
+	</dict>
+	<key>Unpacking %@: %lld of %lld items (%lld%%)</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Rozpakowywanie %1$@: %2$lld z %3$lld elementu (%4$lld%%)</string>
+			<key>few</key>
+			<string>Rozpakowywanie %1$@: %2$lld z %3$lld elementów (%4$lld%%)</string>
+			<key>many</key>
+			<string>Rozpakowywanie %1$@: %2$lld z %3$lld elementów (%4$lld%%)</string>
+			<key>other</key>
+			<string>Rozpakowywanie %1$@: %2$lld z %3$lld elementu (%4$lld%%)</string>
+		</dict>
+	</dict>
+	<key>Wine stopped responding while %@, so Ferry stopped it after %lld minutes. Details are in %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Wine przestał odpowiadać (%1$@), więc Ferry zatrzymał go po %2$lld minucie. Szczegóły są w %3$@.</string>
+			<key>few</key>
+			<string>Wine przestał odpowiadać (%1$@), więc Ferry zatrzymał go po %2$lld minutach. Szczegóły są w %3$@.</string>
+			<key>many</key>
+			<string>Wine przestał odpowiadać (%1$@), więc Ferry zatrzymał go po %2$lld minutach. Szczegóły są w %3$@.</string>
+			<key>other</key>
+			<string>Wine przestał odpowiadać (%1$@), więc Ferry zatrzymał go po %2$lld minuty. Szczegóły są w %3$@.</string>
+		</dict>
+	</dict>
+	<key>it took longer than %lld seconds to answer.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>odpowiedź trwała dłużej niż %1$lld sekundę.</string>
+			<key>few</key>
+			<string>odpowiedź trwała dłużej niż %1$lld sekundy.</string>
+			<key>many</key>
+			<string>odpowiedź trwała dłużej niż %1$lld sekund.</string>
+			<key>other</key>
+			<string>odpowiedź trwała dłużej niż %1$lld sekundy.</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

@@ -41,16 +41,16 @@ enum ModLayout {
     static func riskyRootReason(_ root: URL) -> String? {
         let path = root.standardizedFileURL.path.lowercased()
         let home = FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL
-        let named: [(URL, String)] = [(home, "your home folder"), (home.appendingPathComponent("Downloads"), "your Downloads folder"),
-                                      (home.appendingPathComponent("Desktop"), "your Desktop"), (home.appendingPathComponent("Documents"), "your Documents folder"),
-                                      (URL(fileURLWithPath: "/Applications"), "the Applications folder")]
+        let named: [(URL, String)] = [(home, String(localized: "your home folder")), (home.appendingPathComponent("Downloads"), String(localized: "your Downloads folder")),
+                                      (home.appendingPathComponent("Desktop"), String(localized: "your Desktop")), (home.appendingPathComponent("Documents"), String(localized: "your Documents folder")),
+                                      (URL(fileURLWithPath: "/Applications"), String(localized: "the Applications folder"))]
         if let hit = named.first(where: { $0.0.path.lowercased() == path }) {
-            return "The game's folder is \(hit.1), so Ferry won't add a mod's files there."
+            return String(localized: "The game's folder is \(hit.1), so Ferry won't add a mod's files there.")
         }
         let parts = root.standardizedFileURL.pathComponents
         let isVolumeRoot = parts.count == 1 || (parts.count == 3 && parts[1] == "Volumes")
             || (try? root.resourceValues(forKeys: [.isVolumeKey]).isVolume) == true
-        return isVolumeRoot ? "The game sits at the top of a drive rather than in a folder of its own, so Ferry won't add a mod's files there." : nil
+        return isVolumeRoot ? String(localized: "The game sits at the top of a drive rather than in a folder of its own, so Ferry won't add a mod's files there.") : nil
     }
 
     private static func isProxyDLL(_ url: URL) -> Bool {

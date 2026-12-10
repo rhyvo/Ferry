@@ -1,0 +1,111 @@
+# The library list (ContentView's List of GameRows) and GameRow: byte for byte as in 8741dd9 (indentation included), untouched by the redesign. Blocks are
+# separated by lines of #----.
+#----
+                        List(selection: $selection) {
+                            ForEach(shownGames) { game in
+                                GameRow(game: game).tag(game.id)
+                            }
+                        }
+                        .listStyle(.inset)
+                        // The list keeps the keyboard, so ↑↓ always move the selection; Esc clears it.
+                        .focused($listFocused)
+                        .onExitCommand { selection = nil }
+                        .onAppear { listFocused = true }
+                        .onChange(of: selection) { _, new in if new != nil { listFocused = true } }
+                        // Right-click a game for its menu; double-click it, or select it and press Return, to play.
+                        .contextMenu(forSelectionType: UUID.self) { ids in
+                            if let id = ids.first, let g = model.game(id) { GameActions(game: g) }
+                        } primaryAction: { ids in
+                            if let id = ids.first, !model.running.contains(id), !model.preparing.contains(id) { model.play(id) }
+                        }
+                    }
+#----
+struct GameRow: View {
+    @EnvironmentObject var model: AppModel
+    let game: Game
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(spacing: 12) {
+            GameIconView(game: game, side: 38)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(game.name).font(.headline).lineLimit(1)
+                details.font(.caption).lineLimit(1)
+            }
+            .help(game.name)
+            .accessibilityElement(children: .combine)
+            // The line between rows starts under the name, as in Mail and Music.
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+            Spacer(minLength: 8)
+            if model.preparing.contains(game.id) {
+                ProgressView().controlSize(.small)
+                    .accessibilityLabel("Starting \(game.name)")
+            } else if model.running.contains(game.id) {
+                Button { model.stop(game.id) } label: { Label("Stop", systemImage: "stop.fill") }
+                    .accessibilityLabel("Stop \(game.name)")
+            } else {
+                Button { model.play(game.id) } label: { Label("Play", systemImage: "play.fill") }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityLabel("Play \(game.name)")
+            }
+            Button { model.settingsGame = game.id } label: {
+                Image(systemName: "slider.horizontal.3")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(.primary)   // the same colour as the ⋯ button beside it
+                    .frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)   // .borderless dims the icon
+            .help("Settings for \(game.name) (⌘I)")
+            .accessibilityLabel("Settings for \(game.name)")
+            Menu {
+                GameActions(game: game)
+            } label: {
+                Image(systemName: "ellipsis.circle")
+                    .frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help("More for \(game.name): Troubleshoot, Mods, Show Log and more")
+            .accessibilityLabel("More for \(game.name)")
+        }
+        .padding(.vertical, 4)
+        // A faint highlight under the pointer.
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .fill(Color.primary.opacity(hovering ? 0.05 : 0))
+            .padding(.horizontal, -6))
+        .onHover { hovering = $0 }
+        // VoiceOver: the row's menu, from the Actions rotor.
+        .accessibilityActions {
+            Button("Settings") { model.settingsGame = game.id }
+            Button("Troubleshoot") { model.troubleshootGame = game.id }
+            Button("Mods") { model.modsGame = game.id }
+            Button("Show Logs") { model.showLog(game.id, "game") }
+            Button("Show Files in Finder") { model.showGameInFinder(game.id) }
+        }
+    }
+
+    /// "DirectX 9 · 32-bit · Mach9", then "Running · 12 min" while it runs, otherwise when it was last played.
+    @ViewBuilder private var details: some View {
+        let line = Text(model.subtitle(for: game)).foregroundStyle(.secondary)
+        if model.running.contains(game.id), let start = model.startedAt[game.id] {
+            TimelineView(.periodic(from: start, by: 30)) { context in
+                line + Text(" · ").foregroundStyle(.secondary)
+                    + Text("Running · \(Self.duration(from: start, to: context.date))").foregroundStyle(.tint)
+            }
+        } else if let last = game.lastPlayed {
+            line + Text(" · Played \(last, format: .relative(presentation: .named))").foregroundStyle(.secondary)
+        } else {
+            line
+        }
+    }
+
+    static func duration(from start: Date, to now: Date) -> String {
+        let minutes = max(0, Int(now.timeIntervalSince(start) / 60))
+        if minutes < 1 { return String(localized: "just started") }
+        if minutes < 60 { return String(localized: "\(minutes) min") }
+        return minutes % 60 == 0 ? String(localized: "\(minutes / 60) h") : String(localized: "\(minutes / 60) h \(minutes % 60) min")
+    }
+}

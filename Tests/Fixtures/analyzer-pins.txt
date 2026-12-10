@@ -1,0 +1,19 @@
+# Compatibility Check (AnalyzerModel, AnalyzerView, ReportView) before its redesign (7703702), as SourcePins extracts it: every behaviour modifier (with
+# dropDestination, accessibilityLabel, contextMenu, onTapGesture), every binding and every button's action, whitespace collapsed.
+modifier: .help("Back to your library and recent checks")
+modifier: .help("Read \(url.lastPathComponent) again, e.g. after changing its files")
+modifier: .dropDestination(for: URL.self) { urls, _ in
+modifier: .accessibilityLabel("Check \(title)")
+modifier: .disabled(!canAdd(report))
+modifier: .disabled(!canAdd(report))
+modifier: .disabled(analyzer.unpackedDiscarded)
+modifier: .help(analyzer.unpackedDiscarded ? "Ferry can't run this one, so it threw away the unpacked copy. Use Check Again to unpack it and choose another program."
+binding: isOn: $deleteAfterAdd
+binding: selection: Binding(get: { report.exe }, set: { analyzer.choose($0) })
+action: { analyzer.reset() }
+action: { analyzer.analyze(url) }
+action: action: action
+action: { choose() }
+action: { model.settingsGame = existing.id openWindow(id: "main") }
+action: { analyzer.add(play: false) }
+action: { analyzer.add(play: true) }

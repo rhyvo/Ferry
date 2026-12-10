@@ -13,12 +13,12 @@ enum AssistantSetup {
         var root: [String: Any] = [:]
         if let data, !data.allSatisfy({ [0x20, 0x09, 0x0A, 0x0D].contains($0) }) {
             guard let r = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
-                throw FerryError("\(file) isn't a settings file Ferry can read, so it was left as it is.")
+                throw FerryError(String(localized: "\(file) isn't a settings file Ferry can read, so it was left as it is."))
             }
             root = r
         }
         guard root["mcpServers"] == nil || root["mcpServers"] is [String: Any] else {
-            throw FerryError("\(file) has its AI tools (mcpServers) in a form Ferry doesn't know, so it was left as it is.")
+            throw FerryError(String(localized: "\(file) has its AI tools (mcpServers) in a form Ferry doesn't know, so it was left as it is."))
         }
         var servers = root["mcpServers"] as? [String: Any] ?? [:]
         servers["ferry"] = ["command": command, "args": [String]()]

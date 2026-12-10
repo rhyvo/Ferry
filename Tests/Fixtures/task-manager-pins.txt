@@ -1,0 +1,32 @@
+# Task Manager (TaskManagerView and its AppModel helpers) before its redesign (7703702), as SourcePins extracts it: every behaviour modifier (with
+# dropDestination, accessibilityLabel, contextMenu, onTapGesture), every binding and every button's action, whitespace collapsed.
+modifier: .help("services.exe, explorer.exe and the other background programs every Windows environment runs")
+modifier: .help("End every Windows program Ferry is running")
+modifier: .confirmationDialog("End \(confirmEnd?.title ?? "")?", isPresented: Binding(
+modifier: .confirmationDialog("End every Windows program?", isPresented: $confirmEndEverything) {
+modifier: .task {
+modifier: .accessibilityLabel("Memory \(Self.memoryText(group.memory))")
+modifier: .accessibilityLabel("CPU \(Self.spoken(total(cpu, group.all)))")
+modifier: .accessibilityLabel("GPU \(Self.spoken(total(gpu, group.all)))")
+modifier: .help("Everything in this Windows environment together, Wine's own programs included")
+modifier: .help("Closes every program in this Windows environment, including Wine's own")
+modifier: .accessibilityLabel("End all programs of \(group.title)")
+modifier: .help(p.commandLine)
+modifier: .accessibilityLabel("Memory \(Self.memoryText(p.memory))")
+modifier: .accessibilityLabel("CPU \(Self.spoken(usage))")
+modifier: .help("CPU use. 100% is one full core. A program that sits at 0% for minutes while you wait is usually stuck.")
+modifier: .accessibilityLabel("GPU \(Self.spoken(gpu[p.id]))")
+modifier: .help("GPU use: how much of the time the graphics chip spent on this program's drawing.")
+modifier: .help("Close \(p.name)")
+modifier: .accessibilityLabel("End \(p.name)")
+binding: isOn: $showWine
+# 2026-12-09: TaskManagerWindow's Programs | Performance tabs (Task P), the one binding added.
+binding: selection: $tab
+binding: Binding( get: { confirmEnd != nil }, set: { if !$0 { confirmEnd = nil } })
+action: { confirmEndEverything = true }
+action: { endAll(group) }
+action: {}
+action: { visible.forEach(endAll) }
+action: {}
+action: { if group.isGame && model.game(gameID(group.id)) != nil { confirmEnd = group } else { endAll(group) } }
+action: { model.endWindowsProgram(p, owner: owner) }

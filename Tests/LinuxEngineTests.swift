@@ -45,6 +45,7 @@ func runLinuxEngineTests() {
     check(!gdk.applies("linuxEngine"), "not for GDK games")
     var old = c; old.linuxEngineInstalled = false
     check(old.needs("linuxEngine") == SettingsCatalog.linuxEngineNeedsText, "greyed without MetalSharp 11.12")
+    c.engineHasFastSync = true
     check(c.applies("retina") && c.applies("fastSync") && !c.onLinuxEngine, "everything shows while it's off")
     c.settings.linuxEngine = true
     check(c.onLinuxEngine, "on the Linux engine")

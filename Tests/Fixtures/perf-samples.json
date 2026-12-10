@@ -1,0 +1,9 @@
+{
+  "note": "Recorded on an Apple-silicon Mac (2 performance and 4 efficiency cores) for PerformanceSamplerTests: two host_processor_info readings a second apart ([user, system, idle, nice] ticks per core), an IOAccelerator's PerformanceStatistics and an IOBlockStorageDriver's Statistics, as ioreg shows them.",
+  "cpu": {
+    "previous": [[8604153,6707389,33281991,0],[7758076,5204706,35699794,0],[6575864,4077477,38105958,0],[5770248,3361264,39703907,0],[7011183,2373798,39473348,0],[6857619,2279606,39723924,0]],
+    "current": [[8604158,6707395,33282082,0],[7758078,5204710,35699887,0],[6575866,4077478,38106055,0],[5770248,3361265,39704007,0],[7011183,2373798,39473449,0],[6857619,2279606,39724025,0]]
+  },
+  "gpu": {"In use system memory (driver)": 0, "Alloc system memory": 1105051648, "Tiler Utilization %": 0, "recoveryCount": 0, "lastRecoveryTime": 0, "Renderer Utilization %": 0, "TiledSceneBytes": 622592, "Device Utilization %": 0, "SplitSceneCount": 0, "Allocated PB Size": 37486592, "In use system memory": 398540800},
+  "disk": {"Operations (Write)": 44081323, "Latency Time (Write)": 0, "Bytes (Read)": 7726523916288, "Errors (Write)": 0, "Total Time (Read)": 96794873334642, "Latency Time (Read)": 0, "Retries (Read)": 0, "Errors (Read)": 0, "Total Time (Write)": 8075921398421, "Bytes (Write)": 1897527271424, "Operations (Read)": 251791066, "Retries (Write)": 0}
+}

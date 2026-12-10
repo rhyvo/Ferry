@@ -1,0 +1,46 @@
+# the Controller window (ControllerView, its data and drawings) before its redesign (8741dd9), as SourcePins extracts it: every behaviour modifier (with
+# dropDestination, accessibilityLabel, contextMenu, onTapGesture), every binding and every button's action, whitespace collapsed.
+modifier: .help("For games that don't support controllers. Turn it off for games that do, or they get both.")
+modifier: .disabled(!keysOn)
+modifier: .help(keysOn ? "How fast a stick set to Mouse moves the pointer"
+modifier: .disabled(mode == .controller ? map.isEmpty : keys == PadKeys.defaults)
+modifier: .help(mode == .controller ? "Every button does what it normally does" : "Go back to Ferry's usual keyboard and mouse binds")
+modifier: .onAppear { input.start() }
+modifier: .onDisappear { input.stop(); stopListening() }
+modifier: .onChange(of: input.pressed) { old, new in
+modifier: .confirmationDialog("Replace the saved keybinds \"\(trimmedName)\"?", isPresented: $confirmOverwrite) {
+modifier: .confirmationDialog("Delete the saved keybinds \"\(trimmedName)\"?", isPresented: $confirmDelete) {
+modifier: .onSubmit { if let named { load(named) } }
+modifier: .help("Pick saved keybinds to use them")
+modifier: .disabled(named == nil)
+modifier: .help("Use the saved keybinds with this name")
+modifier: .disabled(trimmedName.isEmpty)
+modifier: .help("Save the controller and keyboard and mouse binds under this name")
+modifier: .disabled(named == nil)
+modifier: .help("Delete the saved keybinds with this name")
+modifier: .help("Also sent by \(clash.joined(separator: ", ")). Letting go of one can release the key while the other is still held.")
+modifier: .accessibilityLabel("Also sent by \(clash.joined(separator: ", "))")
+modifier: .contextMenu {
+modifier: .accessibilityLabel("\(PadMap.name(id)): \(text ?? String(localized: "not set"))")
+modifier: .help(controller ? "Click, then press the button on your controller that should be \(PadMap.name(id)) in games"
+modifier: .help("What \(PadMap.name(id)) does: walk with W A S D or the arrow keys, move the mouse, or nothing")
+modifier: .accessibilityLabel("Keyboard and mouse")
+modifier: .help("The pointer moves this way while a stick set to Mouse is pushed")
+modifier: .accessibilityLabel(ps ? "PlayStation controller" : "Xbox controller")
+binding: isOn: $keysOn
+binding: selection: Binding(get: { mode }, set: { mode = $0; stopListening() })
+binding: selection: binding
+binding: text: $saveName
+binding: Binding(get: { Double(keyBinds["speed"] ?? "8") ?? 8 }, set: { var b = keyBinds; b["speed"] = String(Int($0.rounded())); keys = PadKeys.text(b) })
+action: { stopListening() if mode == .controller { map = "" } else { keys = PadKeys.defaults } }
+action: { save() }
+action: { store(saves.filter { $0.name != trimmedName }) saveName = "" }
+action: { saveName = s.name; load(s) }
+action: { if let named { load(named) } }
+action: { named == nil ? save() : (confirmOverwrite = true) }
+action: { confirmDelete = true }
+action: { waiting ? stopListening() : listen(id) }
+action: { if controller { map = PadMap.clear(id, in: map) } else { var b = keyBinds; b[id] = nil; keys = PadKeys.text(b) } }
+action: { map = PadMap.bind(id, to: id, in: map) }
+# Added by the redesign (R5), display only: the status line's text: (FerryStatus's words, read as a binding by bindingExpressions'
+# `text:` rule).

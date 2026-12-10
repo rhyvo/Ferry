@@ -1,0 +1,56 @@
+{
+    "username": "sunshine",
+    "salt": "fixture-salt",
+    "password": "0000000000000000000000000000000000000000000000000000000000000000",
+    "root": {
+        "uniqueid": "00000000-0000-0000-0000-000000000000",
+        "named_devices": [
+            {
+                "name": "Living room TV",
+                "cert": "-----BEGIN CERTIFICATE-----\nVFZDRVJU\n-----END CERTIFICATE-----\n",
+                "uuid": "TV-ONLY",
+                "enabled": "true"
+            },
+            {
+                "name": "iPhone",
+                "cert": "-----BEGIN CERTIFICATE-----\nUEhPTkVDRVJU\n-----END CERTIFICATE-----\n",
+                "uuid": "PHONE-1",
+                "enabled": "true"
+            },
+            {
+                "name": "iPhone",
+                "cert": "-----BEGIN CERTIFICATE-----\r\nUEhPTkVDRVJU\r\n-----END CERTIFICATE-----",
+                "uuid": "PHONE-2",
+                "enabled": "false"
+            },
+            {
+                "name": "no cert here",
+                "uuid": "NO-CERT",
+                "enabled": "true"
+            },
+            {
+                "name": "iPhone",
+                "cert": "-----BEGIN CERTIFICATE-----\nUEhPTkVDRVJU\n-----END CERTIFICATE-----\n",
+                "uuid": "PHONE-3",
+                "enabled": "true"
+            },
+            {
+                "name": "iPhone",
+                "cert": "-----BEGIN CERTIFICATE-----\nUEhPTkVDRVJU\n-----END CERTIFICATE-----\n",
+                "uuid": "PHONE-4",
+                "enabled": "false"
+            },
+            {
+                "name": "",
+                "cert": "-----BEGIN CERTIFICATE-----\nVEFCTEVU\n-----END CERTIFICATE-----\n",
+                "uuid": "TAB-1",
+                "enabled": true
+            },
+            {
+                "name": "",
+                "cert": "-----BEGIN CERTIFICATE-----\nVEFCTEVU\n-----END CERTIFICATE-----\n",
+                "uuid": "TAB-2"
+            }
+        ]
+    }
+}

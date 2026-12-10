@@ -9,7 +9,7 @@ struct ComponentStatus: Equatable {
 extension AppModel {
     func environments(for c: Component) -> [RuntimeKind] {
         let libs = Self.windowsLibraries.filter { $0.component == c }
-        return [RuntimeKind.staging, .gptk, .mach9, .arm64, .x64].filter { kind in
+        return [RuntimeKind.staging, .gptk, .mach9, .arm64, .x64, .ferry].filter { kind in
             fm.isDirectory(templateURL(kind)) && libs.contains { !($0.needs32bitWine && !kind.supports32bit) }
         }
     }
@@ -43,6 +43,10 @@ extension AppModel {
         case .webView2: return ComponentStatus(installed: webView2Folder() != nil)
         case .dxvk3: return ComponentStatus(installed: betaDXVK32() != nil)
         case .d3dmetal4: return ComponentStatus(installed: runtimes.info[.x64] != nil)
+        case .ferryWine: return ComponentStatus(installed: runtimes.info[.ferry] != nil)
+        case .metalVR: return ComponentStatus(installed: runtimes.info[.metalvr] != nil)
+        case .sunshine: return ComponentStatus(installed: runtimes.info[.sunshine] != nil)
+        case .metalVulkan: return ComponentStatus(installed: runtimes.info[.metalvulkan] != nil)
         case .legacyDirectX: return ComponentStatus(installed: cachedLegacyDirectX() != nil)
         case .dgVoodoo: return ComponentStatus(installed: dgVoodooFiles() != nil)
         case .dxmt: return ComponentStatus(installed: upstreamDXMTInstalled())
@@ -67,10 +71,16 @@ extension AppModel {
         }
     }
 
+    func libraryGaps(in prefix: URL) -> [String] {
+        let recorded = LibraryGaps.parse(try? String(contentsOf: prefix.appendingPathComponent(LibraryGaps.fileName), encoding: .utf8))
+        let found = LibraryGaps.visualCppGaps(windows: prefix.appendingPathComponent("drive_c/windows"), ticked: Component.isOn(.visualCpp))
+        return recorded + found.filter { !recorded.contains($0) }
+    }
+
     func retryableGaps(in kind: RuntimeKind) -> [String] {
         let prefix = templateURL(kind)
         guard fm.exists(prefix.appendingPathComponent("system.reg")), let version = runtimes.info[kind]?.version else { return [] }
-        let gaps = LibraryGaps.parse(try? String(contentsOf: prefix.appendingPathComponent(LibraryGaps.fileName), encoding: .utf8))
+        let gaps = libraryGaps(in: prefix)
         let record = try? String(contentsOf: prefix.appendingPathComponent(LibraryGaps.retriedFileName), encoding: .utf8)
         let ordered = Self.windowsLibraries.filter { lib in
             gaps.contains(lib.file) && !Self.checkableLibraries.contains(lib.component) && !(lib.needs32bitWine && !kind.supports32bit)
@@ -118,7 +128,7 @@ extension AppModel {
         }
         if let server = runtimes.wineserver(for: kind) {
             _ = try? await runLimited(server.path, ["-w"], env: baseEnvironment(prefix: prefix), log: log, kind: kind,
-                                      limit: Self.wineWaitLimit, what: "finishing the library installs")
+                                      limit: Self.wineWaitLimit, what: String(localized: "finishing the library installs"))
         }
         try? Array(Set(Self.checkableLibraries.map(\.rawValue) + triedBefore + trying)).sorted().joined(separator: " ")
             .write(to: marker, atomically: true, encoding: .utf8)
@@ -128,12 +138,19 @@ extension AppModel {
     func refreshComponentStatus() {
         var all: [Component: ComponentStatus] = [:]
         for c in Component.allCases where c.tier != .required { all[c] = computeComponentStatus(c) }
+        #if !FERRY_RELEASE
+        if let dev = ProcessInfo.processInfo.environment["FERRY_DEV_COMPONENTS_MISSING"] {
+            for c in all.keys { all[c] = ComponentStatus(installed: true) }
+            if dev == "1" { for c in Self.checkableLibraries.prefix(2) { all[c] = ComponentStatus(installed: false, missingFrom: [.gptk, .staging]) } }
+        }
+        #endif
         componentStatus = all
         webView2Installed = all[.webView2]?.installed ?? false
     }
 
     func installComponentNow(_ c: Component) {
         guard installingComponent == nil, !setupRunning, !updating else { return }
+        if let needs = c.needs { errorMessage = needs; return }
         installingComponent = c
         if c.tier != .beta { UserDefaults.standard.set(true, forKey: c.defaultsKey) }
         Task {
@@ -142,7 +159,7 @@ extension AppModel {
                 try await install(c)
                 refreshComponentStatus()
                 if componentStatus[c]?.installed == false {
-                    errorMessage = "\(c.title) didn't install completely. Details are in Ferry's Logs folder (\(Paths.logs.path))."
+                    errorMessage = String(localized: "\(c.title) didn't install completely. Details are in Ferry's Logs folder (\(Paths.logs.path)).")
                 }
             } catch {
                 errorMessage = error.localizedDescription
@@ -156,14 +173,20 @@ extension AppModel {
         case .mach9: try await runtimes.ensure(.mach9)
         case .dxvk:
             try await runtimes.ensure(.dxvk)
-            if fm.isDirectory(templateURL(.staging)) { installDXVK(into: templateURL(.staging)) }
+            updateDXVKInTemplate()
         case .gstreamer: try await runtimes.installGStreamer()
         case .sevenZip: try await runtimes.installSevenZip()
         case .cncDdraw:
-            if await cncDdrawDLL() == nil { throw FerryError("cnc-ddraw couldn't be downloaded. Check your connection and try again.") }
+            if await cncDdrawDLL() == nil { throw FerryError(String(localized: "cnc-ddraw couldn't be downloaded. Check your connection and try again.")) }
         case .webView2: try await installWebView2()
         case .dxvk3: try await installBetaDXVK()
         case .d3dmetal4: try await runtimes.ensure(.x64)
+        case .ferryWine: try await runtimes.ensure(.ferry)
+        case .metalVR: try await runtimes.ensure(.metalvr)
+        case .sunshine:
+            try await runtimes.ensure(.sunshine)
+            sunshineInstalled()
+        case .metalVulkan: try await runtimes.ensure(.metalvulkan)
         case .legacyDirectX: try await installLegacyDirectX()
         case .dgVoodoo: try await installDgVoodoo()
         case .dxmt: try await installUpstreamDXMT()
@@ -185,7 +208,7 @@ extension AppModel {
             let skipped = await installWindowsLibraries(wine: wine, env: baseEnvironment(prefix: prefix), prefix: prefix,
                                                         kind: kind, log: log, only: c)
             if !skipped.isEmpty {
-                throw FerryError("\(skipped.joined(separator: ", ")) couldn't be downloaded. Check your connection and try again.")
+                throw FerryError(String(localized: "\(skipped.joined(separator: ", ")) couldn't be downloaded. Check your connection and try again."))
             }
         }
     }

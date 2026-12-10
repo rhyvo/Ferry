@@ -46,7 +46,7 @@ extension AppModel {
         let gameDir = URL(fileURLWithPath: p.game.exePath).deletingLastPathComponent()
         if !fm.exists(p.prefix.appendingPathComponent("drive_c/Program Files/Microsoft GameInput")),
            let msi = GDKGame.gameInputInstaller(in: gameDir) {
-            status = "Installing GameInput for \(p.game.name)…"
+            status = String(localized: "Installing GameInput for \(p.game.name)…")
             let rc = await Shell.run(p.wine.path, ["msiexec", "/i", GDKGame.windowsPath(msi), "/qn"], env: p.env, log: log)
             if rc != 0 { gdkNote("GameInput didn't install (msiexec exit \(rc)); controllers may not work in the game.", log: log) }
             if let server = runtimes.wineserver(for: p.kind) { await Shell.run(server.path, ["-w"], env: p.env, log: log) }

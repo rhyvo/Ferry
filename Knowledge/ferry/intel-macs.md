@@ -7,19 +7,19 @@ Ferry has a separate version for Intel Macs: Ferry-<version>-Intel.dmg on Ferry'
 What works on Intel Macs:
 - Wine Staging, with two engines: DXVK for DirectX 10 and 11 games, and WineD3D for DirectX 9 and older, OpenGL and Vulkan. Auto picks between them.
 - Installers, the Windows libraries (Visual C++, DirectX, .NET, XNA, PhysX, OpenAL, video codecs), mods, controllers, Troubleshoot, the log check and the AI assistant with your own Claude, ChatGPT or Gemini key or a model on your Mac.
+- Steam, once Ferry's Wine Engine (beta) is installed in Settings ▸ Components. Stock Wine Staging can't show Steam's window (it stays black), but Ferry's own Wine build has patches that make it draw, so Install Steam on an Intel Mac is greyed out until that engine is installed, and the Steam entry it creates uses that engine. A Steam entry added before the engine was installed keeps its old engine: pick Ferry's Wine Engine (beta) for it in its settings. This has only been tried under Rosetta so far, not on a real Intel Mac, so reports help.
 - No Rosetta is needed: an Intel Mac runs Windows' Intel code directly.
+- 64-bit DirectX 12 games, with MetalVulkan (an optional download) on Ferry's Wine Engine, on Macs with AMD graphics that support Metal 3 and macOS 15 or later; see "DirectX 12 and newer Vulkan on Intel Macs". Elsewhere Ferry tries DXVK, which only works if the game can also use DirectX 11 (some have a launch option such as -dx11).
 
 What doesn't, and why:
 - D3DMetal and D3DMetal 4 (Apple's Game Porting Toolkit): Apple made them for Apple silicon only.
 - Mullion (MetalSharp Wine) and Mach9: these are Apple-silicon programs.
-- DirectX 12 games: only D3DMetal and Mach9 run DirectX 12 in Ferry. Ferry tries DXVK, which only works if the game can also use DirectX 11 (some have a launch option such as -dx11).
-- Steam: not yet. It installs and starts, but its window stays black. Steam draws its window from a separate process, and Wine Staging's Mac display code can't show that yet (MetalSharp's Wine can, but it's Apple silicon only). So Ferry doesn't offer Install Steam on Intel Macs for now. Games you add from their own folders, from GOG or from a disc still run; games that need Steam running to start don't.
 - Xbox PC games (Microsoft GDK): they need Mullion or D3DMetal 4, so Ferry doesn't add them on Intel Macs.
 - Anti-cheat (Linux engine): it runs on MetalSharp Wine, which is Apple silicon only.
 - Apple's on-device model for the assistant needs Apple Intelligence, which is Apple silicon only.
 - DXMT and DXVK 3 on KosmicKrisp (betas in Components): Apple silicon only.
 
-Options that can't exist on an Intel Mac aren't shown there. Settings ▸ Components and Settings ▸ Engines list only Wine Staging and DXVK.
+Options that can't exist on an Intel Mac aren't shown there. Settings ▸ Components and Settings ▸ Engines list only Wine Staging, DXVK, Ferry's Wine Engine (beta), Ferry's own Wine Staging build, which is an option once it's installed from Settings ▸ Components, and the Intel-only MetalVulkan.
 
 Updating: Ferry tells you when a new version is out. On an Intel Mac, download the -Intel.dmg from the releases page.
 

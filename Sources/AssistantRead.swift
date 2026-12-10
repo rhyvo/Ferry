@@ -71,10 +71,13 @@ extension AppModel {
                 return "\(text) \"\(label)\""
             }
             let current = e.key == "engine" ? .string(ctx.shownEngine.rawValue) : e.get(g.settings)
-            var line = "- \(e.key), \(ctx.title(e.key)) = \(shown(current))"
+            var line = "- \(e.key), \(ctx.englishTitle(e.key)) = \(shown(current))"
             let choices = e.key == "engine" ? e.choices.filter { ctx.engineChoices.map { .string($0.rawValue) }.contains($0.value) } : e.choices
             if !choices.isEmpty { line += "; choices: " + choices.map { shown($0.value) }.joined(separator: ", ") }
             if let needs = e.needs(ctx) { line += "; greyed out: " + ctx.fill(needs) }
+            if e.key == "engine" {
+                for engine in ctx.engineChoices { if let needs = ctx.engineNeeds(engine) { line += "; \(engine.rawValue) greyed out: " + needs } }
+            }
             out.append(line)
         }
         return out.joined(separator: "\n")
@@ -89,7 +92,7 @@ extension AppModel {
             return which == "game" ? "\(g.name) has no log yet: Ferry writes one each time it starts."
                 : "\(g.name) has no setup log: Ferry writes one when it sets up the game's Windows environment."
         }
-        let findings = which == "game" ? logFindings(g) : LogDoctor.diagnose(log, next: nil)
+        let findings = which == "game" ? logFindings(g) : LogDoctor.diagnose(log, next: nil, engineHasFastSync: engineHasFastSync(g))
         var out = findings.isEmpty ? ["Ferry's diagnosis: nothing it recognises."]
             : ["Ferry's diagnosis:"] + findings.map { "- \($0.title): \($0.detail) (from the line: \(String($0.evidence.prefix(300))))" }
         out.append("\nThe \(which) log's lines that matter:")
@@ -124,7 +127,7 @@ extension AppModel {
     }
 
     func assistantSymptoms(_ c: AssistantCall) throws -> String {
-        let all = Symptom.allCases
+        let all = Symptom.shownHere
         guard let asked = string(c, "symptom") else {
             return "Symptoms (id: title):\n" + all.map { "- \($0.rawValue): \($0.title)" }.joined(separator: "\n")
         }
@@ -192,7 +195,7 @@ extension AppModel {
             let names = linked.map { $0.shown.isEmpty ? "the game's folder (\(scrubbed($0.real.path)))" : $0.shown }.joined(separator: ", ")
             if c.args["mac_folders"] as? Bool != true {
                 notes.append("Not searched: \(names), which are the Mac's own folders. Call again with mac_folders: true to look there; Ferry asks the person first.")
-            } else if await askOutside(c, game: g, detail: "look for settings files in " + linked.map { scrubbed($0.real.path) }.joined(separator: ", ")) {
+            } else if await askOutside(c, game: g, detail: String(localized: "look for settings files in \(linked.map { scrubbed($0.real.path) }.joined(separator: ", "))", comment: "What the assistant asks to do: Let the assistant …?")) {
                 found += await Self.walkLinked(linked, search: search)
             } else {
                 notes.append("The person didn't allow looking in \(names).")
@@ -276,13 +279,13 @@ extension AppModel {
             let bases = launcherBases(roots)
             if !AssistantLookup.plainReadCovers(u.path, bases: bases)
                 || !AssistantLookup.plainReadCovers(URL(fileURLWithPath: path).standardizedFileURL.path, bases: bases) {
-                guard await askOutside(c, game: g, detail: "read " + scrubbed(u.path)) else {
+                guard await askOutside(c, game: g, detail: String(localized: "read \(scrubbed(u.path))", comment: "What the assistant asks to do: Let the assistant …?")) else {
                     throw AssistantFailure(AssistantPrompts.refused)
                 }
             }
             url = u
         case .linkedOutside(let u):
-            guard await askOutside(c, game: g, detail: "read " + scrubbed(u.path)) else {
+            guard await askOutside(c, game: g, detail: String(localized: "read \(scrubbed(u.path))", comment: "What the assistant asks to do: Let the assistant …?")) else {
                 throw AssistantFailure(AssistantPrompts.refused)
             }
             url = u
@@ -297,7 +300,7 @@ extension AppModel {
     }
 
     func assistantEngines() -> String {
-        var out = [Platform.isIntel ? "This is Ferry's Intel Mac version (beta): only Wine Staging (DXVK and WineD3D) runs here. " + Platform.steamOnIntel + "\nEngines:" : "Engines:"]
+        var out = [Platform.isIntel ? Platform.intelEnginesNote + "\nEngines:" : "Engines:"]
         out += RuntimeKind.allCases.filter { !Platform.isIntel || $0.availableHere }.map { "- \($0.title): " + (runtimes.info[$0].map { "version \($0.version)" } ?? "not installed") }
         if !Platform.isIntel { out.append("Rosetta 2: " + (runtimes.rosetta ? "installed" : "not installed")) }
         out.append("Components:")

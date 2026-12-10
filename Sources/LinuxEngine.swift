@@ -36,6 +36,17 @@ enum LinuxEngine {
         names.contains { let n = $0.lowercased(); return n.contains("easyanticheat") || n.hasPrefix("start_protected_game") }
     }
 
+    static func gameVariables(_ s: GameSettings) -> [String: String] {
+        var env = GameSettings.controllerEnvironment
+        if !s.metalSharpBackend.isEmpty { env["GRAPHICS_BACKEND"] = s.metalSharpBackend }
+        if !s.windowsLanguage.isEmpty {
+            env["LANG"] = s.windowsLanguage + ".UTF-8"
+            env["LC_ALL"] = s.windowsLanguage + ".UTF-8"
+        }
+        for (key, value) in EnvText.pairs(s.extraEnv) where !reservedVariable(key) { env[key] = value }
+        return env
+    }
+
     static func reservedVariable(_ key: String) -> Bool {
         let k = key.uppercased()
         return ["WINEPREFIX", "WINE_LINUXHOST", "WINESERVER", "WINELOADER", "LINUXHOST_TWIN_PREFIX", "LINUXHOST_CACHE",

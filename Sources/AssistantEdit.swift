@@ -33,17 +33,14 @@ extension AppModel {
 
     func assistantChanges(_ game: UUID) -> [AssistantChange] { AssistantChangeLog(url: assistantChangeLogURL(game)).changes }
 
-    func assistantChangeSummary(_ change: AssistantChange, game g: Game) -> String {
+    func assistantChangeSummary(_ change: AssistantChange, game g: Game, forAssistant: Bool = false) -> String {
         let ctx = settingContext(g)
-        func shown(_ s: String) -> String { s.isEmpty ? "(none)" : s.replacingOccurrences(of: "\n", with: ", ") }
-        switch change.what {
-        case .setting(let key, let old, let new):
-            guard let e = SettingsCatalog.entry(key) else { return "\(key): \(old) → \(new)" }
-            return "\(ctx.title(key)): \(AssistantEdits.label(old, choices: e.choices)) → \(AssistantEdits.label(new, choices: e.choices))"
-        case .environment(let old, let new): return "\(ctx.title("extraEnv")): \(shown(old)) → \(shown(new))"
-        case .arguments(let old, let new): return "\(ctx.title("arguments")): \(shown(old)) → \(shown(new))"
-        case .configFile(let path, _, _): return shownConfigPath(path, g) + ": edited"
-        }
+        let line = AssistantEdits.summary(change.what, title: forAssistant ? ctx.englishTitle : ctx.title,
+                                          choiceLabel: forAssistant ? { $0 } : translated,
+                                          none: forAssistant ? "(none)" : String(localized: "(none)"))
+        if let line { return line }
+        guard case .configFile(let path, _, _) = change.what else { return "" }
+        return forAssistant ? "\(shownConfigPath(path, g)): edited" : String(localized: "\(shownConfigPath(path, g)): edited")
     }
 
     private func shownConfigPath(_ path: String, _ g: Game) -> String {
@@ -81,7 +78,9 @@ extension AppModel {
         if key == "extraEnv" { throw AssistantFailure("Environment variables change with set_environment.") }
         let ctx = settingContext(g)
         guard ctx.applies(key) else {
-            throw AssistantFailure(ctx.onLinuxEngine ? "\(g.name) runs on the Linux engine, which doesn't read this setting." : "Not a setting for this game.")
+            if ctx.onLinuxEngine { throw AssistantFailure("\(g.name) runs on the Linux engine, which doesn't read this setting.") }
+            if key == "fastSync" { throw AssistantFailure("\(g.name)'s engine doesn't have Fast Sync (MSync or esync), so the setting does nothing there.") }
+            throw AssistantFailure("Not a setting for this game.")
         }
         let text: String
         switch c.args["value"] {
@@ -90,7 +89,7 @@ extension AppModel {
         default: throw AssistantFailure("Say the new value (value).")
         }
         let reason = try reason(c)
-        let title = ctx.title(key)
+        let title = ctx.englishTitle(key)
         let old = entry.get(g.settings)
         let new = try AssistantEdits.value(text, for: entry, title: title, like: old)
         if key == "engine", case .string(let id) = new, let e = EngineID(rawValue: id), e != .auto, !e.runtime.availableHere {
@@ -98,6 +97,9 @@ extension AppModel {
         }
         if key == "engine", case .string(let id) = new, let e = EngineID(rawValue: id), !ctx.engineChoices.contains(e) {
             throw AssistantFailure("\(e.title) can't run this \(ctx.noun).")
+        }
+        if key == "engine", case .string(let id) = new, let e = EngineID(rawValue: id), let needs = ctx.engineNeeds(e) {
+            throw AssistantFailure(needs)
         }
         func label(_ v: SettingValue) -> String { AssistantEdits.label(v.text, choices: entry.choices) }
         guard new != old else { return "\(title) is already \(label(old)) for \(g.name). Nothing changed." }
@@ -114,7 +116,7 @@ extension AppModel {
         update(g)
         var out = "Changed \(title) for \(g.name) from \(label(old)) to \(label(new))."
         for e in alsoMoved {
-            out += " Also turned \(e.get(after) == .bool(false) ? "off" : "on") \(ctx.title(e.key)), as the settings window does."
+            out += " Also turned \(e.get(after) == .bool(false) ? "off" : "on") \(ctx.englishTitle(e.key)), as the settings window does."
         }
         return changed(out, g)
     }
@@ -131,7 +133,7 @@ extension AppModel {
         if environment, !trimmed.isEmpty, new.isEmpty { throw AssistantFailure("Write each variable as NAME=value, one per line.") }
         if environment, let why = AssistantEdits.refusedVariables(EnvText.pairs(trimmed).map(\.key)) { throw AssistantFailure(why) }
         let old = environment ? g.settings.extraEnv : g.settings.arguments
-        let title = settingContext(g).title(key)
+        let title = settingContext(g).englishTitle(key)
         func shown(_ s: String) -> String { s.isEmpty ? "nothing" : s.replacingOccurrences(of: "\n", with: ", ") }
         guard new != old else { return "\(title) for \(g.name) are already \(shown(old)). Nothing changed." }
         try record(environment ? .environment(old: old, new: new) : .arguments(old: old, new: new), game: g.id, chat: c.chat, reason: reason)
@@ -193,8 +195,9 @@ extension AppModel {
 
         if let always = alwaysAsk(changing: url, asked: asked, g) {
             let chat = assistantChats[c.chat] ?? AssistantChat(id: c.chat, client: "")
-            let place = always == .outside ? "\(scrubbed(url.path)), in the Mac's own folders" : "\(asked), which may be a save file"
-            guard await askAssistantPermission(chat: chat, kind: .editConfig, always: always, game: g, detail: "change \(place):\n\(diff)") else {
+            let place = always == .outside ? String(localized: "change \(scrubbed(url.path)), in the Mac's own folders:", comment: "What the assistant asks to do: Let the assistant …?")
+                : String(localized: "change \(asked), which may be a save file:", comment: "What the assistant asks to do: Let the assistant …?")
+            guard await askAssistantPermission(chat: chat, kind: .editConfig, always: always, game: g, detail: "\(place)\n\(diff)") else {
                 throw AssistantFailure(AssistantPrompts.refused)
             }
             guard (try? Data(contentsOf: url)) == data else { throw AssistantFailure("\(asked) changed while Ferry was asking. Read it again first.") }
@@ -214,33 +217,33 @@ extension AppModel {
         return changed("Edited \(asked) for \(g.name); the file as it was is backed up.", g) + "\n" + diff
     }
 
-    private func revert(_ plan: [AssistantChange], game id: UUID) throws -> (undone: [String], kept: [String]) {
+    private func revert(_ plan: [AssistantChange], game id: UUID, forAssistant: Bool = false) throws -> (undone: [String], kept: [String]) {
         guard var g = game(id) else { throw AssistantFailure("That game isn't in the library anymore.") }
         var done: [UUID] = [], undone: [String] = [], kept: [String] = [], settingsChanged = false
         var handled = Set<UUID>()
         for change in plan where !handled.contains(change.id) {
             let unit = change.group.map { gid in plan.filter { $0.group == gid } } ?? [change]
             handled.formUnion(unit.map(\.id))
-            let summary = unit.map { assistantChangeSummary($0, game: g) }.joined(separator: "; ")
+            let summary = unit.map { assistantChangeSummary($0, game: g, forAssistant: forAssistant) }.joined(separator: "; ")
             switch change.what {
             case .setting, .environment, .arguments:
                 switch AssistantEdits.revertSettings(unit, in: &g.settings) {
                 case .changedSince?:
-                    kept.append("\(summary): changed since the assistant set \(unit.count > 1 ? "them" : "it"), so Ferry left \(unit.count > 1 ? "them" : "it") as \(unit.count > 1 ? "they are" : "it is").")
+                    kept.append(String(localized: "\(summary): changed since the assistant set them, so Ferry left them as they are. [\(unit.count)]", comment: "The [number] only chooses between it and them; it isn't shown"))
                     continue
-                case .unknownSetting?: kept.append("\(summary): Ferry no longer has this setting."); continue
+                case .unknownSetting?: kept.append(String(localized: "\(summary): Ferry no longer has this setting.")); continue
                 case nil: settingsChanged = true
                 }
             case .configFile(let path, let backup, let hash):
                 let url = URL(fileURLWithPath: path), name = url.lastPathComponent
                 guard AssistantEdits.mayRestore(current: try? Data(contentsOf: url), written: hash) else {
-                    kept.append("\(name) has changed since the assistant edited it, so Ferry left it as it is. The file from before the edit is kept at \(backup).")
+                    kept.append(String(localized: "\(name) has changed since the assistant edited it, so Ferry left it as it is. The file from before the edit is kept at \(backup)."))
                     continue
                 }
                 guard let old = try? Data(contentsOf: URL(fileURLWithPath: backup)) else {
-                    kept.append("The backup of \(name) is gone, so Ferry can't put it back."); continue
+                    kept.append(String(localized: "The backup of \(name) is gone, so Ferry can't put it back.")); continue
                 }
-                do { try replaceFile(url, with: old) } catch { kept.append("Ferry couldn't put \(name) back: \(error.localizedDescription)"); continue }
+                do { try replaceFile(url, with: old) } catch { kept.append(String(localized: "Ferry couldn't put \(name) back: \(error.localizedDescription)")); continue }
             }
             done += unit.map(\.id)
             undone.append(summary)
@@ -268,11 +271,11 @@ extension AppModel {
             guard let always = alwaysAsk(changing: url, asked: nil, g) else { continue }
             let chat = assistantChats[c.chat] ?? AssistantChat(id: c.chat, client: "")
             guard await askAssistantPermission(chat: chat, kind: .editConfig, always: always, game: g,
-                                               detail: "put \(shownConfigPath(path, g)) back as it was before the assistant edited it") else {
+                                               detail: String(localized: "put \(shownConfigPath(path, g)) back as it was before the assistant edited it", comment: "What the assistant asks to do: Let the assistant …?")) else {
                 throw AssistantFailure(AssistantPrompts.refused)
             }
         }
-        let r = try revert(picked, game: g.id)
+        let r = try revert(picked, game: g.id, forAssistant: true)
         guard !r.undone.isEmpty else { throw AssistantFailure(r.kept.joined(separator: "\n")) }
         var out = ["Undid for \(g.name):"] + r.undone.map { "- " + $0 } + r.kept
         if running.contains(g.id) { out.append("Takes effect next time \(g.name) starts.") }

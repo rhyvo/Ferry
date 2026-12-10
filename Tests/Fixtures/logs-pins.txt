@@ -1,0 +1,22 @@
+# Logs (LogsView, LogTextView) before its redesign (7703702), as SourcePins extracts it: every behaviour modifier (with
+# dropDestination, accessibilityLabel, contextMenu, onTapGesture), every binding and every button's action, whitespace collapsed.
+modifier: .help("Read the log again")
+modifier: .help("Show this log in Finder")
+modifier: .disabled(selected == nil)
+modifier: .help("Copy the lines shown, for a bug report or a forum post")
+modifier: .disabled(shown.isEmpty)
+modifier: .help("Only Wine's errors, crashes and what Ferry couldn't do; hides Wine's \"fixme\" notes, which are usually harmless")
+modifier: .onAppear { applyRequest() }
+modifier: .onChange(of: model.logsRequest) { _, _ in applyRequest() }
+modifier: .onChange(of: source) { _, _ in listFiles(prefer: nil) }
+modifier: .onChange(of: selected) { _, _ in reload() }
+modifier: .onChange(of: search) { _, _ in refilter() }
+modifier: .onChange(of: problemsOnly) { _, _ in refilter() }
+binding: isOn: $problemsOnly
+binding: selection: $source
+binding: selection: $selected
+binding: text: $search
+binding: text: shown
+action: { reload() }
+action: { if let selected { NSWorkspace.shared.activateFileViewerSelecting([selected]) } }
+action: { NSPasteboard.general.clearContents() NSPasteboard.general.setString(shown, forType: .string) }

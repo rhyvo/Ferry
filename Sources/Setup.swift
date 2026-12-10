@@ -1,10 +1,11 @@
 import Foundation
+import SwiftUI
 
 extension AppModel {
     static let templateSignature = GameSettings().registrySignature
 
     func templateURL(_ kind: RuntimeKind) -> URL {
-        Paths.templates.appendingPathComponent("windows-\(kind.rawValue)", isDirectory: true)
+        Paths.templates.appendingPathComponent(kind.environmentFolder, isDirectory: true)
     }
 
     private func templateReady(_ kind: RuntimeKind) -> Bool {
@@ -16,7 +17,7 @@ extension AppModel {
         let finished = UserDefaults.standard.bool(forKey: "setupComplete")
         setupComplete = finished && (!RuntimeKind.gptk.availableHere || templateReady(.gptk)) && templateReady(.staging)
         let current = "libs\(Self.librarySetVersion)"
-        librariesOutdated = setupComplete && [RuntimeKind.gptk, .staging, .arm64, .mach9, .x64].contains { kind in
+        librariesOutdated = setupComplete && [RuntimeKind.gptk, .staging, .arm64, .mach9, .x64, .ferry].contains { kind in
             guard templateReady(kind) else { return false }
             let marker = (try? String(contentsOf: templateURL(kind).appendingPathComponent(".ferry-template"), encoding: .utf8)) ?? ""
             return !marker.contains(current)
@@ -57,7 +58,7 @@ extension AppModel {
                     await runtimes.checkRosetta()
                     if !runtimes.rosetta { await runtimes.installRosetta() }
                     guard runtimes.rosetta else {
-                        throw FerryError("Rosetta 2 didn't install. macOS asks for your password to install it; click Try Again and enter it.")
+                        throw FerryError(String(localized: "Rosetta 2 didn't install. macOS asks for your password to install it; click Try Again and enter it."))
                     }
                     setupSteps[.rosetta] = .done
                 }
@@ -71,7 +72,7 @@ extension AppModel {
                         setupSteps[.gstreamer] = .done
                     } catch {
                         setupSteps[.gstreamer] = .skipped
-                        skipped.append("GStreamer (video cutscenes)")
+                        skipped.append(String(localized: "GStreamer (video cutscenes)"))
                     }
                 } else {
                     setupSteps[.gstreamer] = .off
@@ -85,7 +86,7 @@ extension AppModel {
                         setupSteps[.sevenZip] = .done
                     } catch {
                         setupSteps[.sevenZip] = .skipped
-                        skipped.append("7-Zip (faster unpacking)")
+                        skipped.append(String(localized: "7-Zip (faster unpacking)"))
                     }
                 } else {
                     setupSteps[.sevenZip] = .off
@@ -114,7 +115,7 @@ extension AppModel {
                         setupSteps[.arm64] = .done
                     } catch {
                         setupSteps[.arm64] = .skipped
-                        skipped.append("MetalSharp Wine (\(error.localizedDescription))")
+                        skipped.append(String(localized: "MetalSharp Wine (\(error.localizedDescription))"))
                     }
                 } else {
                     setupSteps[.arm64] = .off
@@ -128,7 +129,7 @@ extension AppModel {
                         setupSteps[.mach9] = .done
                     } catch {
                         setupSteps[.mach9] = .skipped
-                        skipped.append("Mach9 Wine (\(error.localizedDescription))")
+                        skipped.append(String(localized: "Mach9 Wine (\(error.localizedDescription))"))
                     }
                 } else {
                     setupSteps[.mach9] = .off
@@ -138,7 +139,7 @@ extension AppModel {
                 setupSteps[.libraries] = .running
                 skipped += await downloadWindowsLibraries()
                 if Component.isOn(.dotNet48) {
-                    do { try await installDotNetLoader(); try await installManagedDirectX() } catch { skipped.append(".NET loader and Managed DirectX") }
+                    do { try await installDotNetLoader(); try await installManagedDirectX() } catch { skipped.append(String(localized: ".NET loader and Managed DirectX")) }
                 }
                 setupSteps[.libraries] = .done
 
@@ -152,7 +153,7 @@ extension AppModel {
                             return missed
                         } catch {
                             self.setupSteps[.arm64Template] = .skipped
-                            return ["the Mullion Windows environment"]
+                            return [String(localized: "the Mullion Windows environment")]
                         }
                     }
                 } else {
@@ -168,7 +169,7 @@ extension AppModel {
                             return missed
                         } catch {
                             self.setupSteps[.mach9Template] = .skipped
-                            return ["the Mach9 Windows environment"]
+                            return [String(localized: "the Mach9 Windows environment")]
                         }
                     }
                 } else {
@@ -194,16 +195,26 @@ extension AppModel {
                     do { try await installWebView2() } catch { skipped.append("WebView2") }
                 }
 
+                if Component.isOn(.metalVR) {
+                    do { try await runtimes.ensure(.metalvr) } catch { skipped.append("MetalVR") }
+                }
+                if Component.isOn(.sunshine) {
+                    do { try await runtimes.ensure(.sunshine); sunshineInstalled() } catch { skipped.append("Sunshine") }
+                }
+                if Component.isOn(.metalVulkan) {
+                    do { try await runtimes.ensure(.metalvulkan) } catch { skipped.append("MetalVulkan") }
+                }
+
                 UserDefaults.standard.set(true, forKey: "setupComplete")
                 refreshSetupState()
                 let missing = Array(Set(skipped)).sorted()
                 if !missing.isEmpty {
-                    noticeMessage = "Setup finished, but these were skipped: \(missing.joined(separator: ", ")). Most games don't need them; use Settings ▸ System ▸ Run Setup Again later to add them."
+                    noticeMessage = String(localized: "Setup finished, but these were skipped: \(ListFormatter.localizedString(byJoining: missing)). Most games don't need them; use Settings ▸ System ▸ Run Setup Again later to add them.")
                 }
             } catch {
                 setupSteps[current] = .failed
                 setupError = error.localizedDescription
-                if setupComplete { errorMessage = "Setup didn't finish: \(error.localizedDescription)" }
+                if setupComplete { errorMessage = String(localized: "Setup didn't finish: \(error.localizedDescription)") }
             }
         }
     }
@@ -211,8 +222,8 @@ extension AppModel {
     func report(_ text: String?, for kind: RuntimeKind) {
         buildStatus[kind] = text
         let labels: [RuntimeKind: String] = [.staging: "Wine Staging", .gptk: "D3DMetal", .arm64: "Mullion", .mach9: "Mach9",
-                                             .x64: "D3DMetal 4"]
-        let active = [RuntimeKind.staging, .gptk, .arm64, .mach9, .x64].compactMap { k in buildStatus[k].map { (labels[k] ?? k.title, $0) } }
+                                             .x64: "D3DMetal 4", .ferry: "Ferry's Wine Engine"]
+        let active = [RuntimeKind.staging, .gptk, .arm64, .mach9, .x64, .ferry].compactMap { k in buildStatus[k].map { (labels[k] ?? k.title, $0) } }
         switch active.count {
         case 0: status = nil
         case 1: status = active[0].1
@@ -223,7 +234,7 @@ extension AppModel {
     @discardableResult
     func buildTemplate(_ kind: RuntimeKind) async throws -> [String] {
         guard let wine = runtimes.wine(for: kind, arch: .x64) else {
-            throw FerryError("\(kind.title) isn't installed.")
+            throw FerryError(String(localized: "\(kind.title) isn't installed."))
         }
         let destination = templateURL(kind)
         let kept = Self.checkableLibraries.filter { libraryInstalled($0, in: kind) }.map(\.rawValue)
@@ -234,7 +245,7 @@ extension AppModel {
 
         let env = baseEnvironment(prefix: building)
         let server = runtimes.wineserver(for: kind)
-        let what = "setting up the \(templateLabel(kind)) Windows environment"
+        let what = String(localized: "setting up the \(templateLabel(kind)) Windows environment")
         func waitForWine() async throws {
             if let server { try await runLimited(server.path, ["-w"], env: env, log: log, kind: kind, limit: Self.wineWaitLimit, what: what) }
         }
@@ -244,27 +255,29 @@ extension AppModel {
             return error
         }
 
-        report("Creating the \(templateLabel(kind)) Windows environment…", for: kind)
+        report(String(localized: "Creating the \(templateLabel(kind)) Windows environment…"), for: kind)
         do {
             try await runLimited(wine.path, ["wineboot", "--init"], env: env, log: log, kind: kind, limit: Self.winebootLimit, what: what)
             try await waitForWine()
         } catch { throw giveUp(error) }
         guard fm.exists(building.appendingPathComponent("system.reg")) else {
-            throw giveUp(FerryError("Wine couldn't create a Windows environment. Details are in \(log.path)."))
+            throw giveUp(FerryError(String(localized: "Wine couldn't create a Windows environment. Details are in \(log.path).")))
         }
 
-        report("Applying default settings…", for: kind)
-        await applyWindowsSettings(GameSettings(), wine: wine, env: env, prefix: building, log: log, kind: kind)
+        report(String(localized: "Applying default settings…"), for: kind)
+        do {
+            try await applyWindowsSettings(GameSettings(), wine: wine, env: env, prefix: building, log: log, kind: kind, what: what)
+        } catch { throw giveUp(error) }
 
         let skipped = await installWindowsLibraries(wine: wine, env: env, prefix: building, kind: kind, log: log)
-        report("Adding fonts…", for: kind)
+        report(String(localized: "Adding fonts…"), for: kind)
         await installFonts(wine: wine, env: env, prefix: building, log: log)
-        if kind == .staging, runtimes.info[.dxvk] != nil { installDXVK(into: building) }
+        if kind == .staging || kind == .ferry, runtimes.info[.dxvk] != nil { installDXVK(into: building) }
         do { try await waitForWine() } catch { throw giveUp(error) }
 
         writeTemplateMarker(kind, in: building)
         try? kept.joined(separator: " ").write(to: building.appendingPathComponent(".ferry-keep"), atomically: true, encoding: .utf8)
-        let gaps = LibraryGaps.parse(try? String(contentsOf: building.appendingPathComponent(LibraryGaps.fileName), encoding: .utf8))
+        let gaps = libraryGaps(in: building)
         if !gaps.isEmpty {
             try? LibraryGaps.markTried(gaps, retried: nil, version: runtimes.info[kind]?.version ?? "?")
                 .write(to: building.appendingPathComponent(LibraryGaps.retriedFileName), atomically: true, encoding: .utf8)
@@ -287,7 +300,7 @@ extension AppModel {
             if let server { _ = await Shell.run(server, ["-k"], env: env, log: log, limit: Self.wineKillLimit, stop: {}) }
         })
         guard let status else {
-            throw FerryError("Wine stopped responding while \(what), so Ferry stopped it after \(Int(limit / 60)) minutes. Details are in \(log.path).")
+            throw FerryError(String(localized: "Wine stopped responding while \(what), so Ferry stopped it after \(Int(limit / 60)) minutes. Details are in \(log.path)."))
         }
         return status
     }
@@ -298,6 +311,7 @@ extension AppModel {
         case .arm64: return "Mullion"
         case .mach9: return "Mach9"
         case .x64: return "D3DMetal 4"
+        case .ferry: return "Ferry's Wine Engine"
         default: return "Wine Staging"
         }
     }
@@ -318,10 +332,10 @@ extension AppModel {
         let log = Paths.logs.appendingPathComponent("setup-\(kind.rawValue).log")
         fm.removeIfPresent(building)
         _ = Shell.openLog(log, truncate: true).map { try? $0.close() }
-        report("Updating the \(templateLabel(kind)) Windows environment…", for: kind)
+        report(String(localized: "Updating the \(templateLabel(kind)) Windows environment…"), for: kind)
         let env = baseEnvironment(prefix: building)
         var updated: Int32 = -1
-        let what = "updating the \(templateLabel(kind)) Windows environment"
+        let what = String(localized: "updating the \(templateLabel(kind)) Windows environment")
         do {
             if await Shell.run("/bin/cp", ["-cR", destination.path, building.path], log: log) == 0 {
                 updated = try await runLimited(wine.path, ["wineboot", "--update"], env: env, log: log, kind: kind,
@@ -340,7 +354,7 @@ extension AppModel {
             report(nil, for: kind)
             return try await buildTemplate(kind)
         }
-        if kind == .staging, runtimes.info[.dxvk] != nil { installDXVK(into: building) }
+        if kind == .staging || kind == .ferry, runtimes.info[.dxvk] != nil { installDXVK(into: building) }
         writeTemplateMarker(kind, in: building)
         try fm.swapIn(building, for: destination)
         await fillMissingLibraries(kind)
@@ -349,8 +363,10 @@ extension AppModel {
     }
 
     func updateDXVKInTemplate() {
-        let staging = templateURL(.staging)
-        if fm.exists(staging.appendingPathComponent("system.reg")) { installDXVK(into: staging) }
+        for kind in [RuntimeKind.staging, .ferry] {
+            let template = templateURL(kind)
+            if fm.exists(template.appendingPathComponent("system.reg")) { installDXVK(into: template) }
+        }
     }
 
     func updateEngine(_ kind: RuntimeKind) async throws {
@@ -360,28 +376,34 @@ extension AppModel {
         defer { updating = false; status = nil }
         try await runtimes.install(kind, tag: EngineReleases.installTarget(installed: runtimes.info[kind]?.version,
                                                                             updateAvailable: runtimes.updateAvailable(kind)))
-        if kind == .dxvk { updateDXVKInTemplate() } else if runtimes.info[kind] != nil { try await refreshTemplate(kind, byUser: true) }
+        if kind == .dxvk { updateDXVKInTemplate() } else if kind.hasEnvironment, runtimes.info[kind] != nil { try await refreshTemplate(kind, byUser: true) }
         refreshSetupState()
     }
 
     func goBack(_ kind: RuntimeKind, to tag: String) async throws {
         if let refusal = updateRefusal { throw FerryError(refusal) }
         guard !updating, !setupRunning, let installed = runtimes.info[kind]?.version else {
-            throw FerryError("Ferry is already installing something. Try again when it's done.")
+            throw FerryError(String(localized: "Ferry is already installing something. Try again when it's done."))
         }
         updating = true
         defer { updating = false; status = nil }
         let tags = try await runtimes.install(kind, tag: tag)
         runtimes.setSkipped(EngineReleases.skippedAfterGoingBack(runtimes.skipped(kind), tagsNewestFirst: tags,
                                                                  installed: installed, chosen: tag), for: kind)
-        if kind == .dxvk { updateDXVKInTemplate() } else { try await refreshTemplate(kind, byUser: true) }
+        if kind == .dxvk { updateDXVKInTemplate() } else if kind.hasEnvironment { try await refreshTemplate(kind, byUser: true) }
         refreshSetupState()
-        noticeMessage = "\(kind.title) is back to \(tag). Games and apps pick it up the next time they start."
+        noticeMessage = String(localized: "\(kind.title) is back to \(tag). Games and apps pick it up the next time they start.")
     }
 
     func removeEngine(_ kind: RuntimeKind) {
+        if kind == .sunshine, Sunshine.running() != nil {
+            errorMessage = String(localized: "Quit Sunshine first: Settings ▸ Streaming ▸ Quit Sunshine. Then remove it.")
+            return
+        }
         runtimes.remove(kind)
-        if kind != .dxvk {
+        if kind == .sunshine { syncSunshineApps() }
+        if kind == .metalvulkan { removeMetalVulkanCopies() }
+        if kind.hasEnvironment {
             fm.removeIfPresent(templateURL(kind))
             fm.removeIfPresent(templateURL(kind).appendingPathExtension("old"))
         }
@@ -395,6 +417,11 @@ import AppKit
 extension AppModel {
     func devLaunchActions() {
         let env = ProcessInfo.processInfo.environment
+        if let perf = env["FERRY_DEV_PERF"] {
+            UserDefaults.standard.set("performance", forKey: "taskManagerTab")
+            UserDefaults.standard.set(perf == "cores" ? "cpu" : perf == "network" ? "net" : perf, forKey: "performanceSelection")
+            UserDefaults.standard.set(perf == "cores", forKey: "performanceEachCore")
+        }
         Task {
             try? await Task.sleep(nanoseconds: 2_000_000_000)
             if let tab = env["FERRY_DEV_SETTINGS"] {
@@ -403,8 +430,23 @@ extension AppModel {
                    let i = appMenu.items.firstIndex(where: { $0.keyEquivalent == "," }) {
                     appMenu.performActionForItem(at: i)
                 }
+                let size = (env["FERRY_DEV_WINDOW"] ?? "").split(separator: "x").compactMap { Double($0) }
+                if size.count == 2 {
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                    for window in NSApp.windows where window.isVisible && window.identifier?.rawValue.contains("Settings") == true {
+                        window.setContentSize(NSSize(width: size[0], height: size[1]))
+                    }
+                }
             }
+            if env["FERRY_DEV_TROUBLESHOOT"] != nil, let first = games.first { troubleshootGame = first.id }
+            if let open = env["FERRY_DEV_OPEN"] { await devOpenWindow(open, analyze: env["FERRY_DEV_ANALYZE"]) }
+            if let shown = env["FERRY_DEV_RUNNING"], shown == "1" || shown.hasSuffix("s"), let first = games.first {
+                running.insert(first.id)
+                startedAt[first.id] = Date().addingTimeInterval(shown == "1" ? -12 * 60 : -(Double(shown.dropLast()) ?? 0))
+            }
+            if env["FERRY_DEV_GAME_SETTINGS"] != nil, let first = games.first { settingsGame = first.id }
             if env["FERRY_DEV_SETUP"] == "1" && !setupComplete { runSetup() }
+            if let show = env["FERRY_DEV_SHOW"] { devShow(show) }
             guard let paths = env["FERRY_DEV_ADD"] else { return }
             while setupRunning || !setupComplete { try? await Task.sleep(nanoseconds: 2_000_000_000) }
             for path in paths.split(separator: ":") {
@@ -412,6 +454,200 @@ extension AppModel {
                 try? await Task.sleep(nanoseconds: 5_000_000_000)
             }
         }
+    }
+}
+
+extension AppModel {
+    private func devOpenWindow(_ value: String, analyze: String?) async {
+        let parts = value.split(separator: "@").map(String.init)
+        let id = parts[0]
+        if id == "logs", let first = games.first { showLog(first.id, "game") }
+        if id == "analyzer", let analyze { AnalyzerModel.shared.analyze(URL(fileURLWithPath: analyze)) }
+        let size = (parts.count > 1 ? parts[1] : "").split(separator: "x").compactMap { Double($0) }
+        guard size.count == 2 else { return }
+        try? await Task.sleep(nanoseconds: 4_000_000_000)
+        for window in NSApp.windows where window.isVisible && window.identifier?.rawValue.hasPrefix(id) == true {
+            window.setContentSize(NSSize(width: size[0], height: size[1]))
+        }
+    }
+}
+
+extension AppModel {
+    fileprivate func devShow(_ what: String) {
+        switch what {
+        case "setup":
+            let states: [StepState] = [.done, .done, .done, .running, .failed, .skipped, .off]
+            for (i, step) in SetupStep.allCases.filter(\.availableHere).enumerated() {
+                setupSteps[step] = i < states.count ? states[i] : .pending
+            }
+        case "mods", "mods-more", "modConfirm":
+            if let first = games.first { modsGame = first.id }
+        case "updates": showUpdatePrompt = true
+        case "updated":
+            showUpdatePrompt = false
+            finishedUpdate = updateItems
+        case "banners":
+            showUpdatePrompt = false
+            ferryUpdate = "1.6.1"
+            librariesOutdated = true
+            freeBytes = 2_000_000_000
+        case "assistant": devAssistant()
+        case "prompt": devPrompt()
+        default: break
+        }
+    }
+
+    private func devAssistant() {
+        guard let first = games.first else { return }
+        var instant = Transaction()
+        instant.disablesAnimations = true
+        withTransaction(instant) { openAssistant(for: first.id) }
+        guard let session = assistantSession else { return }
+        let fix = FixStep(id: "usedx9", title: "Use DirectX 9 instead of DirectX 11",
+                          detail: "Some games start on a black screen with DirectX 11 but run with DirectX 9.",
+                          action: .settings([]), button: FixStep.turnOn, inEffect: false)
+        session.items = [
+            .person(id: UUID(), text: "It starts on a black screen."),
+            .assistant(id: UUID(), text: "Its log shows the DirectX 11 renderer failing to start. Switching it to DirectX 9 usually helps."),
+            .card(id: UUID(), AssistantCard(kind: .fix(fix), game: first.id, title: fix.title, reason: "", detail: fix.detail, state: .ready)),
+            .activity(id: UUID(), text: "Changed a setting"),
+            .card(id: UUID(), AssistantCard(kind: .changes([UUID()]), game: first.id, title: "Turned on Windowed mode",
+                                            reason: "Fullscreen at a size the display doesn't offer can leave the screen black.", state: .done)),
+            .card(id: UUID(), AssistantCard(kind: .changes([UUID()]), game: first.id, title: "Set the frame rate limit to 60",
+                                            reason: "Keeps the game from running faster than the display.", state: .failed("The game is running; stop it first."))),
+        ]
+    }
+
+    private func devPrompt() {
+        guard let first = games.first,
+              let main = NSApp.windows.first(where: { $0.identifier?.rawValue == "main" || $0.identifier?.rawValue.hasPrefix("main-") == true })
+        else { return }
+        let prompt = AssistantPrompts.prompt(chat: UUID(), kind: .editConfig, always: .saveFile, game: (first.id, first.name),
+                                             detail: "save these changes to Settings.ini:\n- Fullscreen=1\n+ Fullscreen=0\n- Width=3840\n+ Width=1920\n- Height=2160\n+ Height=1080")
+        let host = NSHostingController(rootView: AssistantPromptView(prompt: prompt) { _ in })
+        host.sizingOptions = [.preferredContentSize]
+        let panel = NSPanel(contentViewController: host)
+        panel.styleMask = [.titled]
+        panel.title = "Ferry"
+        main.beginSheet(panel)
+    }
+}
+
+extension ModSearch {
+    static func devResults() -> [ModResult]? {
+        guard ["mods", "mods-more", "modConfirm"].contains(ProcessInfo.processInfo.environment["FERRY_DEV_SHOW"] ?? "") else { return nil }
+        let long = "Download the widescreen fix and extract it into the installation folder. Open the .ini file it adds and set "
+            + "the width and height to your display's resolution. Set the field of view to 90 for a 16:9 display, or 110 for "
+            + "21:9. If the menus stretch, turn on the HUD fix in the same file. Start the game once to make it write its own "
+            + "settings, then quit and start it again so the fix takes effect."
+        return [
+            ModResult(id: "dev-wide", title: "Widescreen fix", detail: long, source: .pcgamingwiki,
+                      link: .directFile(URL(string: "https://example.com/widescreen-fix.zip")!), steps: 4),
+            ModResult(id: "dev-fps", title: "Frame rate unlock", detail: "Set the frame rate cap to your display's refresh rate.",
+                      source: .pcgamingwiki, link: nil),
+            ModResult(id: "dev-repo", title: "community-patch", detail: long, source: .github,
+                      link: .githubRepo(owner: "example", repo: "community-patch")),
+        ]
+    }
+}
+
+private struct DevModConfirm: ViewModifier {
+    @Binding var pending: PendingMod?
+    let game: Game?
+
+    func body(content: Content) -> some View {
+        content.onAppear {
+            guard ProcessInfo.processInfo.environment["FERRY_DEV_SHOW"] == "modConfirm", let game else { return }
+            let root = URL(fileURLWithPath: game.exePath).deletingLastPathComponent()
+            let staging = FileManager.default.temporaryDirectory.appendingPathComponent("ferry-dev-mod")
+            let copies = ["d3d9.dll", "widescreen.ini", "data/hud.pak"].map {
+                ModCopy(from: staging.appendingPathComponent($0), to: root.appendingPathComponent($0))
+            }
+            let plan = ModPlan(recipe: .dropIn, copies: copies, overrides: ["d3d9=n,b"], programExe: nil)
+            let result = ModResult(id: "dev-repo", title: "community-patch", detail: "", source: .github,
+                                   link: .githubRepo(owner: "example", repo: "community-patch"))
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                pending = PendingMod(prep: .ready(plan: plan, staging: staging, name: "community-patch", source: "github.com/example/community-patch",
+                                                  reviewed: false), result: result, ownFile: nil)
+            }
+        }
+    }
+}
+
+private struct DevXbox: ViewModifier {
+    @Binding var shown: Bool
+
+    func body(content: Content) -> some View {
+        content.onAppear {
+            guard ProcessInfo.processInfo.environment["FERRY_DEV_SHOW"] == "xbox" else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { shown = true }
+        }
+    }
+}
+
+extension View {
+    func devModConfirm(pending: Binding<PendingMod?>, game: Game?) -> some View { modifier(DevModConfirm(pending: pending, game: game)) }
+
+    func devXbox(_ shown: Binding<Bool>) -> some View { modifier(DevXbox(shown: shown)) }
+}
+
+private struct DevOpenWindow: ViewModifier {
+    @Environment(\.openWindow) private var openWindow
+
+    func body(content: Content) -> some View {
+        content.onAppear {
+            guard let id = ProcessInfo.processInfo.environment["FERRY_DEV_OPEN"]?.split(separator: "@").first.map(String.init),
+                  ["analyzer", "taskManager", "controller"].contains(id) else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { openWindow(id: id) }
+        }
+    }
+}
+
+private struct DevTroubleshoot: ViewModifier {
+    @Binding var symptom: Symptom?
+
+    func body(content: Content) -> some View {
+        content.onAppear {
+            if let raw = ProcessInfo.processInfo.environment["FERRY_DEV_TROUBLESHOOT"], let s = Symptom(rawValue: raw) { symptom = s }
+        }
+    }
+}
+
+extension View {
+    func devOpenWindow() -> some View { modifier(DevOpenWindow()) }
+
+    func devTroubleshoot(symptom: Binding<Symptom?>) -> some View { modifier(DevTroubleshoot(symptom: symptom)).devScrollAnchor() }
+
+    func devScrollAnchor() -> some View {
+        let value = ProcessInfo.processInfo.environment["FERRY_DEV_SCROLL"]
+        return defaultScrollAnchor(value == "bottom" ? .bottom : value.flatMap(Double.init).map { UnitPoint(x: 0.5, y: $0) })
+    }
+}
+
+private struct DevGameSheet: ViewModifier {
+    @Binding var tab: GameSettingsView.SettingsTab
+    @Binding var showAdvanced: Bool
+
+    func body(content: Content) -> some View {
+        content.onAppear {
+            let env = ProcessInfo.processInfo.environment
+            guard let page = env["FERRY_DEV_GAME_SETTINGS"].flatMap(GameSettingsView.SettingsTab.init(rawValue:)) else { return }
+            tab = page
+            showAdvanced = true
+            let size = (env["FERRY_DEV_SHEET"] ?? "").split(separator: "x").compactMap { Double($0) }
+            guard size.count == 2 else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                for window in NSApp.windows where window.sheetParent != nil {
+                    window.setContentSize(NSSize(width: size[0], height: size[1]))
+                }
+            }
+        }
+    }
+}
+
+extension View {
+    func devGameSheet(tab: Binding<GameSettingsView.SettingsTab>, showAdvanced: Binding<Bool>) -> some View {
+        modifier(DevGameSheet(tab: tab, showAdvanced: showAdvanced))
     }
 }
 #endif

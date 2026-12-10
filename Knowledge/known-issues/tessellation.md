@@ -19,4 +19,4 @@ Tessellation is a DirectX 11 feature that adds extra shape detail to objects. Ap
 ## What Ferry can't fix
 The 32 KB limit is part of the Mac's graphics. Some games show black spikes or shards with the cap on instead of vanishing objects; see the doc on black shards on tessellated walls.
 
-Example: Batman: Arkham City in DirectX 11 on Mach9.
+Example: a 2011 action game in DirectX 11 on Mach9.

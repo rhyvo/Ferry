@@ -1,0 +1,9 @@
+/* What macOS shows when Ferry asks for a permission (Info.plist). Each language translates the text. */
+
+"NSCameraUsageDescription" = "Os programas Windows que você roda no Ferry podem usar a sua câmera para videochamadas e transmissões.";
+"NSDesktopFolderUsageDescription" = "Os jogos e programas Windows que você roda a partir da Mesa leem os arquivos deles de lá.";
+"NSDocumentsFolderUsageDescription" = "Os jogos e programas Windows que você roda a partir de Documentos leem e salvam os arquivos deles lá.";
+"NSDownloadsFolderUsageDescription" = "Os jogos e programas Windows que você roda a partir de Downloads leem os arquivos deles de lá.";
+"NSMicrophoneUsageDescription" = "Os programas Windows que você roda no Ferry podem usar o seu microfone para bate-papo por voz e gravação.";
+"NSNetworkVolumesUsageDescription" = "Os jogos e programas Windows guardados em um disco de rede são lidos desse disco.";
+"NSRemovableVolumesUsageDescription" = "Os jogos e programas Windows instalados em um disco externo são lidos desse disco.";

@@ -20,7 +20,7 @@ extension AppModel {
             if let i = order.firstIndex(of: failed), i + 1 < order.count { next = order[i + 1] }
         }
         launchFailure = LaunchFailure(gameID: g.id, name: g.name, failed: failed, next: next, logTail: gameLogTail(g.id),
-                                      findings: logFindings(g))
+                                      findings: logFindings(g).filter { !$0.isNote })
     }
 
     func retryWithFix(_ failure: LaunchFailure) {
@@ -54,20 +54,20 @@ extension AppModel {
         fm.removeIfPresent(file)
     }
 
-    func applyWindowsSettings(_ s: GameSettings, wine: URL, env: [String: String], prefix: URL, log: URL, kind: RuntimeKind? = nil,
-                              dpi: Int = 96) async {
+    func applyRegistryLimited(_ lines: [String], name: String, wine: URL, env: [String: String], prefix: URL, log: URL,
+                              kind: RuntimeKind, what: String) async throws {
+        let file = prefix.appendingPathComponent("drive_c/\(name).reg")
+        let text = (["REGEDIT4", ""] + lines + [""]).joined(separator: "\r\n")
+        guard (try? text.write(to: file, atomically: true, encoding: .utf8)) != nil else { return }
+        defer { fm.removeIfPresent(file) }
+        try await runLimited(wine.path, ["regedit", "/S", "C:\\\(name).reg"], env: env, log: log, kind: kind, limit: Self.wineWaitLimit, what: what)
+    }
+
+    func applyWindowsSettings(_ s: GameSettings, wine: URL, env: [String: String], prefix: URL, log: URL, kind: RuntimeKind,
+                              what: String, dpi: Int = 96) async throws {
         let logPixels = "dword:" + String(format: "%08x", dpi)
-        await Shell.run(wine.path, ["winecfg", "-v", s.windowsVersion], env: env, log: log)
-        func yn(_ on: Bool) -> String { on ? "\"y\"" : "\"n\"" }
-        await applyRegistry([
-            "[HKEY_CURRENT_USER\\Software\\Wine\\Mac Driver]",
-            "\"RetinaMode\"=\(yn(s.retina))",
-            "\"LeftCommandIsCtrl\"=\(yn(s.commandIsCtrl))",
-            "\"RightCommandIsCtrl\"=\(yn(s.commandIsCtrl))",
-            "\"LeftOptionIsAlt\"=\(yn(s.optionIsAlt))",
-            "\"RightOptionIsAlt\"=\(yn(s.optionIsAlt))",
-            "\"CaptureDisplaysForFullscreen\"=\(yn(s.captureFullscreen))",
-            "\"ForceOpenGLBackingStore\"=\(yn(s.openGLBackingStore))",
+        try await runLimited(wine.path, ["winecfg", "-v", s.windowsVersion], env: env, log: log, kind: kind, limit: Self.winebootLimit, what: what)
+        try await applyRegistryLimited(s.macDriverLines(kind: kind) + [
             "",
             "[HKEY_CURRENT_USER\\Control Panel\\Desktop]",
             "\"LogPixels\"=\(logPixels)",
@@ -81,7 +81,7 @@ extension AppModel {
             "",
             "[HKEY_CURRENT_USER\\Software\\Wine\\X11 Driver]",
             "\"EmulateModeset\"=\(s.captureFullscreen ? "\"N\"" : "\"Y\"")",
-        ] : []), name: "ferry-settings", wine: wine, env: env, prefix: prefix, log: log)
+        ] : []), name: "ferry-settings", wine: wine, env: env, prefix: prefix, log: log, kind: kind, what: what)
     }
 
     private static let windowsFontFamilies = [
@@ -164,7 +164,7 @@ extension AppModel {
         if fm.exists(saves) {
             NSWorkspace.shared.open(saves)
         } else {
-            errorMessage = "\(owner.name) has no saves folder yet. Play it once first."
+            errorMessage = String(localized: "\(owner.name) has no saves folder yet. Play it once first.")
         }
     }
 
@@ -173,7 +173,7 @@ extension AppModel {
         let owner = environmentOwner(of: g)
         let saves = savesURL(owner.id)
         guard fm.exists(saves) else {
-            errorMessage = "\(owner.name) has no saves in its Windows environment yet. Some programs keep saves next to their own files instead; back those up from the \(owner.noun)'s folder."
+            errorMessage = String(localized: "\(owner.name) has no saves in its Windows environment yet. Some programs keep saves next to their own files instead; back those up from the \(owner.noun)'s folder.")
             return
         }
         let folder = fm.homeDirectoryForCurrentUser.appendingPathComponent("Documents/Ferry Backups", isDirectory: true)
@@ -183,13 +183,13 @@ extension AppModel {
         let zip = folder.appendingPathComponent("\(safeName) saves \(formatter.string(from: Date())).zip")
         Task {
             try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
-            status = "Backing up \(owner.name)'s saves…"
+            status = String(localized: "Backing up \(owner.name)'s saves…")
             let ok = await Shell.run("/usr/bin/ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", saves.path, zip.path]) == 0
             status = nil
             if ok {
                 NSWorkspace.shared.activateFileViewerSelecting([zip])
             } else {
-                errorMessage = "Couldn't create the backup in \(folder.path)."
+                errorMessage = String(localized: "Couldn't create the backup in \(folder.path).")
             }
         }
     }
@@ -222,8 +222,8 @@ extension AppModel {
                 }
             }
             noticeMessage = cleared > 0
-                ? "Cleared \(g.name)'s shader cache. The first few minutes of play may stutter while it rebuilds."
-                : "\(g.name) doesn't have a shader cache Ferry can find."
+                ? String(localized: "Cleared \(g.name)'s shader cache. The first few minutes of play may stutter while it rebuilds.")
+                : String(localized: "\(g.name) doesn't have a shader cache Ferry can find.")
         }
     }
 }

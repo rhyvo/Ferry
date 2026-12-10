@@ -9,7 +9,7 @@ enum AssistantEdits {
     }
 
     static let offWhileGreyed: Set<String> = ["mullionRosetta", "dxvkD3D9", "dgVoodoo", "dxmtUpstream",
-                                              "nativeDirectMusic", "nativeDirectPlay"]
+                                              "nativeDirectMusic", "nativeDirectPlay", "vrMetalVR"]
 
     static func blocked(key: String, needs: String?, from old: SettingValue, to new: SettingValue) -> String? {
         guard let needs else { return nil }
@@ -35,6 +35,18 @@ enum AssistantEdits {
             return c.label == c.value.text ? v : "\(v) (\(c.label))"
         }
         throw Refusal("“\(t)” isn't a value for \(title). Its values: \(listed.joined(separator: ", ")).")
+    }
+
+    static func summary(_ what: AssistantChange.What, title: (String) -> String, choiceLabel: (String) -> String, none: String) -> String? {
+        func shown(_ s: String) -> String { s.isEmpty ? none : s.replacingOccurrences(of: "\n", with: ", ") }
+        switch what {
+        case .setting(let key, let old, let new):
+            guard let e = SettingsCatalog.entry(key) else { return "\(key): \(old) → \(new)" }
+            return "\(title(key)): \(choiceLabel(label(old, choices: e.choices))) → \(choiceLabel(label(new, choices: e.choices)))"
+        case .environment(let old, let new): return "\(title("extraEnv")): \(shown(old)) → \(shown(new))"
+        case .arguments(let old, let new): return "\(title("arguments")): \(shown(old)) → \(shown(new))"
+        case .configFile: return nil
+        }
     }
 
     static func label(_ text: String, choices: [(value: SettingValue, label: String)]) -> String {

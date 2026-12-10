@@ -1,0 +1,645 @@
+# Compatibility Check (AnalyzerModel, AnalyzerView, ReportView) before its redesign (7703702): code that stays as it was, word for word (each line's
+# indentation aside, since views moved into cards). Blocks are separated by lines of #----. The one-line blocks at
+# the end pin conditions; the verdict's block is in the redesign's form (each verdict's words, its colour named by kind).
+#----
+import AppKit
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// Runs the compatibility check and turns its result into a library entry.
+@MainActor
+final class AnalyzerModel: ObservableObject {
+    static let shared = AnalyzerModel()
+
+    @Published var report: AnalysisReport? = nil
+    @Published var working: String? = nil
+    /// 0…1 while unpacking an archive; nil when there's nothing to measure (shows a spinner instead).
+    @Published var progress: Double? = nil
+    @Published var problem: String? = nil
+    @Published var addedName: String? = nil
+    /// Something worth knowing about where an unpacked game went, or what happened to its archive.
+    @Published var note: String? = nil
+    /// The archive (every part of it) the current report was unpacked from.
+    @Published private(set) var archiveParts: [URL] = []
+    @Published private(set) var archiveDeleted = false
+    /// An archive's unpacked copy thrown away because Ferry can't run it; Check Again unpacks it again.
+    @Published private(set) var unpackedDiscarded = false
+
+    static let programExtensions = ["exe", "msi", "bat"]
+    /// For the file picker; any part of a multi-part archive is also accepted by drag and drop.
+    static let archivePickerExtensions = ["zip", "rar", "7z", "001", "r00", "z01"]
+
+    private var unpackedContainer: URL? = nil   // working folder an archive was unpacked into
+    private var unpackedDestination: URL? = nil // where that game is moved when it's added
+    private var sourceName = ""
+    private var busy = false
+
+    /// What was checked last, for Check Again.
+    @Published private(set) var lastChecked: URL? = nil
+
+    /// Back to the start page (the library and recent checks). An archive unpacked for the check and not added is
+    /// thrown away.
+    func reset() {
+        guard !busy else { return }
+        if addedName == nil { discardUnpacked() }
+        report = nil
+        problem = nil
+        addedName = nil
+        note = nil
+        lastChecked = nil
+    }
+
+    /// The last few programs, folders and archives checked, newest first, for the window's Recent Checks.
+    static let recentsKey = "recentChecks"
+    private func remember(_ url: URL) {
+        var list = UserDefaults.standard.stringArray(forKey: Self.recentsKey) ?? []
+        list.removeAll { $0 == url.path }
+        list.insert(url.path, at: 0)
+        UserDefaults.standard.set(Array(list.prefix(6)), forKey: Self.recentsKey)
+    }
+
+    /// A .zip, .rar or .7z, or one part of a multi-part archive.
+    static func isArchive(_ url: URL) -> Bool {
+        !FileManager.default.isDirectory(url) && ArchiveSet.looksLikeArchive(url)
+    }
+
+    /// Accepts a program, a folder or an archive.
+    func analyze(_ url: URL) {
+        // One unpack at a time: a second one would fight the first for the disk.
+        guard !busy else { NSSound.beep(); return }
+        let fm = FileManager.default
+        let ext = url.pathExtension.lowercased()
+        let isFolder = fm.isDirectory(url)
+        let isArchive = Self.isArchive(url)
+        guard isFolder || isArchive || Self.programExtensions.contains(ext) else {
+            problem = String(localized: "Ferry can check Windows programs (.exe, .msi, .bat), folders, and .zip, .rar or .7z archives (including multi-part ones).")
+            return
+        }
+        remember(url)
+        lastChecked = url
+        report = nil
+        problem = nil
+        addedName = nil
+        note = nil
+        archiveDeleted = false
+        discardUnpacked()
+        unpackedDiscarded = false
+        archiveParts = []
+        sourceName = url.deletingPathExtension().lastPathComponent
+        busy = true
+
+        Task {
+            defer { busy = false }
+            var root = url
+            var chosen: URL? = nil
+            if isArchive {
+                guard let unpacked = await unpackArchive(url) else {
+                    working = nil
+                    progress = nil
+                    return
+                }
+                progress = nil
+                root = unpacked
+            } else if !isFolder {
+                root = url.deletingLastPathComponent()
+                chosen = url
+            }
+            await run(root: root, exe: chosen)
+        }
+    }
+
+    // MARK: Unpacking
+
+    /// Unpacks an archive (or every part of a multi-part one) into a working folder on the drive the game
+    /// will end up on, and returns the game's folder inside it. Sets `problem` and returns nil if it can't.
+    private func unpackArchive(_ dropped: URL) async -> URL? {
+        let fm = FileManager.default
+        guard let set = ArchiveSet.resolve(dropped) else {
+            problem = String(localized: "Ferry doesn't recognise \(dropped.lastPathComponent) as an archive.")
+            return nil
+        }
+        if !set.missing.isEmpty {
+            let list = ListFormatter.localizedString(byJoining: set.missing)
+            problem = String(localized: "\(dropped.lastPathComponent) is one part of a multi-part archive, and \(list) aren't in the same folder. Put every part in one folder, then drop any of them again. [\(set.missing.count)]", comment: "The [number] only chooses between isn't and aren't; it isn't shown")
+            return nil
+        }
+        sourceName = set.baseName
+        let name = set.first.lastPathComponent
+
+        // 7-Zip reads every format and multi-part archives; macOS's tar is the fallback for single archives.
+        let runtimes = AppModel.shared.runtimes
+        if !runtimes.sevenZipInstalled && (set.isMultiPart || Component.isOn(.sevenZip)) {
+            working = String(localized: "Getting 7-Zip (under 1 MB)…")
+            progress = nil
+            do {
+                try await runtimes.installSevenZip()
+            } catch {
+                // A single archive still unpacks with macOS's own tool; a multi-part one can't.
+                if set.isMultiPart {
+                    problem = String(localized: "Multi-part archives need 7-Zip, and it couldn't be downloaded: \(error.localizedDescription)")
+                    return nil
+                }
+            }
+        }
+        let sevenZip: URL? = runtimes.sevenZipInstalled ? RuntimeManager.sevenZip : nil
+
+        // Unpack on the same drive the game will live on, so adding it is an instant rename, not a copy.
+        let place = UnpackDestination.folder(for: set.first)
+        let staging = place.url.appendingPathComponent(UnpackDestination.stagingName, isDirectory: true)
+        fm.removeIfPresent(staging)   // left over if Ferry was quit mid-unpack
+        fm.removeIfPresent(Paths.cache.appendingPathComponent("unpacked", isDirectory: true))   // older Ferry versions
+        let container = staging.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        do {
+            try fm.createDirectory(at: container, withIntermediateDirectories: true)
+        } catch {
+            problem = String(localized: "Couldn't create a folder to unpack into in \(place.url.path): \(error.localizedDescription)")
+            return nil
+        }
+
+        working = String(localized: "Looking inside \(name)…")
+        progress = nil
+        var total = 0
+        var tarSizes: [String: Int] = [:]
+        var tarEntries = 0
+        if let sevenZip {
+            let listing = await Shell.capture(sevenZip.path, ["l", "-slt", set.first.path])
+            total = await Task.detached { Unpacker.sevenZipTotal(listing.output) }.value
+        } else {
+            let listing = await Shell.capture("/usr/bin/tar", ["-tvf", set.first.path])
+            tarSizes = await Task.detached { Self.parseListing(listing.output) }.value
+            tarEntries = listing.output.split(whereSeparator: \.isNewline).count
+            total = tarSizes.values.reduce(0, +)
+        }
+
+        // Check there's room before starting, rather than failing at 90%.
+        if total > 0, let free = DiskUsage.free(at: place.url).map(Int.init), total + 300_000_000 > free {
+            cleanUp(container)
+            let drive = (try? place.url.resourceValues(forKeys: [.volumeNameKey]).volumeName) ?? String(localized: "This drive")
+            problem = String(localized: "\(name) unpacks to \(Self.bytes(total)), but \(drive) only has \(Self.bytes(free)) free. Free up some space, or pick a bigger drive in Settings ▸ General ▸ Games and Apps from Archives.")
+            return nil
+        }
+
+        var ok = false
+        var reason: String? = nil
+        if let sevenZip {
+            let result = await extractWithSevenZip(sevenZip, set.first, into: container, total: total, name: name)
+            ok = result.ok
+            reason = result.problem
+            if !ok && result.tryTar && !set.isMultiPart {
+                // 7-Zip didn't recognise it; macOS's own unpacker reads a few formats differently.
+                fm.removeIfPresent(container)
+                try? fm.createDirectory(at: container, withIntermediateDirectories: true)
+                working = String(localized: "Looking inside \(name)…")
+                let listing = await Shell.capture("/usr/bin/tar", ["-tvf", set.first.path])
+                tarSizes = await Task.detached { Self.parseListing(listing.output) }.value
+                tarEntries = listing.output.split(whereSeparator: \.isNewline).count
+                ok = await extractWithTar(set.first, into: container, sizes: tarSizes, entries: tarEntries, name: name)
+                if ok { reason = nil }
+            }
+        } else {
+            ok = await extractWithTar(set.first, into: container, sizes: tarSizes, entries: tarEntries, name: name)
+        }
+        guard ok else {
+            cleanUp(container)
+            problem = reason ?? String(localized: "\(name) couldn't be unpacked. It may be damaged, password-protected, or a format macOS doesn't read.")
+            return nil
+        }
+        unpackedContainer = container
+        unpackedDestination = place.url
+        archiveParts = set.parts
+        note = place.note
+        return Self.innerFolder(of: container)
+    }
+
+    /// 7-Zip: one pass over the archive, its own percentage for progress (no folder scanning),
+    /// and it opens every part of a multi-part archive itself.
+    private func extractWithSevenZip(_ tool: URL, _ archive: URL, into container: URL, total: Int,
+                                     name: String) async -> (ok: Bool, problem: String?, tryTar: Bool) {
+        let tracker = UnpackTracker()
+        working = String(localized: "Unpacking \(name)…")
+        progress = 0
+        let poll = Task { @MainActor [weak self] in
+            // What's really on disk, measured less often if that's slow. 7-Zip's own percentage can run far ahead
+            // (a big archive jumped to 74% at once and sat there), so it only ever holds the bar back, and is used
+            // alone when the listing gave no total to measure against.
+            var measureEvery = 0.5
+            var lastMeasured = Date.distantPast
+            var written: Int? = nil
+            while !Task.isCancelled {
+                if total > 0 && Date().timeIntervalSince(lastMeasured) >= measureEvery {
+                    let started = Date()
+                    written = await Task.detached { Self.folderSize(container) }.value
+                    measureEvery = max(0.5, Date().timeIntervalSince(started) * 4)
+                    lastMeasured = Date()
+                }
+                let reported = tracker.percent.map { Double($0) / 100 }
+                let measured = written.map { Double($0) / Double(total) }
+                if let fraction = [reported, measured].compactMap({ $0 }).min().map({ min(0.99, $0) }) {
+                    self?.progress = fraction
+                    self?.working = total > 0
+                        ? String(localized: "Unpacking \(name): \(Self.bytes(Int(Double(total) * fraction))) of \(Self.bytes(total)) (\(Int(fraction * 100))%)")
+                        : String(localized: "Unpacking \(name): \(Int(fraction * 100))%")
+                }
+                try? await Task.sleep(nanoseconds: 250_000_000)
+            }
+        }
+        // x = keep folders, -y = never stop to ask, -bsp1 = progress on stdout, -bse1 = errors with it.
+        let status = await Shell.runStreaming(tool.path, ["x", archive.path, "-o" + container.path, "-y", "-bsp1", "-bso1", "-bse1"],
+                                              separators: [10, 13, 8]) { piece in tracker.take(piece) }
+        poll.cancel()
+        // 1 is "finished with warnings" (e.g. a file's date couldn't be set); everything was unpacked.
+        if status == 0 || status == 1 { return (true, nil, false) }
+        let found = Unpacker.problem(from: tracker.messages, name: name)
+        return (false, found.text, found.tryTar)
+    }
+
+    /// macOS's tar: lists the archive first (names and sizes), then unpacks with a progress bar.
+    private func extractWithTar(_ archive: URL, into container: URL, sizes: [String: Int], entries totalEntries: Int,
+                                name: String) async -> Bool {
+        let totalBytes = sizes.values.reduce(0, +)
+        let counter = UnpackCounter()
+        // With lots of files, adding up the sizes of the files tar has finished is smooth and costs nothing.
+        // With only a few big ones, that would sit still, so measure what's on disk instead (less often if slow).
+        let measureDisk = totalEntries < 2000
+        working = String(localized: "Unpacking \(name)…")
+        let poll = Task { @MainActor [weak self] in
+            var measureEvery = 0.5
+            var lastMeasured = Date.distantPast
+            var written = 0
+            while !Task.isCancelled {
+                let done = counter.snapshot
+                if measureDisk && Date().timeIntervalSince(lastMeasured) >= measureEvery {
+                    let started = Date()
+                    written = await Task.detached { Self.folderSize(container) }.value
+                    measureEvery = max(0.5, Date().timeIntervalSince(started) * 4)
+                    lastMeasured = Date()
+                } else if !measureDisk {
+                    written = done.bytes
+                }
+                if totalBytes > 0 {
+                    let fraction = min(0.99, Double(written) / Double(totalBytes))
+                    self?.progress = fraction
+                    self?.working = String(localized: "Unpacking \(name): \(Self.bytes(written)) of \(Self.bytes(totalBytes)) (\(Int(fraction * 100))%)")
+                } else if totalEntries > 0 && done.files > 0 {
+                    let fraction = min(0.99, Double(done.files) / Double(totalEntries))
+                    self?.progress = fraction
+                    self?.working = String(localized: "Unpacking \(name): \(done.files) of \(totalEntries) items (\(Int(fraction * 100))%)")
+                } else {
+                    // Sizes unknown: a spinner, but with a growing number so it's clearly working.
+                    self?.progress = nil
+                    self?.working = String(localized: "Unpacking \(name): \(Self.bytes(written)) so far…")
+                }
+                try? await Task.sleep(nanoseconds: 250_000_000)
+            }
+        }
+        // bsdtar's -v prints "x <path>" for each entry it extracts.
+        let status = await Shell.runStreaming("/usr/bin/tar", ["-xvf", archive.path, "-C", container.path]) { line in
+            guard line.hasPrefix("x ") else { return }
+            counter.add(bytes: sizes[Self.entryKey(line.dropFirst(2))] ?? 0)
+        }
+        poll.cancel()
+        return status == 0
+    }
+
+    /// Free space on the drive holding `url`, counting space macOS can free up (purgeable files).
+    /// Reads `tar -tv` output into path → size. Columns: mode, links, owner, group, size, month, day, time/year, name.
+    nonisolated static func parseListing(_ text: String) -> [String: Int] {
+        var sizes: [String: Int] = [:]
+        for line in text.split(whereSeparator: \.isNewline) {
+            guard line.first != "d" else { continue }   // folders
+            var fields: [Substring] = []
+            var index = line.startIndex
+            while fields.count < 8 && index < line.endIndex {
+                while index < line.endIndex && line[index] == " " { index = line.index(after: index) }
+                let start = index
+                while index < line.endIndex && line[index] != " " { index = line.index(after: index) }
+                fields.append(line[start..<index])
+            }
+            while index < line.endIndex && line[index] == " " { index = line.index(after: index) }
+            guard fields.count == 8, let size = Int(fields[4]), index < line.endIndex else { continue }
+            sizes[entryKey(line[index...])] = size
+        }
+        return sizes
+    }
+
+    /// Total size of the files written so far under a folder.
+    /// Bytes really written: the space files take, not their length, which 7-Zip can set to the full size
+    /// before writing a file.
+    nonisolated static func folderSize(_ folder: URL) -> Int {
+        let keys: [URLResourceKey] = [.totalFileAllocatedSizeKey, .fileSizeKey]
+        guard let walker = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: keys) else { return 0 }
+        var total = 0
+        for case let url as URL in walker {
+            let values = try? url.resourceValues(forKeys: Set(keys))
+            total += values?.totalFileAllocatedSize ?? values?.fileSize ?? 0
+        }
+        return total
+    }
+
+    /// The same entry can be printed slightly differently when listing and when unpacking
+    /// ("./Game/x.exe" vs "Game/x.exe", trailing spaces or slashes); this makes them match.
+    nonisolated static func entryKey(_ raw: Substring) -> String {
+        var key = raw.trimmingCharacters(in: .whitespaces)
+        while key.hasPrefix("./") { key.removeFirst(2) }
+        while key.hasSuffix("/") { key.removeLast() }
+        return key.replacingOccurrences(of: "\\", with: "/")
+    }
+
+    nonisolated private static func bytes(_ count: Int) -> String {
+        ByteCountFormatter.string(fromByteCount: Int64(count), countStyle: .file)
+    }
+
+    // MARK: Checking
+
+    /// Re-checks with a different program from the same folder.
+    func choose(_ exe: URL) {
+        guard let current = report, exe != current.exe else { return }
+        addedName = nil
+        Task { await run(root: current.root, exe: exe, keeping: current.candidates) }
+    }
+
+    private func run(root: URL, exe: URL?, keeping known: [URL]? = nil) async {
+        working = String(localized: "Reading \(exe?.lastPathComponent ?? root.lastPathComponent)…")
+        let rosetta = AppModel.shared.runtimes.rosetta
+        let pinned = exe
+        let result = await Task.detached { () -> AnalysisReport? in
+            let found = known ?? (pinned == nil ? Analyzer.candidates(in: root) : [])
+            guard let target = pinned ?? found.first else { return nil }
+            return await Analyzer.analyzeWithLookup(exe: target, root: root, candidates: found, rosetta: rosetta)
+        }.value
+        working = nil
+        if let result {
+            report = result
+            // Nothing can be added from it, and an unpacked game can take many gigabytes.
+            if result.verdict == .wontWork && unpackedContainer != nil {
+                discardUnpacked()
+                unpackedDiscarded = true
+            }
+        } else {
+            problem = String(localized: "There's no Windows program in there (no .exe, .msi or .bat).")
+        }
+    }
+
+    /// Archives often hold a single folder; use that as the game's folder.
+    private static func innerFolder(of container: URL) -> URL {
+        let fm = FileManager.default
+        let items = ((try? fm.contentsOfDirectory(at: container, includingPropertiesForKeys: nil)) ?? [])
+            .filter { !["__MACOSX", ".DS_Store"].contains($0.lastPathComponent) }
+        if items.count == 1, let only = items.first, fm.isDirectory(only) { return only }
+        return container
+    }
+
+    /// Removes a working folder, and the hidden unpacking folder around it once it's empty.
+    private func cleanUp(_ container: URL) {
+        let fm = FileManager.default
+        fm.removeIfPresent(container)
+        let staging = container.deletingLastPathComponent()
+        if staging.lastPathComponent == UnpackDestination.stagingName,
+           ((try? fm.contentsOfDirectory(atPath: staging.path)) ?? ["?"]).isEmpty {
+            try? fm.removeItem(at: staging)
+        }
+    }
+
+    private func discardUnpacked() {
+        if let container = unpackedContainer { cleanUp(container) }
+        unpackedContainer = nil
+        unpackedDestination = nil
+    }
+
+    // MARK: Adding
+
+    /// Adds the program with the recommended settings. A game unpacked from an archive is moved out of the
+    /// working folder first (a rename, since it was unpacked on the same drive).
+    func add(play: Bool) {
+        guard let r = report else { return }
+        let fm = FileManager.default
+        var exe = r.exe
+        if let container = unpackedContainer {
+            let destination = unpackedDestination ?? UnpackDestination.gamesFolder
+            try? fm.createDirectory(at: destination, withIntermediateDirectories: true)
+            let baseName = r.root == container ? sourceName : GDKGame.unpackedName(folder: r.root.lastPathComponent, archive: sourceName)
+            var dest = destination.appendingPathComponent(baseName, isDirectory: true)
+            var n = 2
+            while fm.exists(dest) {
+                dest = destination.appendingPathComponent("\(baseName) \(n)", isDirectory: true)
+                n += 1
+            }
+            do {
+                try fm.moveItem(at: r.root, to: dest)
+            } catch {
+                problem = String(localized: "Couldn't move it into \(destination.path): \(error.localizedDescription)")
+                return
+            }
+            exe = URL(fileURLWithPath: dest.path + r.exe.path.dropFirst(r.root.path.count))
+            cleanUp(container)
+            unpackedContainer = nil
+            unpackedDestination = nil
+            note = String(localized: "Unpacked to \((dest.path as NSString).abbreviatingWithTildeInPath).")
+
+            // Only once the game is safely in place.
+            // Deleted for good, not moved to the Trash (a new setting name, so nobody who chose the Trash before
+            // gets permanent deletion without choosing it).
+            if UserDefaults.standard.bool(forKey: "deleteArchiveAfterAdd") && !archiveParts.isEmpty {
+                var failed: [String] = []
+                for part in archiveParts {
+                    do { try fm.removeItem(at: part) } catch { failed.append(part.lastPathComponent) }
+                }
+                archiveDeleted = failed.isEmpty
+                if !failed.isEmpty {
+                    note = String(localized: "Couldn't delete \(ListFormatter.localizedString(byJoining: failed)); you can delete it yourself.")
+                }
+            }
+        }
+        AppModel.shared.add(exe, launch: play, settings: r.settings, name: r.name)
+        addedName = r.name
+    }
+}
+
+#----
+    @EnvironmentObject var model: AppModel
+    @ObservedObject private var analyzer = AnalyzerModel.shared
+    @State private var targeted = false
+    @AppStorage("deleteArchiveAfterAdd") private var deleteAfterAdd = false
+    @Environment(\.openWindow) private var openWindow
+#----
+            if analyzer.working == nil && (analyzer.report != nil || analyzer.problem != nil) {
+#----
+                    Button { analyzer.reset() } label: { Label("All Checks", systemImage: "chevron.backward") }
+                        .help("Back to your library and recent checks")
+                    Spacer()
+                    if let url = analyzer.lastChecked {
+                        Button { analyzer.analyze(url) } label: { Label("Check Again", systemImage: "arrow.clockwise") }
+                            .help("Read \(url.lastPathComponent) again, e.g. after changing its files")
+                    }
+#----
+                    if let working = analyzer.working {
+#----
+                        if let progress = analyzer.progress {
+#----
+                    } else if let problem = analyzer.problem {
+#----
+                    } else if let report = analyzer.report {
+                        ReportView(report: report)
+#----
+            if let report = analyzer.report, analyzer.working == nil {
+#----
+        .frame(minWidth: 560, minHeight: 620)
+        .dropDestination(for: URL.self) { urls, _ in
+            guard let url = urls.first else { return false }
+            analyzer.analyze(url)
+            return true
+        } isTargeted: { targeted = $0 }
+#----
+            let games = model.games.filter { !$0.exePath.isEmpty }
+            if !games.isEmpty {
+#----
+                    ForEach(games) { g in
+#----
+                        startRow(title: g.name, detail: model.subtitle(for: g)) {
+                            GameIconView(game: g, side: 26)
+                        } action: {
+                            analyzer.analyze(URL(fileURLWithPath: g.exePath))
+                        }
+#----
+            let recents = recentChecks
+            if !recents.isEmpty {
+#----
+                    ForEach(recents, id: \.self) { url in
+#----
+                        startRow(title: url.lastPathComponent,
+                                 detail: (url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath) {
+                            Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+                                .resizable()
+                                .frame(width: 26, height: 26)
+                        } action: {
+                            analyzer.analyze(url)
+                        }
+#----
+    private var recentChecks: [URL] {
+        (UserDefaults.standard.stringArray(forKey: AnalyzerModel.recentsKey) ?? [])
+            .filter { FileManager.default.fileExists(atPath: $0) }
+            .map { URL(fileURLWithPath: $0) }
+    }
+#----
+    private func startRow<Icon: View>(title: String, detail: String, @ViewBuilder icon: () -> Icon,
+                                      action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+#----
+        .buttonStyle(.plain)
+        .accessibilityLabel("Check \(title)")
+#----
+    private func choose() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.allowedContentTypes = (AnalyzerModel.programExtensions + AnalyzerModel.archivePickerExtensions)
+            .compactMap { UTType(filenameExtension: $0) } + [.folder]
+        panel.message = String(localized: "Choose a Windows program, a folder, or an archive")
+        if panel.runModal() == .OK, let url = panel.url { analyzer.analyze(url) }
+    }
+#----
+            if let note = analyzer.note {
+                Label(note, systemImage: "info.circle")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !analyzer.archiveParts.isEmpty && analyzer.addedName == nil {
+                Toggle(analyzer.archiveParts.count > 1
+                       ? "Permanently delete the archive's \(analyzer.archiveParts.count) parts after adding (can't be undone)"
+                       : "Permanently delete the archive after adding (can't be undone)", isOn: $deleteAfterAdd)
+                    .toggleStyle(.themedCheckbox)
+                    .font(.caption)
+            }
+#----
+        let existing = model.games.first { $0.exePath == report.exe.path }
+        HStack {
+            if analyzer.addedName == nil, let existing {
+                // Checked again from the library (or dropped again): no duplicate entry.
+                Label("\(existing.name) is already in your library", systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.secondary)
+                Spacer()
+#----
+            } else if let added = analyzer.addedName {
+                Label(analyzer.archiveDeleted ? "\(added) is in your library; the archive was deleted" : "\(added) is in your library",
+                      systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if !model.setupComplete {
+                Text("Finish Ferry's setup in the main window to add games and apps.").font(.caption).foregroundStyle(.secondary)
+            } else if report.verdict == .wontWork {
+                Text("Ferry can't run this one.").font(.caption).foregroundStyle(.secondary)
+            }
+            if existing == nil || analyzer.addedName != nil {
+#----
+    private func canAdd(_ report: AnalysisReport) -> Bool {
+        model.setupComplete && report.verdict != .wontWork && analyzer.addedName == nil
+    }
+#----
+                Picker("Program to run", selection: Binding(get: { report.exe }, set: { analyzer.choose($0) })) {
+                    ForEach(report.candidates, id: \.self) { url in
+                        Text(report.candidateLabels[url].map { "\($0) — \(relativePath(url))" } ?? relativePath(url)).tag(url)
+                    }
+                }
+                .disabled(analyzer.unpackedDiscarded)
+                .help(analyzer.unpackedDiscarded ? "Ferry can't run this one, so it threw away the unpacked copy. Use Check Again to unpack it and choose another program."
+                      : "Ferry ranks the programs it found: a game's single-player program first, then multiplayer and launchers; servers, editors and settings tools last.")
+#----
+                Text(report.exe.path).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+#----
+                row("Type", report.isInstaller ? String(localized: "Installer") : (report.framework.map { String(localized: "\($0) game") } ?? String(localized: "Windows program")))
+                row("Architecture", report.arch.label)
+                row("Graphics", report.graphics == .unknown ? String(localized: "Not detected") : report.graphics.label)
+                row("Needs", report.libraries.isEmpty ? String(localized: "Nothing beyond standard Windows") : ListFormatter.localizedString(byJoining: report.libraries.map(translated)))
+#----
+                    ForEach(report.findings.sorted { $0.level.rawValue > $1.level.rawValue }) { finding in
+#----
+            if report.verdict != .wontWork {
+#----
+                    row("Translation", report.engine.shownTitle)
+                    row("Windows version", windowsName(report.settings.windowsVersion))
+                    if report.settings.cncDdraw {
+                        row("Old 2D game fix", String(localized: "On (cnc-ddraw)"))
+                    }
+                    if !report.settings.metalSharpBackend.isEmpty {
+                        row("MetalSharp draws with", ["dxvk": "DXVK", "wine": "WineD3D", "vkd3d": "VKD3D-Proton"][report.settings.metalSharpBackend] ?? report.settings.metalSharpBackend)
+                    }
+#----
+                            ForEach(report.reasons, id: \.self) { reason in
+#----
+    private func relativePath(_ url: URL) -> String {
+        let root = report.root.path
+        return url.path.hasPrefix(root) ? String(url.path.dropFirst(root.count + 1)) : url.lastPathComponent
+    }
+
+    private func windowsName(_ tag: String) -> String {
+        switch tag {
+        case "win11": return String(localized: "Windows 11")
+        case "win81": return String(localized: "Windows 8.1")
+        case "win7": return String(localized: "Windows 7")
+        case "winxp64": return String(localized: "Windows XP")
+        default: return String(localized: "Windows 10")
+        }
+    }
+
+    private func icon(_ level: Finding.Level) -> String {
+        switch level {
+        case .info: return "info.circle.fill"
+        case .warning: return "exclamationmark.triangle.fill"
+        case .blocker: return "xmark.octagon.fill"
+        }
+    }
+#----
+if report.candidates.count > 1 {
+#----
+if report.asksWhichProgram {
+#----
+if !report.findings.isEmpty {
+#----
+if !report.reasons.isEmpty {
+#----
+switch report.verdict {
+case .shouldWork: return (String(localized: "Should work"), .ok)
+case .mightWork: return (String(localized: "Might work"), .attention)
+case .wontWork: return (String(localized: "Won't run"), .problem)
+}

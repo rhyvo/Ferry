@@ -1,0 +1,9 @@
+/* What macOS shows when Ferry asks for a permission (Info.plist). Machine-translated, not yet reviewed. */
+
+"NSCameraUsageDescription" = "يمكن لبرامج Windows التي تشغّلها في Ferry استخدام الكاميرا لمكالمات الفيديو والبث.";
+"NSDesktopFolderUsageDescription" = "تقرأ ألعاب وبرامج Windows التي تشغّلها من سطح المكتب ملفاتها من هناك.";
+"NSDocumentsFolderUsageDescription" = "تقرأ ألعاب وبرامج Windows التي تشغّلها من المستندات ملفاتها وتحفظها هناك.";
+"NSDownloadsFolderUsageDescription" = "تقرأ ألعاب وبرامج Windows التي تشغّلها من التنزيلات ملفاتها من هناك.";
+"NSMicrophoneUsageDescription" = "يمكن لبرامج Windows التي تشغّلها في Ferry استخدام الميكروفون للدردشة الصوتية والتسجيل.";
+"NSNetworkVolumesUsageDescription" = "تُقرأ ألعاب وبرامج Windows المخزّنة على قرص شبكة من ذلك القرص.";
+"NSRemovableVolumesUsageDescription" = "تُقرأ ألعاب وبرامج Windows المثبّتة على قرص خارجي من ذلك القرص.";

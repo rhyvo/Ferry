@@ -49,7 +49,7 @@ struct ChatLoop {
             do {
                 request = try wire.request(base: base, key: key, model: model, system: system, tools: tools, messages: messages)
             } catch {
-                fail("Ferry won't send chat to that address. Use an https address, or a server on this Mac.", &messages)
+                fail(String(localized: "Ferry won't send chat to that address. Use an https address, or a server on this Mac."), &messages)
                 return
             }
             let data: Data
@@ -59,9 +59,9 @@ struct ChatLoop {
             } catch {
                 if Task.isCancelled { return }
                 if (error as? URLError)?.code == .timedOut {
-                    fail("\(provider) took too long to answer. Try again.", &messages)
+                    fail(String(localized: "\(provider) took too long to answer. Try again."), &messages)
                 } else {
-                    fail("Ferry couldn't reach \(provider). Check the internet connection.", &messages)
+                    fail(String(localized: "Ferry couldn't reach \(provider). Check the internet connection."), &messages)
                 }
                 return
             }
@@ -74,7 +74,7 @@ struct ChatLoop {
             do {
                 reply = try wire.parse(data)
             } catch {
-                fail("\(provider) sent an answer Ferry couldn't read.", &messages)
+                fail(String(localized: "\(provider) sent an answer Ferry couldn't read."), &messages)
                 return
             }
             messages.append(reply.rawAssistant)
@@ -87,11 +87,11 @@ struct ChatLoop {
             }
             switch reply.stop {
             case .refused:
-                events(.text(reply.text.isEmpty ? "The model declined to answer that." : reply.text))
+                events(.text(reply.text.isEmpty ? String(localized: "The model declined to answer that.") : reply.text))
                 return
             case .tooLong:
                 if !reply.text.isEmpty { events(.text(reply.text)) }
-                events(.stopped("The answer was cut off. Ask the assistant to go on."))
+                events(.stopped(String(localized: "The answer was cut off. Ask the assistant to go on.")))
                 return
             case .done, .toolCalls:
                 break
@@ -123,7 +123,7 @@ struct ChatLoop {
             messages.append(contentsOf: wire.toolResultMessages(outputs))
             if Task.isCancelled { return }
             if round == max(1, maxRounds) {
-                events(.stopped("The assistant stopped after \(maxRounds) steps. Ask again to let it go on."))
+                events(.stopped(String(localized: "The assistant stopped after \(maxRounds) steps. Ask again to let it go on.")))
                 return
             }
         }

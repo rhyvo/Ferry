@@ -1,0 +1,96 @@
+# Add an Xbox PC Game (XboxGameView, GuideText) before its redesign (8741dd9): every run of lines the redesign kept as it was, word for word (each
+# line's indentation aside, since views moved into cards). Blocks are separated by lines of #----. 2026-12-09: the guides
+# are cards built from the docs by GuideLayout (Tests/GuideLayoutTests.swift) instead of GuideText's lines, the docs'
+# IDs and the copySteps fallback as before; the title block is split for the guide's intro under it, and the scroll
+# view's end for its dev-only FERRY_DEV_SCROLL anchor (#if !FERRY_RELEASE).
+#----
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// + ▸ Add Xbox PC Game: a drop box for the copy made on Windows, and the knowledge pack's step-by-step guide under it
+/// (the same text the assistant answers from, so both stay current with knowledge updates).
+struct XboxGameView: View {
+    @EnvironmentObject var model: AppModel
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismiss) private var dismiss
+    @State private var targeted = false
+
+    static let guideID = "how-it-works/installing-microsoft-gdk-games"
+    static let vmGuideID = "how-it-works/windows-vm-utm"
+
+    var body: some View {
+        VStack(spacing: 0) {
+#----
+                    Text("Add an Xbox PC Game").font(.title2.bold())
+#----
+                dropArea
+            }
+#----
+            Divider()
+            ScrollView {
+#----
+                    if let guide = model.knowledge.doc(Self.guideID) {
+                        GuideCards(text: guide.body, showsIntro: false)
+                    } else {
+                        GuideCards(text: GDKGame.copySteps)
+                    }
+#----
+                    if let vm = model.knowledge.doc(Self.vmGuideID) {
+#----
+                        GuideCards(text: vm.body)
+#----
+                    }
+                }
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+#----
+            }
+#----
+            Divider()
+            HStack {
+                Spacer()
+                Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
+            }
+            .padding(14)
+        }
+        .frame(width: 600, height: 680)
+        .dropDestination(for: URL.self) { urls, _ in
+            guard let url = urls.first else { return false }
+            check(url)
+            return true
+        } isTargeted: { targeted = $0 }
+    }
+
+    private var dropArea: some View {
+#----
+                Text("Drop the game you copied from Windows here").font(.headline)
+                Text("The .zip, or the Content folder. Don't have it yet? Follow the steps below.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer()
+            Button("Choose…") { choose() }
+        }
+#----
+        .overlay(shape.strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [7, 5]))
+            .foregroundStyle(targeted ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.secondary.opacity(0.4))))
+    }
+
+    private func choose() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.allowedContentTypes = (AnalyzerModel.archivePickerExtensions + AnalyzerModel.programExtensions)
+            .compactMap { UTType(filenameExtension: $0) } + [.folder]
+        panel.message = String(localized: "Choose the .zip or the Content folder you copied from Windows")
+        if panel.runModal() == .OK, let url = panel.url { check(url) }
+    }
+
+    /// The Compatibility Check recognises these games, stops a still-protected copy and offers Add and Play.
+    private func check(_ url: URL) {
+        dismiss()
+        AnalyzerModel.shared.analyze(url)
+        openWindow(id: "analyzer")
+    }
+}

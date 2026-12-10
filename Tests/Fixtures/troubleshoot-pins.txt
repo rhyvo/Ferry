@@ -1,0 +1,44 @@
+# Troubleshoot (TroubleshootView) before its redesign (7703702), as SourcePins extracts it: every behaviour modifier (with
+# dropDestination, accessibilityLabel, contextMenu, onTapGesture), every binding and every button's action, whitespace collapsed.
+modifier: .onAppear { if let g = game { findings = model.logFindings(g) } }
+modifier: .task { await model.refreshAntiCheatList() }
+modifier: .help("Opens the assistant at the bottom of Ferry's window about this \(g.shownNoun): it can read the log and settings, and suggest or make changes")
+modifier: .help("Opens a bug report on Ferry's GitHub with this \(g.shownNoun)'s details filled in (no file paths). You can read and change everything before sending it.")
+modifier: .keyboardShortcut(.defaultAction)
+modifier: .disabled(s.inEffect || s.needs != nil)
+modifier: .disabled((s.inEffect && !done.contains(s.id)) || s.needs != nil)
+modifier: .disabled(s.needs != nil || model.installingComponent != nil || model.setupRunning || model.updating)
+modifier: .disabled(model.preparing.contains(g.id))
+modifier: .disabled(done.contains("log-" + f.id))
+modifier: .disabled(model.resolvedEngine(g) == engine)
+modifier: .disabled(g.settings.webView2)
+modifier: .disabled(model.installingComponent != nil || model.setupRunning || model.updating)
+modifier: .disabled(g.settings.useDX9)
+modifier: .disabled(g.settings.reportMultiplyAdd)
+modifier: .disabled(g.settings.reportAllDX9Features)
+modifier: .disabled(on)
+modifier: .help("Sets the engine to Mullion and turns on Anti-cheat (Linux engine, beta). Turn it off again in the game's settings.")
+modifier: .disabled(!g.settings.fastSync)
+modifier: .help("macOS ▸ System Settings ▸ General ▸ Storage: what takes room on your Mac, and the Trash")
+action: { symptom = nil; done = [] }
+action: { model.openAssistant(for: g.id) dismiss() }
+action: { NSWorkspace.shared.open(bugReportURL(g)) }
+action: { dismiss() }
+action: { symptom = s }
+action: { change(g) { TroubleshootFixes.apply(changes, to: &$0.settings) }; done.insert(s.id) }
+action: { change(g) { TroubleshootFixes.apply(changes, to: &$0.settings) }; done.insert(s.id) }
+action: { change(g) { TroubleshootFixes.apply([SettingChange(key: key, value: choice.value)], to: &$0.settings) } done.insert(s.id) }
+action: { if let c { model.installComponentNow(c) } }
+action: { // Only when the reinstall really starts (reinstallLibraries skips a game it's already preparing). guard let c = Component(rawValue: component), !model.preparing.contains(g.id) else { return } model.apply(.library(c), to: g.id) done.insert(s.id) }
+action: { switch target { case .desktopAndDock: if let url = URL(string: "x-apple.systempreferences:com.apple.Desktop-Settings.extension") { NSWorkspace.shared.open(url) } case .battery: if let url = URL(string: "x-apple.systempreferences:com.apple.Battery-Settings.extension") { NSWorkspace.shared.open(url) } case .log: model.showLog(g.id, "game") case .ferryStorage: dismiss() DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.showStorage = true } case .macStorage: NSWorkspace.shared.open(AppModel.macStorageSettings) case .notifications: NSWorkspace.shared.open(AppModel.notificationSettings) case .macPrivacy(let name): if let p = Sunshine.Permission(rawValue: name) { NSWorkspace.shared.open(p.settingsURL) } case .streamingSettings: dismiss() SettingsView.open(tab: "streaming", with: openSettings) } done.insert(s.id) }
+action: { model.apply(f.fix, to: g.id); done.insert("log-" + f.id) }
+action: { model.apply(f.fix, to: g.id); done.insert("log-" + f.id) }
+action: { model.apply(f.fix, to: g.id); done.insert("log-" + f.id) }
+action: { model.installComponentNow(.webView2) }
+action: { model.apply(f.fix, to: g.id); done.insert("log-" + f.id) }
+action: { model.apply(f.fix, to: g.id); done.insert("log-" + f.id) }
+action: { model.apply(f.fix, to: g.id); done.insert("log-" + f.id) }
+action: { model.apply(f.fix, to: g.id); done.insert("log-" + f.id) }
+action: { model.apply(f.fix, to: g.id); done.insert("log-" + f.id) }
+action: { dismiss() DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.showStorage = true } }
+action: { NSWorkspace.shared.open(AppModel.macStorageSettings) }

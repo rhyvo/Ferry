@@ -1,0 +1,29 @@
+# Add an Xbox PC Game (XboxGameView, GuideText) before its redesign (8741dd9): every condition (if, else if, guard, switch, case, for, while,
+# ForEach; up to its `{`), every .disabled, .help and .keyboardShortcut with the view it sits on (from that view's
+# first line), and the window's or sheet's size. Each block starts with how often 8741dd9 has it; the source must
+# have it at least as often (indentation aside). Blocks are separated by lines of #----. 2026-12-09: GuideText's line
+# conditions went with it (GuideLayout reads the docs now, Tests/GuideLayoutTests.swift); a text GuideLayout can't read
+# still shows as written in a card (the last two blocks).
+#----
+1
+if let guide = model.knowledge.doc(Self.guideID) {
+#----
+1
+if let vm = model.knowledge.doc(Self.vmGuideID) {
+#----
+1
+guard let url = urls.first else {
+#----
+1
+if panel.runModal() == .OK, let url = panel.url {
+#----
+1
+.frame(width: 600, height: 680)
+#----
+1
+if let layout = GuideLayout.parse(text) {
+#----
+1
+} else {
+Card {
+Text(verbatim: text)

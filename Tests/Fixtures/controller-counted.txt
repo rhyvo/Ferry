@@ -1,0 +1,372 @@
+# the Controller window (ControllerView, its data and drawings) before its redesign (8741dd9): every condition (if, else if, guard, switch, case, for, while,
+# ForEach; up to its `{`), every .disabled, .help and .keyboardShortcut with the view it sits on (from that view's
+# first line), and the window's or sheet's size. Each block starts with how often 8741dd9 has it; the source must
+# have it at least as often (indentation aside). Blocks are separated by lines of #----. 2026-12-09: the stick row's
+# block is split for its picker at its own width (beside or under the name); its choices, tags, binding and tooltip stay.
+#----
+1
+if id == "lstick" {
+#----
+1
+if id == "rstick" {
+#----
+2
+for pair in text.split(separator: ",") {
+#----
+1
+if parts.count == 2, controls.contains(where: { $0.id == parts[0] }) {
+#----
+1
+for c in controls where c.id != physical && (t[c.id] ?? c.id) == game {
+#----
+1
+for c in controls where (t[c.id] ?? c.id) == game {
+#----
+1
+if parts.count == 2 {
+#----
+1
+guard let bind else {
+#----
+1
+if let mouse = mouseNames[bind] {
+#----
+1
+guard bind.hasPrefix("k"), let code = Int(bind.dropFirst(), radix: 16) else {
+#----
+1
+guard let bind, bind.hasPrefix("k") else {
+#----
+1
+for i in 0..<12 {
+#----
+1
+for i in 0..<10 {
+#----
+2
+if mode == .controller {
+#----
+1
+guard mode == .controller, let game = listening else {
+#----
+1
+if let physical = PadMap.controls.map(\.id).first(where: fresh.contains) {
+#----
+1
+if let listening {
+#----
+1
+guard let name = input.name else {
+#----
+1
+if saves.isEmpty {
+#----
+1
+ForEach(saves, id: \.name) {
+#----
+1
+if let k = s.keys {
+#----
+1
+if let on = s.keysOn {
+#----
+1
+ForEach(groups, id: \.title) {
+#----
+1
+ForEach(group.ids.filter { mode == .keyboard || !$0.hasSuffix("stick") }, id: \.self) {
+#----
+1
+if id.hasSuffix("stick") {
+#----
+1
+if !clash.isEmpty {
+#----
+2
+if controller {
+#----
+1
+guard mode == .keyboard, let mine = keyBinds[id] else {
+#----
+1
+if let code = PadKeys.code(mine) {
+#----
+1
+for stick in ["lstick", "rstick"] {
+#----
+1
+if codes.contains(code) {
+#----
+1
+if mode == .keyboard {
+#----
+1
+guard let bind = Self.bind(for: event) else {
+#----
+1
+if !Task.isCancelled, listening == id {
+#----
+1
+if let keyMonitor {
+#----
+1
+switch event.type {
+#----
+1
+case .keyDown, .flagsChanged:
+#----
+1
+guard let key = KeyboardKey.all.first(where: { $0.mac == event.keyCode }) else {
+#----
+1
+if event.type == .flagsChanged {
+#----
+1
+guard let flag, event.modifierFlags.contains(flag) else {
+#----
+1
+case .leftMouseDown: return "m1"
+#----
+1
+case .rightMouseDown: return "m2"
+#----
+1
+case .otherMouseDown: return event.buttonNumber == 2 ? "m3" : nil
+#----
+1
+case .scrollWheel:
+#----
+1
+guard abs(event.scrollingDeltaY) > 0.5 else {
+#----
+1
+default: return nil
+#----
+1
+for (stick, at) in [("lstick", input.sticks.left), ("rstick", input.sticks.right)] {
+#----
+1
+switch binds[stick] {
+#----
+1
+case "wasd": codes = [0x11, 0x1F, 0x1E, 0x20]
+#----
+1
+case "arrows": codes = [0xE048, 0xE050, 0xE04B, 0xE04D]
+#----
+1
+default: continue
+#----
+1
+if at.y > edge {
+#----
+1
+if at.y < -edge {
+#----
+1
+if at.x < -edge {
+#----
+1
+if at.x > edge {
+#----
+1
+if binds["rstick"] == "mouse" {
+#----
+1
+if binds["lstick"] == "mouse" {
+#----
+2
+ForEach(0..<6, id: \.self) {
+#----
+1
+ForEach(KeyboardKey.all.filter { $0.row == row }, id: \.code) {
+#----
+1
+guard observers.isEmpty else {
+#----
+1
+for note in [Notification.Name.GCControllerDidConnect, .GCControllerDidDisconnect, .GCControllerDidBecomeCurrent] {
+#----
+1
+guard let controller, let pad = controller.extendedGamepad else {
+#----
+1
+if p.leftTrigger.value > 0.12 {
+#----
+1
+if p.rightTrigger.value > 0.12 {
+#----
+1
+if held != pressed {
+#----
+1
+if let ds = p as? GCDualSenseGamepad {
+#----
+1
+else if let ds4 = p as? GCDualShockGamepad {
+#----
+1
+if fingers != touches {
+#----
+1
+if down != touchpadPressed {
+#----
+2
+if ps {
+#----
+1
+ForEach(Array(input.touches.enumerated()), id: \.offset) {
+#----
+1
+ForEach(buttons, id: \.id) {
+#----
+1
+if !ps {
+#----
+1
+ForEach(arms, id: \.id) {
+#----
+1
+for (end, c1, c2) in right.dropFirst() {
+#----
+1
+for i in stride(from: right.count - 1, to: 0, by: -1) {
+#----
+1
+Toggle("Play with the controller as a keyboard and mouse", isOn: $keysOn)
+.help("For games that don't support controllers. Turn it off for games that do, or they get both.")
+#----
+1
+HStack {
+Text("Mouse speed").foregroundStyle(keysOn ? .primary : .tertiary)
+Slider(value: Binding(get: { Double(keyBinds["speed"] ?? "8") ?? 8 },
+set: { var b = keyBinds; b["speed"] = String(Int($0.rounded())); keys = PadKeys.text(b) }),
+in: 1...20)
+}
+.frame(width: 300)
+.disabled(!keysOn)
+#----
+1
+HStack {
+Text("Mouse speed").foregroundStyle(keysOn ? .primary : .tertiary)
+Slider(value: Binding(get: { Double(keyBinds["speed"] ?? "8") ?? 8 },
+set: { var b = keyBinds; b["speed"] = String(Int($0.rounded())); keys = PadKeys.text(b) }),
+in: 1...20)
+}
+.frame(width: 300)
+.disabled(!keysOn)
+.help(keysOn ? "How fast a stick set to Mouse moves the pointer"
+#----
+1
+Button("Reset to Default") {
+stopListening()
+if mode == .controller { map = "" } else { keys = PadKeys.defaults }
+}
+.disabled(mode == .controller ? map.isEmpty : keys == PadKeys.defaults)
+#----
+1
+Button("Reset to Default") {
+stopListening()
+if mode == .controller { map = "" } else { keys = PadKeys.defaults }
+}
+.disabled(mode == .controller ? map.isEmpty : keys == PadKeys.defaults)
+.help(mode == .controller ? "Every button does what it normally does" : "Go back to Ferry's usual keyboard and mouse binds")
+#----
+1
+Menu {
+if saves.isEmpty { Text("No saved keybinds yet") }
+ForEach(saves, id: \.name) { s in
+Button(s.name) { saveName = s.name; load(s) }
+}
+} label: {
+Image(systemName: "chevron.down")
+}
+.menuIndicator(.hidden)
+.fixedSize()
+.help("Pick saved keybinds to use them")
+#----
+1
+Button("Load") { if let named { load(named) } }
+.disabled(named == nil)
+#----
+1
+Button("Load") { if let named { load(named) } }
+.disabled(named == nil)
+.help("Use the saved keybinds with this name")
+#----
+1
+Button("Save") { named == nil ? save() : (confirmOverwrite = true) }
+.disabled(trimmedName.isEmpty)
+#----
+1
+Button("Save") { named == nil ? save() : (confirmOverwrite = true) }
+.disabled(trimmedName.isEmpty)
+.help("Save the controller and keyboard and mouse binds under this name")
+#----
+1
+Button("Delete") { confirmDelete = true }
+.disabled(named == nil)
+#----
+1
+Button("Delete") { confirmDelete = true }
+.disabled(named == nil)
+.help("Delete the saved keybinds with this name")
+#----
+1
+Image(systemName: "exclamationmark.triangle.fill")
+.foregroundStyle(.orange)
+.help("Also sent by \(clash.joined(separator: ", ")). Letting go of one can release the key while the other is still held.")
+#----
+1
+return HStack {
+Text(PadMap.name(id))
+.font(.callout)
+#----
+1
+.padding(.vertical, 2)
+.foregroundStyle(lit ? Color.accentColor : .primary)
+.background(RoundedRectangle(cornerRadius: 6).fill(Color.accentColor.opacity(lit ? 0.28 : 0)))
+.help(controller ? "Click, then press the button on your controller that should be \(PadMap.name(id)) in games"
+#----
+1
+Picker(PadMap.name(id), selection: binding) {
+Text("WASD").tag("wasd")
+Text("Arrows").tag("arrows")
+Text("Mouse").tag("mouse")
+Text("Off").tag("off")
+}
+.pickerStyle(.segmented)
+.labelsHidden()
+.controlSize(.small)
+#----
+1
+Text(PadMap.name(id))
+.font(.callout)
+Spacer(minLength: 8)
+picker.fixedSize()
+#----
+1
+Text(PadMap.name(id))
+.font(.callout)
+picker.fixedSize()
+#----
+1
+}
+.padding(.horizontal, 6)
+.padding(.vertical, 2)
+.help("What \(PadMap.name(id)) does: walk with W A S D or the arrow keys, move the mouse, or nothing")
+#----
+1
+return ZStack {
+Circle().stroke(Color.secondary.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+.frame(width: 70, height: 70)
+Image(systemName: "cursorarrow")
+.font(.system(size: 20))
+.foregroundStyle(moving ? Color.accentColor : Color.secondary)
+.offset(x: p.x * 26, y: -p.y * 26)
+}
+.frame(width: 70, height: 70)
+.help("The pointer moves this way while a stick set to Mouse is pushed")
+#----
+1
+.frame(minWidth: 1080, minHeight: 560)

@@ -1,0 +1,77 @@
+# the Updates sheets (UpdateListSheet, UpdatePrompts) before its redesign (8741dd9): every run of lines the redesign kept as it was, word for word (each
+# line's indentation aside, since views moved into cards). Blocks are separated by lines of #----.
+#----
+import SwiftUI
+
+/// The pop-up for several updates at once: a row each with old → new and a What's new link.
+struct UpdateListSheet: View {
+    let title: String
+    let items: [ReleaseNotes.Item]
+    var note: String? = nil
+    let primary: String
+    let secondary: String?
+    let action: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+#----
+            Text(title).font(.headline)
+#----
+                ForEach(items, id: \.title) { item in
+#----
+                    HStack(alignment: .firstTextBaseline) {
+#----
+                            Text(item.title).font(.callout.weight(.semibold))
+                            Text(item.change).font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        if let url = item.url { Link("What's new", destination: url).font(.callout) }
+                    }
+                }
+            }
+#----
+            if let note {
+#----
+            }
+            HStack {
+                Spacer()
+                if let secondary { Button(secondary, role: .cancel) { dismiss() } }
+                Button(primary) { dismiss(); action() }
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(20)
+        .frame(width: 420)
+    }
+}
+
+/// The "Updates available" prompt and the "Updated" list. One item: an alert with a What's New button. Several: a
+/// sheet, since an alert can't hold a link per item.
+struct UpdatePrompts: ViewModifier {
+    @EnvironmentObject var model: AppModel
+
+    func body(content: Content) -> some View {
+        let count = model.updateItems.count
+        let asking = Binding(get: { model.showUpdatePrompt }, set: { model.showUpdatePrompt = $0 })
+        let finished = Binding(get: { !model.finishedUpdate.isEmpty }, set: { if !$0 { model.finishedUpdate = [] } })
+        content
+            .alert("Updates available", isPresented: Binding(get: { asking.wrappedValue && count <= 1 }, set: { asking.wrappedValue = $0 })) {
+                Button("Update Now") { model.installUpdates() }
+                if let url = model.updateItems.first?.url { Button("What's New") { NSWorkspace.shared.open(url) } }
+                Button("Later", role: .cancel) {}
+            } message: {
+                Text(model.updateSummary)
+            }
+            .sheet(isPresented: Binding(get: { asking.wrappedValue && count > 1 }, set: { asking.wrappedValue = $0 })) {
+                UpdateListSheet(title: String(localized: "Updates available"), items: model.updateItems, note: model.updateNote,
+                                primary: String(localized: "Update Now"), secondary: String(localized: "Later")) { model.installUpdates() }
+            }
+            .sheet(isPresented: finished) {
+                UpdateListSheet(title: String(localized: "Updated"), items: model.finishedUpdate,
+                                note: String(localized: "Games and apps pick up the new versions the next time they start."),
+                                primary: String(localized: "OK"), secondary: nil) {}
+            }
+    }
+}
+

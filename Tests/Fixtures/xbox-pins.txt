@@ -1,0 +1,11 @@
+# Add an Xbox PC Game (XboxGameView, GuideText) before its redesign (8741dd9), as SourcePins extracts it: every behaviour modifier (with
+# dropDestination, accessibilityLabel, contextMenu, onTapGesture), every binding and every button's action, whitespace collapsed.
+# 2026-12-09: the copySteps fallback goes through GuideCards too (text: GDKGame.copySteps), and a note is a Banner (text: text).
+modifier: .keyboardShortcut(.cancelAction)
+modifier: .dropDestination(for: URL.self) { urls, _ in
+binding: text: guide.body
+binding: text: vm.body
+binding: text: GDKGame.copySteps
+binding: text: text
+action: { dismiss() }
+action: { choose() }

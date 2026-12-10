@@ -4,6 +4,7 @@ import SwiftUI
 struct TroubleshootView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openSettings) private var openSettings
     let gameID: UUID
 
     @State private var symptom: Symptom? = nil
@@ -14,43 +15,52 @@ struct TroubleshootView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
-                if let g = game { GameIconView(game: g, side: 32) }
-                Text(symptom?.title ?? "What's happening with \(game?.name ?? "it")?")
-                    .font(.title3.weight(.semibold))
-                    .lineLimit(2)
+            HStack(spacing: FerryUI.headerSpacing) {
+                if let g = game { GameIconView(game: g, side: FerryUI.tileSize) }
+                VStack(alignment: .leading, spacing: FerryUI.textGap) {
+                    Text(symptom.map { translated($0.title) } ?? String(localized: "What's happening with \(game?.name ?? String(localized: "it"))?"))
+                        .font(.title3.weight(.semibold))
+                        .lineLimit(2)
+                    if let g = game { Text(model.usesLinuxEngine(g) ? String(localized: "\(g.name) · \(model.resolvedEngine(g).short) on the Linux engine") : "\(g.name) · \(model.resolvedEngine(g).short)").foregroundStyle(.secondary) }
+                }
+                .font(.callout)
                 Spacer()
-                if symptom != nil { Button("Back") { symptom = nil; done = [] } }
+                if symptom != nil {
+                    Button { symptom = nil; done = [] } label: { Label("Back", systemImage: "chevron.backward") }
+                }
             }
-            .padding(20)
+            .padding(.horizontal, FerryUI.pagePadding)
+            .padding(.vertical, FerryUI.padding)
             Divider()
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: FerryUI.spacing) {
                     if let g = game {
                         if !findings.isEmpty { logSection(g) }
                         if let symptom { steps(for: symptom, g) } else { symptomList }
                     }
                 }
-                .padding(20)
+                .padding(FerryUI.pagePadding)
             }
             .onAppear { if let g = game { findings = model.logFindings(g) } }
             .task { await model.refreshAntiCheatList() }
+            #if !FERRY_RELEASE
+            .devTroubleshoot(symptom: $symptom)
+            #endif
             Divider()
-            HStack {
-                if let g = game { Text("\(g.name) · \(model.resolvedEngine(g).short)\(model.usesLinuxEngine(g) ? " on the Linux engine" : "")").foregroundStyle(.secondary) }
-                Spacer()
+            HStack(spacing: FerryUI.controlSpacing) {
                 if let g = game {
-                    Button("Ask the assistant") {
+                    Button {
                         model.openAssistant(for: g.id)
                         dismiss()
-                    }
-                    .help("Opens the assistant at the bottom of Ferry's window about this \(g.noun): it can read the log and settings, and suggest or make changes")
-                    Button("Report a Bug…") { NSWorkspace.shared.open(bugReportURL(g)) }
-                        .help("Opens a bug report on Ferry's GitHub with this \(g.noun)'s details filled in (no file paths). You can read and change everything before sending it.")
+                    } label: { Label("Ask the assistant", systemImage: "sparkles") }
+                    .help("Opens the assistant at the bottom of Ferry's window about this \(g.shownNoun): it can read the log and settings, and suggest or make changes")
+                    Button { NSWorkspace.shared.open(bugReportURL(g)) } label: { Label("Report a Bug…", systemImage: "ladybug") }
+                        .help("Opens a bug report on Ferry's GitHub with this \(g.shownNoun)'s details filled in (no file paths). You can read and change everything before sending it.")
                 }
+                Spacer(minLength: FerryUI.controlSpacing)
                 Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
             }
-            .padding(16)
+            .padding(FerryUI.padding)
         }
         .frame(width: 560, height: 520)
     }
@@ -83,24 +93,30 @@ struct TroubleshootView: View {
     }
 
     private var symptomList: some View {
-        ForEach(Symptom.allCases) { s in
-            Button { symptom = s } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: s.icon).frame(width: 24).foregroundStyle(.tint)
-                    Text(s.title)
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+        Card {
+            CardRows {
+                ForEach(Symptom.shownHere) { s in
+                    CardRowDivider(inset: FerryUI.rowHorizontal + FerryUI.iconColumn + FerryUI.spacing)
+                    Button { symptom = s } label: {
+                        HStack(alignment: .center, spacing: FerryUI.spacing) {
+                            Image(systemName: s.icon).frame(width: FerryUI.iconColumn).foregroundStyle(.tint)
+                            Text(translated(s.title))
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Image(systemName: "chevron.forward").foregroundStyle(.tertiary)
+                        }
+                        .padding(.horizontal, FerryUI.rowHorizontal)
+                        .padding(.vertical, FerryUI.rowVertical)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
-                .padding(12)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.08)))
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
         }
     }
 
     private func steps(for symptom: Symptom, _ g: Game) -> some View {
-        let list = TroubleshootFixes.steps(for: symptom, model.fixContext(g))
+        let list = TroubleshootFixes.steps(for: symptom, model.fixContext(g, for: symptom))
         return ForEach(list, id: \.id) { render($0, g) }
     }
 
@@ -110,25 +126,25 @@ struct TroubleshootView: View {
         case .note:
             note(s.detail)
         case .settings(let changes):
-            let isToggle = s.button == "Turn On" || s.button == "Turn Off"
-            stepCard(title: s.title, detail: s.detail) {
+            let isToggle = s.button == FixStep.turnOn || s.button == FixStep.turnOff
+            stepCard(stepIcon(s, g), title: s.title, detail: s.needs.map { sentences(s.detail, $0) } ?? s.detail) {
                 if isToggle {
                     Button(s.button) { change(g) { TroubleshootFixes.apply(changes, to: &$0.settings) }; done.insert(s.id) }
-                        .disabled(s.inEffect)
-                    if done.contains(s.id) { Text("Start the \(g.noun) to try it").font(.caption).foregroundStyle(.secondary) }
-                    else if s.inEffect { Text(s.button == "Turn On" ? "Already on" : "Already off").font(.caption).foregroundStyle(.secondary) }
+                        .disabled(s.inEffect || s.needs != nil)
+                    if done.contains(s.id) { Text("Start the \(g.shownNoun) to try it").font(.caption).foregroundStyle(.secondary) }
+                    else if s.inEffect { Text(s.button == FixStep.turnOn ? "Already on" : "Already off").font(.caption).foregroundStyle(.secondary) }
                 } else {
                     Button(s.button) { change(g) { TroubleshootFixes.apply(changes, to: &$0.settings) }; done.insert(s.id) }
-                        .disabled(s.inEffect && !done.contains(s.id))
+                        .disabled((s.inEffect && !done.contains(s.id)) || s.needs != nil)
                     if done.contains(s.id) { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }
                     else if s.inEffect { Text("Already on").font(.caption).foregroundStyle(.secondary) }
                 }
             }
         case .picker(let key, let choices):
             let current = SettingsCatalog.entry(key)?.get(g.settings).text ?? ""
-            let label = choices.first { $0.value == current }?.label.replacingOccurrences(of: " (lowest)", with: "")
-                ?? (key == "maxTessellation" ? current : choices.first?.label ?? "")
-            stepCard(title: s.title, detail: s.detail) {
+            let label = key == "maxTessellation" && current == "\(SettingsCatalog.tessellationLevels[0])" ? current
+                : choices.first { $0.value == current }?.label ?? (key == "maxTessellation" ? current : choices.first?.label ?? "")
+            stepCard(stepIcon(s, g), title: s.title, detail: s.detail) {
                 Menu(label) {
                     ForEach(choices, id: \.value) { choice in
                         Button(choice.label) {
@@ -139,23 +155,32 @@ struct TroubleshootView: View {
                     }
                 }
                 .fixedSize()
-                if done.contains(s.id) { Text("Start the \(g.noun) to try it").font(.caption).foregroundStyle(.secondary) }
+                if done.contains(s.id) { Text("Start the \(g.shownNoun) to try it").font(.caption).foregroundStyle(.secondary) }
             }
         case .install(let component, let then):
             let c = Component(rawValue: component)
             let detail = c.flatMap { c in
-                then.isEmpty ? nil : "\(s.detail) Ferry downloads it once first (\(c.title), about \(DiskUsage.text(Int64(c.approxBytes)))); then turn it on here."
+                then.isEmpty ? nil : sentences(s.detail, String(localized: "Ferry downloads it once first (\(c.shownTitle), about \(DiskUsage.text(Int64(c.approxBytes)))); then turn it on here."))
             } ?? s.detail
-            stepCard(title: s.title, detail: detail) {
-                Button(c != nil && model.installingComponent == c ? "Installing…" : s.button) {
+            stepCard(stepIcon(s, g), title: s.title, detail: s.needs.map { sentences(detail, $0) } ?? detail) {
+                Button(c != nil && model.installingComponent == c ? String(localized: "Installing…") : s.button) {
                     if let c { model.installComponentNow(c) }
                 }
-                .disabled(model.installingComponent != nil || model.setupRunning || model.updating)
+                .disabled(s.needs != nil || model.installingComponent != nil || model.setupRunning || model.updating)
             }
-        case .library:
-            EmptyView()
+        case .library(let component):
+            stepCard(stepIcon(s, g), title: s.title, detail: s.detail) {
+                Button(s.button) {
+                    guard let c = Component(rawValue: component), !model.preparing.contains(g.id) else { return }
+                    model.apply(.library(c), to: g.id)
+                    done.insert(s.id)
+                }
+                .disabled(model.preparing.contains(g.id))
+                if model.preparing.contains(g.id) && done.contains(s.id) { Text("Reinstalling…").font(.caption).foregroundStyle(.secondary) }
+                else if done.contains(s.id) { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }
+            }
         case .open(let target):
-            stepCard(title: s.title, detail: s.detail) {
+            stepCard(stepIcon(s, g), title: s.title, detail: s.detail) {
                 Button(s.button) {
                     switch target {
                     case .desktopAndDock:
@@ -169,6 +194,13 @@ struct TroubleshootView: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.showStorage = true }
                     case .macStorage:
                         NSWorkspace.shared.open(AppModel.macStorageSettings)
+                    case .notifications:
+                        NSWorkspace.shared.open(AppModel.notificationSettings)
+                    case .macPrivacy(let name):
+                        if let p = Sunshine.Permission(rawValue: name) { NSWorkspace.shared.open(p.settingsURL) }
+                    case .streamingSettings:
+                        dismiss()
+                        SettingsView.open(tab: "streaming", with: openSettings)
                     }
                     done.insert(s.id)
                 }
@@ -179,9 +211,9 @@ struct TroubleshootView: View {
 
     @ViewBuilder
     private func logSection(_ g: Game) -> some View {
-        Label("Found in the log", systemImage: "doc.text.magnifyingglass").font(.headline)
+        SectionHeading(String(localized: "Found in the log"))
         ForEach(findings) { f in
-            stepCard(title: f.title, detail: f.detail) {
+            stepCard(findingIcon(f, g), title: f.title, detail: f.detail) {
                 switch f.fix {
                 case .library:
                     Button("Install") { model.apply(f.fix, to: g.id); done.insert("log-" + f.id) }
@@ -228,29 +260,65 @@ struct TroubleshootView: View {
                 case .none:
                     EmptyView()
                 }
+            } below: {
+                Text(f.evidence.trimmingCharacters(in: .whitespaces).prefix(180))
+                    .font(.caption.monospaced()).foregroundStyle(.tertiary).lineLimit(2).textSelection(.enabled)
+                    .padding(.leading, FerryUI.iconColumn + FerryUI.spacing)
             }
-            Text(f.evidence.trimmingCharacters(in: .whitespaces).prefix(180))
-                .font(.caption.monospaced()).foregroundStyle(.tertiary).lineLimit(2).textSelection(.enabled)
-                .padding(.leading, 12).padding(.top, -6)
         }
-        if symptom == nil { Divider().padding(.vertical, 4) }
+        if symptom == nil { Divider().padding(.vertical, FerryUI.captionGap) }
     }
 
-    private func stepCard<Buttons: View>(title: String, detail: String, @ViewBuilder buttons: () -> Buttons) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).fontWeight(.medium)
-                Text(detail).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+    private func stepCard<Buttons: View, Below: View>(_ icon: StepIcon, title: String, detail: String,
+                                                      @ViewBuilder buttons: () -> Buttons,
+                                                      @ViewBuilder below: () -> Below) -> some View {
+        Card {
+            VStack(alignment: .leading, spacing: FerryUI.captionGap) {
+                HStack(alignment: .center, spacing: FerryUI.spacing) {
+                    icon.frame(width: FerryUI.iconColumn)
+                    VStack(alignment: .leading, spacing: FerryUI.textGap) {
+                        Text(title).fontWeight(.medium).fixedSize(horizontal: false, vertical: true)
+                        Text(detail).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: FerryUI.controlSpacing)
+                    VStack(alignment: .trailing, spacing: FerryUI.captionGap) { buttons() }
+                }
+                below()
             }
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 4) { buttons() }
+            .padding(.horizontal, FerryUI.rowHorizontal)
+            .padding(.vertical, FerryUI.rowVertical)
         }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.08)))
+    }
+
+    private func stepCard<Buttons: View>(_ icon: StepIcon, title: String, detail: String,
+                                         @ViewBuilder buttons: () -> Buttons) -> some View {
+        stepCard(icon, title: title, detail: detail, buttons: buttons) { EmptyView() }
+    }
+
+    private func stepIcon(_ s: FixStep, _ g: Game) -> StepIcon {
+        if case .library = s.action, model.preparing.contains(g.id) && done.contains(s.id) { return .working }
+        if done.contains(s.id) || s.inEffect { return StepIcon(symbol: "checkmark.circle.fill", kind: .ok) }
+        if s.needs != nil { return StepIcon(symbol: "lock", kind: .neutral) }
+        switch s.action {
+        case .settings, .picker: return StepIcon(symbol: "slider.horizontal.3", kind: .neutral)
+        case .install: return StepIcon(symbol: "arrow.down.circle", kind: .neutral)
+        case .library: return StepIcon(symbol: "arrow.clockwise", kind: .neutral)
+        case .open: return StepIcon(symbol: "arrow.up.forward.app", kind: .neutral)
+        case .note: return StepIcon(symbol: "info.circle", kind: .neutral)
+        }
+    }
+
+    private func findingIcon(_ f: LogFinding, _ g: Game) -> StepIcon {
+        guard done.contains("log-" + f.id) else { return StepIcon(symbol: "exclamationmark.triangle.fill", kind: .attention) }
+        if case .library = f.fix, model.preparing.contains(g.id) { return .working }
+        return StepIcon(symbol: "checkmark.circle.fill", kind: .ok)
     }
 
     private func note(_ text: String) -> some View {
-        Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        CardRow(symbol: "info.circle") {
+            Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     private func change(_ g: Game, _ edit: (inout Game) -> Void) {
@@ -258,4 +326,22 @@ struct TroubleshootView: View {
         edit(&current)
         model.update(current)
     }
+}
+
+private struct StepIcon: View {
+    var symbol = ""
+    var kind: FerryStatus.Kind
+    static let working = StepIcon(kind: .working)
+
+    var body: some View {
+        if kind == .working {
+            ProgressView().controlSize(.small)
+        } else {
+            Image(systemName: symbol).foregroundStyle(Color(kind)).accessibilityHidden(true)
+        }
+    }
+}
+
+extension AppModel {
+    static let notificationSettings = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension")!
 }

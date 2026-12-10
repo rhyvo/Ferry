@@ -157,13 +157,13 @@ extension AppModel {
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         panel.allowedContentTypes = [.image, .icns, .ico] + ["exe", "dll"].compactMap { UTType(filenameExtension: $0) }
-        panel.message = "Choose a picture, or a Windows program to take its icon from"
+        panel.message = String(localized: "Choose a picture, or a Windows program to take its icon from")
         if let g = game(id) { panel.directoryURL = URL(fileURLWithPath: g.exePath).deletingLastPathComponent() }
         guard panel.runModal() == .OK, let url = panel.url, let target = iconURL(id, .custom) else { return false }
         let ext = url.pathExtension.lowercased()
         let image = ["exe", "dll"].contains(ext) ? PEIconReader.largestIcon(in: url) : NSImage(contentsOf: url)
         guard let image, let png = PEIconReader.squarePNG(image) else {
-            errorMessage = "Ferry couldn't read a picture from \(url.lastPathComponent)."
+            errorMessage = String(localized: "Ferry couldn't read a picture from \(url.lastPathComponent).")
             return false
         }
         try? fm.createDirectory(at: Paths.icons, withIntermediateDirectories: true)

@@ -1,0 +1,35 @@
+# Go Back to an Earlier Version (EngineGoBackSheet) before its redesign (8741dd9): every condition (if, else if, guard, switch, case, for, while,
+# ForEach; up to its `{`), every .disabled, .help and .keyboardShortcut with the view it sits on (from that view's
+# first line), and the window's or sheet's size. Each block starts with how often 8741dd9 has it; the source must
+# have it at least as often (indentation aside). Blocks are separated by lines of #----.
+#----
+1
+if skipped.contains(release.tag) {
+#----
+1
+if let date = release.published {
+#----
+1
+if let selection {
+#----
+1
+Button("Go Back…") { confirming = true }
+.keyboardShortcut(.defaultAction)
+#----
+1
+Button("Go Back…") { confirming = true }
+.keyboardShortcut(.defaultAction)
+.disabled(selection == nil)
+#----
+1
+Button("Go Back") {
+if let selection { goBack(selection) }
+dismiss()
+}
+.keyboardShortcut(.defaultAction)
+#----
+1
+.frame(width: 460)
+#----
+1
+.frame(height: 220)

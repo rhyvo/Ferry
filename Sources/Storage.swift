@@ -52,15 +52,15 @@ struct StorageItem: Identifiable, Hashable {
 
         var badge: String {
             switch self {
-            case .inUse: return "In use"
-            case .holdsFiles: return "Has program files"
-            case .lastUsed: return "Last used"
-            case .needed: return "Needed"
-            case .optional: return "Optional"
-            case .unused: return "Not used"
-            case .leftover: return "Left over"
-            case .downloads: return "Downloads"
-            case .engine: return "Engine"
+            case .inUse: return String(localized: "In use")
+            case .holdsFiles: return String(localized: "Has program files")
+            case .lastUsed: return String(localized: "Last used")
+            case .needed: return String(localized: "Needed")
+            case .optional: return String(localized: "Optional")
+            case .unused: return String(localized: "Not used")
+            case .leftover: return String(localized: "Left over")
+            case .downloads: return String(localized: "Downloads")
+            case .engine: return String(localized: "Engine")
             }
         }
 
@@ -97,6 +97,10 @@ extension RuntimeKind {
         case .arm64: return "Mullion"
         case .mach9: return "Mach9"
         case .x64: return "MetalSharp Wine x86_64 (D3DMetal 4, Mullion on Rosetta)"
+        case .ferry: return "Ferry's Wine Engine"
+        case .metalvr: return "MetalVR"
+        case .sunshine: return "Sunshine"
+        case .metalvulkan: return "MetalVulkan"
         }
     }
 }
@@ -118,56 +122,56 @@ extension AppModel {
                 let note: String
                 if enginesInUse.contains(kind) {
                     status = .inUse
-                    note = "\(g.name) runs on \(kind.engineName)."
+                    note = String(localized: "\(g.name) runs on \(kind.engineName).")
                 } else if let program = installedHere {
                     status = .holdsFiles
-                    note = "Not used as an engine any more, but \(program.name) is installed inside it, so it has to stay."
+                    note = String(localized: "Not used as an engine any more, but \(program.name) is installed inside it, so it has to stay.")
                 } else if !currentReady {
                     status = .lastUsed
                     let next = enginesInUse.map(\.engineName).sorted().joined(separator: ", ")
-                    note = "\(g.name) is set to \(next) now but hasn't run on it yet. Keep this until it has, in case you need to switch back."
+                    note = String(localized: "\(g.name) is set to \(next) now but hasn't run on it yet. Keep this until it has, in case you need to switch back.")
                 } else {
                     status = .unused
-                    note = "Left from when \(g.name) ran on \(kind.engineName). Saves are kept separately, so deleting it doesn't touch them."
+                    note = String(localized: "Left from when \(g.name) ran on \(kind.engineName). Saves are kept separately, so deleting it doesn't touch them.")
                 }
-                items.append(StorageItem(url: prefix, group: g.name, title: "\(kind.engineName) environment",
+                items.append(StorageItem(url: prefix, group: g.name, title: String(localized: "\(kind.engineName) environment"),
                                          note: note, status: status, gameID: g.id, kind: kind))
             }
         }
 
         for g in games where fm.isDirectory(linuxEnginePrefix(g.id)) {
             let inUse = usesLinuxEngine(g)
-            items.append(StorageItem(url: linuxEnginePrefix(g.id), group: g.name, title: "Linux engine environment",
-                                     note: inUse ? "\(g.name) runs on the Linux engine (Anti-cheat), in this Windows environment of its own."
-                                         : "Left from when \(g.name) had Anti-cheat (Linux engine) on. If it's turned on again, Ferry makes a new one (a minute or two). Saves made on the Linux engine are in here.",
+            items.append(StorageItem(url: linuxEnginePrefix(g.id), group: g.name, title: String(localized: "Linux engine environment"),
+                                     note: inUse ? String(localized: "\(g.name) runs on the Linux engine (Anti-cheat), in this Windows environment of its own.")
+                                         : String(localized: "Left from when \(g.name) had Anti-cheat (Linux engine) on. If it's turned on again, Ferry makes a new one (a minute or two). Saves made on the Linux engine are in here."),
                                      status: inUse ? .inUse : .optional, gameID: g.id))
         }
         if fm.isDirectory(linuxEngineCache) {
             let users = games.filter(usesLinuxEngine)
-            items.append(StorageItem(url: linuxEngineCache, group: "Ferry", title: "Linux engine system",
+            items.append(StorageItem(url: linuxEngineCache, group: "Ferry", title: String(localized: "Linux engine system"),
                                      note: users.isEmpty
-                                         ? "MetalSharp Wine's Linux engine, unpacked. No program uses it now; if one does later, it's unpacked again (about a minute)."
-                                         : "MetalSharp Wine's Linux engine, unpacked once per version. Used by \(users.map(\.name).joined(separator: ", ")).",
+                                         ? String(localized: "MetalSharp Wine's Linux engine, unpacked. No program uses it now; if one does later, it's unpacked again (about a minute).")
+                                         : String(localized: "MetalSharp Wine's Linux engine, unpacked once per version. Used by \(users.map(\.name).joined(separator: ", "))."),
                                      status: users.isEmpty ? .unused : .needed))
         }
 
         let known = Set(games.map(\.id.uuidString))
         let bottles = (try? fm.contentsOfDirectory(at: Paths.bottles, includingPropertiesForKeys: nil)) ?? []
         for folder in bottles where fm.isDirectory(folder) && !known.contains(folder.lastPathComponent) {
-            items.append(StorageItem(url: folder, group: "Removed programs", title: "Windows environment and saves",
-                                     note: "Left over from a program that's no longer in Ferry. Its saves are in here too.",
+            items.append(StorageItem(url: folder, group: "Removed programs", title: String(localized: "Windows environment and saves"),
+                                     note: String(localized: "Left over from a program that's no longer in Ferry. Its saves are in here too."),
                                      status: .leftover))
         }
 
-        for kind in [RuntimeKind.mach9, .gptk, .staging, .arm64, .x64] {
+        for kind in [RuntimeKind.mach9, .gptk, .staging, .arm64, .x64, .ferry] {
             let template = templateURL(kind)
             guard fm.isDirectory(template) else { continue }
             let required = kind == .gptk || kind == .staging
             items.append(StorageItem(
-                url: template, group: "Ferry", title: "Ready-made \(kind.engineName) environment",
+                url: template, group: "Ferry", title: String(localized: "Ready-made \(kind.engineName) environment"),
                 note: required
-                    ? "Needed by Ferry: new games and apps are set up from it, and other environments copy files from it."
-                    : "New \(kind.engineName) games and apps are copied from it, so they start right away. If deleted, Ferry rebuilds it (a few minutes) the next time a new one needs \(kind.engineName).",
+                    ? String(localized: "Needed by Ferry: new games and apps are set up from it, and other environments copy files from it.")
+                    : String(localized: "New \(kind.engineName) games and apps are copied from it, so they start right away. If deleted, Ferry rebuilds it (a few minutes) the next time a new one needs \(kind.engineName)."),
                 status: required ? .needed : .optional, kind: kind))
         }
 
@@ -175,8 +179,8 @@ extension AppModel {
             let users = games.filter(\.settings.webView2)
             items.append(StorageItem(url: Self.webView2Prefix, group: "Ferry", title: "WebView2",
                                      note: users.isEmpty
-                                         ? "No program has WebView2 for launchers turned on. If one does later, Ferry installs it again."
-                                         : "Used by \(users.map(\.name).joined(separator: ", ")). If deleted, Ferry installs it again the next time one starts.",
+                                         ? String(localized: "No program has WebView2 for launchers turned on. If one does later, Ferry installs it again.")
+                                         : String(localized: "Used by \(users.map(\.name).joined(separator: ", ")). If deleted, Ferry installs it again the next time one starts."),
                                      status: users.isEmpty ? .unused : .optional))
         }
 
@@ -184,44 +188,42 @@ extension AppModel {
 
         let installers = Paths.cache.appendingPathComponent("windows")
         if fm.isDirectory(installers) {
-            items.append(StorageItem(url: installers, group: "Ferry", title: "Downloaded library installers",
-                                     note: "Kept so Ferry can reinstall Windows libraries without downloading them again.",
+            items.append(StorageItem(url: installers, group: "Ferry", title: String(localized: "Downloaded library installers"),
+                                     note: String(localized: "Kept so Ferry can reinstall Windows libraries without downloading them again."),
                                      status: .downloads))
         }
 
         for kind in RuntimeKind.allCases where runtimes.info[kind] != nil {
-            let users = games.filter { runtimeKind($0) == kind || (kind == .dxvk && resolvedEngine($0) == .dxvk) }
+            let users = games.filter { runtimeKind($0) == kind || (kind == .dxvk && resolvedEngine($0).stagingPath(drawing: $0.drawsWith) == .dxvk) }
             items.append(StorageItem(
                 url: runtimes.folder(kind), group: "Ferry",
-                title: runtimes.info[kind]?.d3dmetalImported.map { "Game Porting Toolkit (D3DMetal \($0), imported)" } ?? kind.title,
-                note: users.isEmpty
-                    ? "Not used by any program in your library. To remove it, use Settings ▸ Engines."
-                    : "Used by \(users.map(\.name).joined(separator: ", ")).",
+                title: runtimes.info[kind]?.d3dmetalImported.map { String(localized: "Game Porting Toolkit (D3DMetal \($0), imported)") } ?? kind.title,
+                note: kind.storageNote(users: users.map(\.name)),
                 status: .engine, kind: kind))
         }
 
         if runtimes.hasD3DMetalBackup {
             items.append(StorageItem(
-                url: Paths.runtimes.appendingPathComponent("gptk.original"), group: "Ferry", title: "Bundled D3DMetal\(runtimes.backupD3DMetalVersion.map { " \($0)" } ?? "") (backup)",
-                note: "Kept because you imported another D3DMetal, so Settings ▸ Engines ▸ Restore Bundled Version can put this one back. It shares most of its files with the engine.",
+                url: Paths.runtimes.appendingPathComponent("gptk.original"), group: "Ferry", title: runtimes.backupD3DMetalVersion.map { String(localized: "Bundled D3DMetal \($0) (backup)") } ?? String(localized: "Bundled D3DMetal (backup)"),
+                note: String(localized: "Kept because you imported another D3DMetal, so Settings ▸ Engines ▸ Restore Bundled Version can put this one back. It shares most of its files with the engine."),
                 status: .engine))
         }
 
         for g in games where g.sharedWith == nil {
             if fm.isDirectory(savesURL(g.id)) {
-                items.append(StorageItem(url: savesURL(g.id), group: g.name, title: "Saves",
-                                         note: "The \(g.noun)'s saves and settings, kept apart from its environments so switching engines or deleting an environment never loses them.",
+                items.append(StorageItem(url: savesURL(g.id), group: g.name, title: String(localized: "Saves"),
+                                         note: String(localized: "The \(g.shownNoun)'s saves and settings, kept apart from its environments so switching engines or deleting an environment never loses them."),
                                          status: .needed, gameID: g.id))
             }
             if fm.isDirectory(shaderCacheURL(g.id)) {
-                items.append(StorageItem(url: shaderCacheURL(g.id), group: g.name, title: "Shader cache",
-                                         note: "Graphics already prepared for this \(g.noun), so it doesn't stutter preparing them again. If deleted, it's rebuilt as you play, with some stutter at first.",
+                items.append(StorageItem(url: shaderCacheURL(g.id), group: g.name, title: String(localized: "Shader cache"),
+                                         note: String(localized: "Graphics already prepared for this \(g.shownNoun), so it doesn't stutter preparing them again. If deleted, it's rebuilt as you play, with some stutter at first."),
                                          status: .optional, gameID: g.id))
             }
             let logs = bottleURL(g.id).appendingPathComponent("logs", isDirectory: true)
             if fm.isDirectory(logs) {
-                items.append(StorageItem(url: logs, group: g.name, title: "Logs",
-                                         note: "Records of the \(g.noun)'s recent runs, which Troubleshoot reads. New ones are written the next time it runs.",
+                items.append(StorageItem(url: logs, group: g.name, title: String(localized: "Logs"),
+                                         note: String(localized: "Records of the \(g.shownNoun)'s recent runs, which Troubleshoot reads. New ones are written the next time it runs."),
                                          status: .optional, gameID: g.id))
             }
         }
@@ -229,8 +231,8 @@ extension AppModel {
         for g in games where g.sharedWith == nil {
             let folder = bottleURL(g.id).appendingPathComponent("mod-backups", isDirectory: true)
             guard fm.isDirectory(folder) else { continue }
-            items.append(StorageItem(url: folder, group: g.name, title: "Mod backups",
-                                     note: "The \(g.noun)'s original files that installed mods replaced. Ferry puts them back when you remove a mod, so they stay until then.",
+            items.append(StorageItem(url: folder, group: g.name, title: String(localized: "Mod backups"),
+                                     note: String(localized: "The \(g.shownNoun)'s original files that installed mods replaced. Ferry puts them back when you remove a mod, so they stay until then."),
                                      status: .needed, gameID: g.id))
         }
 
@@ -239,57 +241,57 @@ extension AppModel {
             let version = betaDXVKVersion.map { " \($0.trimmingCharacters(in: .whitespacesAndNewlines))" } ?? ""
             items.append(StorageItem(
                 url: dll.deletingLastPathComponent().deletingLastPathComponent(), group: "Ferry",
-                title: "DXVK\(version) on KosmicKrisp (beta)",
-                note: (users.isEmpty ? "Not used by any program in your library." : "Used by \(users.map(\.name).joined(separator: ", ")).")
-                    + " If deleted, those programs go back to Ferry's regular DXVK; download it again from Settings ▸ Components.",
+                title: String(localized: "DXVK\(version) on KosmicKrisp (beta)"),
+                note: sentences(users.isEmpty ? String(localized: "Not used by any program in your library.") : String(localized: "Used by \(users.map(\.name).joined(separator: ", ")).", comment: "Programs in the library, joined with commas"),
+                                String(localized: "If deleted, those programs go back to Ferry's regular DXVK; download it again from Settings ▸ Components.")),
                 status: .optional))
         }
 
         let cncDdraw = Paths.cache.appendingPathComponent("cnc-ddraw", isDirectory: true)
         if fm.isDirectory(cncDdraw) {
-            items.append(StorageItem(url: cncDdraw, group: "Ferry", title: "cnc-ddraw (unpacked)",
-                                     note: "The old 2D game fix, ready to copy into games that use it. If deleted, Ferry unpacks it again when one needs it.",
+            items.append(StorageItem(url: cncDdraw, group: "Ferry", title: String(localized: "cnc-ddraw (unpacked)"),
+                                     note: String(localized: "The old 2D game fix, ready to copy into games that use it. If deleted, Ferry unpacks it again when one needs it."),
                                      status: .downloads))
         }
         let discordList = Paths.cache.appendingPathComponent("discord-games.json")
         if fm.exists(discordList) {
-            items.append(StorageItem(url: discordList, group: "Ferry", title: "Discord game list",
-                                     note: "Discord's list of games, so Discord can show what you're playing. Downloaded again when it's missing or old.",
+            items.append(StorageItem(url: discordList, group: "Ferry", title: String(localized: "Discord game list"),
+                                     note: String(localized: "Discord's list of games, so Discord can show what you're playing. Downloaded again when it's missing or old."),
                                      status: .downloads))
         }
         if fm.isDirectory(Paths.logs) {
-            items.append(StorageItem(url: Paths.logs, group: "Ferry", title: "Ferry logs",
-                                     note: "Records of engine, environment and component installs, for when one goes wrong.",
+            items.append(StorageItem(url: Paths.logs, group: "Ferry", title: String(localized: "Ferry logs"),
+                                     note: String(localized: "Records of engine, environment and component installs, for when one goes wrong."),
                                      status: .optional))
         }
-        items.append(StorageItem(url: Paths.library, group: "Ferry", title: "Library",
-                                 note: "Your library: every program, its engine and its settings.", status: .needed))
+        items.append(StorageItem(url: Paths.library, group: "Ferry", title: String(localized: "Library"),
+                                 note: String(localized: "Your library: every program, its engine and its settings."), status: .needed))
         let lookups = Paths.root.appendingPathComponent("game-lookups.json")
         if fm.exists(lookups) {
-            items.append(StorageItem(url: lookups, group: "Ferry", title: "Game info lookups",
-                                     note: "What Ferry has already looked up about your games online, so it doesn't ask again. Looked up again if deleted.",
+            items.append(StorageItem(url: lookups, group: "Ferry", title: String(localized: "Game info lookups"),
+                                     note: String(localized: "What Ferry has already looked up about your games online, so it doesn't ask again. Looked up again if deleted."),
                                      status: .downloads))
         }
         if fm.isDirectory(Paths.icons) {
-            items.append(StorageItem(url: Paths.icons, group: "Ferry", title: "Library icons",
-                                     note: "Icons for the library and your Mac shortcuts.", status: .needed))
+            items.append(StorageItem(url: Paths.icons, group: "Ferry", title: String(localized: "Library icons"),
+                                     note: String(localized: "Icons for the library and your Mac shortcuts."), status: .needed))
         }
         if let made = try? fm.contentsOfDirectory(atPath: Paths.shortcuts.path), !made.isEmpty {
-            items.append(StorageItem(url: Paths.shortcuts, group: "Ferry", title: "Mac shortcuts (~/Applications/Ferry Games)",
-                                     note: "The shortcuts you made to start games and apps from Launchpad, Spotlight or the Dock. Delete one in Finder to remove it (Settings ▸ System ▸ Show Mac Shortcuts Folder).",
+            items.append(StorageItem(url: Paths.shortcuts, group: "Ferry", title: String(localized: "Mac shortcuts (~/Applications/Ferry Games)"),
+                                     note: String(localized: "The shortcuts you made to start games and apps from Launchpad, Spotlight or the Dock. Delete one in Finder to remove it (Settings ▸ System ▸ Show Mac Shortcuts Folder)."),
                                      status: .needed))
         }
         let saveBackups = fm.homeDirectoryForCurrentUser.appendingPathComponent("Documents/Ferry Backups", isDirectory: true)
         if fm.isDirectory(saveBackups) {
-            items.append(StorageItem(url: saveBackups, group: "Ferry", title: "Save backups (Documents/Ferry Backups)",
-                                     note: "Zips made by Back Up Saves. Ferry never uses them itself; they're there for you to restore from.",
+            items.append(StorageItem(url: saveBackups, group: "Ferry", title: String(localized: "Save backups (Documents/Ferry Backups)"),
+                                     note: String(localized: "Zips made by Back Up Saves. Ferry never uses them itself; they're there for you to restore from."),
                                      status: .optional))
         }
 
         if runtimes.sevenZipInstalled {
             items.append(StorageItem(
                 url: RuntimeManager.sevenZipFolder, group: "Ferry", title: "7-Zip\(runtimes.sevenZipVersion.map { " \($0)" } ?? "")",
-                note: "Unpacks games and installers from RAR, 7z and multi-part archives.",
+                note: String(localized: "Unpacks games and installers from RAR, 7z and multi-part archives."),
                 status: .engine))
         }
         return items
@@ -345,10 +347,10 @@ struct StorageView: View {
         case games, engines, templates, other
         var title: String {
             switch self {
-            case .games: return "Games, apps and saves"
-            case .engines: return "Engines"
-            case .templates: return "Ready-made environments"
-            case .other: return "Downloads and other"
+            case .games: return String(localized: "Games, apps and saves")
+            case .engines: return String(localized: "Engines")
+            case .templates: return String(localized: "Ready-made environments")
+            case .other: return String(localized: "Downloads and other")
             }
         }
         var color: Color {
@@ -363,7 +365,7 @@ struct StorageView: View {
 
     private func category(_ item: StorageItem) -> Category {
         if item.group != "Ferry" && item.group != "Removed programs" { return .games }
-        if item.title.hasPrefix("Ready-made") { return .templates }
+        if item.url.deletingLastPathComponent().standardizedFileURL == Paths.templates.standardizedFileURL { return .templates }
         if item.status == .engine { return .engines }
         return .other
     }
@@ -400,10 +402,7 @@ struct StorageView: View {
     var body: some View {
         VStack(spacing: 0) {
             let scroller = NSScroller.scrollerWidth(for: .regular, scrollerStyle: NSScroller.preferredScrollerStyle)
-            summary
-                .padding(14)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.secondary.opacity(0.07)))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.secondary.opacity(0.12)))
+            Card { summary.padding(FerryUI.padding) }
                 .padding(.leading, 14)
                 .padding(.trailing, 14 + scroller)
                 .padding(.top, 16)
@@ -436,7 +435,7 @@ struct StorageView: View {
         .frame(minWidth: showsDone ? 560 : 680, maxWidth: showsDone ? 560 : .infinity,
                minHeight: showsDone ? 540 : 500, maxHeight: showsDone ? 540 : .infinity)
         .task { await reload() }
-        .alert("Delete \(selected.count) item\(selected.count == 1 ? "" : "s")?", isPresented: $confirming) {
+        .alert(String(localized: "Delete \(selected.count) items?"), isPresented: $confirming) {
             Button("Delete", role: .destructive) {
                 model.deleteStorage(selectedItems)
                 selected = []
@@ -605,11 +604,11 @@ struct StorageView: View {
         }
         let largest = groupItems.compactMap(\.bytes).max() ?? 0
         let hasShownKind = shownKind == nil || groupItems.contains { category($0) == shownKind }
-        return VStack(spacing: 0) {
+        return Card {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 10) {
                     groupIcon(group.name, items: groupItems)
-                    Text(group.name).font(.headline).lineLimit(1)
+                    Text(Self.shownGroup(group.name)).font(.headline).lineLimit(1)
                     Spacer()
                     if !measuring {
                         Text(DiskUsage.text(group.bytes)).font(.headline).monospacedDigit()
@@ -630,9 +629,9 @@ struct StorageView: View {
                 .frame(height: 5)
                 .accessibilityHidden(true)
             }
-            .padding(14)
+            .padding(FerryUI.padding)
             .opacity(hasShownKind ? 1 : 0.4)
-            Divider().padding(.leading, 14)
+            CardDivider(inset: FerryUI.padding)
             ForEach(groupItems) { item in
                 let kind = category(item)
                 row(item, largest: largest)
@@ -640,14 +639,13 @@ struct StorageView: View {
                     .padding(.vertical, 9)
                     .background(shownKind == kind ? kind.color.opacity(0.14) : .clear)
                     .opacity(shownKind == nil || shownKind == kind ? 1 : 0.4)
-                if item.id != groupItems.last?.id { Divider().padding(.leading, 44) }
+                if item.id != groupItems.last?.id { CardDivider() }
             }
         }
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.secondary.opacity(0.07)))
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.secondary.opacity(0.12)))
         .animation(.easeOut(duration: 0.15), value: shownKind)
     }
+
+    private static func shownGroup(_ name: String) -> String { name == "Removed programs" ? String(localized: "Removed programs") : name }
 
     @ViewBuilder
     private func groupIcon(_ name: String, items: [StorageItem]) -> some View {
@@ -672,7 +670,7 @@ struct StorageView: View {
                     set: { if $0 { selected.insert(item.id) } else { selected.remove(item.id) } }))
                     .labelsHidden()
                     .disabled(isRunning(item))
-                    .accessibilityLabel("Select \(item.title)\(item.group == "Ferry" ? "" : ", \(item.group)")")
+                    .accessibilityLabel(item.group == "Ferry" ? String(localized: "Select \(item.title)") : String(localized: "Select \(item.title), \(Self.shownGroup(item.group))"))
             } else {
                 Toggle(item.title, isOn: .constant(false))
                     .labelsHidden()
@@ -682,19 +680,14 @@ struct StorageView: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title).fontWeight(.medium)
-                Text(isRunning(item) ? "Running now." : item.note)
+                Text(isRunning(item) ? String(localized: "Running now.") : item.note)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 12)
-            Text(item.status.badge)
-                .font(.caption.weight(.medium))
-                .foregroundStyle(item.status.color)
-                .padding(.horizontal, 7)
-                .padding(.vertical, 2)
-                .background(Capsule().fill(item.status.color.opacity(0.12)))
+            Badge(item.status.badge, color: item.status.color)
             VStack(alignment: .trailing, spacing: 4) {
                 Group {
                     if let bytes = item.bytes { Text(DiskUsage.text(bytes)) } else { ProgressView().controlSize(.mini) }

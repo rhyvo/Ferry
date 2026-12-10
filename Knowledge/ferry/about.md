@@ -5,14 +5,14 @@ tags: ferry, about, what is ferry, requirements, intel, install, uninstall, free
 Ferry is a free, native Mac app that runs Windows games and programs on Apple silicon Macs. You drop in a game and press Play: Ferry reads the game, picks the best way to run it, installs what it needs, and gets out of the way. There are no bottles, prefixes or config files to set up.
 
 What it does:
-- Four engines (D3DMetal, Wine Staging with DXVK, Mullion and Mach9), each used for the games it runs best. Mullion and Mach9 don't need Rosetta.
+- Four engines (D3DMetal, Wine Staging with DXVK, Mullion and Mach9), each used for the games it runs best, plus Ferry's own Wine Engine (beta) to try. Mullion and Mach9 don't need Rosetta.
 - Windows libraries games need (Visual C++, DirectX, .NET, XNA, PhysX, OpenAL, video codecs) are installed once and shared.
 - Adds .exe, .msi and .bat files, game folders, and .zip, .rar and .7z archives (archives are unpacked for you).
 - Compatibility Check: shows a game's engine, graphics, what it needs and what might block it, without running it.
-- One-click Steam, mods that can be removed cleanly, a Task Manager, a Storage page, per-game settings, controller support and Discord status.
+- One-click Steam, mods that can be removed cleanly, a Task Manager with live graphs of the Mac's performance, a Storage page, per-game settings, controller support and Discord status.
 - Troubleshoot (right-click a game): reads the game's log, suggests fixes and can try another engine. Report a Bug… in it opens a bug report with the details filled in, without file paths or your user name.
 
-Needs: a Mac with Apple silicon (M1 or later) and macOS 14 or later. Mach9 needs macOS 26.4 or later. D3DMetal 4 needs macOS 27; on older macOS that download uses D3DMetal 3. Intel Macs have a separate beta version that runs Wine Staging only (see Ferry on Intel Macs).
+Needs: a Mac with Apple silicon (M1 or later) and macOS 14 or later. Mach9 needs macOS 26.4 or later. D3DMetal 4 needs macOS 27; on older macOS that download uses D3DMetal 3. Intel Macs have a separate beta version that runs Wine Staging, plus Ferry's Wine Engine (beta) once it's installed from Settings ▸ Components (see Ferry on Intel Macs).
 
 Installing: download the .dmg from Ferry's GitHub releases and drag Ferry into Applications. The first time, macOS blocks it because it isn't from the App Store or a registered developer: open System Settings ▸ Privacy & Security and click Open Anyway next to Ferry. Then Ferry's setup screen lists what it will install; the first time takes a while, mostly for .NET.
 

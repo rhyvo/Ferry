@@ -159,24 +159,24 @@ enum Unpacker {
                let colon = missing[word.upperBound...].firstIndex(of: ":") {
                 part = missing[missing.index(after: colon)...].trimmingCharacters(in: .whitespaces)
             }
-            let which = part.isEmpty ? "A part" : (part as NSString).lastPathComponent
-            return ("\(which) of this multi-part archive is missing. Put every part in the same folder and drop it again.", false)
+            let which = part.isEmpty ? String(localized: "A part") : (part as NSString).lastPathComponent
+            return (String(localized: "\(which) of this multi-part archive is missing. Put every part in the same folder and drop it again."), false)
         }
         if line(containing: "wrong password") != nil || line(containing: "enter password") != nil
             || line(containing: "encrypted") != nil {
-            return ("\(name) is password-protected, and Ferry can't unpack those yet. Unpack it with an app that asks for the password (e.g. The Unarchiver), then drop the unpacked folder here.", false)
+            return (String(localized: "\(name) is password-protected, and Ferry can't unpack those yet. Unpack it with an app that asks for the password (e.g. The Unarchiver), then drop the unpacked folder here."), false)
         }
         if line(containing: "no space left") != nil || line(containing: "not enough space") != nil
             || line(containing: "disk full") != nil {
-            return ("The disk ran out of space while unpacking \(name). Free up space, or choose a bigger drive in Settings ▸ Defaults ▸ Games and Apps from Archives.", false)
+            return (String(localized: "The disk ran out of space while unpacking \(name). Free up space, or choose a bigger drive in Settings ▸ General ▸ Games and Apps from Archives."), false)
         }
         if line(containing: "can not open the file as archive") != nil || line(containing: "cannot open the file as archive") != nil
             || line(containing: "unsupported") != nil {
-            return ("7-Zip couldn't read \(name).", true)
+            return (String(localized: "7-Zip couldn't read \(name)."), true)
         }
         let detail = messages.last { $0.lowercased().hasPrefix("error") } ?? messages.last ?? ""
-        let suffix = detail.isEmpty ? "" : " (\(detail))"
-        return ("\(name) couldn't be unpacked; it may be damaged or incomplete\(suffix).", false)
+        return (detail.isEmpty ? String(localized: "\(name) couldn't be unpacked; it may be damaged or incomplete.")
+                : String(localized: "\(name) couldn't be unpacked; it may be damaged or incomplete (\(detail))."), false)
     }
 }
 
@@ -218,9 +218,9 @@ enum UnpackDestination: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .games: return "The Games folder in your home folder"
-        case .besideArchive: return "Next to the archive"
-        case .custom: return "A folder I choose"
+        case .games: return String(localized: "The Games folder in your home folder")
+        case .besideArchive: return String(localized: "Next to the archive")
+        case .custom: return String(localized: "A folder I choose")
         }
     }
 
@@ -255,12 +255,12 @@ enum UnpackDestination: String, CaseIterable, Identifiable {
         case .besideArchive:
             let dir = archive.deletingLastPathComponent()
             if usable(dir) { return (dir, nil) }
-            return (fallback, "The archive's folder can't be written to, so it was unpacked to your Games folder instead.")
+            return (fallback, String(localized: "The archive's folder can't be written to, so it was unpacked to your Games folder instead."))
         case .custom:
             if let path = UserDefaults.standard.string(forKey: customFolderKey), !path.isEmpty {
                 let dir = URL(fileURLWithPath: path, isDirectory: true)
                 if usable(dir) { return (dir, nil) }
-                return (fallback, "Your chosen unpack folder isn't available (is its drive plugged in?), so it was unpacked to your Games folder instead.")
+                return (fallback, String(localized: "Your chosen unpack folder isn't available (is its drive plugged in?), so it was unpacked to your Games folder instead."))
             }
             return (fallback, nil)
         }

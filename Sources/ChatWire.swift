@@ -50,15 +50,15 @@ enum ChatWireError: Error {
         let tooLong = !lower.contains("max_tokens") && ["context", "too long", "maximum"].contains(where: { lower.contains($0) })
         switch status {
         case 401, 403:
-            return "\(provider) refused the key. Check it in Settings ▸ AI."
+            return String(localized: "\(provider) refused the key. Check it in Settings ▸ AI.")
         case 429:
-            return "\(provider) says you've hit your limit or are out of credit. Try again later, or check your account."
+            return String(localized: "\(provider) says you've hit your limit or are out of credit. Try again later, or check your account.")
         case 400 where tooLong:
-            return "This chat is too long for the model. Start a new chat."
+            return String(localized: "This chat is too long for the model. Start a new chat.")
         case 500...599:
-            return "\(provider) is having trouble right now. Try again in a minute."
+            return String(localized: "\(provider) is having trouble right now. Try again in a minute.")
         default:
-            return "\(provider) answered with an error (\(status)): \(scrub(raw).prefix(300))"
+            return String(localized: "\(provider) answered with an error (\(status)): \(scrub(raw).prefix(300))")
         }
     }
 }

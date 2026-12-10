@@ -9,7 +9,7 @@ struct PendingMod: Identifiable {
     let ownFile: URL?
     var handoff: AssistantHandoff? = nil
 
-    var title: String { result?.title ?? ownFile.map { $0.deletingPathExtension().lastPathComponent } ?? "This mod" }
+    var title: String { result?.title ?? ownFile.map { $0.deletingPathExtension().lastPathComponent } ?? String(localized: "This mod") }
     var unreviewed: Bool { result.map { !$0.reviewed } ?? false }
 }
 
@@ -32,6 +32,7 @@ struct ModsView: View {
     @State private var notice: Notice? = nil
     @State private var dropTargeted = false
     @State private var removing: UUID? = nil
+    @AppStorage(Theme.key) private var stored = ""
 
     struct Notice: Identifiable {
         let id = UUID()
@@ -43,7 +44,7 @@ struct ModsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Mods — \(game?.name ?? "Game")").font(.title3.weight(.semibold))
+            Text("Mods — \(game?.name ?? String(localized: "Game"))").font(.title3.weight(.semibold))
                 .padding([.horizontal, .top], 20).padding(.bottom, 12)
             HStack {
                 TextField("Search, for example widescreen or debug menu", text: $search.query)
@@ -66,9 +67,12 @@ struct ModsView: View {
                 .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            #if !FERRY_RELEASE
+            .devScrollAnchor()
+            #endif
             .overlay {
                 if dropTargeted {
-                    RoundedRectangle(cornerRadius: 10).strokeBorder(.tint, lineWidth: 3).padding(6)
+                    FerryUI.cardShape.strokeBorder(.tint, lineWidth: 3).padding(6)
                 }
             }
             Divider()
@@ -89,6 +93,9 @@ struct ModsView: View {
         .sheet(item: Binding(get: { pending }, set: { if $0 == nil { dropPending() } })) { item in
             confirmation(item)
         }
+        #if !FERRY_RELEASE
+        .devModConfirm(pending: $pending, game: game)
+        #endif
         .alert(notice?.title ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } }),
                presenting: notice) { _ in
             Button("OK", role: .cancel) {}
@@ -118,25 +125,27 @@ struct ModsView: View {
     @ViewBuilder
     private func installedSection(_ g: Game) -> some View {
         if !g.mods.isEmpty {
-            Text("Installed").font(.headline)
+            SectionHeading(String(localized: "Installed"))
             let busy = model.modBlocker(g)
-            ForEach(g.mods) { mod in
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(mod.name).fontWeight(.medium)
-                        Text(sourceLabel(mod.source) + (mod.recipe == .installer ? " · ran its own installer" : ""))
-                            .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+            Card {
+                CardRows {
+                    ForEach(g.mods) { mod in
+                        CardRowDivider(inset: 44)
+                        CardRow(symbol: "puzzlepiece.extension", color: .green) {
+                            VStack(alignment: .leading, spacing: FerryUI.textGap) {
+                                Text(mod.name).fontWeight(.medium)
+                                Text(mod.recipe == .installer ? String(localized: "\(sourceLabel(mod.source)) · ran its own installer") : sourceLabel(mod.source))
+                                    .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                            }
+                            Spacer()
+                            if removing == mod.id { ProgressView().controlSize(.small) }
+                            Button("Remove") { remove(mod, from: g) }
+                                .disabled(busy != nil || removing != nil)
+                                .help(busy.map { model.modBlockerReason($0) } ?? String(localized: "Take this mod out and put back what it replaced"))
+                        }
                     }
-                    Spacer()
-                    if removing == mod.id { ProgressView().controlSize(.small) }
-                    Button("Remove") { remove(mod, from: g) }
-                        .disabled(busy != nil || removing != nil)
-                        .help(busy.map { model.modBlockerReason($0) } ?? "Take this mod out and put back what it replaced")
                 }
-                .padding(12)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.08)))
             }
-            Divider().padding(.vertical, 4)
         }
     }
 
@@ -160,46 +169,46 @@ struct ModsView: View {
             do {
                 result = try await model.removeMod(mod.id, from: g.id)
             } catch {
-                notice = Notice(title: "Couldn't remove \(mod.name)", text: error.localizedDescription)
+                notice = Notice(title: String(localized: "Couldn't remove \(mod.name)"), text: error.localizedDescription)
                 return
             }
             if mod.recipe == .installer {
-                notice = Notice(title: "\(mod.name) was taken off the list",
-                                text: "It was installed by its own installer, so Ferry can't take its files out. Use its own uninstaller to remove it from \(g.name).")
+                notice = Notice(title: String(localized: "\(mod.name) was taken off the list"),
+                                text: String(localized: "It was installed by its own installer, so Ferry can't take its files out. Use its own uninstaller to remove it from \(g.name)."))
                 return
             }
             let root = model.gameFolders(g).root
             func shown(_ path: String) -> String { modDisplayPath(URL(fileURLWithPath: path), root: root) }
             var parts: [String] = []
             if !result.changed.isEmpty {
-                parts.append("These files changed after it was installed (by a game update, or by you), so Ferry left them as they are:\n"
+                parts.append(String(localized: "These files changed after it was installed (by a game update, or by you), so Ferry left them as they are:") + "\n"
                              + result.changed.map(shown).joined(separator: "\n"))
             }
             if !result.notDeleted.isEmpty {
-                parts.append("Ferry couldn't delete these files, so they're still there:\n" + result.notDeleted.map(shown).joined(separator: "\n"))
+                parts.append(String(localized: "Ferry couldn't delete these files, so they're still there:") + "\n" + result.notDeleted.map(shown).joined(separator: "\n"))
             }
             let stranded = result.notRestored.filter { $0.backup != nil }
             if !stranded.isEmpty {
-                parts.append("Ferry couldn't put the original back for these files. Each original is still in Ferry's backups:\n"
-                             + stranded.map { "\(shown($0.path)) (it's in \(($0.backup! as NSString).abbreviatingWithTildeInPath))" }.joined(separator: "\n"))
+                parts.append(String(localized: "Ferry couldn't put the original back for these files. Each original is still in Ferry's backups:") + "\n"
+                             + stranded.map { String(localized: "\(shown($0.path)) (it's in \(($0.backup! as NSString).abbreviatingWithTildeInPath))") }.joined(separator: "\n"))
             }
             let lost = result.notRestored.filter { $0.backup == nil }
             if !lost.isEmpty {
-                parts.append("The originals of these files were missing from Ferry's backups, so they couldn't be put back:\n"
+                parts.append(String(localized: "The originals of these files were missing from Ferry's backups, so they couldn't be put back:") + "\n"
                              + lost.map { shown($0.path) }.joined(separator: "\n"))
             }
-            if parts.isEmpty { parts.append("\(g.name)'s files are back as they were before this mod.") }
-            parts.append("If this mod changed settings, \(g.name) may have saved them in its own settings, so they can stay after removing it. Change them back in the game's options if anything still looks different.")
+            if parts.isEmpty { parts.append(String(localized: "\(g.name)'s files are back as they were before this mod.")) }
+            parts.append(String(localized: "If this mod changed settings, \(g.name) may have saved them in its own settings, so they can stay after removing it. Change them back in the game's options if anything still looks different."))
             if let entry, model.game(entry.id) == nil {
-                parts.append("\"\(entry.name)\" was taken out of your library. Its Windows environment, with any saves, is kept; delete it in Settings ▸ Storage.")
+                parts.append(String(localized: "\"\(entry.name)\" was taken out of your library. Its Windows environment, with any saves, is kept; delete it in Settings ▸ Storage."))
             }
-            notice = Notice(title: "Removed \(mod.name)", text: parts.joined(separator: "\n\n"))
+            notice = Notice(title: String(localized: "Removed \(mod.name)"), text: parts.joined(separator: "\n\n"))
         }
     }
 
     @ViewBuilder
     private func resultsSection(_ g: Game) -> some View {
-        Text("Results").font(.headline)
+        SectionHeading(String(localized: "Results"))
         if search.searching {
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
@@ -215,38 +224,36 @@ struct ModsView: View {
     }
 
     private func resultRow(_ r: ModResult, _ g: Game) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(r.title).fontWeight(.medium).fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                if r.reviewed {
-                    Label("Recommended fix", systemImage: "star.fill").font(.caption).foregroundStyle(.tint)
-                } else {
-                    Label("Not reviewed by PCGamingWiki", systemImage: "exclamationmark.shield").font(.caption).foregroundStyle(.orange)
+        Card {
+            VStack(alignment: .leading, spacing: FerryUI.controlSpacing) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(r.title).fontWeight(.medium).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    if r.reviewed {
+                        Badge(String(localized: "Recommended fix"), color: Theme.tint(stored) ?? .accentColor)
+                    } else {
+                        Badge(String(localized: "Not reviewed by PCGamingWiki"), kind: .attention)
+                    }
+                }
+                if !r.detail.isEmpty {
+                    ModInstructions(text: r.detail, lines: r.reviewed ? 4 : 3)
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        resultSource(r, g)
+                        if r.link != nil { Spacer(); resultInstall(r, g) }
+                    }
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 8) { resultSource(r, g) }
+                        if r.link != nil { HStack(spacing: 8) { Spacer(); resultInstall(r, g) } }
+                    }
+                }
+                if let note = notes[r.id] {
+                    Text(note).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }
-            if !r.detail.isEmpty {
-                Text(r.detail).font(.callout).foregroundStyle(.secondary)
-                    .lineLimit(r.reviewed ? nil : 3)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .textSelection(.enabled)
-            }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
-                    resultSource(r, g)
-                    if r.link != nil { Spacer(); resultInstall(r, g) }
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 8) { resultSource(r, g) }
-                    if r.link != nil { HStack(spacing: 8) { Spacer(); resultInstall(r, g) } }
-                }
-            }
-            if let note = notes[r.id] {
-                Text(note).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            }
+            .padding(FerryUI.padding)
         }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.08)))
     }
 
     @ViewBuilder
@@ -302,7 +309,7 @@ struct ModsView: View {
             } catch {
                 handoff?.finish("Ferry couldn't get “\(r.title)”: \(error.localizedDescription)")
                 if session.windowClosed { return }
-                notice = Notice(title: "Couldn't get \(r.title)", text: error.localizedDescription)
+                notice = Notice(title: String(localized: "Couldn't get \(r.title)"), text: error.localizedDescription)
             }
         }
     }
@@ -344,14 +351,14 @@ struct ModsView: View {
                         fallthrough
                     case .none:
                         NSWorkspace.shared.open(page)
-                        notes[r.id] = "Its latest release has no download, so the repository opened in your browser."
+                        notes[r.id] = String(localized: "Its latest release has no download, so the repository opened in your browser.")
                     case .ask:
                         NSWorkspace.shared.open(page)
-                        notes[r.id] = "Its latest release has several downloads, so the repository opened in your browser for you to pick one."
+                        notes[r.id] = String(localized: "Its latest release has several downloads, so the repository opened in your browser for you to pick one.")
                     }
                 } catch {
                     NSWorkspace.shared.open(page)
-                    notes[r.id] = error.localizedDescription + " The repository opened in your browser instead."
+                    notes[r.id] = sentences(error.localizedDescription, String(localized: "The repository opened in your browser instead."))
                 }
             }
         case nil:
@@ -362,12 +369,12 @@ struct ModsView: View {
     private func saveForManual(_ url: URL, result r: ModResult, model: AppModel) async {
         do {
             let saved = try await model.saveToDownloads(url)
-            notes[r.id] = "Saved to your Downloads folder as \(saved.lastPathComponent)."
+            notes[r.id] = String(localized: "Saved to your Downloads folder as \(saved.lastPathComponent).")
         } catch let page as ModWebPage {
             NSWorkspace.shared.open(page.url)
             notes[r.id] = ModWebPage.reason
         } catch {
-            notice = Notice(title: "Couldn't download \(r.title)", text: error.localizedDescription)
+            notice = Notice(title: String(localized: "Couldn't download \(r.title)"), text: error.localizedDescription)
         }
     }
 
@@ -376,15 +383,15 @@ struct ModsView: View {
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
-        panel.message = "Choose a mod you downloaded: an archive, a folder, a .dll or .asi file, or an installer."
-        panel.prompt = "Add"
+        panel.message = String(localized: "Choose a mod you downloaded: an archive, a folder, a .dll or .asi file, or an installer.")
+        panel.prompt = String(localized: "Add")
         if panel.runModal() == .OK, let url = panel.url { addOwnFile(url) }
     }
 
     private func addOwnFile(_ url: URL) {
         guard let g = game else { return }
         guard working == nil, pending == nil else {
-            notice = Notice(title: "One mod at a time", text: "Wait for the current mod to finish, then add \(url.lastPathComponent).")
+            notice = Notice(title: String(localized: "One mod at a time"), text: String(localized: "Wait for the current mod to finish, then add \(url.lastPathComponent)."))
             return
         }
         let model = self.model, session = search
@@ -397,7 +404,7 @@ struct ModsView: View {
                 present(prep, result: nil, ownFile: url, session: session, model: model)
             } catch {
                 if session.windowClosed { return }
-                notice = Notice(title: "Couldn't add \(url.lastPathComponent)", text: error.localizedDescription)
+                notice = Notice(title: String(localized: "Couldn't add \(url.lastPathComponent)"), text: error.localizedDescription)
             }
         }
     }
@@ -412,7 +419,7 @@ struct ModsView: View {
         if case .browser(let url, let reason) = prep {
             NSWorkspace.shared.open(url)
             handoff?.finish("Nothing was installed: \(reason) Ferry opened its page in the browser for the person.")
-            if let r = result { notes[r.id] = reason } else { notice = Notice(title: "Opened in your browser", text: reason) }
+            if let r = result { notes[r.id] = reason } else { notice = Notice(title: String(localized: "Opened in your browser"), text: reason) }
             model.discardModPreparation(prep)
             return
         }
@@ -448,7 +455,7 @@ struct ModsView: View {
                 dropPending()
                 if let r = item.result {
                     let added = mod.addedGameID != nil && !(game?.mods.contains { $0.id != mod.id && $0.addedGameID == mod.addedGameID } ?? false)
-                    notes[r.id] = added ? "Installed, and added to your library." : "Installed."
+                    notes[r.id] = added ? String(localized: "Installed, and added to your library.") : String(localized: "Installed.")
                 }
             },
             onManual: {
@@ -464,6 +471,39 @@ struct ModsView: View {
             onClose: { dropPending() })
             .environmentObject(model)
     }
+}
+
+private struct ModInstructions: View {
+    let text: String
+    let lines: Int
+    @State private var expanded = ModInstructions.startsExpanded
+    @State private var cut = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: FerryUI.captionGap) {
+            Text(text).font(.callout).foregroundStyle(.secondary)
+                .lineLimit(expanded ? nil : lines)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+                .background {
+                    ViewThatFits(in: .vertical) {
+                        Text(text).font(.callout).fixedSize(horizontal: false, vertical: true).hidden().onAppear { cut = false }
+                        Color.clear.onAppear { cut = true }
+                    }
+                }
+            if cut && !expanded {
+                Button("More") { expanded = true }
+                    .buttonStyle(.link)
+                    .font(.callout)
+            }
+        }
+    }
+
+    #if !FERRY_RELEASE
+    private static let startsExpanded = ProcessInfo.processInfo.environment["FERRY_DEV_SHOW"] == "mods-more"
+    #else
+    private static let startsExpanded = false
+    #endif
 }
 
 extension ModSearch {
@@ -506,6 +546,9 @@ private final class ModsSearch: ObservableObject {
         let words = query.trimmingCharacters(in: .whitespacesAndNewlines)
         searching = true
         message = nil
+        #if !FERRY_RELEASE
+        if let dev = ModSearch.devResults() { results = dev; searching = false; return }
+        #endif
         let (found, page, failure) = await ModSearch.online(game: game, words: words)
         guard mine == generation else { return }
 
@@ -514,11 +557,11 @@ private final class ModsSearch: ObservableObject {
         message = failure
         if found.isEmpty && message == nil {
             if !words.isEmpty {
-                message = "Nothing found for “\(words)”. Try other words, or use Search the Web below."
+                message = String(localized: "Nothing found for “\(words)”. Try other words, or use Search the Web below.")
             } else if page == nil {
-                message = "Ferry couldn't find \(game.name) on PCGamingWiki, or couldn't reach it. Search for a mod by name, or use Search the Web below."
+                message = String(localized: "Ferry couldn't find \(game.name) on PCGamingWiki, or couldn't reach it. Search for a mod by name, or use Search the Web below.")
             } else {
-                message = "PCGamingWiki lists no fixes for \(game.name). Search for a mod by name, or use Search the Web below."
+                message = String(localized: "PCGamingWiki lists no fixes for \(game.name). Search for a mod by name, or use Search the Web below.")
             }
         }
         searching = false

@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import Foundation
 
 extension AssistantChatSession {
@@ -31,7 +32,7 @@ extension AssistantChatSession {
     }
 
     private func consent(_ kind: AssistantKind, game: UUID) {
-        if model.assistantChats[chatID] == nil { model.assistantChats[chatID] = AssistantChat(id: chatID, client: "Ferry's assistant") }
+        if model.assistantChats[chatID] == nil { model.assistantChats[chatID] = AssistantChat(id: chatID, client: String(localized: "Ferry's assistant")) }
         model.assistantChats[chatID]?.permissions.grant(kind, game: game, now: Date())
     }
 
@@ -42,7 +43,7 @@ extension AssistantChatSession {
     func fixCard(_ step: FixStep, game: UUID, reply: String) -> AssistantCard {
         var detail = step.detail
         if case .install(let component, let then) = step.action, !then.isEmpty, let c = Component(rawValue: component) {
-            detail += " Ferry downloads it once first (\(c.title), about \(DiskUsage.text(Int64(c.approxBytes)))); then turn it on here."
+            detail = sentences(detail, String(localized: "Ferry downloads it once first (\(c.shownTitle), about \(DiskUsage.text(Int64(c.approxBytes)))); then turn it on here."))
         }
         var card = AssistantCard(kind: .fix(step), game: game, title: step.title, reason: reply, state: .ready)
         card.detail = detail
@@ -121,7 +122,7 @@ extension AssistantChatSession {
         }
     }
 
-    func openFix(_ cardID: UUID) {
+    func openFix(_ cardID: UUID, openSettings: OpenSettingsAction) {
         guard !ended, let c = card(cardID), case .fix(let step) = c.kind, case .open(let target) = step.action else { return }
         switch target {
         case .desktopAndDock:
@@ -134,6 +135,12 @@ extension AssistantChatSession {
             model.showStorage = true
         case .macStorage:
             NSWorkspace.shared.open(AppModel.macStorageSettings)
+        case .notifications:
+            NSWorkspace.shared.open(AppModel.notificationSettings)
+        case .macPrivacy(let name):
+            if let p = Sunshine.Permission(rawValue: name) { NSWorkspace.shared.open(p.settingsURL) }
+        case .streamingSettings:
+            SettingsView.open(tab: "streaming", with: openSettings)
         }
         edit(cardID) { $0.state = .done }
     }

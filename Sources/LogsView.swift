@@ -21,58 +21,31 @@ struct LogsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 10) {
-                Picker("Logs of", selection: $source) {
-                    Text("Ferry").tag(UUID?.none)
-                    Divider()
-                    ForEach(games) { g in Text(g.name).tag(UUID?.some(g.id)) }
+            Card {
+                CardRow(symbol: "doc.text") {
+                    logPickers
                 }
-                .frame(maxWidth: 260)
-                Picker("Log", selection: $selected) {
-                    if files.isEmpty { Text("No logs yet").tag(URL?.none) }
-                    ForEach(files) { f in
-                        Text("\(f.title) · \(DiskSpace.text(f.size)) · \(f.modified.formatted(.relative(presentation: .named)))")
-                            .tag(URL?.some(f.url))
-                    }
+                CardDivider()
+                CardRow(symbol: "line.3.horizontal.decrease.circle") {
+                    filterRow
                 }
-                .labelsHidden()
-                .frame(maxWidth: 380)
-                Spacer()
-                Button { reload() } label: { Image(systemName: "arrow.clockwise") }
-                    .help("Read the log again")
-                Button { if let selected { NSWorkspace.shared.activateFileViewerSelecting([selected]) } } label: {
-                    Image(systemName: "folder")
-                }
-                .help("Show this log in Finder")
-                .disabled(selected == nil)
-                Button("Copy") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(shown, forType: .string)
-                }
-                .help("Copy the lines shown, for a bug report or a forum post")
-                .disabled(shown.isEmpty)
             }
-            .padding(12)
-            HStack(spacing: 12) {
-                TextField("Filter", text: $search, prompt: Text("Show only lines containing…"))
-                    .textFieldStyle(.roundedBorder)
-                Toggle("Problems only", isOn: $problemsOnly)
-                    .help("Only Wine's errors, crashes and what Ferry couldn't do; hides Wine's \"fixme\" notes, which are usually harmless")
-            }
-            .padding(.horizontal, 12)
-            .padding(.bottom, 8)
+            .padding(FerryUI.rowHorizontal)
             if skipped > 0 {
                 Text("Showing the last \(DiskSpace.text(Int64(LogFiles.shownBytes))) of this log; \(DiskSpace.text(skipped)) before it is in the file.")
                     .font(.caption).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 12).padding(.bottom, 6)
+                    .padding(.horizontal, FerryUI.pagePadding).padding(.bottom, FerryUI.smallSpacing)
             }
             Divider()
             ZStack {
                 LogTextView(text: shown)
                 if loading { ProgressView().controlSize(.small) }
                 else if selected != nil && shown.isEmpty {
-                    Text(text.isEmpty ? "This log is empty." : "No lines match.").foregroundStyle(.secondary)
+                    EmptyState(symbol: text.isEmpty ? "doc" : "line.3.horizontal.decrease.circle",
+                               title: text.isEmpty ? String(localized: "This log is empty.") : String(localized: "No lines match."))
+                } else if selected == nil {
+                    EmptyState(symbol: "doc.text", title: String(localized: "No logs yet"))
                 }
             }
         }
@@ -83,6 +56,49 @@ struct LogsView: View {
         .onChange(of: selected) { _, _ in reload() }
         .onChange(of: search) { _, _ in refilter() }
         .onChange(of: problemsOnly) { _, _ in refilter() }
+    }
+
+    private var logPickers: some View {
+        HStack(spacing: FerryUI.spacing) {
+            Picker("Logs of", selection: $source) {
+                Text("Ferry").tag(UUID?.none)
+                Divider()
+                ForEach(games) { g in Text(g.name).tag(UUID?.some(g.id)) }
+            }
+            .frame(maxWidth: 260)
+            Picker("Log", selection: $selected) {
+                if files.isEmpty { Text("No logs yet").tag(URL?.none) }
+                ForEach(files) { f in
+                    Text("\(f.title) · \(DiskSpace.text(f.size)) · \(f.modified.formatted(.relative(presentation: .named)))")
+                        .tag(URL?.some(f.url))
+                }
+            }
+            .labelsHidden()
+            .frame(maxWidth: 380)
+            Spacer()
+            Button { reload() } label: { Image(systemName: "arrow.clockwise") }
+                .help("Read the log again")
+            Button { if let selected { NSWorkspace.shared.activateFileViewerSelecting([selected]) } } label: {
+                Image(systemName: "folder")
+            }
+            .help("Show this log in Finder")
+            .disabled(selected == nil)
+            Button {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(shown, forType: .string)
+            } label: { Label("Copy", systemImage: "doc.on.doc") }
+            .help("Copy the lines shown, for a bug report or a forum post")
+            .disabled(shown.isEmpty)
+        }
+    }
+
+    private var filterRow: some View {
+        HStack(spacing: FerryUI.headerSpacing) {
+            TextField("Filter", text: $search, prompt: Text("Show only lines containing…"))
+                .textFieldStyle(.roundedBorder)
+            Toggle("Problems only", isOn: $problemsOnly)
+                .help("Only Wine's errors, crashes and what Ferry couldn't do; hides Wine's \"fixme\" notes, which are usually harmless")
+        }
     }
 
     private func applyRequest() {

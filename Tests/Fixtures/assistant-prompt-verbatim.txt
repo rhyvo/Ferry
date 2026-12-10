@@ -1,0 +1,167 @@
+# the assistant's permission panel (AssistantPromptView, AssistantPrompter) before its redesign (8741dd9): every run of lines the redesign kept as it was, word for word (each
+# line's indentation aside, since views moved into cards). Blocks are separated by lines of #----.
+#----
+import AppKit
+import SwiftUI
+import UserNotifications
+
+// MARK: - The assistant's permission prompts
+// One at a time, in the order asked, as a sheet on Ferry's main window. A window sheet goes on top of whatever sheet
+// the main window already shows (a game's settings, Mods), which a SwiftUI .sheet can't.
+
+struct AssistantPromptView: View {
+    let prompt: AssistantPrompt
+    let answer: (Bool) -> Void
+    /// Clicks in the first half second are ignored: a click or key meant for something else must not answer.
+    @State private var ready = false
+
+    var body: some View {
+#----
+                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 48, height: 48)
+                Text(prompt.title)
+                    .font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+            }
+            if let body = prompt.body {
+#----
+                ScrollView {
+                    Text(body)
+                        .font(.system(.caption, design: .monospaced))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+#----
+                }
+                .frame(maxHeight: 280)
+#----
+            }
+            HStack {
+                Spacer()
+                Button(prompt.deny) { answer(false) }
+                    .keyboardShortcut(.cancelAction)
+                // No default button: a stray Return or Enter never allows anything.
+                Button(prompt.allow) { answer(true) }
+            }
+            .disabled(!ready)
+        }
+        .task {
+            try? await Task.sleep(for: .milliseconds(500))
+            ready = true
+        }
+#----
+        .frame(width: 460)
+        .ferryTheme()
+    }
+}
+
+@MainActor
+final class AssistantPrompter: NSObject, UNUserNotificationCenterDelegate {
+    private var queue = AssistantPromptQueue()
+    /// Everyone waiting on each prompt (a merged prompt answers several calls).
+    private var waiting: [UUID: [CheckedContinuation<Bool, Never>]] = [:]
+    private var shown: (id: UUID, panel: NSPanel)?
+
+    func ask(_ p: AssistantPrompt) async -> Bool {
+        await withCheckedContinuation { c in
+            let id = queue.add(p)
+            waiting[id, default: []].append(c)
+            showNext()
+        }
+    }
+
+    /// Withdraws every prompt of a chat that ended; each one's call gets no.
+    func cancel(chat: UUID) {
+        for p in queue.removeAll(chat: chat) {
+            if shown?.id == p.id { close() }
+            finish(p.id, false)
+        }
+        showNext()
+    }
+
+    private func answer(_ id: UUID, _ yes: Bool) {
+        guard shown?.id == id else { return }
+        queue.remove(id)
+        close()
+        finish(id, yes)
+        showNext()
+    }
+
+    private func finish(_ id: UUID, _ yes: Bool) {
+        for c in waiting.removeValue(forKey: id) ?? [] { c.resume(returning: yes) }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id.uuidString])
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [id.uuidString])
+    }
+
+    private func showNext() {
+        guard shown == nil, let p = queue.current else { return }
+        let host = NSHostingController(rootView: AssistantPromptView(prompt: p) { [weak self] yes in self?.answer(p.id, yes) })
+        host.sizingOptions = [.preferredContentSize]
+        let panel = NSPanel(contentViewController: host)
+        panel.styleMask = [.titled]
+        panel.title = "Ferry"
+        shown = (p.id, panel)
+        if let main = mainWindow {
+            // On top of a sheet the main window already shows.
+            var parent = main
+            while let sheet = parent.attachedSheet { parent = sheet }
+            if NSApp.isActive {
+                if main.isMiniaturized { main.deminiaturize(nil) }
+                main.makeKeyAndOrderFront(nil)
+            }
+            parent.beginSheet(panel)
+        } else {
+            // The main window is closed: the prompt stands on its own, and stays up while Ferry is in the background.
+            panel.hidesOnDeactivate = false
+            panel.center()
+            panel.makeKeyAndOrderFront(nil)
+        }
+        if !NSApp.isActive { Task { await notify(p) } }
+    }
+
+    private func close() {
+        guard let panel = shown?.panel else { return }
+        shown = nil
+        if let parent = panel.sheetParent { parent.endSheet(panel) } else { panel.orderOut(nil) }
+    }
+
+    private var mainWindow: NSWindow? {
+        NSApp.windows.first { w in
+            let id = w.identifier?.rawValue ?? ""
+            return (id == "main" || id.hasPrefix("main-")) && (w.isVisible || w.isMiniaturized)
+        }
+    }
+
+    /// So the person notices a prompt while Ferry is in the background. Asks for permission the first time; without it,
+    /// the Dock icon bounces until Ferry is brought forward.
+    private func notify(_ p: AssistantPrompt) async {
+        let center = UNUserNotificationCenter.current()
+        center.delegate = self
+        var status = await center.notificationSettings().authorizationStatus
+        if status == .notDetermined {
+            _ = try? await center.requestAuthorization(options: [.alert, .sound])
+            status = await center.notificationSettings().authorizationStatus
+        }
+        guard shown?.id == p.id else { return }
+        guard status == .authorized || status == .provisional else {
+            if !NSApp.isActive { NSApp.requestUserAttention(.criticalRequest) }
+            return
+        }
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Ferry: the assistant is asking")
+        content.body = p.title
+        content.sound = .default
+        try? await center.add(UNNotificationRequest(identifier: p.id.uuidString, content: content, trigger: nil))
+    }
+
+    /// Clicking the notification brings Ferry and its prompt forward.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        await MainActor.run {
+            NSApp.activate()
+            guard let panel = shown?.panel else { return }
+            guard let window = panel.sheetParent == nil ? panel : mainWindow else { return }
+            if window.isMiniaturized { window.deminiaturize(nil) }
+            window.makeKeyAndOrderFront(nil)
+        }
+    }
+}
+

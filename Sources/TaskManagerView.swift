@@ -50,6 +50,30 @@ extension AppModel {
     }
 }
 
+struct TaskManagerWindow: View {
+    enum Tab: String { case programs, performance }
+    @AppStorage("taskManagerTab") private var tab = Tab.programs
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Picker("Page", selection: $tab) {
+                Text("Programs").tag(Tab.programs)
+                Text("Performance").tag(Tab.performance)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
+            .padding(.top, FerryUI.padding)
+            switch tab {
+            case .programs: TaskManagerView()
+            case .performance:
+                Divider().padding(.top, FerryUI.padding)
+                PerformanceView()
+            }
+        }
+    }
+}
+
 struct TaskManagerView: View {
     @EnvironmentObject var model: AppModel
     @State private var processes: [WindowsProcess] = []
@@ -91,17 +115,25 @@ struct TaskManagerView: View {
             return ProgramGroup(id: owner, title: title, detail: detail, prefix: prefixes[owner], all: sorted,
                          shown: showWine || removed ? sorted : sorted.filter { !$0.isWineSystem })
         }
-        .sorted { ($0.detail.hasPrefix("Ferry") ? 1 : 0, $0.title) < ($1.detail.hasPrefix("Ferry") ? 1 : 0, $1.title) }
+        .sorted { (Self.ferrysOwn($0.id) ? 1 : 0, $0.title) < (Self.ferrysOwn($1.id) ? 1 : 0, $1.title) }
+    }
+
+    private static func ferrysOwn(_ owner: TaskList.Owner) -> Bool {
+        switch owner {
+        case .game: return false
+        case .setup: return true
+        case .other(let prefix): return !prefix.isEmpty
+        }
     }
 
     private func describe(_ owner: TaskList.Owner) -> (String, String) {
         func engine(_ kind: String) -> String { RuntimeKind(rawValue: kind)?.engineName ?? kind }
         switch owner {
         case .game(let id, let kind):
-            return (model.game(id)?.name ?? "Removed program", model.game(id) == nil ? "Left running · \(engine(kind))" : engine(kind))
-        case .setup(let kind): return ("Preparing \(engine(kind))", "Ferry setup")
+            return (model.game(id)?.name ?? String(localized: "Removed program"), model.game(id) == nil ? String(localized: "Left running · \(engine(kind))") : engine(kind))
+        case .setup(let kind): return (String(localized: "Preparing \(engine(kind))"), String(localized: "Ferry setup"))
         case .other(let prefix):
-            return prefix.isEmpty ? ("Other Wine programs", "Not in one of Ferry's environments")
+            return prefix.isEmpty ? (String(localized: "Other Wine programs"), String(localized: "Not in one of Ferry's environments"))
                                   : (URL(fileURLWithPath: prefix).lastPathComponent, "Ferry")
         }
     }
@@ -115,7 +147,7 @@ struct TaskManagerView: View {
     private let endWidth: CGFloat = 64
 
     private static func percent(_ value: Double?) -> String { value.map { String(format: "%.0f%%", $0) } ?? "–" }
-    private static func spoken(_ value: Double?) -> String { value.map { String(format: "%.0f percent", $0) } ?? "not measured yet" }
+    private static func spoken(_ value: Double?) -> String { value.map { String(localized: "\(Int($0.rounded())) percent") } ?? String(localized: "not measured yet") }
 
     private func total(_ usage: [Int32: Double], _ list: [WindowsProcess]) -> Double? {
         let values = list.compactMap { usage[$0.id] }
@@ -126,38 +158,50 @@ struct TaskManagerView: View {
         let groups = self.groups
         let visible = groups.filter { showWine || !$0.shown.isEmpty }
         let hidden = processes.count - visible.reduce(0) { $0 + $1.shown.count }
+        let status = summary(shown: processes.count - hidden, hidden: hidden)
         VStack(spacing: 0) {
+            StatusCard(symbol: "list.bullet.rectangle", tint: Color(status.kind), title: String(localized: "Task Manager"), status: status) {
+                if visible.count >= 2 {
+                    Button { confirmEndEverything = true } label: { Label("End Everything…", systemImage: "xmark.circle") }
+                        .help("End every Windows program Ferry is running")
+                }
+            }
+            .monospacedDigit()
+            .padding(.horizontal, FerryUI.padding)
+            .padding(.top, FerryUI.padding)
+            .padding(.bottom, FerryUI.spacing)
             if visible.isEmpty {
-                ContentUnavailableView("No Windows Programs Running", systemImage: "checkmark.circle",
-                                       description: Text("Games, apps, launchers and installers started by Ferry show up here."))
+                EmptyState(symbol: "checkmark.circle", title: String(localized: "No Windows Programs Running"),
+                           caption: String(localized: "Games, apps, launchers and installers started by Ferry show up here."))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 columnHeader
-                Divider()
-                List {
-                    ForEach(visible) { group in
-                        Section {
-                            ForEach(group.shown) { row($0, owner: group.id) }
-                        } header: {
-                            header(group)
+                ScrollView {
+                    LazyVStack(spacing: FerryUI.padding) {
+                        ForEach(visible) { group in
+                            Card {
+                                header(group)
+                                    .padding(.horizontal, FerryUI.rowHorizontal)
+                                    .padding(.vertical, FerryUI.rowVertical)
+                                ForEach(group.shown) { p in
+                                    CardDivider(inset: FerryUI.rowHorizontal)
+                                    CardRow { row(p, owner: group.id) }
+                                }
+                            }
                         }
                     }
+                    .padding(.horizontal, FerryUI.padding)
+                    .padding(.bottom, FerryUI.padding)
                 }
             }
             Divider()
             HStack {
                 Toggle("Show Wine's system processes", isOn: $showWine)
                     .help("services.exe, explorer.exe and the other background programs every Windows environment runs")
-                if visible.count >= 2 {
-                    Button("End Everything…") { confirmEndEverything = true }
-                        .help("End every Windows program Ferry is running")
-                }
                 Spacer()
-                Text(footer(shown: processes.count - hidden, hidden: hidden))
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
             }
-            .padding(10)
+            .padding(.horizontal, FerryUI.padding)
+            .padding(.vertical, FerryUI.rowVertical)
         }
         .frame(minWidth: 560, minHeight: 360)
         .confirmationDialog("End \(confirmEnd?.title ?? "")?", isPresented: Binding(
@@ -192,15 +236,22 @@ struct TaskManagerView: View {
         }
         .font(.caption.weight(.medium))
         .foregroundStyle(.secondary)
-        .padding(.horizontal, 20)
+        .padding(.leading, FerryUI.padding + FerryUI.rowHorizontal)
+        .padding(.trailing, FerryUI.padding + FerryUI.rowHorizontal
+                 + NSScroller.scrollerWidth(for: .regular, scrollerStyle: NSScroller.preferredScrollerStyle))
         .padding(.vertical, 6)
         .accessibilityHidden(true)
     }
 
     private func header(_ group: ProgramGroup) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(group.title).font(.headline)
-            Text(group.detail).foregroundStyle(.secondary)
+        HStack {
+            HStack(spacing: FerryUI.spacing) {
+                groupIcon(group)
+                VStack(alignment: .leading, spacing: FerryUI.textGap) {
+                    Text(group.title).font(.headline).lineLimit(1)
+                    Text(group.detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
             Spacer()
             Group {
                 Text(Self.memoryText(group.memory)).frame(width: memoryWidth, alignment: .trailing)
@@ -234,14 +285,22 @@ struct TaskManagerView: View {
         model.endEnvironment(group.id, prefix: group.prefix, processes: group.all)
     }
 
-    private func footer(shown: Int, hidden: Int) -> String {
+    @ViewBuilder
+    private func groupIcon(_ group: ProgramGroup) -> some View {
+        if case .game(let id, _) = group.id, let game = model.game(id) {
+            GameIconView(game: game, side: 28)
+        } else {
+            Image(systemName: group.isGame ? "trash" : group.id == .other("") ? "questionmark.app" : "gearshape.2")
+                .font(.title3)
+                .foregroundStyle(.secondary)
+                .frame(width: 28, height: 28)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func summary(shown: Int, hidden: Int) -> FerryStatus {
         let total = processes.reduce(UInt64(0)) { $0 + $1.memory }
-        func count(_ n: Int, _ what: String) -> String { "\(n) \(what)\(n == 1 ? "" : "s")" }
-        let gpu = gpuDevice.map { " · GPU \($0)% in use" } ?? ""
-        if shown == 0 && hidden == 0 { return "Nothing running" + gpu }
-        let text = shown == 0 && hidden > 0 ? count(hidden, "background program")
-                 : count(shown, "program") + (hidden > 0 ? " (+\(hidden) background)" : "")
-        return text + " · " + Self.memoryText(total) + gpu
+        return TaskSummary.of(programs: shown, background: hidden, memoryBytes: total, gpuPercent: gpuDevice)
     }
 
     private func row(_ p: WindowsProcess, owner: TaskList.Owner) -> some View {

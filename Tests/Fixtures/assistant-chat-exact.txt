@@ -1,0 +1,35 @@
+# The chat bubbles: the person's message and the assistant's reply (AssistantReply): byte for byte as in 8741dd9 (indentation included), untouched by the redesign. Blocks are
+# separated by lines of #----.
+#----
+        case .person(_, let text):
+            HStack {
+                Spacer(minLength: 60)
+                Text(text)
+                    .textSelection(.enabled)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(Color.accentColor.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
+            }
+#----
+/// A model reply, with a copy button on hover: right-clicking selectable text shows the text's own menu, which can
+/// hide the reply's "Copy Reply".
+private struct AssistantReply: View {
+    let text: String
+    @State private var hovering = false
+    @FocusState private var copyFocused: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 6) {
+            ChatMarkdownView(text: text)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button { ChatMarkdownView.copy(text) } label: { Label("Copy Reply", systemImage: "doc.on.doc") }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+                .foregroundStyle(.secondary)
+                .help("Copy Reply")
+                .focused($copyFocused)
+                .opacity(hovering || copyFocused ? 1 : 0.35)
+        }
+        .onHover { hovering = $0 }
+    }
+}

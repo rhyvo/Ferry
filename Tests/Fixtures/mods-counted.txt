@@ -1,0 +1,222 @@
+# Mods (ModsView, PendingMod, ModsSearch) before its redesign (8741dd9): every condition (if, else if, guard, switch, case, for, while,
+# ForEach; up to its `{`), every .disabled, .help and .keyboardShortcut with the view it sits on (from that view's
+# first line), and the window's or sheet's size. Each block starts with how often 8741dd9 has it; the source must
+# have it at least as often (indentation aside). Blocks are separated by lines of #----.
+#----
+1
+if p.lowercased().hasPrefix(r.lowercased() + "/") {
+#----
+4
+if let g = game {
+#----
+1
+if dropTargeted {
+#----
+1
+guard let url = urls.first(where: \.isFileURL) else {
+#----
+1
+if working == "file" {
+#----
+1
+if !g.mods.isEmpty {
+#----
+1
+ForEach(g.mods) {
+#----
+1
+if removing == mod.id {
+#----
+1
+guard let url = URL(string: source), let host = url.host?.lowercased() else {
+#----
+1
+if ModSearch.isGitHubHost(h) {
+#----
+1
+if mod.recipe == .installer {
+#----
+1
+if !result.changed.isEmpty {
+#----
+1
+if !result.notDeleted.isEmpty {
+#----
+1
+if !stranded.isEmpty {
+#----
+1
+if !lost.isEmpty {
+#----
+1
+if parts.isEmpty {
+#----
+1
+if let entry, model.game(entry.id) == nil {
+#----
+1
+if search.searching {
+#----
+1
+if let message = search.message {
+#----
+1
+ForEach(search.results) {
+#----
+2
+if r.reviewed {
+#----
+1
+if !r.detail.isEmpty {
+#----
+2
+if r.link != nil {
+#----
+1
+if let note = notes[r.id] {
+#----
+1
+if r.link != nil, let host = Self.host(of: r.link) {
+#----
+1
+if working == r.id {
+#----
+1
+switch link {
+#----
+1
+case .githubRepo: return "github.com"
+#----
+1
+case .directFile(let u), .webPage(let u): host = u.host?.lowercased()
+#----
+1
+case nil: return nil
+#----
+1
+guard let host else {
+#----
+1
+if let page = search.wikiPage, let url = URL(string: GameWiki.Info(page: page).url) {
+#----
+2
+if session.windowClosed {
+#----
+1
+guard let h = model.assistantHandoff, !h.taken, h.game == gameID, case .installMod(let r) = h.ask, let g = game else {
+#----
+2
+guard working == nil, pending == nil else {
+#----
+1
+switch r.link {
+#----
+1
+case .webPage(let url):
+#----
+1
+case .directFile(let url):
+#----
+1
+case .githubRepo(let owner, let repo):
+#----
+1
+switch ModSearch.pickAsset(assets.map(\.name), is64bit: model.gameFolders(g).is64bit) {
+#----
+1
+case .one(let name):
+#----
+1
+if let a = assets.first(where: { $0.name == name }), let url = URL(string: a.browserDownloadUrl) {
+#----
+1
+case .none:
+#----
+1
+case .ask:
+#----
+2
+case nil:
+#----
+1
+if panel.runModal() == .OK, let url = panel.url {
+#----
+1
+guard let g = game else {
+#----
+1
+guard !session.windowClosed, pending == nil else {
+#----
+1
+if case .browser(let url, let reason) = prep {
+#----
+1
+if let r = result {
+#----
+1
+if let p = pending {
+#----
+1
+guard !session.windowClosed, pending?.id == item.id else {
+#----
+1
+if case .browser = next {
+#----
+1
+if let r = item.result {
+#----
+1
+if let r = item.result, let g = game {
+#----
+1
+else if let file = item.ownFile {
+#----
+2
+if !words.isEmpty {
+#----
+1
+guard mine == generation else {
+#----
+1
+if found.isEmpty && message == nil {
+#----
+1
+else if page == nil {
+#----
+1
+Button("Search") { if let g = game { search.start(game: g) } }
+.keyboardShortcut(.defaultAction)
+#----
+1
+Button("Search") { if let g = game { search.start(game: g) } }
+.keyboardShortcut(.defaultAction)
+.disabled(game == nil)
+#----
+1
+Button("Add Mod File…") { chooseOwnFile() }
+.disabled(working != nil || game == nil)
+#----
+1
+Button("Remove") { remove(mod, from: g) }
+.disabled(busy != nil || removing != nil)
+#----
+1
+Button("Remove") { remove(mod, from: g) }
+.disabled(busy != nil || removing != nil)
+.help(busy.map { model.modBlockerReason($0) } ?? String(localized: "Take this mod out and put back what it replaced"))
+#----
+1
+Button("Install Automatically") { autoInstall(r, g) }
+.disabled(!r.canAutoInstall || working != nil)
+#----
+1
+Button("Install Automatically") { autoInstall(r, g) }
+.disabled(!r.canAutoInstall || working != nil)
+.help(r.canAutoInstall ? "Download it, check where it goes, then confirm"
+#----
+1
+Button("Install Manually") { manualInstall(r, g) }
+.disabled(working != nil)
+#----
+1
+.frame(width: 560, height: 560)

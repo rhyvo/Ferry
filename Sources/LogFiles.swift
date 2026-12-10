@@ -14,12 +14,12 @@ enum LogFiles {
 
     static func title(_ name: String) -> String {
         switch name {
-        case "game": return "Last start"
-        case "setup": return "Setup"
-        case "mod-installer": return "Mod installs"
+        case "game": return String(localized: "Last start")
+        case "setup": return String(localized: "Setup")
+        case "mod-installer": return String(localized: "Mod installs")
         default:
-            if name.hasPrefix("fill-") { return "Ready-made environment (\(name.dropFirst(5)))" }
-            if name.hasPrefix("install-") { return "Library install: \(name.dropFirst(8))" }
+            if name.hasPrefix("fill-") { return String(localized: "Ready-made environment (\(name.dropFirst(5)))") }
+            if name.hasPrefix("install-") { return String(localized: "Library install: \(name.dropFirst(8))") }
             return name.replacingOccurrences(of: "-", with: " ").capitalized
         }
     }

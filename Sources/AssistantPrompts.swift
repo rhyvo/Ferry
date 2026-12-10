@@ -21,34 +21,34 @@ enum AssistantPrompts {
 
     static func kindText(_ kind: AssistantKind, game: String) -> String {
         switch kind {
-        case .read: return "read \(game)'s logs and settings"
-        case .change: return "change \(game)'s settings"
-        case .editConfig: return "edit \(game)'s config files"
-        case .run: return "start and test \(game)"
+        case .read: return String(localized: "read \(game)'s logs and settings", comment: "What the assistant asks to do: Let the assistant …?")
+        case .change: return String(localized: "change \(game)'s settings", comment: "What the assistant asks to do: Let the assistant …?")
+        case .editConfig: return String(localized: "edit \(game)'s config files", comment: "What the assistant asks to do: Let the assistant …?")
+        case .run: return String(localized: "start and test \(game)", comment: "What the assistant asks to do: Let the assistant …?")
         }
     }
 
     static func serverPrompt(id: UUID = UUID(), chat: UUID, server: String) -> AssistantPrompt {
         let name = oneLine(server)
-        return AssistantPrompt(id: id, chat: chat, title: "Let the assistant use \(name)'s tools for this chat?", body: nil,
-                               allow: "Allow for this chat", deny: "Not now", always: false, key: "mcp \(name)")
+        return AssistantPrompt(id: id, chat: chat, title: String(localized: "Let the assistant use \(name)'s tools for this chat?"), body: nil,
+                               allow: String(localized: "Allow for this chat"), deny: String(localized: "Not now"), always: false, key: "mcp \(name)")
     }
 
     static func prompt(id: UUID = UUID(), chat: UUID, kind: AssistantKind, always: AlwaysAsk?,
                        game: (id: UUID, name: String)?, detail: String?) -> AssistantPrompt {
-        let name = game?.name ?? "this game"
+        let name = game?.name ?? String(localized: "this game")
         guard always != nil else {
-            return AssistantPrompt(id: id, chat: chat, title: "Let the assistant \(kindText(kind, game: name)) for this chat?", body: nil,
-                                   allow: "Allow for this chat", deny: "Not now", always: false,
+            return AssistantPrompt(id: id, chat: chat, title: String(localized: "Let the assistant \(kindText(kind, game: name)) for this chat?"), body: nil,
+                                   allow: String(localized: "Allow for this chat"), deny: String(localized: "Not now"), always: false,
                                    key: "\(kind.rawValue) \(game?.id.uuidString ?? "")")
         }
         var lines = (detail ?? "").components(separatedBy: "\n")
         var first = lines.removeFirst().trimmingCharacters(in: .whitespaces)
-        if first.hasSuffix(":") || first.hasSuffix(".") { first.removeLast() }
+        if first.hasSuffix(":") || first.hasSuffix(".") || first.hasSuffix("：") || first.hasSuffix("。") { first.removeLast() }
         if first.isEmpty { first = kindText(kind, game: name) }
         let rest = lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-        return AssistantPrompt(id: id, chat: chat, title: "Let the assistant \(first)?", body: rest.isEmpty ? nil : rest,
-                               allow: "Allow", deny: "Don't allow", always: true, key: nil)
+        return AssistantPrompt(id: id, chat: chat, title: String(localized: "Let the assistant \(first)?"), body: rest.isEmpty ? nil : rest,
+                               allow: String(localized: "Allow"), deny: String(localized: "Don't allow"), always: true, key: nil)
     }
 }
 

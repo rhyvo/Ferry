@@ -1,0 +1,18 @@
+# Lines R5 rewrote (in the redesigned views, so not in 8741dd9 as they are) that decide something with a `?`: a
+# ternary or a `??` default. Each must appear in its file as written here, indentation aside (checkRewrittenConditions).
+# Lines R5 only re-indented are pinned by the -verbatim fixtures instead.
+ModsView.swift: Badge(String(localized: "Recommended fix"), color: Theme.tint(stored) ?? .accentColor)
+ModsView.swift: ModInstructions(text: r.detail, lines: r.reviewed ? 4 : 3)
+ModsView.swift: .lineLimit(expanded ? nil : lines)
+Views.swift: Banner(symbol: "externaldrive.badge.exclamationmark", kind: full ? .problem : .attention,
+Views.swift: title: full ? String(localized: "Your Mac is almost out of space") : String(localized: "Your Mac is running low on space"),
+Views.swift: text: String(localized: "\(DiskSpace.text(model.freeBytes ?? 0)) free. Games write saves, logs and settings as they run; without room they can crash, fail to start or lose progress.")) {
+Views.swift: Banner(symbol: "sparkles", kind: .neutral, title: String(localized: "Ferry \(model.ferryUpdate ?? "") is available"),
+Views.swift: text: String(localized: "You have \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? String(localized: "an older version")). \(AppModel.updateHowTo(model.ferryUpdate ?? ""))")) {
+Views.swift: let state = model.setupSteps[step] ?? .pending
+Views.swift: mark: state == .pending ? nil : AnyView(stateIcon(state)))
+Views.swift: (SetupStep.allCases.filter(\.availableHere).firstIndex(of: step) ?? 0) + 1
+Views.swift: let shape = RoundedRectangle(cornerRadius: slim ? FerryUI.cornerRadius : 18, style: .continuous)
+Views.swift: shape.fill(targeted ? AnyShapeStyle(.tint.opacity(0.14)) : AnyShapeStyle(FerryUI.fill))
+XboxGameView.swift: IconTile(symbol: "arrow.down.doc", tint: targeted ? nil : .secondary)
+XboxGameView.swift: .background(shape.fill(targeted ? AnyShapeStyle(.tint.opacity(0.14)) : AnyShapeStyle(FerryUI.fill)))

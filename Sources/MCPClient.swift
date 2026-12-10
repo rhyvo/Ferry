@@ -32,7 +32,7 @@ final class MCPClient: @unchecked Sendable {
 
     func start() async throws -> [ChatToolSpec] {
         let command = (config.command.trimmingCharacters(in: .whitespaces) as NSString).expandingTildeInPath
-        guard !command.isEmpty else { throw MCPClientError("it has no command.") }
+        guard !command.isEmpty else { throw MCPClientError(String(localized: "it has no command.")) }
         let arguments = MCPServerConfig.expandingHome(config.arguments, home: NSHomeDirectory())
         if command.contains("/") {
             process.executableURL = URL(fileURLWithPath: command)
@@ -51,11 +51,11 @@ final class MCPClient: @unchecked Sendable {
         stdout.fileHandleForReading.readabilityHandler = { [weak self] h in self?.read(h.availableData) }
         stderr.fileHandleForReading.readabilityHandler = { [weak self] h in self?.readError(h.availableData) }
         process.terminationHandler = { [weak self] p in
-            DispatchQueue.global().asyncAfter(deadline: .now() + 0.3) { self?.fail("it stopped (exit code \(p.terminationStatus))") }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 0.3) { self?.fail(String(localized: "it stopped (exit code \(p.terminationStatus))")) }
         }
         do { try process.run() } catch {
             stop()
-            throw MCPClientError("Ferry couldn't run \(config.command): \(error.localizedDescription)")
+            throw MCPClientError(String(localized: "Ferry couldn't run \(config.command): \(error.localizedDescription)"))
         }
         let deadline = Date(timeIntervalSinceNow: Self.startTimeout)
         func left() -> TimeInterval { max(0.1, deadline.timeIntervalSinceNow) }
@@ -91,7 +91,7 @@ final class MCPClient: @unchecked Sendable {
     }
 
     func stop() {
-        fail("it was stopped")
+        fail(String(localized: "it was stopped"))
         stdout.fileHandleForReading.readabilityHandler = nil
         stderr.fileHandleForReading.readabilityHandler = nil
         let input = self.input
@@ -118,7 +118,7 @@ final class MCPClient: @unchecked Sendable {
                 if Task.isCancelled { resolve(id, .failure(CancellationError())); return }
                 send(message)
                 DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { [weak self] in
-                    self?.resolve(id, .failure(MCPClientError("it took longer than \(Int(timeout)) seconds to answer.")))
+                    self?.resolve(id, .failure(MCPClientError(String(localized: "it took longer than \(Int(timeout)) seconds to answer."))))
                 }
             }
         } onCancel: {
@@ -149,7 +149,7 @@ final class MCPClient: @unchecked Sendable {
                 if let result = msg["result"] as? [String: Any] {
                     resolve(id, .success(result))
                 } else {
-                    let message = (msg["error"] as? [String: Any])?["message"] as? String ?? "it sent an answer Ferry couldn't read."
+                    let message = (msg["error"] as? [String: Any])?["message"] as? String ?? String(localized: "it sent an answer Ferry couldn't read.")
                     resolve(id, .failure(MCPClientError(message)))
                 }
             }

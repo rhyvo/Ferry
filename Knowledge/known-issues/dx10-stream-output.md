@@ -16,4 +16,4 @@ The crash happens in the engine's translation of DirectX 10 or 11, not in the ga
 ## What Ferry can't fix
 Stream output can't be added from Ferry's side. With Use DirectX 9 you lose the DirectX 10 and 11 effects.
 
-Example: BioShock's DirectX 10 mode crashes at the first fire fight on Mach9; its DirectX 9 mode avoids the crash.
+Example: a 2007 shooter's DirectX 10 mode crashes at the first fire fight on Mach9; its DirectX 9 mode avoids the crash.

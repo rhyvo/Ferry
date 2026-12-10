@@ -20,3 +20,5 @@ Useful buttons in a game's settings (Tools & Saves):
 - Reinstall Windows Libraries: puts the libraries back if something is missing.
 
 Settings ▸ Storage shows what Ferry keeps on disk and can clear out old environments and leftovers.
+
+Storage's engine rows say what uses each one. A Wine engine a game needs is downloaded again at its next start. Ferry's Wine Engine, D3DMetal 4, MetalVR (VR games), Sunshine (Streaming) and MetalVulkan (DirectX 12 games on Intel Macs) aren't: after removing one in Settings ▸ Engines, reinstall it from Settings ▸ Components.

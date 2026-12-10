@@ -4,7 +4,7 @@ import Security
 enum KeyRead: Equatable {
     case found(String), missing, unreadable
 
-    static let unreadableNote = "Ferry couldn't read the API key from your Keychain. Allow Ferry when the Mac asks, or save the key again in Settings ▸ AI."
+    static let unreadableNote = String(localized: "Ferry couldn't read the API key from your Keychain. Allow Ferry when the Mac asks, or save the key again in Settings ▸ AI.")
 }
 
 enum Keychain {

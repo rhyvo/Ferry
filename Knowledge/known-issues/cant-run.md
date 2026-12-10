@@ -19,7 +19,7 @@ An online game won't connect or closes, or the Compatibility Check says somethin
 - 16-bit programs: DOSBox can run them.
 - An .exe that wraps a Java program needs Java for Windows inside its environment; or run its .jar with Java for Mac.
 - Denuvo copy protection often works under Wine but can be slow to start the first time.
-- On some engines (D3DMetal and WineD3D with DirectX 10 to 12), Ferry's VSync and frame rate limit work through helper files next to the game. Ferry leaves those out for games with anti-cheat; use the game's own settings there. Engines' own frame rate limits still apply. Controller remapping isn't used for anti-cheat games either.
+- On some engines (D3DMetal and WineD3D with DirectX 10 to 12), Ferry's VSync and frame rate limit work through helper files next to the game. Ferry leaves those out for games with anti-cheat; use the game's own settings there. On WineD3D they also need the game's folder path to use only English letters, digits, spaces and common punctuation: a game in a folder with other letters (accents, Japanese, Chinese and so on) runs without Ferry's VSync and frame rate limit there, so use the game's own settings or move it to such a folder. Engines' own frame rate limits still apply. Controller remapping isn't used for anti-cheat games either.
 
 ## What Ferry can't fix
 Kernel-level anti-cheat, drivers and Store packages are limits of Wine on a Mac. No engine or setting changes them. Easy Anti-Cheat and BattlEye games that don't allow Linux players can't play online on any Mac engine.

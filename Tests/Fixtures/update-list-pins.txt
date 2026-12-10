@@ -1,0 +1,15 @@
+# the Updates sheets (UpdateListSheet, UpdatePrompts) before its redesign (8741dd9), as SourcePins extracts it: every behaviour modifier (with
+# dropDestination, accessibilityLabel, contextMenu, onTapGesture), every binding and every button's action, whitespace collapsed.
+modifier: .keyboardShortcut(.defaultAction)
+modifier: .alert("Updates available", isPresented: Binding(get: { asking.wrappedValue && count <= 1 }, set: { asking.wrappedValue = $0 })) {
+modifier: .sheet(isPresented: Binding(get: { asking.wrappedValue && count > 1 }, set: { asking.wrappedValue = $0 })) {
+modifier: .sheet(isPresented: finished) {
+binding: Binding(get: { model.showUpdatePrompt }, set: { model.showUpdatePrompt = $0 })
+binding: Binding(get: { !model.finishedUpdate.isEmpty }, set: { if !$0 { model.finishedUpdate = [] } })
+binding: Binding(get: { asking.wrappedValue && count <= 1 }, set: { asking.wrappedValue = $0 })
+binding: Binding(get: { asking.wrappedValue && count > 1 }, set: { asking.wrappedValue = $0 })
+action: { dismiss() }
+action: { dismiss(); action() }
+action: { model.installUpdates() }
+action: { NSWorkspace.shared.open(url) }
+action: {}

@@ -1,0 +1,13 @@
+# Go Back to an Earlier Version (EngineGoBackSheet) before its redesign (8741dd9), as SourcePins extracts it: every behaviour modifier (with
+# dropDestination, accessibilityLabel, contextMenu, onTapGesture), every binding and every button's action, whitespace collapsed.
+modifier: .keyboardShortcut(.cancelAction)
+modifier: .keyboardShortcut(.defaultAction)
+modifier: .disabled(selection == nil)
+modifier: .onAppear { if selection == nil { selection = releases.first?.tag } }
+modifier: .alert("Go back from \(Self.shown(installed)) to \(Self.shown(selection ?? ""))?", isPresented: $confirming) {
+modifier: .keyboardShortcut(.defaultAction)
+binding: selection: $selection
+action: { dismiss() }
+action: { confirming = true }
+action: { if let selection { goBack(selection) } dismiss() }
+action: {}

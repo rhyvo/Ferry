@@ -8,8 +8,21 @@ enum Platform {
     #endif
     nonisolated(unsafe) static var isIntel = builtForIntel
 
-    static var steamWorks: Bool { !isIntel }
-    static let steamOnIntel = "Steam doesn't work on Intel Macs yet: it installs, but its window stays black, because of a bug in Wine Staging on the Mac. Games you add from their own folders still run."
+    nonisolated(unsafe) static var ferryEngineInstalled = false
+    static var steamWorks: Bool { !isIntel || ferryEngineInstalled }
+    static var fastSyncRuntimes: Set<RuntimeKind> {
+        get { fastSyncLock.withLock { fastSyncStore } }
+        set { fastSyncLock.withLock { fastSyncStore = newValue } }
+    }
+    private static let fastSyncLock = NSLock()
+    nonisolated(unsafe) private static var fastSyncStore: Set<RuntimeKind> = []
+    static let steamOnIntel = english("Steam on an Intel Mac needs Ferry's Wine Engine (beta): install it in Settings ▸ Components.")
+    static var intelEnginesNote: String {
+        "This is Ferry's Intel Mac version (beta): Wine Staging (DXVK and WineD3D) runs here, and so does Ferry's Wine Engine (beta), "
+            + (ferryEngineInstalled ? "which is installed." : "once it's installed from Settings ▸ Components.")
+            + (steamWorks ? "" : " " + steamOnIntel)
+    }
+    static func steamEntryEngine(intel: Bool = isIntel) -> EngineID { intel ? .ferry : .d3dmetal }
 
     static var metalSharpRuns32bit: Bool {
         ProcessInfo.processInfo.isOperatingSystemAtLeast(OperatingSystemVersion(majorVersion: 26, minorVersion: 4, patchVersion: 0))
@@ -265,10 +278,23 @@ struct GHAsset: Decodable {
     let size: Int
 }
 
+enum DLLOverrides {
+    static func setting(_ names: [String], to mode: String, in overrides: String) -> String {
+        var groups: [String] = overrides.split(separator: ";").compactMap { group in
+            let parts = group.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+            guard parts.count == 2 else { return String(group) }
+            let dlls = parts[0].split(separator: ",").filter { !names.contains(String($0)) }
+            return dlls.isEmpty ? nil : dlls.joined(separator: ",") + "=" + parts[1]
+        }
+        groups.append(names.joined(separator: ",") + "=" + mode)
+        return groups.joined(separator: ";")
+    }
+}
+
 struct GHRelease: Decodable {
     let tagName: String
     let draft: Bool
-    let prerelease: Bool
+    var prerelease: Bool
     let assets: [GHAsset]
     var body: String? = nil
     var publishedAt: String? = nil
@@ -352,7 +378,7 @@ enum EngineReleases {
 enum GitHub {
     static func latestAsset(repo: String, matching match: (String) -> Bool) async throws -> (tag: String, asset: GHAsset) {
         guard let found = EngineReleases.usable(try await releases(repo: repo), mac: macOSMajor, matching: match).first else {
-            throw FerryError("Couldn't find a macOS download in \(repo)'s releases.")
+            throw FerryError(String(localized: "Couldn't find a macOS download in \(repo)'s releases."))
         }
         return (found.release.tagName, found.asset)
     }
@@ -367,9 +393,18 @@ enum GitHub {
         #endif
         let (data, response) = try await URLSession.shared.data(for: try releasesRequest(repo: repo, perPage: 40, timeout: 60))
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-            throw FerryError("GitHub didn't answer for \(repo). If you've installed a lot today you may be rate-limited; try again in an hour.")
+            throw FerryError(String(localized: "GitHub didn't answer for \(repo). If you've installed a lot today you may be rate-limited; try again in an hour."))
         }
-        return try decodeReleases(data)
+        return takingDevPreReleases(try decodeReleases(data), repo: repo)
+    }
+
+    private static func takingDevPreReleases(_ list: [GHRelease], repo: String) -> [GHRelease] {
+        #if FERRY_RELEASE
+        return list
+        #else
+        guard repo == RuntimeKind.ferry.repo, ProcessInfo.processInfo.environment["FERRY_DEV_PRERELEASES"] == "1" else { return list }
+        return list.map { var r = $0; r.prerelease = false; return r }
+        #endif
     }
 
     static func latestAssets(repo: String) async throws -> (tag: String, assets: [GHAsset]) {
@@ -380,7 +415,7 @@ enum GitHub {
         let status = (response as? HTTPURLResponse)?.statusCode
         guard status == 200 else { throw FerryError(ModSearch.failureMessage(status: status)) }
         guard let releases = try? decodeReleases(data) else {
-            throw FerryError("GitHub sent an answer Ferry couldn't read for \(repo).")
+            throw FerryError(String(localized: "GitHub sent an answer Ferry couldn't read for \(repo)."))
         }
         guard let latest = releases.first(where: { !$0.draft && !$0.prerelease }) else { return ("", []) }
         return (latest.tagName, latest.assets)
@@ -388,7 +423,7 @@ enum GitHub {
 
     private static func releasesRequest(repo: String, perPage: Int, timeout: TimeInterval) throws -> URLRequest {
         guard let url = URL(string: "https://api.github.com/repos/\(repo)/releases?per_page=\(perPage)") else {
-            throw FerryError("Bad release address for \(repo).")
+            throw FerryError(String(localized: "Bad release address for \(repo)."))
         }
         var req = URLRequest(url: url, timeoutInterval: timeout)
         req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")

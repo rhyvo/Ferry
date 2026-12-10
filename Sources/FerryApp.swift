@@ -29,6 +29,9 @@ struct FerryApp: App {
                 .frame(minWidth: 600, minHeight: 600)
                 .onOpenURL { model.handle($0) }
                 .ferryTheme()
+                #if !FERRY_RELEASE
+                .devOpenWindow()
+                #endif
         }
         .defaultSize(width: 680, height: 780)
         .commands { FerryCommands(model: model) }
@@ -42,12 +45,12 @@ struct FerryApp: App {
         .defaultSize(width: 640, height: 760)
 
         Window("Task Manager", id: "taskManager") {
-            TaskManagerView()
+            TaskManagerWindow()
                 .environmentObject(model)
                 .environmentObject(model.runtimes)
                 .ferryTheme()
         }
-        .defaultSize(width: 600, height: 460)
+        .defaultSize(width: 780, height: 600)
         .keyboardShortcut("t", modifiers: [.command, .option])
 
         Window("Logs", id: "logs") {
@@ -158,11 +161,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let busy = model.runtimes.task != nil || model.updating || model.setupRunning || model.installingComponent != nil
             guard busy else { return .terminateNow }
             let alert = NSAlert()
-            alert.messageText = "Ferry is still downloading or installing"
-            alert.informativeText = (model.runtimes.task ?? model.status ?? "An update is in progress.")
-                + "\n\nIf you quit now, it stops here. A download carries on from where it stopped the next time."
-            alert.addButton(withTitle: "Keep Ferry Open")
-            alert.addButton(withTitle: "Quit Anyway")
+            alert.messageText = String(localized: "Ferry is still downloading or installing")
+            alert.informativeText = (model.runtimes.task ?? model.status ?? String(localized: "An update is in progress."))
+                + "\n\n" + String(localized: "If you quit now, it stops here. A download carries on from where it stopped the next time.")
+            alert.addButton(withTitle: String(localized: "Keep Ferry Open"))
+            alert.addButton(withTitle: String(localized: "Quit Anyway"))
             return alert.runModal() == .alertSecondButtonReturn ? .terminateNow : .terminateCancel
         }
     }
@@ -172,6 +175,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AppModel.shared.runtimes.stopDownloads()
             AppModel.shared.assistantServer?.stop()
             AppModel.shared.closeAssistant()
+            AppModel.shared.stopMetalVRForQuit()
         }
     }
 
@@ -187,7 +191,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let windowMenu = NSApp.windowsMenu ?? NSApp.mainMenu?.item(withTitle: "Window")?.submenu
         var closed: [NSMenuItem] = []
-        for title in ["Ferry", "Task Manager", "Compatibility Check"] where !open.contains(where: { $0.title == title }) {
+        for title in [String(localized: "Ferry"), String(localized: "Task Manager"), String(localized: "Compatibility Check")] where !open.contains(where: { $0.title == title }) {
             guard let opener = windowMenu?.items.first(where: { $0.title == title && $0.action != nil }) else { continue }
             let item = NSMenuItem(title: title, action: #selector(openFromWindowMenu(_:)), keyEquivalent: "")
             item.target = self
@@ -195,7 +199,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             closed.append(item)
         }
         if !open.contains(where: isSettings) {
-            let item = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: "")
+            let item = NSMenuItem(title: String(localized: "Settings…"), action: #selector(openSettings), keyEquivalent: "")
             item.target = self
             closed.append(item)
         }
@@ -211,7 +215,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func dockTitle(_ window: NSWindow) -> String {
-        isSettings(window) ? "Settings – \(window.title)" : window.title
+        isSettings(window) ? String(localized: "Settings – \(window.title)") : window.title
     }
 
     @objc private func showWindow(_ sender: NSMenuItem) {
@@ -229,6 +233,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func openSettings() {
         NSApp.activate()
-        NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+        guard let appMenu = NSApp.mainMenu?.items.first?.submenu,
+              let i = appMenu.items.firstIndex(where: { $0.keyEquivalent == "," && $0.action != nil }) else { return }
+        appMenu.performActionForItem(at: i)
     }
 }

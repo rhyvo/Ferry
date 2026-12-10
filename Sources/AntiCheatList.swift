@@ -8,11 +8,11 @@ enum AntiCheatList {
 
         var meaning: String {
             switch self {
-            case .supported: return "its developer allows Linux players (as on Steam Deck)"
-            case .running: return "its anti-cheat works on Linux (as on Steam Deck), though its developer hasn't said it's supported"
-            case .planned: return "its developer plans to allow Linux players but hasn't yet"
-            case .broken: return "its anti-cheat doesn't work on Linux (as on Steam Deck)"
-            case .denied: return "its developer has chosen to block Linux players"
+            case .supported: return String(localized: "its developer allows Linux players (as on Steam Deck)")
+            case .running: return String(localized: "its anti-cheat works on Linux (as on Steam Deck), though its developer hasn't said it's supported")
+            case .planned: return String(localized: "its developer plans to allow Linux players but hasn't yet")
+            case .broken: return String(localized: "its anti-cheat doesn't work on Linux (as on Steam Deck)")
+            case .denied: return String(localized: "its developer has chosen to block Linux players")
             }
         }
     }

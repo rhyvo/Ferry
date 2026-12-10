@@ -75,6 +75,8 @@ struct KnowledgePack {
                 .replacingOccurrences(of: "{dxvkVersion}", with: "3.x")
                 .replacingOccurrences(of: "{dxmtVersion}", with: "")
                 .replacingOccurrences(of: "{owner}", with: "the program it shares an environment with")
+                .replacingOccurrences(of: "{macFeaturesVersion}", with: GameSettings.macFeaturesVersion)
+                .replacingOccurrences(of: "{tessellationStart}", with: "\(SettingsCatalog.autoTessellationStart)")
         }
         var out = settings.map { e -> KnowledgeDoc in
             var body = fill(e.info) + "\n\nWhere: \(e.section) in the game's settings."

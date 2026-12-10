@@ -113,6 +113,7 @@ typedef struct {
     IFileDialog *real;
     IFileDialogCustomize *realCustomize;
     const char *wineOnly;
+    BOOL macPanel;
 
     WCHAR *filter;
     WCHAR *title, *okLabel, *nameLabel, *defaultExtension;
@@ -200,6 +201,32 @@ static ULONG WINAPI dlg_Release(IFileDialog *iface) {
 
 static HRESULT show_explorer_dialog(Dlg *d, HWND owner);
 
+typedef HRESULT (CDECL *MacItemPanelFn)(IUnknown *dialog, HWND owner);
+
+static BOOL mac_panel(Dlg *d, HWND owner, HRESULT *hr) {
+    char value[8];
+    DWORD n = GetEnvironmentVariableA("FERRY_MAC_PANELS", value, sizeof value);
+    if (!n || n >= sizeof value || lstrcmpA(value, "on")) return FALSE;
+    MacItemPanelFn show = (MacItemPanelFn)(void *)GetProcAddress(GetModuleHandleW(L"comdlg32.dll"), "__wine_mac_item_panel");
+    if (!show) {
+        note("Mac panels on, but this engine has no __wine_mac_item_panel");
+        return FALSE;
+    }
+    clear_results(d);
+    d->macPanel = TRUE;
+    *hr = show((IUnknown *)d->real, owner);
+    d->macPanel = FALSE;
+    for (int i = 0; i < d->controlCount; i++)
+        if (d->controls[i].kind == CHECK)
+            IFileDialogCustomize_GetCheckButtonState(d->realCustomize, d->controls[i].id, &d->controls[i].checked);
+    if (*hr == HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED)) {
+        note("Show: the Mac panel can't show it (Wine's log says why): Explorer-style");
+        return FALSE;
+    }
+    note("Show: the Mac panel (0x%lx)", *hr);
+    return TRUE;
+}
+
 static HRESULT WINAPI dlg_Show(IFileDialog *iface, HWND owner) {
     Dlg *d = from_dialog(iface);
     FILEOPENDIALOGOPTIONS options = 0;
@@ -211,6 +238,8 @@ static HRESULT WINAPI dlg_Show(IFileDialog *iface, HWND owner) {
         clear_results(d);
         return IFileDialog_Show(d->real, owner);
     }
+    HRESULT hr;
+    if (mac_panel(d, owner, &hr)) return hr;
     return show_explorer_dialog(d, owner);
 }
 
@@ -674,7 +703,7 @@ static HRESULT WINAPI cus_SetControlState(IFileDialogCustomize *iface, DWORD id,
 static HRESULT WINAPI cus_GetCheckButtonState(IFileDialogCustomize *iface, DWORD id, BOOL *checked) {
     Dlg *d = from_customize(iface);
     Control *c = control(d, id);
-    if (c && c->kind == CHECK && checked && !d->wineOnly) {
+    if (c && c->kind == CHECK && checked && !d->wineOnly && !d->macPanel) {
         *checked = c->checked;
         return S_OK;
     }

@@ -16,4 +16,4 @@ Mach9 normally shows full-screen games at a scaled, virtual resolution, so the M
 ## What Ferry can't fix
 The pointer in Mach9's scaled full screen needs a fix in Mach9 itself. Until then, the scaled mode and the hidden pointer don't go together.
 
-Example: Call of Duty: Modern Warfare 2 (2009) on Mach9.
+Example: a full-screen shooter from 2009 on Mach9.

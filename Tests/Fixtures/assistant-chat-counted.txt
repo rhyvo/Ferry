@@ -1,0 +1,236 @@
+# the assistant's chat (AssistantChatView.swift) before its redesign (8741dd9): every condition (if, else if, guard, switch, case, for, while,
+# ForEach; up to its `{`), every .disabled, .help and .keyboardShortcut with the view it sits on (from that view's
+# first line), and the window's or sheet's size. Each block starts with how often 8741dd9 has it; the source must
+# have it at least as often (indentation aside). Blocks are separated by lines of #----.
+#----
+1
+ForEach(model.games) {
+#----
+1
+if session.items.isEmpty {
+#----
+1
+ForEach(session.items) {
+#----
+3
+if session.busy {
+#----
+1
+switch item {
+#----
+1
+case .person(_, let text):
+#----
+1
+case .assistant(_, let text):
+#----
+1
+case .activity(_, let text):
+#----
+1
+case .note(_, let text):
+#----
+1
+case .card(let id, let card):
+#----
+1
+if case .failed(let why) = card.state {
+#----
+1
+if let failure {
+#----
+1
+if case .fix(let step) = card.kind {
+#----
+1
+if card.startResult == "" {
+#----
+1
+else if let why = card.startResult {
+#----
+1
+switch card.state {
+#----
+1
+case .ready:
+#----
+1
+case .failed:
+#----
+2
+if canUndo {
+#----
+1
+case .done:
+#----
+1
+if card.startResult != "", let g = model.game(card.game) {
+#----
+1
+case .undone:
+#----
+1
+switch step.action {
+#----
+1
+case .settings:
+#----
+1
+case .picker(let key, let choices):
+#----
+1
+ForEach(choices, id: \.value) {
+#----
+1
+if choice == choices.first {
+#----
+1
+case .install(let component, let then):
+#----
+1
+if let c, model.componentStatus[c]?.installed == true {
+#----
+1
+if then.isEmpty {
+#----
+1
+case .library:
+#----
+1
+if !done {
+#----
+1
+else if model.preparing.contains(card.game) {
+#----
+1
+case .open:
+#----
+1
+if done {
+#----
+1
+case .note:
+#----
+1
+if let blocker {
+#----
+1
+if !session.busy {
+#----
+1
+guard !session.busy, !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+#----
+1
+ForEach(Array(ChatMarkdown.blocks(text).enumerated()), id: \.offset) {
+#----
+1
+switch block {
+#----
+1
+case .heading(let level, let t):
+#----
+1
+case .paragraph(let t):
+#----
+1
+case .bullet(let t, let depth):
+#----
+1
+case .numbered(let n, let t, let depth):
+#----
+1
+case .rule:
+#----
+1
+case .code(let c):
+#----
+1
+Picker("Game", selection: Binding(
+get: { game.flatMap { id in model.game(id).map { $0.id } } },
+set: { game = $0 }
+)) {
+Text("No game").tag(UUID?.none)
+Divider()
+ForEach(model.games) { g in Text(g.name).tag(UUID?.some(g.id)) }
+}
+.pickerStyle(.menu)
+.labelsHidden()
+.frame(maxWidth: 200)
+.help("The game this chat is about")
+#----
+1
+Text(modelName)
+.font(.callout)
+.foregroundStyle(.secondary)
+.lineLimit(1)
+.truncationMode(.middle)
+.help("Change the model in Settings ▸ AI")
+#----
+1
+Button("New Chat") { model.newAssistantChat() }
+.help("Ends this chat and starts a new one: the assistant asks again before reading or changing anything")
+#----
+1
+Button(action: collapse) {
+// The arrow alone is 12 × 7 points: the frame makes the whole button clickable.
+Label("Collapse", systemImage: "chevron.down").labelStyle(.iconOnly)
+.frame(width: 28, height: 24).contentShape(Rectangle())
+}
+.buttonStyle(.borderless)
+.help("Shrink the assistant to one line; the chat stays")
+#----
+1
+Menu(label) {
+ForEach(choices, id: \.value) { choice in
+Button(choice.label) { session.apply(id, value: choice.value) }
+if choice == choices.first { Divider() }
+}
+}
+.fixedSize()
+.disabled(card.working)
+#----
+1
+Button(c != nil && model.installingComponent == c ? String(localized: "Installing…") : step.button) { session.install(id) }
+.disabled(step.needs != nil || model.installingComponent != nil || model.setupRunning || model.updating)
+#----
+1
+Button(c != nil && model.installingComponent == c ? String(localized: "Installing…") : step.button) { session.install(id) }
+.disabled(step.needs != nil || model.installingComponent != nil || model.setupRunning || model.updating)
+.help(step.needs ?? "")
+#----
+1
+Button { ChatMarkdownView.copy(text) } label: { Label("Copy Reply", systemImage: "doc.on.doc") }
+.labelStyle(.iconOnly)
+.buttonStyle(.borderless)
+.foregroundStyle(.secondary)
+.help("Copy Reply")
+#----
+1
+Button(action: send) { Label("Send", systemImage: "arrow.up.circle.fill") }
+.labelStyle(.iconOnly)
+.buttonStyle(.borderless)
+.font(.title2)
+.disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+#----
+1
+Button(action: send) { Label("Send", systemImage: "arrow.up.circle.fill") }
+.labelStyle(.iconOnly)
+.buttonStyle(.borderless)
+.font(.title2)
+.disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+.help("Send (Return)")
+#----
+1
+Button { session.stop() } label: { Label("Stop", systemImage: "stop.circle.fill") }
+.labelStyle(.iconOnly)
+.buttonStyle(.borderless)
+.font(.title2)
+.keyboardShortcut(".", modifiers: [.command])
+#----
+1
+Button { session.stop() } label: { Label("Stop", systemImage: "stop.circle.fill") }
+.labelStyle(.iconOnly)
+.buttonStyle(.borderless)
+.font(.title2)
+.keyboardShortcut(".", modifiers: [.command])
+.help("Stop the reply (⌘.)")

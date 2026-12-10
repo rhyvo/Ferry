@@ -226,14 +226,14 @@ enum Analyzer {
         let lowerName = exe.deletingPathExtension().lastPathComponent.lowercased()
         let isInstaller = ModLayout.looksLikeInstaller(exe)
         if isInstaller {
-            findings.append(Finding(level: .info, text: "This is an installer. Run it, then use Change Executable in its settings to point Ferry at the installed program inside its C: drive."))
+            findings.append(Finding(level: .info, text: String(localized: "This is an installer. Run it, then use Change Executable in its settings to point Ferry at the installed program inside its C: drive.")))
         }
 
         if info?.is16bit == true {
-            findings.append(Finding(level: .blocker, text: "This is a 16-bit DOS or Windows 3.x program. Modern Wine can't run those; DOSBox can."))
+            findings.append(Finding(level: .blocker, text: String(localized: "This is a 16-bit DOS or Windows 3.x program. Modern Wine can't run those; DOSBox can.")))
         }
         if ["msix", "appx", "msixbundle", "appxbundle"].contains(ext) {
-            findings.append(Finding(level: .blocker, text: "Microsoft Store packages need the Store and Xbox services, which don't exist outside Windows."))
+            findings.append(Finding(level: .blocker, text: String(localized: "Microsoft Store packages need the Store and Xbox services, which don't exist outside Windows.")))
         }
 
         let report = AntiCheat.Report(found: AntiCheat.scan(exe: exe),
@@ -243,16 +243,16 @@ enum Analyzer {
             findings.append(Finding(level: .warning, text: AntiCheat.warning(label, listed: report.listed)))
         }
         if exeContains("Denuvo") || anyFile({ $0.contains("denuvo") }) {
-            findings.append(Finding(level: .info, text: "Denuvo copy protection found. It often works under Wine but can be slow to start the first time."))
+            findings.append(Finding(level: .info, text: String(localized: "Denuvo copy protection found. It often works under Wine but can be slow to start the first time.")))
         }
 
         var framework: String? = nil
         if GDKGame.isGDKFolder(dir) {
             framework = GDKGame.framework
             if ext == "exe" && GDKGame.isProtected(exe) {
-                findings.append(Finding(level: .blocker, text: "This game's program is still protected, so it only starts on the Windows PC it was installed on. Copy it again this way:\n" + GDKGame.copySteps))
+                findings.append(Finding(level: .blocker, text: String(localized: "This game's program is still protected, so it only starts on the Windows PC it was installed on. Copy it again this way:\n") + GDKGame.copySteps))
             } else {
-                findings.append(Finding(level: .info, text: "Microsoft GDK game, found from its MicrosoftGame.config. Ferry adds the Windows and Xbox parts these games need each time it starts one."))
+                findings.append(Finding(level: .info, text: String(localized: "Microsoft GDK game, found from its MicrosoftGame.config. Ferry adds the Windows and Xbox parts these games need each time it starts one.")))
             }
         } else if exists("UnityPlayer.dll") || anyFile({ $0.hasSuffix("_data") }) {
             framework = exists("GameAssembly.dll") ? "Unity (IL2CPP)" : "Unity"
@@ -299,11 +299,11 @@ enum Analyzer {
             if gameGraphics != .unknown {
                 arch = gameInfo.arch
                 graphics = gameGraphics
-                reasons.append("\(exe.lastPathComponent) is a launcher for \(game.lastPathComponent), which runs in the same Windows session: the engine is picked for \(game.lastPathComponent) (\(gameGraphics.label), \(gameInfo.arch == .x86 ? "32-bit" : "64-bit")).")
+                reasons.append(String(localized: "\(exe.lastPathComponent) is a launcher for \(game.lastPathComponent), which runs in the same Windows session: the engine is picked for \(game.lastPathComponent) (\(gameGraphics.label), \(gameInfo.arch.label))."))
             }
         }
         if exeContains("launch4j") {
-            findings.append(Finding(level: .warning, text: "This .exe is a wrapper around a Java program. It needs Java for Windows installed inside its environment, or run the .jar with Java for Mac instead."))
+            findings.append(Finding(level: .warning, text: String(localized: "This .exe is a wrapper around a Java program. It needs Java for Windows installed inside its environment, or run the .jar with Java for Mac instead.")))
         }
 
         let vcVersions: [(String, String)] = [
@@ -317,28 +317,28 @@ enum Analyzer {
         ]
         for (dll, label) in vcVersions where loads(dll) && !libraries.contains(label) { libraries.append(label) }
         if libraries.contains("Visual C++ 2003") {
-            findings.append(Finding(level: .warning, text: "Needs Visual C++ 2003, which Ferry doesn't install. Many games ship its DLL themselves, so it may still work."))
+            findings.append(Finding(level: .warning, text: String(localized: "Needs Visual C++ 2003, which Ferry doesn't install. Many games ship its DLL themselves, so it may still work.")))
         }
         if loads("d3dx9") || loads("d3dx10") || loads("d3dx11") || loads("xinput1_3") || loads("xaudio2_7") || loads("x3daudio") || loads("d3dcompiler_43") {
-            libraries.append("DirectX June 2010 extras")
+            libraries.append(english("DirectX June 2010 extras"))
         }
         if info?.isDotNet == true || loads("mscoree") { libraries.append(".NET Framework") }
         if framework == "XNA" { libraries.append("XNA Framework 4.0") }
         if loads("openal32") || exists("OpenAL32.dll") { libraries.append("OpenAL") }
         if loads("physxloader") || loads("physx3") || anyFile({ $0.hasPrefix("physxloader") }) {
             libraries.append("PhysX")
-            reasons.append("Uses NVIDIA PhysX: Ferry installs the legacy PhysX runtime that older games expect.")
+            reasons.append(String(localized: "Uses NVIDIA PhysX: Ferry installs the legacy PhysX runtime that older games expect."))
         }
         if loads("steam_api") || exists("steam_api.dll") || exists("steam_api64.dll") {
             libraries.append("Steam")
-            findings.append(Finding(level: .info, text: "Uses Steam. If it was bought on Steam, install Steam in Ferry and run the game through it (or add it to Steam's environment)."))
+            findings.append(Finding(level: .info, text: String(localized: "Uses Steam. If it was bought on Steam, install Steam in Ferry and run the game through it (or add it to Steam's environment).")))
         }
         if loads("eossdk") { libraries.append("Epic Online Services") }
 
         var missing: Set<String> = ["Steam", "Epic Online Services", "Visual C++ 2003"]
         if let configName = ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? []).first(where: { $0.lowercased().hasSuffix(".runtimeconfig.json") }) {
             if exists("coreclr.dll") {
-                libraries.append(".NET (included with the program)")
+                libraries.append(english(".NET (included with the program)"))
             } else if let data = try? Data(contentsOf: dir.appendingPathComponent(configName)),
                       let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                       let options = json["runtimeOptions"] as? [String: Any] {
@@ -349,17 +349,17 @@ enum Analyzer {
                     libraries.append(label)
                     if ![6, 8].contains(major) {
                         missing.insert(label)
-                        findings.append(Finding(level: .warning, text: "Needs the \(label) Desktop Runtime. Ferry installs .NET 6 and 8; for \(label), download the Windows x64 Desktop Runtime installer from Microsoft's .NET site and run it inside its Windows environment."))
+                        findings.append(Finding(level: .warning, text: String(localized: "Needs the \(label) Desktop Runtime. Ferry installs .NET 6 and 8; for \(label), download the Windows x64 Desktop Runtime installer from Microsoft's .NET site and run it inside its Windows environment.")))
                     }
                 }
             }
         }
         if exists("WebView2Loader.dll") || loads("webview2loader") {
             libraries.append("WebView2")
-            findings.append(Finding(level: .info, text: "Uses WebView2 for built-in web pages (often a login screen). If its window or login page is blank, turn on WebView2 for launchers in its settings. It doesn't always work under Wine."))
+            findings.append(Finding(level: .info, text: String(localized: "Uses WebView2 for built-in web pages (often a login screen). If its window or login page is blank, turn on WebView2 for launchers in its settings. It doesn't always work under Wine.")))
         }
         if loads("quartz") || loads("mfplat") || anyFile({ [".wmv", ".avi", ".mpg", ".mpeg", ".asf"].contains(where: $0.hasSuffix) }) {
-            libraries.append("Windows video playback")
+            libraries.append(english("Windows video playback"))
         }
 
         if Platform.isIntel {
@@ -367,7 +367,7 @@ enum Analyzer {
                 findings.append(Finding(level: .blocker, text: GDKGame.intelMessage))
             } else if arch == .arm64 {
                 findings.append(Finding(level: .blocker, text: EngineAdvisor.intelARM64Message))
-            } else if graphics == .dx12 {
+            } else if graphics == .dx12 && !(arch != .x86 && MetalVulkan.readyForAuto) {
                 findings.append(Finding(level: .warning, text: EngineAdvisor.intelDX12Message))
             }
         }
@@ -378,40 +378,40 @@ enum Analyzer {
         settings = EngineAdvisor.tune(settings, engine: engine, arch: arch, graphics: graphics, reasons: &reasons)
         if EngineAdvisor.needsMultiplyAdd(engine: engine, graphics: graphics, framework: framework) {
             settings.reportMultiplyAdd = true
-            reasons.append("Report MULTIPLYADD blending on: RenderWare games check that the graphics can blend textures with MULTIPLYADD and close right after starting without it. Mach9 can't draw that blend yet, so where the game uses it, it gets a simpler one.")
+            reasons.append(String(localized: "Report MULTIPLYADD blending on: RenderWare games check that the graphics can blend textures with MULTIPLYADD and close right after starting without it. Mach9 can't draw that blend yet, so where the game uses it, it gets a simpler one."))
         }
         settings.engine = .auto
         let drawsWithSomethingNewer = ["d3d8", "d3d9", "d3d10", "d3d11", "d3d12", "opengl32", "vulkan-1"].contains(where: loads)
         if loads("ddraw") && arch == .x86 && !drawsWithSomethingNewer {
             settings.cncDdraw = true
-            reasons.append("Uses DirectDraw, the old 2D graphics system: turned on the old 2D game fix (cnc-ddraw), which fixes most slow, flickering or broken DirectDraw games.")
+            reasons.append(String(localized: "Uses DirectDraw, the old 2D graphics system: turned on the old 2D game fix (cnc-ddraw), which fixes most slow, flickering or broken DirectDraw games."))
         }
 
         switch framework ?? "" {
         case "Unreal Engine" where graphics == .dx12:
-            reasons.append("Unreal Engine DX12 game: if it crashes on start, add \"-dx11\" as a launch argument.")
+            reasons.append(String(localized: "Unreal Engine DX12 game: if it crashes on start, add \"-dx11\" as a launch argument."))
         case "Unity" where graphics == .dx12:
-            reasons.append("Unity DX12 game: if it crashes or looks wrong, add \"-force-d3d11\" as a launch argument.")
+            reasons.append(String(localized: "Unity DX12 game: if it crashes or looks wrong, add \"-force-d3d11\" as a launch argument."))
         case "Electron", "NW.js":
-            findings.append(Finding(level: .info, text: "\(framework ?? "") apps are built on a web browser engine. If the window stays blank, add \"--disable-gpu\" as a launch argument."))
+            findings.append(Finding(level: .info, text: String(localized: "\(framework ?? "") apps are built on a web browser engine. If the window stays blank, add \"--disable-gpu\" as a launch argument.")))
         case "XNA":
-            reasons.append("XNA game: Ferry's Wine Staging environment already has XNA 4.0 and .NET installed.")
+            reasons.append(String(localized: "XNA game: Ferry's Wine Staging environment already has XNA 4.0 and .NET installed."))
         case "RPG Maker MV/MZ":
-            findings.append(Finding(level: .info, text: "RPG Maker MV/MZ games are web-based; many also run natively on Mac with NW.js for Mac."))
+            findings.append(Finding(level: .info, text: String(localized: "RPG Maker MV/MZ games are web-based; many also run natively on Mac with NW.js for Mac.")))
         default:
             break
         }
 
         if graphics == .dx8 || libraries.contains("Visual C++ 2003") {
             settings.windowsVersion = "win7"
-            reasons.append("Older game (DirectX 8 era): reports Windows 7, which older games accept more readily than Windows 10.")
+            reasons.append(String(localized: "Older game (DirectX 8 era): reports Windows 7, which older games accept more readily than Windows 10."))
         }
         if framework == "Clickteam Fusion" || framework == "GameMaker" || framework?.hasPrefix("RPG Maker") == true {
-            reasons.append("\(framework ?? "") games are lightweight 2D games and usually run well.")
+            reasons.append(String(localized: "\(framework ?? "") games are lightweight 2D games and usually run well."))
         }
         let provided = libraries.filter { !missing.contains($0) }
         if !provided.isEmpty {
-            reasons.append("Already in Ferry's Windows environments: \(provided.joined(separator: ", ")).")
+            reasons.append(String(localized: "Already in Ferry's Windows environments: \(ListFormatter.localizedString(byJoining: provided.map(translated)))."))
         }
 
         let name = Naming.friendlyName(for: exe)
@@ -431,24 +431,30 @@ enum EngineAdvisor {
         var reason: String
     }
 
-    static let intelDX12Message = "DirectX 12 games don't run on Intel Macs: D3DMetal and Mach9, which run them, only run on Apple silicon. Ferry tries DXVK, which works only if the game can also use DirectX 11 (some have a launch option such as -dx11)."
-    static let intelARM64Message = "This is an ARM64 Windows program, which only runs on Apple-silicon Macs."
+    static var intelDX12Message: String {
+        String(localized: "On an Intel Mac, DirectX 12 games need MetalVulkan (Settings ▸ Components), which runs 64-bit ones on Ferry's Wine Engine on Macs with AMD graphics that support Metal 3 and macOS 15 or later. Until then Ferry tries DXVK, which works only if the game can also use DirectX 11 (some have a launch option such as -dx11).")
+    }
+    static var intelDX12MetalVulkan: String {
+        String(localized: "DirectX 12 game: Ferry's Wine Engine runs it with MetalVulkan's vkd3d-proton. It hasn't been tried on a real Intel Mac yet.")
+    }
+    static let intelARM64Message = String(localized: "This is an ARM64 Windows program, which only runs on Apple-silicon Macs.")
 
     static func intelPick(arch: PEArch, graphics: GraphicsAPI, framework: String?, isExe: Bool) -> Pick {
         if framework == GDKGame.framework { return Pick(engine: .dxvk, reason: GDKGame.intelMessage) }
         if arch == .arm64 { return Pick(engine: .wined3d, reason: intelARM64Message) }
-        if !isExe { return Pick(engine: .wined3d, reason: "Installers and scripts run on Wine Staging.") }
+        if !isExe { return Pick(engine: .wined3d, reason: String(localized: "Installers and scripts run on Wine Staging.")) }
         switch graphics {
         case .dx12:
+            if arch != .x86 && MetalVulkan.readyForAuto { return Pick(engine: .ferry, reason: intelDX12MetalVulkan) }
             return Pick(engine: .dxvk, reason: intelDX12Message)
         case .dx10, .dx11:
-            return Pick(engine: .dxvk, reason: "\(graphics.label): DXVK on Wine Staging handles it best. WineD3D is the backup.")
+            return Pick(engine: .dxvk, reason: String(localized: "\(graphics.label): DXVK on Wine Staging handles it best. WineD3D is the backup."))
         case .unknown:
-            return Pick(engine: .wined3d, reason: "Program whose graphics Ferry can't see in the file: Wine Staging's WineD3D, the most tested route. If it shows nothing, try DXVK.")
+            return Pick(engine: .wined3d, reason: String(localized: "Program whose graphics Ferry can't see in the file: Wine Staging's WineD3D, the most tested route. If it shows nothing, try DXVK."))
         case .vulkan:
-            return Pick(engine: .wined3d, reason: "Vulkan game: Wine Staging runs it through MoltenVK (Vulkan → Metal).")
+            return Pick(engine: .wined3d, reason: String(localized: "Vulkan game: Wine Staging runs it through MoltenVK (Vulkan → Metal)."))
         case .dx9, .dx8, .opengl:
-            return Pick(engine: .wined3d, reason: "\(graphics.label): Wine's built-in WineD3D handles it.")
+            return Pick(engine: .wined3d, reason: String(localized: "\(graphics.label): Wine's built-in WineD3D handles it."))
         }
     }
 
@@ -460,69 +466,76 @@ enum EngineAdvisor {
             let x64 = RuntimeKind.d3dmetalWine == .x64
             let engine = GDKGame.engine(x64Installed: x64, rosetta: rosetta)
             return Pick(engine: engine, reason: engine == .d3dmetal
-                ? "Microsoft GDK game: D3DMetal on MetalSharp Wine x86_64 runs these best. Mullion is the backup."
-                : x64 ? "Microsoft GDK game: D3DMetal needs Rosetta, which isn't available, so Mullion (MetalSharp Wine) runs it."
-                : "Microsoft GDK game: Mullion (MetalSharp Wine) runs these. With D3DMetal 4 installed (Settings ▸ Components), Auto uses D3DMetal instead.")
+                ? String(localized: "Microsoft GDK game: D3DMetal on MetalSharp Wine x86_64 runs these best. Mullion is the backup.")
+                : x64 ? String(localized: "Microsoft GDK game: D3DMetal needs Rosetta, which isn't available, so Mullion (MetalSharp Wine) runs it.")
+                : String(localized: "Microsoft GDK game: Mullion (MetalSharp Wine) runs these. With D3DMetal 4 installed (Settings ▸ Components), Auto uses D3DMetal instead."))
         }
         if arch == .arm64 {
-            return Pick(engine: .mullion, reason: "It's an ARM64 Windows program, which MetalSharp Wine runs natively, with no translation.")
+            return Pick(engine: .mullion, reason: String(localized: "It's an ARM64 Windows program, which MetalSharp Wine runs natively, with no translation."))
         }
         if !rosetta {
             if graphics == .opengl || (arch == .x86 && framework == "Clickteam Fusion"), arch != .x86 || mullion32 {
-                return Pick(engine: .mullion, reason: "Rosetta isn't available, so this runs on an Apple-silicon engine. Mullion (MetalSharp Wine) suits it best: it draws OpenGL up to 4.6 through Metal, and runs Clickteam games well.")
+                return Pick(engine: .mullion, reason: String(localized: "Rosetta isn't available, so this runs on an Apple-silicon engine. Mullion (MetalSharp Wine) suits it best: it draws OpenGL up to 4.6 through Metal, and runs Clickteam games well."))
             }
             if mach9 {
-                return Pick(engine: .mach9, reason: "Rosetta isn't available, so Mach9 runs it: DirectX 9 through mtld3d, 10 and 11 through DXMT, 12 through vkd3d-proton and Vulkan through KosmicKrisp, all on Metal.")
+                return Pick(engine: .mach9, reason: String(localized: "Rosetta isn't available, so Mach9 runs it: DirectX 9 through mtld3d, 10 and 11 through DXMT, 12 through vkd3d-proton and Vulkan through KosmicKrisp, all on Metal."))
             }
             return Pick(engine: .mullion, reason: arch == .x86 && !mullion32
-                ? "Rosetta isn't available, and running 32-bit programs without it needs macOS 26.4 or later. Update macOS, or install Rosetta."
-                : "Rosetta isn't available, so Mullion (MetalSharp Wine) runs it.")
+                ? String(localized: "Rosetta isn't available, and running 32-bit programs without it needs macOS 26.4 or later. Update macOS, or install Rosetta.")
+                : String(localized: "Rosetta isn't available, so Mullion (MetalSharp Wine) runs it."))
         }
         if !isExe {
-            return Pick(engine: .wined3d, reason: "Installers and scripts run on Wine Staging.")
+            return Pick(engine: .wined3d, reason: String(localized: "Installers and scripts run on Wine Staging."))
         }
         if graphics == .opengl && (arch != .x86 || mullion32) {
-            return Pick(engine: .mullion, reason: "OpenGL game: Mullion (MetalSharp Wine) draws OpenGL through Metal and supports up to OpenGL 4.6. Apple's own OpenGL, which the other engines use, stops at 4.1 and hasn't been updated since 2018.")
+            return Pick(engine: .mullion, reason: String(localized: "OpenGL game: Mullion (MetalSharp Wine) draws OpenGL through Metal and supports up to OpenGL 4.6. Apple's own OpenGL, which the other engines use, stops at 4.1 and hasn't been updated since 2018."))
         }
         if arch == .x86 && framework == "Clickteam Fusion" && mullion32 {
-            return Pick(engine: .mullion, reason: "32-bit Clickteam game: Mullion (MetalSharp Wine) runs these without Rosetta. In Ferry's testing, a Clickteam game that crashed on Wine Staging ran fully on Mullion.")
+            return Pick(engine: .mullion, reason: String(localized: "32-bit Clickteam game: Mullion (MetalSharp Wine) runs these without Rosetta. In Ferry's testing, a Clickteam game that crashed on Wine Staging ran fully on Mullion."))
         }
         if graphics == .dx9 && mach9 {
-            return Pick(engine: .mach9, reason: "DirectX 9 game: Mach9 draws it with mtld3d, which turns DirectX 9 straight into Metal, with no Rosetta and no OpenGL in between. Videos, effects and frame rate hold up much better than on WineD3D. If something draws wrong, set \"Mach9 draws Direct3D with\" to WineD3D.")
+            return Pick(engine: .mach9, reason: String(localized: "DirectX 9 game: Mach9 draws it with mtld3d, which turns DirectX 9 straight into Metal, with no Rosetta and no OpenGL in between. Videos, effects and frame rate hold up much better than on WineD3D. If something draws wrong, set \"Mach9 draws Direct3D with\" to WineD3D."))
         }
         if graphics == .vulkan && mach9 {
-            return Pick(engine: .mach9, reason: "Vulkan game: Mach9 includes KosmicKrisp, which runs all of Vulkan 1.4 on Metal and is certified by Khronos. Wine Staging, with MoltenVK, is the backup.")
+            return Pick(engine: .mach9, reason: String(localized: "Vulkan game: Mach9 includes KosmicKrisp, which runs all of Vulkan 1.4 on Metal and is certified by Khronos. Wine Staging, with MoltenVK, is the backup."))
         }
         if arch == .x86 {
             if graphics == .dx10 || graphics == .dx11 {
                 let version = graphics == .dx10 ? "10" : "11"
                 if mach9 {
-                    return Pick(engine: .mach9, reason: "32-bit DirectX \(version) game: Mach9's DXMT turns it straight into Metal, without Rosetta or Vulkan in between. DXVK on Wine Staging is the backup.")
+                    return Pick(engine: .mach9, reason: String(localized: "32-bit DirectX \(version) game: Mach9's DXMT turns it straight into Metal, without Rosetta or Vulkan in between. DXVK on Wine Staging is the backup."))
                 }
-                return Pick(engine: .dxvk, reason: "32-bit DirectX \(version): DXVK on Wine Staging." + (mullion32 ? " If it stutters or crashes, try Mullion, which turns DirectX 11 straight into Metal." : ""))
+                return Pick(engine: .dxvk, reason: sentences(String(localized: "32-bit DirectX \(version): DXVK on Wine Staging."),
+                                                             mullion32 ? String(localized: "If it stutters or crashes, try Mullion, which turns DirectX 11 straight into Metal.") : ""))
             }
             if graphics == .unknown && mach9 {
-                return Pick(engine: .mach9, reason: "32-bit program whose graphics Ferry can't see in the file (launchers like Steam load them later): Mach9 runs these best, and picks DirectX 9 or 10–12 → Metal itself once the program starts. Wine Staging is the backup.")
+                return Pick(engine: .mach9, reason: String(localized: "32-bit program whose graphics Ferry can't see in the file (launchers like Steam load them later): Mach9 runs these best, and picks DirectX 9 or 10–12 → Metal itself once the program starts. Wine Staging is the backup."))
             }
-            return Pick(engine: .wined3d, reason: "32-bit program using \(graphics == .unknown ? "older graphics" : graphics.label): Wine Staging's WineD3D, the most tested route for these."
-                + (mach9 ? " If it crashes or runs slowly, try Mach9." : mullion32 ? " If it crashes or runs slowly, try Mullion." : ""))
+            let route = graphics == .unknown ? String(localized: "32-bit program using older graphics: Wine Staging's WineD3D, the most tested route for these.")
+                : String(localized: "32-bit program using \(graphics.label): Wine Staging's WineD3D, the most tested route for these.")
+            return Pick(engine: .wined3d, reason: sentences(route, mach9 ? String(localized: "If it crashes or runs slowly, try Mach9.")
+                                                                : mullion32 ? String(localized: "If it crashes or runs slowly, try Mullion.") : ""))
         }
         switch graphics {
         case .dx12, .dx11, .unknown:
-            return Pick(engine: .d3dmetal, reason: "64-bit \(graphics == .unknown ? "program" : graphics.label + " game"): D3DMetal, Apple's own translator, is the fastest and most compatible for these. \(mach9 ? "Mach9" : "Mullion") is the backup.")
+            let backup = mach9 ? "Mach9" : "Mullion"
+            return Pick(engine: .d3dmetal, reason: graphics == .unknown
+                ? String(localized: "64-bit program: D3DMetal, Apple's own translator, is the fastest and most compatible for these. \(backup) is the backup.")
+                : String(localized: "64-bit \(graphics.label) game: D3DMetal, Apple's own translator, is the fastest and most compatible for these. \(backup) is the backup."))
         case .dx10:
             if mach9 {
-                return Pick(engine: .mach9, reason: "DirectX 10: Mach9's DXMT turns it straight into Metal. DXVK is the backup.")
+                return Pick(engine: .mach9, reason: String(localized: "DirectX 10: Mach9's DXMT turns it straight into Metal. DXVK is the backup."))
             }
-            return Pick(engine: .dxvk, reason: "DirectX 10: DXVK handles it best.")
+            return Pick(engine: .dxvk, reason: String(localized: "DirectX 10: DXVK handles it best."))
         case .vulkan:
-            return Pick(engine: .wined3d, reason: "Vulkan game: Wine Staging runs it through MoltenVK (Vulkan → Metal). If it crashes or draws wrong, try Mullion.")
+            return Pick(engine: .wined3d, reason: String(localized: "Vulkan game: Wine Staging runs it through MoltenVK (Vulkan → Metal). If it crashes or draws wrong, try Mullion."))
         case .dx9, .dx8, .opengl:
-            return Pick(engine: .wined3d, reason: "\(graphics.label): Wine's built-in WineD3D handles it. If it runs poorly, try Mullion.")
+            return Pick(engine: .wined3d, reason: String(localized: "\(graphics.label): Wine's built-in WineD3D handles it. If it runs poorly, try Mullion."))
         }
     }
 
-    static func fallbacks(after best: EngineID, arch: PEArch, graphics: GraphicsAPI, rosetta: Bool, framework: String? = nil) -> [EngineID] {
+    static func fallbacks(after best: EngineID, arch: PEArch, graphics: GraphicsAPI, rosetta: Bool, framework: String? = nil,
+                          ferryInstalled: Bool = false) -> [EngineID] {
         let rest: [EngineID]
         switch arch {
         case .x86: rest = graphics == .dx10 || graphics == .dx11 ? [.mach9, .dxvk, .wined3d, .mullion] : [.mach9, .wined3d, .mullion, .dxvk]
@@ -530,10 +543,11 @@ enum EngineAdvisor {
         case _ where graphics == .vulkan: rest = [.mach9, .wined3d, .mullion]
         default: rest = graphics == .dx9 ? [.mach9, .d3dmetal, .wined3d, .mullion, .dxvk] : [.d3dmetal, .mach9, .mullion, .dxvk, .wined3d]
         }
+        let ferry: [EngineID] = ferryInstalled && arch != .arm64 ? [.ferry] : []
         var order: [EngineID] = []
         let allowed = framework == GDKGame.framework
             ? GDKGame.engineChoices(x64Installed: RuntimeKind.d3dmetalWine == .x64, rosetta: rosetta) : EngineID.allCases
-        for engine in [best] + rest where engine != .auto && !order.contains(engine) && allowed.contains(engine) {
+        for engine in [best] + rest + ferry where engine != .auto && !order.contains(engine) && allowed.contains(engine) {
             let kind = engine.runtime
             guard kind.availableHere, !kind.needsRosetta || rosetta else { continue }
             if engine == .d3dmetal && arch == .x86 { continue }
@@ -551,27 +565,27 @@ enum EngineAdvisor {
         var s = base
         switch engine {
         case .mach9:
-            if !s.fastSync {
+            if !s.fastSync && Platform.fastSyncRuntimes.contains(engine.runtime) {
                 s.fastSync = true
-                reasons.append("Fast synchronization (MSync) on: Mach9 is built around it, and it cuts the time the program waits on itself.")
+                reasons.append(String(localized: "Fast synchronization (MSync) on: Mach9 is built around it, and it cuts the time the program waits on itself."))
             }
             if arch == .x86 && s.fullMemory32 {
-                reasons.append("4 GB of memory for this 32-bit program instead of 2 GB, like the well-known 4GB patch but without changing its files. It prevents out-of-memory crashes on big levels.")
+                reasons.append(String(localized: "4 GB of memory for this 32-bit program instead of 2 GB, like the well-known 4GB patch but without changing its files. It prevents out-of-memory crashes on big levels."))
             }
             if graphics == .dx9 {
-                reasons.append("mtld3d keeps a shader cache next to the game, so the first minutes may hitch once; later launches don't.")
+                reasons.append(String(localized: "mtld3d keeps a shader cache next to the game, so the first minutes may hitch once; later launches don't."))
             }
         case .d3dmetal where graphics == .dx11 || graphics == .dx12:
             if !s.metalFX {
                 s.metalFX = true
-                reasons.append("DLSS → MetalFX on: if the game offers DLSS in its graphics settings, choosing it upscales with Apple's MetalFX for a large frame-rate gain. It does nothing otherwise.")
+                reasons.append(String(localized: "DLSS → MetalFX on: if the game offers DLSS in its graphics settings, choosing it upscales with Apple's MetalFX for a large frame-rate gain. It does nothing otherwise."))
             }
         default:
             break
         }
         if s.retina && Platform.memoryGB <= 8 && [GraphicsAPI.dx11, .dx12].contains(graphics) {
             s.retina = false
-            reasons.append("Retina resolution off: this Mac has \(Platform.memoryGB) GB of memory, and drawing a modern 3D game at full Retina resolution costs far more frame rate than it's worth here.")
+            reasons.append(String(localized: "Retina resolution off: this Mac has \(Platform.memoryGB) GB of memory, and drawing a modern 3D game at full Retina resolution costs far more frame rate than it's worth here."))
         }
         return s
     }

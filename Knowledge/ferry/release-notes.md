@@ -4,6 +4,8 @@ tags: release notes, changelog, what's new, update, version, new features, fixed
 ---
 Newest first. Every version includes the changes before it.
 
+1.6.0: A redesign of every screen in cards, with status lines, checklists that tick themselves, and settings that stay visible but greyed with what they need. Ferry's Wine Engine (beta), Ferry's own Wine Staging build: MSync (Fast synchronization), fixes from CodeWeavers' open-source Wine for Rosetta 2, 32-bit games and launchers, a 4 GB switch for 32-bit games, Windows menus in the Mac menu bar, Mac Open and Save panels and Mac notifications; on Intel Macs it brings Steam, and MetalVulkan (an optional download) adds DirectX 12 on AMD graphics. Ferry in 20 languages. Play on another screen with Sunshine (Settings ▸ Streaming). Task Manager's Performance tab. DLSS through MetalFX on Mullion, DirectX 8 through Metal on Mach9, VR through MetalVR (beta). Fast Sync only where the engine has it; Visual C++ refilled in older environments; a Troubleshoot page for missing DLLs and one for VSync; VSync no longer crashes programs on Wine Staging's WineD3D path; What's New links in update pop-ups.
+
 1.5.6: Settings ▸ Engines has Go Back to an Earlier Version…, for when an engine update breaks games; versions you leave aren't offered again, and Reinstall keeps your version. Updates never delete a game's Windows environment, wait for games still getting ready, can't hang for good, and reinstall libraries that failed.
 
 1.5.5: Faster engine updates: Windows environments are updated to the new Wine in about a minute instead of rebuilt, and a DXVK update only swaps its files. Storage has Open Games Folder; Tools & Saves has the game's folder and Show in Finder.
@@ -18,26 +20,10 @@ Newest first. Every version includes the changes before it.
 
 1.5.0: Online play in games with Easy Anti-Cheat that allow Linux players, as a beta: set the engine to Mullion and turn on Anti-cheat (Linux engine). It runs on MetalSharp's Linux engine in a Windows environment of its own; Steam games connect to the Steam in Ferry.
 
-1.4.2: Clearer anti-cheat messages.
+1.4.0–1.4.2: Xbox PC games (made with Microsoft's GDK), added with + ▸ Add Xbox PC Game…; warnings when the Mac is low on space; Window ▸ Logs; clearer anti-cheat messages.
 
-1.4.1: Warnings when the Mac is low on space (games can crash or lose progress without room), a check before playing or updating with almost none, and a Troubleshoot page for it. Window ▸ Logs shows every game's logs and Ferry's own, with a filter. Xbox PC games log far less.
+1.3.0–1.3.1: An AI assistant in the main window (Apple's model free; your own Claude, ChatGPT or Gemini key to read logs, change settings and start games); Explorer-style Open and Save dialogs.
 
-1.4.0: Xbox PC games (made with Microsoft's GDK): copy one from Windows and add it with + ▸ Add Xbox PC Game…, which shows every step. The Xbox sign-in stays in your Keychain.
+1.2.0–1.2.5: Real game names, play time, a ⋯ menu per game, shortcuts, settings pages with ⓘ, Windows language per game, .NET and Managed DirectX, Visual Basic 6, DirectMusic, DirectPlay, dgVoodoo2 and DXMT (beta).
 
-1.3.1: Explorer-style Open and Save dialogs, with large icons, sortable columns and your Mac's Downloads folder first.
-
-1.3.0: An AI assistant in the main window: Apple's model chats for free; with your own Claude, ChatGPT or Gemini key it reads logs, changes settings (with Undo) and starts games. Other AI apps can use Ferry too (Settings ▸ AI).
-
-1.2.5: .NET programs start, with Managed DirectX for older .NET launchers. Auto picks the engine for the game a launcher starts. Tessellation detail setting for DirectX 11 games on Mach9.
-
-1.2.4: Windows language per game. Visual Basic 6 runtime in every engine. Optional DirectMusic and DirectPlay, dgVoodoo2 for old 3D games, and DXMT (beta). Troubleshoot pages for music, garbled text and multiplayer.
-
-1.2.3: Use DirectX 9 for DirectX 10/11 games with a DirectX 9 renderer; Ferry offers to turn off Fast Sync for a game stuck waiting on itself.
-
-1.2.0–1.2.2: Real game names, play time, a ⋯ menu per game, shortcuts, settings pages with ⓘ explanations, and downloads that resume.
-
-1.1.0–1.1.1: Ferry checks for its own updates, daily or when it opens; Report a Bug… in Troubleshoot.
-
-1.0.1–1.0.9: VSync and a frame rate limit, PlayStation controllers, controller rebinding, and cleanup after crashes.
-
-1.0: First release.
+1.0–1.1.1: First release; VSync and a frame rate limit, PlayStation controllers and rebinding; Ferry checks for its own updates; Report a Bug… in Troubleshoot.

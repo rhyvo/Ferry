@@ -1,0 +1,9 @@
+/* What macOS shows when Ferry asks for a permission (Info.plist). Machine-translated, not yet reviewed. */
+
+"NSCameraUsageDescription" = "Programy Windows uruchamiane w Ferry mogą używać kamery do rozmów wideo i streamowania.";
+"NSDesktopFolderUsageDescription" = "Gry i programy Windows uruchamiane z Pulpitu odczytują stamtąd swoje pliki.";
+"NSDocumentsFolderUsageDescription" = "Gry i programy Windows uruchamiane z folderu Dokumenty odczytują tam swoje pliki i je zapisują.";
+"NSDownloadsFolderUsageDescription" = "Gry i programy Windows uruchamiane z folderu Pobrane odczytują stamtąd swoje pliki.";
+"NSMicrophoneUsageDescription" = "Programy Windows uruchamiane w Ferry mogą używać mikrofonu do czatu głosowego i nagrywania.";
+"NSNetworkVolumesUsageDescription" = "Gry i programy Windows zapisane na dysku sieciowym są odczytywane z tego dysku.";
+"NSRemovableVolumesUsageDescription" = "Gry i programy Windows zainstalowane na dysku zewnętrznym są odczytywane z tego dysku.";

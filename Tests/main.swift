@@ -9,10 +9,32 @@ func check(_ ok: Bool, _ what: String, file: String = #file, line: Int = #line) 
     }
 }
 
+enum TestTemp {
+    static let marker = ".ferry-tests-run"
+
+    static func choose(env: String?, systemTemp: URL) -> (root: URL, owned: Bool) {
+        let fm = FileManager.default
+        if let env, env.hasPrefix("/") {
+            let u = URL(fileURLWithPath: env).standardizedFileURL
+            var folder: ObjCBool = false
+            if u.lastPathComponent.hasPrefix("ferry-tests."), fm.fileExists(atPath: u.path, isDirectory: &folder), folder.boolValue,
+               fm.fileExists(atPath: u.appendingPathComponent(marker).path) {
+                return (u, false)
+            }
+        }
+        let own = systemTemp.appendingPathComponent("ferry-tests-\(UUID().uuidString)")
+        try? fm.createDirectory(at: own, withIntermediateDirectories: true)
+        return (own.standardizedFileURL, true)
+    }
+}
+
+let (testTempRoot, testTempOwned) = TestTemp.choose(env: ProcessInfo.processInfo.environment["FERRY_TEST_TMP"],
+                                                     systemTemp: FileManager.default.temporaryDirectory)
+
 func tempDir() -> URL {
-    let u = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let u = testTempRoot.appendingPathComponent(UUID().uuidString)
     try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
-    return u.standardizedFileURL
+    return URL(fileURLWithPath: u.standardizedFileURL.path, isDirectory: true)
 }
 
 func make(_ root: URL, _ paths: [String]) {
@@ -29,6 +51,7 @@ func make(_ root: URL, _ paths: [String]) {
 }
 
 runLayoutTests()
+runMetalVRTests()
 runEngineUpdateTests()
 runEngineSafetyTests()
 runSwapTests()
@@ -47,6 +70,7 @@ runInstalledProgramsTests()
 runTaskListTests()
 runProgramChoiceTests()
 runTroubleshootFixesTests()
+runRockstarTroubleshootTests()
 runNamingTests()
 runLetterboxTests()
 runAssistantTextTests()
@@ -82,6 +106,42 @@ runLinuxEngineAssistantTests()
 runLinuxEngineTroubleshootTests()
 runLinuxEngineSafetyTests()
 runIntelBuildTests()
+runFerryEngineTests()
+await runEngineUnpackTests()
+runMach9D3D8Tests()
+runReleaseNotesTests()
+runFastSyncTests()
 await runTimeLimitTests()
+runLocalizationTests()
+runMullionDLSSTests()
+runSunshineTests()
+runFerryStatusTests()
+runSettingsStatusTests()
+runGameSettingsViewTests()
+runTaskSummaryTests()
+runTroubleshootViewTests()
+runAnalyzerViewTests()
+runTaskManagerViewTests()
+runPerformanceSamplerTests()
+runPerformanceViewTests()
+runLogsViewTests()
+runModsViewTests()
+runModConfirmViewTests()
+runLibraryViewsTests()
+runXboxGameViewTests()
+runGuideLayoutTests()
+runUpdateListSheetTests()
+runEngineGoBackSheetTests()
+runControllerViewTests()
+runAssistantChatViewTests()
+runAssistantPromptViewTests()
+runDevSwitchesTests()
+runFerryUIKitTests()
+runCatchUpTests()
+await runMetalVulkanTests()
+runVSyncHelperTests()
+runTestTempTests()
+runVSyncSettingsTests()
 
+if testTempOwned { try? FileManager.default.removeItem(at: testTempRoot) }
 if failures == 0 { print("ALL PASSED") } else { print("\(failures) FAILED"); exit(1) }

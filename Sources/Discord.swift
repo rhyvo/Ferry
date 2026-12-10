@@ -204,9 +204,9 @@ extension AppModel {
         discordCurrent = g.id
         Task.detached {
             if let app = await DiscordCatalog.shared.match(exe: exe, title: g.name) {
-                await DiscordRPC.shared.setActivity(clientID: app.id, details: nil, state: "Playing through Ferry on Mac", start: start)
+                await DiscordRPC.shared.setActivity(clientID: app.id, details: nil, state: String(localized: "Playing through Ferry on Mac"), start: start)
             } else if !fallbackID.isEmpty {
-                await DiscordRPC.shared.setActivity(clientID: fallbackID, details: g.name, state: "Playing through Ferry on Mac",
+                await DiscordRPC.shared.setActivity(clientID: fallbackID, details: g.name, state: String(localized: "Playing through Ferry on Mac"),
                                                     start: start, largeImage: "ferry", largeText: "Ferry")
             }
         }
@@ -234,8 +234,8 @@ extension AppModel {
         let count = games.count
         let start = Self.launchedAt
         Task.detached {
-            await DiscordRPC.shared.setActivity(clientID: fallbackID, details: "Browsing the library",
-                                                state: count == 1 ? "1 game" : "\(count) games",
+            await DiscordRPC.shared.setActivity(clientID: fallbackID, details: String(localized: "Browsing the library"),
+                                                state: String(localized: "\(count) games"),
                                                 start: start, largeImage: "ferry", largeText: "Ferry")
         }
         return true
@@ -261,7 +261,7 @@ extension AppModel {
             try png.write(to: url)
             NSWorkspace.shared.activateFileViewerSelecting([url])
         } catch {
-            errorMessage = "Couldn't save the icon: \(error.localizedDescription)"
+            errorMessage = String(localized: "Couldn't save the icon: \(error.localizedDescription)")
         }
     }
 }

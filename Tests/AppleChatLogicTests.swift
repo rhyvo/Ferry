@@ -4,7 +4,7 @@ func runAppleChatLogicTests() {
     typealias L = AppleChatLogic
     check(L.sortKind(json: #"{"pick":"a question"}"#) == 2 && L.sortKind(json: "garbled {") == nil && L.sortKind(json: #"{"pick":"other"}"#) == nil, "sortKind parses")
     check(L.sortKinds.count == 4 && L.sortInstructions.contains("nothing for now"), "sort kinds and examples")
-    check(L.symptomOptions == Symptom.allCases.map(\.title), "symptom options are the titles")
+    check(L.symptomOptions == Symptom.shownHere.map(\.title), "symptom options are the titles shown here")
     check(L.symptomCall(kind: 0)?.options == L.symptomOptions && L.symptomCall(kind: 1)?.options == L.symptomOptions + [L.notNamedOption]
           && L.symptomCall(kind: 2) == nil && L.symptomCall(kind: nil) == nil, "second call per kind")
     let crash = #"{"pick":"It crashes or closes"}"#, notNamed = "{\"pick\":\"\(L.notNamedOption)\"}"
@@ -63,11 +63,11 @@ func runAppleChatLogicTests() {
 
 private func runAppleFixWalkTests() {
     typealias L = AppleChatLogic
-    let allComponents: Set<String> = ["dxmt", "legacyDirectX", "webView2", "dgVoodoo"]
+    let allComponents: Set<String> = ["dxmt", "legacyDirectX", "webView2", "dgVoodoo", "metalVR"]
     func context(_ engine: EngineID, _ graphics: GraphicsAPI, _ arch: PEArch, installed: Bool, edit: (inout SettingContext) -> Void) -> FixContext {
         var s = SettingContext.test(engine: engine, graphics: graphics)
         s.arch = arch
-        s.dxmtInstalled = installed; s.legacyDirectXInstalled = installed; s.webView2Installed = installed; s.dgVoodooInstalled = installed
+        s.dxmtInstalled = installed; s.legacyDirectXInstalled = installed; s.webView2Installed = installed; s.dgVoodooInstalled = installed; s.metalVRInstalled = installed
         edit(&s)
         return FixContext(setting: s, fallbackOrder: [.mach9, .dxvk, .wined3d, .d3dmetal], lowPowerMode: true, rovSeen: false,
                           learnedTessellation: nil, usesUpstreamDXMT: false, componentInstalled: installed ? allComponents : [])
@@ -94,6 +94,10 @@ private func runAppleFixWalkTests() {
                     for symptom in Symptom.allCases {
                         for step in L.forAssistant(TroubleshootFixes.steps(for: symptom, c)) {
                             if let k = showsKey(step.title + " " + step.detail) { check(false, "fix text shows the key \(k): \(symptom.rawValue)/\(step.id)") }
+                            if step.needs != nil, case .settings = step.action {
+                                check(L.refusal(step, c.setting) != nil, "greyed fix \(symptom.rawValue)/\(step.id) is refused")
+                                continue
+                            }
                             if let why = L.refusal(step, c.setting) {
                                 refused.insert("\(step.id) (\(v.name)): \(why)")
                             } else if step.action != .note {

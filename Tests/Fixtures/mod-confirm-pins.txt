@@ -1,0 +1,31 @@
+# the mod confirmation (ModConfirmView) before its redesign (8741dd9), as SourcePins extracts it: every behaviour modifier (with
+# dropDestination, accessibilityLabel, contextMenu, onTapGesture), every binding and every button's action, whitespace collapsed.
+modifier: .task(id: item.step) {
+modifier: .keyboardShortcut(.cancelAction).disabled(working)
+modifier: .disabled(working)
+modifier: .keyboardShortcut(.defaultAction).disabled(working || spent)
+modifier: .disabled(working || spent)
+modifier: .keyboardShortcut(.cancelAction).disabled(working)
+modifier: .disabled(working)
+modifier: .keyboardShortcut(.defaultAction).disabled(working || spent || variant == nil)
+modifier: .disabled(working || spent || variant == nil)
+modifier: .keyboardShortcut(.cancelAction).disabled(working)
+modifier: .disabled(working)
+modifier: .keyboardShortcut(.defaultAction).disabled(working || asset == nil)
+modifier: .disabled(working || asset == nil)
+modifier: .keyboardShortcut(.defaultAction)
+modifier: .keyboardShortcut(.defaultAction)
+binding: selection: $variant
+binding: selection: $asset
+action: action: onManual
+action: action: onClose
+action: action: install
+action: action: onClose
+action: action: pickVariant
+action: action: onClose
+action: action: pickAsset
+action: { NSWorkspace.shared.activateFileViewerSelecting([file]) }
+action: { if let g = game { NSWorkspace.shared.open(model.gameFolders(g).root) } }
+action: action: onClose
+action: { NSWorkspace.shared.open(url) }
+action: action: onClose

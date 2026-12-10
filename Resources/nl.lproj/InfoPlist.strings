@@ -1,0 +1,9 @@
+/* What macOS shows when Ferry asks for a permission (Info.plist). Machine-translated, not yet reviewed. */
+
+"NSCameraUsageDescription" = "Windows-programma's die je in Ferry uitvoert, kunnen je camera gebruiken voor videogesprekken en streaming.";
+"NSDesktopFolderUsageDescription" = "Windows-games en -programma's die je vanaf het bureaublad start, lezen hun bestanden vandaar.";
+"NSDocumentsFolderUsageDescription" = "Windows-games en -programma's die je vanuit Documenten start, lezen en bewaren hun bestanden daar.";
+"NSDownloadsFolderUsageDescription" = "Windows-games en -programma's die je vanuit Downloads start, lezen hun bestanden vandaar.";
+"NSMicrophoneUsageDescription" = "Windows-programma's die je in Ferry uitvoert, kunnen je microfoon gebruiken voor spraakchat en opnemen.";
+"NSNetworkVolumesUsageDescription" = "Windows-games en -programma's op een netwerkschijf worden van die schijf gelezen.";
+"NSRemovableVolumesUsageDescription" = "Windows-games en -programma's die op een externe schijf zijn geïnstalleerd, worden van die schijf gelezen.";

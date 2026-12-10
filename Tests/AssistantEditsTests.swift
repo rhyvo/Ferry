@@ -178,4 +178,12 @@ func runAssistantEditsTests() {
     var cleared = opened
     cleared.lastPlayed = nil
     check(AssistantEdits.merged(live: opened, original: opened, edited: cleared).lastPlayed == nil, "a field the person cleared is cleared")
+
+    let tessChange = AssistantChange.What.setting(key: "maxTessellation", old: "0", new: "16")
+    check(AssistantEdits.summary(tessChange, title: { "Name(\($0))" }, choiceLabel: { $0 }, none: "(none)") == "Name(maxTessellation): Automatic → 16", "a setting change reads as name: old → new")
+    check(AssistantEdits.summary(tessChange, title: { "Name(\($0))" }, choiceLabel: { "<\($0)>" }, none: "(none)") == "Name(maxTessellation): <Automatic> → <16>", "choice labels go through the label closure")
+    check(AssistantEdits.summary(.environment(old: "", new: "A=1\nB=2"), title: { $0 }, choiceLabel: { $0 }, none: "(none)") == "extraEnv: (none) → A=1, B=2", "an environment change names extraEnv, lines joined")
+    check(AssistantEdits.summary(.arguments(old: "-a", new: ""), title: { $0 }, choiceLabel: { $0 }, none: "nothing") == "arguments: -a → nothing", "an arguments change")
+    check(AssistantEdits.summary(.setting(key: "noSuchSetting", old: "1", new: "2"), title: { $0 }, choiceLabel: { $0 }, none: "") == "noSuchSetting: 1 → 2", "an unknown setting reads as its key")
+    check(AssistantEdits.summary(.configFile(path: "/x", backup: "/y"), title: { $0 }, choiceLabel: { $0 }, none: "") == nil, "a config file isn't a setting line")
 }

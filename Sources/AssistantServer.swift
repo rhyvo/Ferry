@@ -26,7 +26,7 @@ final class AssistantServer: @unchecked Sendable {
 
     static func clientName(_ raw: Any?) -> String {
         let name = ((raw as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        return name.isEmpty ? "Unnamed app" : String(name.prefix(60))
+        return name.isEmpty ? String(localized: "Unnamed app") : String(name.prefix(60))
     }
 
     @discardableResult

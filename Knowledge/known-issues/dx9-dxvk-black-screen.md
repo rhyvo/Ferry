@@ -16,4 +16,4 @@ For 32-bit games, DirectX 9 via DXVK uses DXVK 1.10.3, the newest 32-bit build f
 ## What Ferry can't fix
 The shader problem is in DXVK 1.10.3 and MoltenVK, not in Ferry or the game.
 
-Example: Call of Duty 4: Modern Warfare (DirectX 9, 32-bit).
+Example: a 32-bit DirectX 9 shooter from 2007.

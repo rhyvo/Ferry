@@ -3,18 +3,18 @@ import FoundationModels
 
 enum AppleAssistant {
     static var unavailableReason: String? {
-        guard #available(macOS 26.4, *) else { return "Needs macOS 26.4 or later." }
+        guard #available(macOS 26.4, *) else { return String(localized: "Needs macOS 26.4 or later.") }
         switch SystemLanguageModel.default.availability {
         case .available: return nil
-        case .unavailable(.appleIntelligenceNotEnabled): return "Turn on Apple Intelligence in System Settings ▸ Apple Intelligence & Siri."
-        case .unavailable(.modelNotReady): return "Apple's model is still downloading. Try again in a few minutes."
-        case .unavailable(.deviceNotEligible): return "This Mac can't run Apple's model."
-        case .unavailable: return "This Mac can't run Apple's model."
+        case .unavailable(.appleIntelligenceNotEnabled): return String(localized: "Turn on Apple Intelligence in System Settings ▸ Apple Intelligence & Siri.")
+        case .unavailable(.modelNotReady): return String(localized: "Apple's model is still downloading. Try again in a few minutes.")
+        case .unavailable(.deviceNotEligible): return String(localized: "This Mac can't run Apple's model.")
+        case .unavailable: return String(localized: "This Mac can't run Apple's model.")
         }
     }
 
-    static let tooLong = "That was too long for Apple's model. Ask something shorter."
-    static let couldNot = "Apple's model couldn't answer that. Ask again."
+    static let tooLong = String(localized: "That was too long for Apple's model. Ask something shorter.")
+    static let couldNot = String(localized: "Apple's model couldn't answer that. Ask again.")
 }
 
 struct AppleReply {
@@ -98,10 +98,10 @@ struct AppleReply {
             session = nil
             switch e {
             case .exceededContextWindowSize: throw AssistantFailure(AppleAssistant.tooLong)
-            case .guardrailViolation, .refusal: throw AssistantFailure("Apple's model won't answer that. Try rephrasing.")
-            case .rateLimited, .concurrentRequests: throw AssistantFailure("Apple's model is busy. Try again in a moment.")
-            case .assetsUnavailable: throw AssistantFailure("Apple's model is still downloading. Try again in a few minutes.")
-            case .unsupportedLanguageOrLocale: throw AssistantFailure("Apple's model doesn't support this language. Ask in English.")
+            case .guardrailViolation, .refusal: throw AssistantFailure(String(localized: "Apple's model won't answer that. Try rephrasing."))
+            case .rateLimited, .concurrentRequests: throw AssistantFailure(String(localized: "Apple's model is busy. Try again in a moment."))
+            case .assetsUnavailable: throw AssistantFailure(String(localized: "Apple's model is still downloading. Try again in a few minutes."))
+            case .unsupportedLanguageOrLocale: throw AssistantFailure(String(localized: "Apple's model doesn't support this language. Ask in English."))
             default: throw AssistantFailure(AppleAssistant.couldNot)
             }
         } catch {
@@ -156,7 +156,7 @@ struct AppleReply {
                 let id = g.id
                 let ctx = model.settingContext(g)
                 let applied = appliedKeys[id, default: []]
-                let steps = AppleChatLogic.forAssistant(TroubleshootFixes.steps(for: symptom, model.fixContext(g)))
+                let steps = AppleChatLogic.forAssistant(TroubleshootFixes.steps(for: symptom, model.fixContext(g, for: symptom)))
                     .filter { AppleChatLogic.refusal($0, ctx) == nil }
                 let sameChange = Set(steps.filter { s in changeSignature(s).map { shownChanges[id, default: []].contains($0) } ?? false }.map(\.id))
                 cards = AppleChatLogic.nextFixes(steps, shownIDs: shownIDs[id, default: []].union(sameChange), appliedKeys: applied, settings: g.settings)
@@ -269,7 +269,7 @@ struct AppleReply {
         return SettingsCatalog.all.filter { ctx.applies($0.key) }.map { e in
             let v = e.get(g.settings)
             let text = v.text.isEmpty ? "(empty)" : String(v.text.prefix(200))
-            return FactSettings(key: e.key, title: ctx.title(e.key), value: e.choices.first(where: { $0.value == v })?.label ?? text,
+            return FactSettings(key: e.key, title: ctx.englishTitle(e.key), value: e.choices.first(where: { $0.value == v })?.label ?? text,
                                 needs: e.needs(ctx).map { ctx.fill($0) })
         }
     }
@@ -291,25 +291,25 @@ struct AppleReply {
         }
         switch f.fix {
         case .library(let c):
-            return FixStep(id: id, title: f.title, detail: f.detail, action: .library(component: c.rawValue), button: "Install", inEffect: false)
-        case .engine(let e): return set("engine", e.rawValue, "Switch", model.resolvedEngine(g) == e)
-        case .useDX9: return set("useDX9", "on", "Turn On", g.settings.useDX9)
-        case .fastSyncOff: return set("fastSync", "off", "Turn Off", !g.settings.fastSync)
-        case .reportMultiplyAdd: return set("reportMultiplyAdd", "on", "Turn On", g.settings.reportMultiplyAdd)
+            return FixStep(id: id, title: f.title, detail: f.detail, action: .library(component: c.rawValue), button: String(localized: "Install"), inEffect: false)
+        case .engine(let e): return set("engine", e.rawValue, String(localized: "Switch"), model.resolvedEngine(g) == e)
+        case .useDX9: return set("useDX9", "on", FixStep.turnOn, g.settings.useDX9)
+        case .fastSyncOff: return set("fastSync", "off", FixStep.turnOff, !g.settings.fastSync)
+        case .reportMultiplyAdd: return set("reportMultiplyAdd", "on", FixStep.turnOn, g.settings.reportMultiplyAdd)
         case .reportAllDX9Features:
             return FixStep(id: id, title: f.title, detail: f.detail,
                            action: .settings([SettingChange(key: "reportMultiplyAdd", value: "on"), SettingChange(key: "reportAllDX9Features", value: "on")]),
-                           button: "Turn On", inEffect: g.settings.reportAllDX9Features)
+                           button: FixStep.turnOn, inEffect: g.settings.reportAllDX9Features)
         case .linuxEngine:
             return FixStep(id: id, title: f.title, detail: f.detail,
                            action: .settings([SettingChange(key: "engine", value: EngineID.mullion.rawValue), SettingChange(key: "linuxEngine", value: "on")]),
-                           button: "Turn On", inEffect: model.usesLinuxEngine(g))
+                           button: FixStep.turnOn, inEffect: model.usesLinuxEngine(g))
         case .freeSpace:
-            return FixStep(id: id, title: f.title, detail: f.detail, action: .open(.ferryStorage), button: "Free Up Space…", inEffect: false)
+            return FixStep(id: id, title: f.title, detail: f.detail, action: .open(.ferryStorage), button: String(localized: "Free Up Space…"), inEffect: false)
         case .webView2:
-            if model.webView2Installed { return set("webView2", "on", "Turn On", g.settings.webView2) }
+            if model.webView2Installed { return set("webView2", "on", FixStep.turnOn, g.settings.webView2) }
             return FixStep(id: id, title: f.title, detail: f.detail, action: .install(component: Component.webView2.rawValue, then: [SettingChange(key: "webView2", value: "on")]),
-                           button: "Install", inEffect: false)
+                           button: String(localized: "Install"), inEffect: false)
         case .none: return nil
         }
     }

@@ -2,10 +2,16 @@ import Foundation
 
 func runIntelBuildTests() {
     do {
-        let was = Platform.isIntel
-        Platform.isIntel = true; check(!Platform.steamWorks, "no Steam on Intel")
-        Platform.isIntel = false; check(Platform.steamWorks, "Steam on Apple silicon")
-        Platform.isIntel = was
+        let was = Platform.isIntel, engine = Platform.ferryEngineInstalled
+        defer { Platform.isIntel = was; Platform.ferryEngineInstalled = engine }
+        Platform.isIntel = true
+        Platform.ferryEngineInstalled = false; check(!Platform.steamWorks, "no Steam on Intel without the engine")
+        Platform.ferryEngineInstalled = true; check(Platform.steamWorks, "Steam on Intel with the engine")
+        Platform.isIntel = false
+        Platform.ferryEngineInstalled = false; check(Platform.steamWorks, "Steam on Apple silicon without the engine")
+        Platform.ferryEngineInstalled = true; check(Platform.steamWorks, "Steam on Apple silicon with the engine")
+        check(Platform.steamOnIntel.contains("Ferry's Wine Engine (beta)") && Platform.steamOnIntel.contains("Settings ▸ Components"), "steamOnIntel names the engine")
+        check(Platform.steamEntryEngine(intel: true) == .ferry && Platform.steamEntryEngine(intel: false) == .d3dmetal, "steam entry engine")
     }
     let saved = Platform.isIntel
     defer { Platform.isIntel = saved }
@@ -22,8 +28,9 @@ func runIntelBuildTests() {
     check(GDKGame.engineChoices(x64Installed: false, rosetta: true) == [.auto, .mullion], "apple silicon gdk choices")
 
     Platform.isIntel = true
-    check(RuntimeKind.allCases.filter(\.availableHere) == [.staging, .dxvk], "intel runtimes: staging and dxvk only")
-    check(EngineID.offered == [.auto, .dxvk, .wined3d], "intel engines: auto, dxvk, wined3d")
+    check(RuntimeKind.allCases.filter(\.availableHere) == [.staging, .dxvk, .ferry, .sunshine, .metalvulkan],
+          "intel runtimes: staging, dxvk, ferry's wine engine, Sunshine (its own Intel build) and MetalVulkan (Intel only)")
+    check(EngineID.offered == [.auto, .dxvk, .wined3d, .ferry], "intel engines: auto, dxvk, wined3d, ferry")
     check(!EngineID.d3dmetal.offeredHere && !EngineID.mullion.offeredHere && !EngineID.mach9.offeredHere, "intel hides apple engines")
     check(!Platform.mach9Available, "intel has no mach9")
     for c in [Component.rosetta, .gptk, .metalSharp, .mach9, .dxvk3, .d3dmetal4, .dxmt] {
@@ -42,8 +49,8 @@ func runIntelBuildTests() {
     for g in [GraphicsAPI.dx9, .dx8, .opengl, .vulkan, .unknown] {
         check(pick(.x64, g) == .wined3d && pick(.x86, g) == .wined3d, "intel \(g.rawValue) on wined3d")
     }
-    check(pick(.x64, .dx12) == .dxvk, "intel dx12 tries dxvk")
-    check(EngineAdvisor.pick(arch: .x64, graphics: .dx12, framework: nil, isExe: true, rosetta: true).reason.contains("Intel Macs"), "intel dx12 says why")
+    check(pick(.x64, .dx12) == .dxvk, "intel dx12 tries dxvk without MetalVulkan")
+    check(EngineAdvisor.pick(arch: .x64, graphics: .dx12, framework: nil, isExe: true, rosetta: true).reason.contains("MetalVulkan"), "intel dx12 says what it needs")
     check(pick(.x86, .dx9, isExe: false) == .wined3d, "intel installers on wined3d")
     for arch in [PEArch.x86, .x64, .arm64] {
         for g in [GraphicsAPI.dx12, .dx11, .dx10, .dx9, .dx8, .vulkan, .opengl, .unknown] {
@@ -72,7 +79,7 @@ func runIntelBuildTests() {
                            sharedEnvironmentOwner: nil, noun: "game", rosettaAvailable: true, betaDXVKInstalled: false,
                            dxmtInstalled: false, legacyDirectXInstalled: false, webView2Installed: false, usesSDKXAudio2: false,
                            hasFrameLimiter: true, displayHz: 60, betaDXVKVersion: nil, upstreamDXMTVersion: nil)
-    check(c.engineChoices == [.auto, .dxvk, .wined3d], "intel engine picker")
+    check(c.engineChoices == [.auto, .dxvk, .wined3d, .ferry], "intel engine picker")
     for key in ["dxmtUpstream", "advertiseAVX", "metalFX"] { check(!c.applies(key), "intel hides \(key)") }
     c.engine = .wined3d
     check(!c.applies("dxmtUpstream"), "intel hides dxmt on wined3d")
@@ -88,7 +95,8 @@ func runIntelBuildTests() {
             default: break
             }
             if case .install(let component, _) = step.action {
-                check(Component(rawValue: component)?.availableHere != false, "intel troubleshoot \(step.id) installs \(component)")
+                let listed = Component(rawValue: component)
+                check(listed?.listedHere != false && (listed?.availableHere != false || step.needs != nil), "intel troubleshoot \(step.id) installs \(component)")
             }
             check(!step.detail.contains("set the game's engine to Mullion"), "intel troubleshoot \(step.id) text")
         }

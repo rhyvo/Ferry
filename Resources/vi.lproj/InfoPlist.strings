@@ -1,0 +1,9 @@
+/* What macOS shows when Ferry asks for a permission (Info.plist). Machine-translated, not yet reviewed. */
+
+"NSCameraUsageDescription" = "Các chương trình Windows bạn chạy trong Ferry có thể dùng camera của bạn để gọi video và phát trực tiếp.";
+"NSDesktopFolderUsageDescription" = "Các trò chơi và chương trình Windows bạn chạy từ Màn hình nền đọc tệp của chúng từ đó.";
+"NSDocumentsFolderUsageDescription" = "Các trò chơi và chương trình Windows bạn chạy từ Tài liệu đọc và lưu tệp của chúng ở đó.";
+"NSDownloadsFolderUsageDescription" = "Các trò chơi và chương trình Windows bạn chạy từ Tải về đọc tệp của chúng từ đó.";
+"NSMicrophoneUsageDescription" = "Các chương trình Windows bạn chạy trong Ferry có thể dùng micrô của bạn để trò chuyện bằng giọng nói và ghi âm.";
+"NSNetworkVolumesUsageDescription" = "Các trò chơi và chương trình Windows lưu trên ổ đĩa mạng được đọc từ ổ đĩa đó.";
+"NSRemovableVolumesUsageDescription" = "Các trò chơi và chương trình Windows cài trên ổ đĩa ngoài được đọc từ ổ đĩa đó.";

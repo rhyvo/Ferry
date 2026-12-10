@@ -268,10 +268,10 @@ extension Analyzer {
               let info = await GameWiki.lookup(exe: exe) else { return report }
         var better = info.graphics.map { analyze(exe: exe, root: root, candidates: candidates, rosetta: rosetta, knownGraphics: $0) } ?? report
         if let graphics = info.graphics {
-            better.reasons.insert("Graphics: \(graphics.label), from PCGamingWiki's page for \(info.page) (\(info.url)). Ferry couldn't tell from the program itself.", at: 0)
+            better.reasons.insert(String(localized: "Graphics: \(graphics.label), from PCGamingWiki's page for \(info.page) (\(info.url)). Ferry couldn't tell from the program itself."), at: 0)
         }
         if let antiCheat = info.antiCheat, !better.findings.contains(where: { $0.text.lowercased().contains("anti-cheat") }) {
-            better.findings.append(Finding(level: .warning, text: "PCGamingWiki lists \(antiCheat) for \(info.page). " + AntiCheat.warning(antiCheat).replacingOccurrences(of: "\(antiCheat) found. ", with: "")))
+            better.findings.append(Finding(level: .warning, text: sentences(String(localized: "PCGamingWiki lists \(antiCheat) for \(info.page)."), AntiCheat.verdict(antiCheat))))
         }
         return better
     }

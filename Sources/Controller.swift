@@ -6,25 +6,25 @@ enum PadMap {
     static let savesKey = "padMapSaves"
 
     static let controls: [(id: String, name: String)] = [
-        ("a", "A (✕)"), ("b", "B (○)"), ("x", "X (□)"), ("y", "Y (△)"),
-        ("lb", "Left Bumper (L1)"), ("rb", "Right Bumper (R1)"), ("lt", "Left Trigger (L2)"), ("rt", "Right Trigger (R2)"),
-        ("up", "D-Pad Up"), ("down", "D-Pad Down"), ("left", "D-Pad Left"), ("right", "D-Pad Right"),
-        ("ls", "Left Stick Click (L3)"), ("rs", "Right Stick Click (R3)"), ("back", "View (Create)"), ("start", "Menu (Options)"),
+        ("a", String(localized: "A (✕)")), ("b", String(localized: "B (○)")), ("x", String(localized: "X (□)")), ("y", String(localized: "Y (△)")),
+        ("lb", String(localized: "Left Bumper (L1)")), ("rb", String(localized: "Right Bumper (R1)")), ("lt", String(localized: "Left Trigger (L2)")), ("rt", String(localized: "Right Trigger (R2)")),
+        ("up", String(localized: "D-Pad Up")), ("down", String(localized: "D-Pad Down")), ("left", String(localized: "D-Pad Left")), ("right", String(localized: "D-Pad Right")),
+        ("ls", String(localized: "Left Stick Click (L3)")), ("rs", String(localized: "Right Stick Click (R3)")), ("back", String(localized: "View (Create)")), ("start", String(localized: "Menu (Options)")),
     ]
     static let leftGroups: [(title: String, ids: [String])] = [
-        ("Left Bumper and Trigger", ["lb", "lt"]),
-        ("D-Pad", ["up", "down", "left", "right"]),
-        ("Left Stick and View", ["lstick", "ls", "back"]),
+        (String(localized: "Left Bumper and Trigger"), ["lb", "lt"]),
+        (String(localized: "D-Pad"), ["up", "down", "left", "right"]),
+        (String(localized: "Left Stick and View"), ["lstick", "ls", "back"]),
     ]
     static let rightGroups: [(title: String, ids: [String])] = [
-        ("Right Bumper and Trigger", ["rb", "rt"]),
-        ("Buttons", ["y", "x", "b", "a"]),
-        ("Right Stick and Menu", ["rstick", "rs", "start"]),
+        (String(localized: "Right Bumper and Trigger"), ["rb", "rt"]),
+        (String(localized: "Buttons"), ["y", "x", "b", "a"]),
+        (String(localized: "Right Stick and Menu"), ["rstick", "rs", "start"]),
     ]
 
     static func name(_ id: String) -> String {
-        if id == "lstick" { return "Left Stick" }
-        if id == "rstick" { return "Right Stick" }
+        if id == "lstick" { return String(localized: "Left Stick") }
+        if id == "rstick" { return String(localized: "Right Stick") }
         return controls.first { $0.id == id }?.name ?? id
     }
 
@@ -85,7 +85,7 @@ enum PadKeys {
             .compactMap { id in binds[id].map { "\(id):\($0)" } }.joined(separator: ",")
     }
 
-    static let mouseNames = ["m1": "Left Click", "m2": "Right Click", "m3": "Middle Click", "wu": "Wheel Up", "wd": "Wheel Down"]
+    static let mouseNames = ["m1": String(localized: "Left Click"), "m2": String(localized: "Right Click"), "m3": String(localized: "Middle Click"), "wu": String(localized: "Wheel Up"), "wd": String(localized: "Wheel Down")]
 
     static func label(_ bind: String?) -> String? {
         guard let bind else { return nil }
@@ -114,7 +114,7 @@ struct KeyboardKey {
         func add(_ row: Int, _ list: [(Int, UInt16, String, String?, CGFloat)]) {
             keys += list.map { KeyboardKey(code: $0.0, mac: $0.1, label: $0.2, fullName: $0.3, row: row, width: $0.4) }
         }
-        var fRow: [(Int, UInt16, String, String?, CGFloat)] = [(0x01, 53, "esc", "Escape", 1.25)]
+        var fRow: [(Int, UInt16, String, String?, CGFloat)] = [(0x01, 53, "esc", String(localized: "Escape"), 1.25)]
         let fCodes = [0x3B, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x44, 0x57, 0x58]
         let fMac: [UInt16] = [122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111]
         for i in 0..<12 { fRow.append((fCodes[i], fMac[i], "F\(i + 1)", nil, 1)) }
@@ -122,19 +122,19 @@ struct KeyboardKey {
         var numbers: [(Int, UInt16, String, String?, CGFloat)] = [(0x29, 50, "`", nil, 1)]
         let numberMac: [UInt16] = [18, 19, 20, 21, 23, 22, 26, 28, 25, 29]
         for i in 0..<10 { numbers.append((0x02 + i, numberMac[i], String((i + 1) % 10), nil, 1)) }
-        numbers += [(0x0C, 27, "-", nil, 1), (0x0D, 24, "=", nil, 1), (0x0E, 51, "⌫", "Backspace", 2)]
+        numbers += [(0x0C, 27, "-", nil, 1), (0x0D, 24, "=", nil, 1), (0x0E, 51, "⌫", String(localized: "Backspace"), 2)]
         add(1, numbers)
-        add(2, [(0x0F, 48, "tab", "Tab", 1.5)] + letters("QWERTYUIOP", Array(0x10...0x19), [12, 13, 14, 15, 17, 16, 32, 34, 31, 35])
+        add(2, [(0x0F, 48, "tab", String(localized: "Tab"), 1.5)] + letters("QWERTYUIOP", Array(0x10...0x19), [12, 13, 14, 15, 17, 16, 32, 34, 31, 35])
             + [(0x1A, 33, "[", nil, 1), (0x1B, 30, "]", nil, 1), (0x2B, 42, "\\", nil, 1.5)])
-        add(3, [(0x3A, 57, "caps", "Caps Lock", 1.75)] + letters("ASDFGHJKL", Array(0x1E...0x26), [0, 1, 2, 3, 5, 4, 38, 40, 37])
-            + [(0x27, 41, ";", nil, 1), (0x28, 39, "'", nil, 1), (0x1C, 36, "enter", "Enter", 2.25)])
-        add(4, [(0x2A, 56, "shift", "Left Shift", 2.25)] + letters("ZXCVBNM", Array(0x2C...0x32), [6, 7, 8, 9, 11, 45, 46])
-            + [(0x33, 43, ",", nil, 1), (0x34, 47, ".", nil, 1), (0x35, 44, "/", nil, 1), (0x36, 60, "shift", "Right Shift", 2.75)])
-        add(5, [(0x1D, 59, "ctrl", "Left Ctrl", 1.5), (0x38, 58, "alt", "Left Alt", 1.5), (0x39, 49, "space", "Space", 6.5),
-                (0xE038, 61, "alt", "Right Alt", 1.5), (0xE04B, 123, "←", "Left Arrow", 1), (0xE048, 126, "↑", "Up Arrow", 1),
-                (0xE050, 125, "↓", "Down Arrow", 1), (0xE04D, 124, "→", "Right Arrow", 1)])
-        add(-1, [(0xE01D, 62, "ctrl", "Right Ctrl", 1), (0xE053, 117, "del", "Delete", 1), (0xE047, 115, "home", "Home", 1),
-                 (0xE04F, 119, "end", "End", 1), (0xE049, 116, "pgup", "Page Up", 1), (0xE051, 121, "pgdn", "Page Down", 1)])
+        add(3, [(0x3A, 57, "caps", String(localized: "Caps Lock"), 1.75)] + letters("ASDFGHJKL", Array(0x1E...0x26), [0, 1, 2, 3, 5, 4, 38, 40, 37])
+            + [(0x27, 41, ";", nil, 1), (0x28, 39, "'", nil, 1), (0x1C, 36, "enter", String(localized: "Enter"), 2.25)])
+        add(4, [(0x2A, 56, "shift", String(localized: "Left Shift"), 2.25)] + letters("ZXCVBNM", Array(0x2C...0x32), [6, 7, 8, 9, 11, 45, 46])
+            + [(0x33, 43, ",", nil, 1), (0x34, 47, ".", nil, 1), (0x35, 44, "/", nil, 1), (0x36, 60, "shift", String(localized: "Right Shift"), 2.75)])
+        add(5, [(0x1D, 59, "ctrl", String(localized: "Left Ctrl"), 1.5), (0x38, 58, "alt", String(localized: "Left Alt"), 1.5), (0x39, 49, "space", String(localized: "Space"), 6.5),
+                (0xE038, 61, "alt", String(localized: "Right Alt"), 1.5), (0xE04B, 123, "←", String(localized: "Left Arrow"), 1), (0xE048, 126, "↑", String(localized: "Up Arrow"), 1),
+                (0xE050, 125, "↓", String(localized: "Down Arrow"), 1), (0xE04D, 124, "→", String(localized: "Right Arrow"), 1)])
+        add(-1, [(0xE01D, 62, "ctrl", String(localized: "Right Ctrl"), 1), (0xE053, 117, "del", String(localized: "Delete"), 1), (0xE047, 115, "home", String(localized: "Home"), 1),
+                 (0xE04F, 119, "end", String(localized: "End"), 1), (0xE049, 116, "pgup", String(localized: "Page Up"), 1), (0xE051, 121, "pgdn", String(localized: "Page Down"), 1)])
         return keys
     }()
 
@@ -158,6 +158,7 @@ struct ControllerView: View {
     @AppStorage(PadKeys.onKey) private var keysOn = false
     @AppStorage(PadMap.savesKey) private var savesData = Data()
     @AppStorage("controllerMode") private var mode = Mode.controller
+    @Environment(\.layoutDirection) private var layoutDirection
     @State private var saveName = ""
     @State private var confirmOverwrite = false
     @State private var confirmDelete = false
@@ -178,13 +179,16 @@ struct ControllerView: View {
         VStack(alignment: .leading, spacing: 14) {
             keybinds
             HStack(alignment: .top, spacing: 16) {
-                column(PadMap.leftGroups)
+                column(PadMap.leftGroups).environment(\.layoutDirection, layoutDirection)
                 VStack(spacing: 12) {
-                    if mode == .controller {
-                        ControllerDrawing(input: input)
-                    } else {
-                        KeyboardMouseDrawing(input: input, binds: keyBinds)
+                    Group {
+                        if mode == .controller {
+                            ControllerDrawing(input: input)
+                        } else {
+                            KeyboardMouseDrawing(input: input, binds: keyBinds)
+                        }
                     }
+                    .environment(\.layoutDirection, .leftToRight)
                     Picker("Keybinds for", selection: Binding(get: { mode }, set: { mode = $0; stopListening() })) {
                         Label("Controller", systemImage: "gamecontroller").tag(Mode.controller)
                         Label("Keyboard & Mouse", systemImage: "keyboard").tag(Mode.keyboard)
@@ -204,15 +208,14 @@ struct ControllerView: View {
                     .disabled(!keysOn)
                     .help(keysOn ? "How fast a stick set to Mouse moves the pointer"
                           : "Needs Play with the controller as a keyboard and mouse on.")
-                    Text(status)
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
+                    Text(status).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
                         .frame(width: 320)
                 }
-                column(PadMap.rightGroups)
+                .environment(\.layoutDirection, layoutDirection)
+                column(PadMap.rightGroups).environment(\.layoutDirection, layoutDirection)
             }
+            .environment(\.layoutDirection, .leftToRight)
             Spacer(minLength: 0)
             HStack {
                 Text(mode == .controller
@@ -258,14 +261,14 @@ struct ControllerView: View {
     private var status: String {
         if let listening {
             return mode == .controller
-                ? "Press the button for \(PadMap.name(listening))…"
-                : "Press the key or mouse button for \(PadMap.name(listening))…"
+                ? String(localized: "Press the button for \(PadMap.name(listening))…")
+                : String(localized: "Press the key or mouse button for \(PadMap.name(listening))…")
         }
         guard let name = input.name else {
-            return "Connect a controller to see its buttons light up as you press them"
+            return String(localized: "Connect a controller to see its buttons light up as you press them")
         }
-        return mode == .controller ? "\(name): press its buttons to see them light up"
-            : "\(name): press its buttons to see the keys they send"
+        return mode == .controller ? String(localized: "\(name): press its buttons to see them light up")
+            : String(localized: "\(name): press its buttons to see the keys they send")
     }
 
     private var keybinds: some View {
@@ -310,15 +313,16 @@ struct ControllerView: View {
     }
 
     private func column(_ groups: [(title: String, ids: [String])]) -> some View {
-        VStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: FerryUI.controlSpacing) {
             ForEach(groups, id: \.title) { group in
-                GroupBox(group.title) {
+                SectionHeading(group.title)
+                Card {
                     VStack(spacing: 4) {
                         ForEach(group.ids.filter { mode == .keyboard || !$0.hasSuffix("stick") }, id: \.self) { id in
                             if id.hasSuffix("stick") { stickRow(id) } else { row(id) }
                         }
                     }
-                    .padding(2)
+                    .padding(FerryUI.controlSpacing)
                 }
             }
         }
@@ -346,7 +350,7 @@ struct ControllerView: View {
             Button {
                 waiting ? stopListening() : listen(id)
             } label: {
-                Text(waiting ? "Press…" : text ?? "Not set")
+                Text(waiting ? String(localized: "Press…") : text ?? String(localized: "Not set"))
                     .font(.callout)
                     .foregroundStyle(waiting ? Color.white : text == nil ? Color.secondary : Color.primary)
                     .lineLimit(1)
@@ -368,7 +372,7 @@ struct ControllerView: View {
                     Button("Default (\(PadMap.name(id)))") { map = PadMap.bind(id, to: id, in: map) }
                 }
             }
-            .accessibilityLabel("\(PadMap.name(id)): \(text ?? "not set")")
+            .accessibilityLabel("\(PadMap.name(id)): \(text ?? String(localized: "not set"))")
             .accessibilityHint(controller ? "Click, then press a button on your controller" : "Click, then press a key or mouse button")
         }
         .padding(.horizontal, 6)
@@ -397,20 +401,27 @@ struct ControllerView: View {
             get: { keyBinds[id] ?? "off" },
             set: { var b = keyBinds; b[id] = $0; keys = PadKeys.text(b) }
         )
-        return HStack {
-            Text(PadMap.name(id))
-                .font(.callout)
-            Spacer(minLength: 8)
-            Picker(PadMap.name(id), selection: binding) {
-                Text("WASD").tag("wasd")
-                Text("Arrows").tag("arrows")
-                Text("Mouse").tag("mouse")
-                Text("Off").tag("off")
+        let picker = Picker(PadMap.name(id), selection: binding) {
+            Text("WASD").tag("wasd")
+            Text("Arrows").tag("arrows")
+            Text("Mouse").tag("mouse")
+            Text("Off").tag("off")
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .controlSize(.small)
+        return ViewThatFits(in: .horizontal) {
+            HStack {
+                Text(PadMap.name(id))
+                    .font(.callout)
+                Spacer(minLength: 8)
+                picker.fixedSize()
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .controlSize(.small)
-            .frame(width: 186)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(PadMap.name(id))
+                    .font(.callout)
+                picker.fixedSize()
+            }
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 2)
@@ -620,7 +631,7 @@ final class PadInput: ObservableObject {
             touchpadPressed = false
             return
         }
-        name = controller.vendorName ?? "Controller"
+        name = controller.vendorName ?? String(localized: "Controller")
         playStation = pad is GCDualSenseGamepad || pad is GCDualShockGamepad
         quickButtons = [pad.buttonOptions, pad.buttonHome].compactMap { $0 }
         quickButtons.forEach { $0.preferredSystemGestureState = .disabled }

@@ -32,6 +32,8 @@ final class AppModel: ObservableObject {
 
     let runtimes = RuntimeManager()
     @Published var games: [Game] = []
+    @Published private(set) var dlssFound: [String: Bool] = [:]
+    private var dlssLooking: Set<String> = []
     @Published var running: Set<UUID> = []
     @Published var preparing: Set<UUID> = []
     @Published var gettingReady = 0
@@ -78,7 +80,9 @@ final class AppModel: ObservableObject {
     @Published var ferryUpdateHidden = false
     @Published var knowledge = KnowledgePack(docs: [])
     @Published var updating = false
-    @Published var noticeMessage: String? = nil
+    @Published var noticeMessage: String? = nil { didSet { noticeLink = nil } }
+    @Published var noticeLink: NoticeLink? = nil
+    @Published var finishedUpdate: [ReleaseNotes.Item] = []
     var promptedForUpdates: Set<String> = []
 
     @Published var launchFailure: LaunchFailure? = nil
@@ -101,6 +105,8 @@ final class AppModel: ObservableObject {
     var linuxSessions: Set<UUID> = []
     private var helpers: [UUID: Process] = [:]
     private var padKeysHelpers: [UUID: Process] = [:]
+    var vrServer: Process?
+    var vrShare = MetalVR.ServerShare()
     let fm = FileManager.default
 
     init() {
@@ -116,7 +122,7 @@ final class AppModel: ObservableObject {
         if let removed = runtimes.removeIncompatibleD3DMetal() {
             Task {
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
-                noticeMessage = "D3DMetal \(removed) needs a newer Wine than Ferry's D3DMetal engine has, so games couldn't start with it. Ferry put the bundled D3DMetal back. D3DMetal \(removed) can be imported again once a Game Porting Toolkit 4 build of Wine is released."
+                noticeMessage = String(localized: "D3DMetal \(removed) needs a newer Wine than Ferry's D3DMetal engine has, so games couldn't start with it. Ferry put the bundled D3DMetal back. D3DMetal \(removed) can be imported again once a Game Porting Toolkit 4 build of Wine is released.")
             }
         }
         reloadKnowledge()
@@ -194,6 +200,7 @@ final class AppModel: ObservableObject {
         g.hideROVPlaced = live.hideROVPlaced
         g.drawCopiesPlaced = live.drawCopiesPlaced
         g.vsyncPlaced = live.vsyncPlaced
+        g.dxgiRegistryKeys = live.dxgiRegistryKeys
         g.placedFiles = live.placedFiles
         g.placedHashes = live.placedHashes
         g.rovSeen = live.rovSeen
@@ -261,6 +268,7 @@ final class AppModel: ObservableObject {
         let enc = JSONEncoder()
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         if let data = try? enc.encode(games) { try? data.write(to: Paths.library, options: .atomic) }
+        syncSunshineApps()
     }
 
     static let acceptedExtensions = ["exe", "msi", "bat"]
@@ -268,11 +276,11 @@ final class AppModel: ObservableObject {
     @discardableResult
     func add(_ url: URL, launch: Bool = true, settings: GameSettings? = nil, name: String? = nil) -> Task<UUID?, Never> {
         guard setupComplete, !setupRunning else {
-            errorMessage = "Finish setting up Ferry first: click Install in the main window. After that you can drop in games and apps."
+            errorMessage = String(localized: "Finish setting up Ferry first: click Install in the main window. After that you can drop in games and apps.")
             return Task { nil }
         }
         guard Self.acceptedExtensions.contains(url.pathExtension.lowercased()) else {
-            errorMessage = "Ferry runs Windows .exe, .msi and .bat files. For a folder or a .zip, .rar or .7z, use Check Compatibility (⌘K), which finds the program inside."
+            errorMessage = String(localized: "Ferry runs Windows .exe, .msi and .bat files. For a folder or a .zip, .rar or .7z, use Check Compatibility (⌘K), which finds the program inside.")
             return Task { nil }
         }
         if var existing = games.first(where: { $0.exePath == url.path }) {
@@ -289,7 +297,7 @@ final class AppModel: ObservableObject {
                 await Analyzer.analyzeWithLookup(exe: url, root: url.deletingLastPathComponent(), candidates: [], rosetta: rosetta)
             }.value
             if report.verdict == .wontWork, let blocker = report.findings.first(where: { $0.level == .blocker }) {
-                errorMessage = "\(url.lastPathComponent) can't run in Ferry. \(blocker.text)"
+                errorMessage = String(localized: "\(url.lastPathComponent) can't run in Ferry. \(blocker.text)")
                 return nil
             }
             var g = Game(name: name ?? Self.friendlyName(for: url), exePath: url.path, arch: report.arch, graphics: report.graphics,
@@ -336,7 +344,7 @@ final class AppModel: ObservableObject {
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         panel.allowedContentTypes = Self.acceptedExtensions.compactMap { UTType(filenameExtension: $0) }
-        panel.message = "Choose a Windows game, app or installer"
+        panel.message = String(localized: "Choose a Windows game, app or installer")
         if panel.runModal() == .OK, let url = panel.url { add(url) }
     }
 
@@ -345,7 +353,7 @@ final class AppModel: ObservableObject {
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         panel.allowedContentTypes = Self.acceptedExtensions.compactMap { UTType(filenameExtension: $0) }
-        panel.message = "Choose the .exe Ferry should start for \(game.name)"
+        panel.message = String(localized: "Choose the .exe Ferry should start for \(game.name)")
         let exe = URL(fileURLWithPath: game.exePath)
         let driveC = activePrefix(game).appendingPathComponent("drive_c")
         let installed = !fm.exists(exe) || ModLayout.looksLikeInstaller(exe)
@@ -378,6 +386,16 @@ final class AppModel: ObservableObject {
         let engine = resolvedEngine(g)
         return engine == .mullion && mullionOnRosetta(g) ? .x64 : engine.runtime
     }
+
+    func startBlocker(_ g: Game) -> String? {
+        let kind = runtimeKind(g), engine = resolvedEngine(g)
+        return StartBlocker.of(name: g.name, engine: engine, kind: kind, installed: runtimes.info[kind] != nil,
+                               canRun: Self.canRun(g.arch, on: engine), rosetta: runtimes.rosetta,
+                               mach9Available: Platform.mach9Available, linuxEngine: usesLinuxEngine(g),
+                               hasLinuxEngine: linuxEngineWine() != nil)
+    }
+
+    func engineHasFastSync(_ g: Game) -> Bool { runtimes.info[runtimeKind(g)]?.hasFastSync == true }
 
     func mullionOnRosetta(_ g: Game) -> Bool {
         environmentOwner(of: g).settings.mullionRosetta && runtimes.info[.x64] != nil && runtimes.rosetta
@@ -424,17 +442,18 @@ final class AppModel: ObservableObject {
     }
 
     func fallbackOrder(for g: Game) -> [EngineID] {
-        EngineAdvisor.fallbacks(after: recommendedEngine(g), arch: g.arch, graphics: g.drawsWith, rosetta: runtimes.rosetta, framework: g.framework)
+        EngineAdvisor.fallbacks(after: recommendedEngine(g), arch: g.arch, graphics: g.drawsWith, rosetta: runtimes.rosetta, framework: g.framework,
+                                ferryInstalled: runtimes.info[.ferry] != nil)
     }
 
     func subtitle(for g: Game) -> String {
         let engine = resolvedEngine(g)
-        let engineText = usesLinuxEngine(g) ? "\(engine.short) on the Linux engine"
-            : g.settings.engine == .auto ? "\(engine.short) (Automatic)" : engine.short
+        let engineText = usesLinuxEngine(g) ? String(localized: "\(engine.short) on the Linux engine")
+            : g.settings.engine == .auto ? String(localized: "\(engine.short) (Automatic)") : engine.short
         var parts = (g.framework == GDKGame.framework ? [GDKGame.framework] : [])
             + (g.drawsWith == .unknown ? [] : [g.drawsWith.label]) + [g.arch.label, engineText]
         let owner = environmentOwner(of: g)
-        if owner.id != g.id { parts.append("in \(owner.name)") }
+        if owner.id != g.id { parts.append(String(localized: "in \(owner.name)")) }
         return parts.joined(separator: " · ")
     }
 
@@ -442,7 +461,7 @@ final class AppModel: ObservableObject {
 
     func prefixURL(_ id: UUID, _ kind: RuntimeKind) -> URL {
         let ownerID = game(id)?.sharedWith ?? id
-        return bottleURL(ownerID).appendingPathComponent("windows-\(kind.rawValue)", isDirectory: true)
+        return bottleURL(ownerID).appendingPathComponent(kind.environmentFolder, isDirectory: true)
     }
 
     func logURL(_ id: UUID, _ name: String) -> URL {
@@ -466,9 +485,12 @@ final class AppModel: ObservableObject {
         let s = g.settings
         var env = baseEnvironment(prefix: prefix)
         env["WINEDEBUG"] = "fixme-all"
-        if s.fastSync { env["WINEMSYNC"] = "1"; env["WINEESYNC"] = "1" }
+        env.merge(s.fastSyncEnvironment) { $1 }
+        env.merge(s.ferryEngineEnvironment(engine: engine, arch: g.arch)) { $1 }
+        env.merge(s.engineFeatureEnvironment(engine: engine, engineVersion: runtimes.info[.ferry]?.version)) { $1 }
         if !s.explorerFileDialogs { env["FERRY_FILEDLG"] = "off" }
         if s.advertiseAVX { env["ROSETTA_ADVERTISE_AVX"] = "1" }
+        env.merge(MetalVR.environment(settings: s, engine: engine, installed: runtimes.info[.metalvr] != nil)) { $1 }
         if s.metalHUD { env["MTL_HUD_ENABLED"] = "1" }
         if !s.windowsLanguage.isEmpty {
             env["LANG"] = s.windowsLanguage + ".UTF-8"
@@ -481,8 +503,9 @@ final class AppModel: ObservableObject {
         }
 
         let ownerID = g.sharedWith ?? g.id
+        let path = engine.stagingPath(drawing: g.drawsWith)
         var overrides: String
-        switch engine {
+        switch path {
         case .dxvk:
             overrides = "dxgi,d3d10core,d3d11=n,b;d3d9,d3d12=b"
             env["DXVK_LOG_PATH"] = "none"
@@ -541,7 +564,7 @@ final class AppModel: ObservableObject {
             }
         case .mach9:
             overrides = ""
-        case .wined3d, .auto:
+        case .wined3d, .auto, .ferry:
             overrides = "dxgi,d3d9,d3d10core,d3d11,d3d12=b"
         }
         if s.dgVoodoo && g.arch == .x86 {
@@ -555,6 +578,9 @@ final class AppModel: ObservableObject {
         if g.arch == .x86 && s.nativeDirectPlay {
             overrides = Self.setting(Self.loadOrderNames(Self.directPlayFiles), to: "n,b", in: overrides)
         }
+        let vkd3d = usesVKD3DProton(g, engine: engine)
+        MetalVulkan.startEnvironment(overrides: &overrides, env: &env, vkd3d: vkd3d,
+                                     driver: usesMetalVulkanDriver(g, engine: engine) ? metalVulkanDriver() : nil)
         if usesUpstreamDXMT(g, engine: engine) {
             overrides = Self.setting(["dxgi", "d3d10core", "d3d11"], to: "n,b", in: overrides)
             if let cap {
@@ -569,7 +595,7 @@ final class AppModel: ObservableObject {
             env["DXVK_STATE_CACHE_PATH"] = shaderCacheURL(ownerID).path
             env["MVK_CONFIG_RESUME_LOST_DEVICE"] = "1"
         }
-        if s.dxvkD3D9 && g.arch != .x86 && [EngineID.wined3d, .dxvk, .auto].contains(engine), let resources = Bundle.main.resourcePath,
+        if s.dxvkD3D9 && g.arch != .x86 && [EngineID.wined3d, .dxvk, .auto].contains(path), let resources = Bundle.main.resourcePath,
            fm.exists(URL(fileURLWithPath: resources + "/ferry-vk-layer.json")) {
             env["VK_ADD_LAYER_PATH"] = resources
             env["VK_INSTANCE_LAYERS"] = "VK_LAYER_FERRY_moltenvk_features"
@@ -578,7 +604,7 @@ final class AppModel: ObservableObject {
         if s.dxvkD3D9 && engine != .mach9, let mb = s.dxvkMemoryLimit(macGB: Platform.memoryGB) {
             dxvkConfig.append("d3d9.maxAvailableMemory = \(mb)")
         }
-        let dxvkDraws = engine == .dxvk || (s.dxvkD3D9 && engine != .mach9) || (engine == .mullion && s.metalSharpBackend == "dxvk")
+        let dxvkDraws = path == .dxvk || (s.dxvkD3D9 && engine != .mach9) || (engine == .mullion && s.metalSharpBackend == "dxvk") || vkd3d
         if dxvkDraws, let cap {
             env["DXVK_FRAME_RATE"] = "\(cap)"
             dxvkConfig += ["dxgi.maxFrameRate = \(cap)", "d3d9.maxFrameRate = \(cap)"]
@@ -601,20 +627,22 @@ final class AppModel: ObservableObject {
             overrides = overrides.replacingOccurrences(of: "d3d9,", with: "")
             overrides += overrides.isEmpty ? "d3d9=n,b" : ";d3d9=n,b"
         }
-        if usesD3D9Helper(g) && !s.dxvkD3D9 && [EngineID.wined3d, .dxvk, .auto].contains(engine),
-           let wine = runtimes.wine(for: .staging, arch: g.arch == .x86 ? .x86 : .x64) {
+        if usesD3D9Helper(g) && !s.dxvkD3D9 && [EngineID.wined3d, .dxvk, .auto].contains(path),
+           let wine = runtimes.wine(for: engine == .ferry ? .ferry : .staging, arch: g.arch == .x86 ? .x86 : .x64) {
             let own = wine.deletingLastPathComponent().deletingLastPathComponent()
                 .appendingPathComponent("lib/wine/\(g.arch == .x86 ? "i386" : "x86_64")-windows/d3d9.dll")
             if fm.exists(own) { env["FERRY_D3D9_NEXT"] = "Z:" + own.path.replacingOccurrences(of: "/", with: "\\") }
         }
-        if [EngineID.wined3d, .dxvk].contains(engine) {
+        if [EngineID.wined3d, .dxvk].contains(path) {
             var d3d: [String] = []
             if s.wined3dVulkan { d3d.append("renderer=vulkan") }
             if s.wined3dSingleThread { d3d.append("csmt=0") }
             if !d3d.isEmpty { env["WINE_D3D_CONFIG"] = d3d.joined(separator: ",") }
         }
 
-        for name in vsyncHelpers(g, engine: engine) + padHelpers(g) { overrides = Self.nativeFirst(name, in: overrides) }
+        let vsync = vsyncHelpers(g, engine: engine)
+        for name in vsync.filter({ $0 != "dxgi" }) + padHelpers(g) { overrides = Self.nativeFirst(name, in: overrides) }
+        if [EngineID.wined3d, .dxvk, .auto].contains(path), let lib = wineLib(g, engine: engine) { env["FERRY_WINE_LIB"] = lib }
         if g.drawsWith != g.graphics {
             overrides = Self.setting(["d3d10", "d3d10_1", "d3d10core", "d3d11", "dxgi"], to: "", in: overrides)
         }
@@ -630,6 +658,7 @@ final class AppModel: ObservableObject {
                 env[key] = value
             }
         }
+        MetalVulkan.finishEnvironment(&env, vkd3d: vkd3d)
         if engine == .mach9 {
             mach9Environment(&env, settings: s, frameCap: cap, overrides: overrides, graphics: g.drawsWith, arch: g.arch,
                              tessellation: tessellationCap(g))
@@ -643,7 +672,6 @@ final class AppModel: ObservableObject {
                                   graphics: GraphicsAPI, arch: PEArch, tessellation: Int?) {
         env["WINEDLLOVERRIDES"] = nil
         env["WINE_PROF_SERVICE"] = nil
-        env["WINEMSYNC"] = s.fastSync ? "1" : "0"
         func escaped(_ value: String) -> String {
             var out = ""
             for scalar in value.unicodeScalars {
@@ -657,6 +685,7 @@ final class AppModel: ObservableObject {
         }
         var rule = ["exe=*"]
         if s.mach9Direct3D == "wined3d" { rule += ["d3d9=wined3d", "dxgi=wined3d"] }
+        if let d3d8 = SettingsCatalog.mach9D3D8Rule(s, mach9Version: runtimes.info[.mach9]?.version, macOSMajor: GitHub.macOSMajor) { rule.append(d3d8) }
         if arch == .x86 && s.fullMemory32 { rule.append("large_address_aware=true") }
         if let prefix = env["WINEPREFIX"],
            fm.exists(URL(fileURLWithPath: prefix).appendingPathComponent("drive_c/windows/Microsoft.NET/Framework/v4.0.30319/clr.dll")) {
@@ -703,35 +732,23 @@ final class AppModel: ObservableObject {
     }
 
     func prepare(_ id: UUID, forLaunch: Bool = false) async throws -> PreparedGame {
-        guard var g = game(id) else { throw FerryError("That program isn't in the library anymore.") }
+        guard var g = game(id) else { throw FerryError(String(localized: "That program isn't in the library anymore.")) }
         if let refusal = EngineUpdateGate.startRefusal(updating: updating) { throw FerryError(refusal) }
         gettingReady += 1
         defer { gettingReady -= 1 }
         if usesLinuxEngine(g) { return try await prepareLinuxEngine(g, forLaunch: forLaunch) }
         let engine = resolvedEngine(g)
         let kind = runtimeKind(g)
-        if kind.needsRosetta {
-            if !runtimes.rosetta { await runtimes.checkRosetta() }
-            guard runtimes.rosetta else {
-                throw FerryError("Rosetta 2 isn't installed, and \(engine.short) needs it. Open Ferry ▸ Settings ▸ System and click Install Rosetta, or set Translation to Mullion, which doesn't need Rosetta.")
-            }
-        }
-        if engine == .d3dmetal && !Self.canRun(g.arch, on: engine) {
-            throw FerryError("D3DMetal only runs 64-bit programs, and \(g.name) is 32-bit. In its settings, set Translation to DXVK, WineD3D or Mullion.")
-        }
-        if engine == .mach9 && !Platform.mach9Available {
-            throw FerryError("Mach9 needs macOS 26.4 or later. In \(g.name)'s settings, set Translation to Auto.")
-        }
-        if engine == .mullion && !Self.canRun(g.arch, on: engine) {
-            throw FerryError("MetalSharp Wine runs 32-bit programs only on macOS 26.4 or later. Set Translation to DXVK or WineD3D.")
-        }
+        if kind.needsRosetta && !runtimes.rosetta { await runtimes.checkRosetta() }
+        if let refusal = startBlocker(g) { throw FerryError(refusal) }
         try await runtimes.ensure(kind)
-        if engine == .dxvk { try await runtimes.ensure(.dxvk) }
+        let drawsWithDXVK = engine.stagingPath(drawing: g.drawsWith) == .dxvk
+        if drawsWithDXVK { try await runtimes.ensure(.dxvk) }
         if engine == .mullion && g.arch == .x86 && kind == .arm64 {
             if runtimes.info[.arm64]?.asset?.lowercased().hasSuffix(".zip") != true {
                 let others = games.filter { $0.id != id && (running.contains($0.id) || preparing.contains($0.id)) && runtimeKind($0) == .arm64 }
                 if let refusal = EngineUpdateGate.swapRefusal(othersUsingEngine: others.count) { throw FerryError(refusal) }
-                status = "Updating MetalSharp Wine to the version that runs 32-bit games…"
+                status = String(localized: "Updating MetalSharp Wine to the version that runs 32-bit games…")
                 updating = true
                 defer { updating = false }
                 try await runtimes.install(.arm64)
@@ -739,10 +756,10 @@ final class AppModel: ObservableObject {
             let template = templateURL(.arm64)
             let marker = try? String(contentsOf: template.appendingPathComponent(".ferry-template"), encoding: .utf8)
             if !fm.exists(template.appendingPathComponent("system.reg")) || Mullion32.lacks32Bit(template) {
-                status = "Building the Mullion Windows environment for 32-bit games…"
+                status = String(localized: "Building the Mullion Windows environment for 32-bit games…")
                 try await buildTemplate(.arm64)
             } else if !TemplateUpdate.isCurrent(marker: marker, asset: runtimes.info[.arm64]?.asset ?? "?", librarySet: Self.librarySetVersion) {
-                status = "Updating the Mullion Windows environment for 32-bit games…"
+                status = String(localized: "Updating the Mullion Windows environment for 32-bit games…")
                 _ = try? await refreshTemplate(.arm64, byUser: false)
             }
             let own = prefixURL(id, .arm64)
@@ -750,21 +767,22 @@ final class AppModel: ObservableObject {
                 let owner = environmentOwner(of: g)
                 let users = games.filter { $0.id != id && (running.contains($0.id) || preparing.contains($0.id)) && prefixURL($0.id, .arm64) == own }
                 if !users.isEmpty {
-                    throw FerryError("\(owner.name)'s Windows environment can't run 32-bit programs and has to be replaced. Quit \(ListFormatter.localizedString(byJoining: users.map(\.name))) first: \(users.count == 1 ? "it uses" : "they use") it.")
+                    let names = ListFormatter.localizedString(byJoining: users.map(\.name))
+                    throw FerryError(String(localized: "\(owner.name)'s Windows environment can't run 32-bit programs and has to be replaced. Quit \(names) first: they use it. [\(users.count)]", comment: "The [number] only chooses between it uses and they use; it isn't shown"))
                 }
                 if let aside = try Mullion32.moveAsideIfLacks32Bit(own) {
-                    let moved = "\(owner.name)'s Windows environment was made by an older MetalSharp Wine that can't run 32-bit programs, so Ferry moved it aside to \(aside.path). Anything saved in it is still there."
-                    status = "Moved \(owner.name)'s old Windows environment aside; making a new one…"
+                    let moved = String(localized: "\(owner.name)'s Windows environment was made by an older MetalSharp Wine that can't run 32-bit programs, so Ferry moved it aside to \(aside.path). Anything saved in it is still there.")
+                    status = String(localized: "Moved \(owner.name)'s old Windows environment aside; making a new one…")
                     g.applied[RuntimeKind.arm64.rawValue] = nil
                     if g.sharedWith != nil {
-                        throw FerryError(moved + " Start \(owner.name) once to make a new one, then reinstall what was in it.")
+                        throw FerryError(sentences(moved, String(localized: "Start \(owner.name) once to make a new one, then reinstall what was in it.")))
                     }
-                    noticeMessage = moved + " A new one is being made; reinstall anything that was installed into the old one."
+                    noticeMessage = sentences(moved, String(localized: "A new one is being made; reinstall anything that was installed into the old one."))
                 }
             }
         }
         guard let wine = runtimes.wine(for: kind, arch: g.arch) else {
-            throw FerryError("\(kind.title) is installed but its wine program is missing. Reinstall it in Settings ▸ Engines.")
+            throw FerryError(String(localized: "\(kind.title) is installed but its wine program is missing. Reinstall it in Settings ▸ Engines."))
         }
 
         let prefix = prefixURL(id, kind)
@@ -774,21 +792,23 @@ final class AppModel: ObservableObject {
         if g.sharedWith != nil {
             let owner = environmentOwner(of: g)
             guard fm.exists(prefix.appendingPathComponent("system.reg")) else {
-                throw FerryError("\(g.name) runs inside \(owner.name)'s Windows environment, which hasn't been created yet. Start \(owner.name) once first.")
+                throw FerryError(String(localized: "\(g.name) runs inside \(owner.name)'s Windows environment, which hasn't been created yet. Start \(owner.name) once first."))
             }
-            if engine == .dxvk { installDXVK(into: prefix) }
+            if drawsWithDXVK { installDXVK(into: prefix) }
             return PreparedGame(game: g, engine: engine, kind: kind, wine: wine, prefix: prefix, env: env)
         }
 
         let template = templateURL(kind)
-        if kind == .mach9 || kind == .x64, !fm.exists(prefix.appendingPathComponent("system.reg")),
+        if [RuntimeKind.mach9, .x64, .ferry].contains(kind), !fm.exists(prefix.appendingPathComponent("system.reg")),
            !fm.exists(template.appendingPathComponent("system.reg")) {
-            status = "Preparing \(kind == .x64 ? "D3DMetal 4's" : "Mach9's") Windows environment (first time only, a few minutes)…"
+            status = kind == .x64 ? String(localized: "Preparing D3DMetal 4's Windows environment (first time only, a few minutes)…")
+                : kind == .ferry ? String(localized: "Preparing Ferry's Wine Engine's Windows environment (first time only, a few minutes)…")
+                : String(localized: "Preparing Mach9's Windows environment (first time only, a few minutes)…")
             try await buildTemplate(kind)
         }
         if !fm.exists(prefix.appendingPathComponent("system.reg")),
            fm.exists(template.appendingPathComponent("system.reg")) {
-            status = "Setting up \(g.name)…"
+            status = String(localized: "Setting up \(g.name)…")
             try? fm.createDirectory(at: bottleURL(id), withIntermediateDirectories: true)
             fm.removeIfPresent(prefix)
             await Shell.run("/bin/cp", ["-cR", template.path, prefix.path], log: setupLog)
@@ -800,27 +820,33 @@ final class AppModel: ObservableObject {
         }
 
         if !fm.exists(prefix.appendingPathComponent("system.reg")) {
-            status = "Creating a Windows environment for \(g.name)…"
+            status = String(localized: "Creating a Windows environment for \(g.name)…")
             try? fm.createDirectory(at: bottleURL(id), withIntermediateDirectories: true)
-            let what = "creating \(g.name)'s Windows environment"
+            let what = String(localized: "creating \(g.name)'s Windows environment")
             try await runLimited(wine.path, ["wineboot", "--init"], env: env, log: setupLog, kind: kind, limit: Self.winebootLimit, what: what)
             if let server = runtimes.wineserver(for: kind) {
                 try await runLimited(server.path, ["-w"], env: env, log: setupLog, kind: kind, limit: Self.wineWaitLimit, what: what)
             }
             guard fm.exists(prefix.appendingPathComponent("system.reg")) else {
-                throw FerryError("Wine couldn't create the Windows environment. Open its settings and click Show Setup Log for details.")
+                throw FerryError(String(localized: "Wine couldn't create the Windows environment. Open its settings and click Show Setup Log for details."))
             }
             g.applied[kind.rawValue] = nil
         }
 
         let dpi = g.settings.windowsDPI(graphics: g.drawsWith)
-        let signature = g.settings.registrySignature + "|dpi\(dpi)" + (kind == .mach9 ? "|virtual-modes" : "") + "|pads-as-xbox"
+        let signature = g.settings.registrySignature(kind: kind) + "|dpi\(dpi)" + (kind == .mach9 ? "|virtual-modes" : "") + "|pads-as-xbox"
         if g.applied[kind.rawValue] != signature {
-            status = "Applying settings…"
-            await applyWindowsSettings(g.settings, wine: wine, env: env, prefix: prefix, log: setupLog, kind: kind, dpi: dpi)
+            status = String(localized: "Applying settings…")
+            do {
+                try await applyWindowsSettings(g.settings, wine: wine, env: env, prefix: prefix, log: setupLog, kind: kind,
+                                               what: String(localized: "applying \(g.name)'s Windows settings"), dpi: dpi)
+            } catch {
+                throw FerryError(sentences(error.localizedDescription,
+                                           String(localized: "Start the \(g.shownNoun) again: Ferry applies the settings at the next start. If it stops here again, choose Troubleshoot… for the \(g.shownNoun).")))
+            }
             if !running.contains(where: { prefixURL($0, kind) == prefix }),
                let server = runtimes.wineserver(for: kind) {
-                await Shell.run(server.path, ["-k"], env: env, log: setupLog)
+                _ = await Shell.run(server.path, ["-k"], env: env, log: setupLog, limit: Self.wineKillLimit, stop: {})
             }
             g.applied[kind.rawValue] = signature
             update(g)
@@ -828,7 +854,7 @@ final class AppModel: ObservableObject {
 
         await installFonts(wine: wine, env: env, prefix: prefix, log: setupLog)
         await shareSaves(prefix: prefix, ownerID: id)
-        if engine == .dxvk { installDXVK(into: prefix) }
+        if drawsWithDXVK { installDXVK(into: prefix) }
         return PreparedGame(game: g, engine: engine, kind: kind, wine: wine, prefix: prefix, env: env)
     }
 
@@ -883,13 +909,13 @@ final class AppModel: ObservableObject {
 
     private func claimStart(_ id: UUID, spaceChecked: Bool = false) throws {
         guard !running.contains(id), !preparing.contains(id) else {
-            throw FerryError("\(game(id)?.name ?? "That program") is already running or starting.")
+            throw FerryError(String(localized: "\(game(id)?.name ?? String(localized: "That program")) is already running or starting."))
         }
         if !spaceChecked, let free = DiskUsage.free(at: Paths.root), DiskSpace.level(free: free) == .full {
-            throw FerryError("Only \(DiskSpace.text(free)) is free on this Mac. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress. Free up a few GB first (Ferry's Storage, or System Settings ▸ General ▸ Storage).")
+            throw FerryError(String(localized: "Only \(DiskSpace.text(free)) is free on this Mac. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress. Free up a few GB first (Ferry's Storage, or System Settings ▸ General ▸ Storage)."))
         }
         if ProcessInfo.processInfo.isLowPowerModeEnabled && !lowPowerAcknowledged {
-            throw FerryError("Low Power Mode is on. macOS slows the processor and graphics in Low Power Mode, so games run noticeably slower and their sound can crackle. Turn it off in System Settings ▸ Battery, or Control Center, for the best performance.")
+            throw FerryError(String(localized: "Low Power Mode is on. macOS slows the processor and graphics in Low Power Mode, so games run noticeably slower and their sound can crackle. Turn it off in System Settings ▸ Battery, or Control Center, for the best performance."))
         }
         if let refusal = EngineUpdateGate.startRefusal(updating: updating) { throw FerryError(refusal) }
         preparing.insert(id)
@@ -904,7 +930,8 @@ final class AppModel: ObservableObject {
             let p = try await prepare(id, forLaunch: true)
             prepared = p
             if p.linuxEngine {
-                status = "Starting \(p.game.name)…"
+                _ = await applyMullionDLSS(p)
+                status = String(localized: "Starting \(p.game.name)…")
                 try launch(p)
                 return
             }
@@ -917,17 +944,24 @@ final class AppModel: ObservableObject {
             await prepareDotNet(p)
             await applyFileDialogs(p)
             await prepareGDK(p)
+            let vkd3d = usesVKD3DProton(p.game, engine: p.engine)
+            var vkd3dNotes = vkd3d ? [] : applyVKD3DProton(p)
             applyVSyncHelpers(p)
+            if vkd3d { vkd3dNotes = applyVKD3DProton(p) }
             applyUpstreamDXMT(p)
+            await applyDXGIHelperOverride(p)
             await applyDXVKD3D9(p)
             syncD3DMetal(p)
             applyDrawCopies(p)
             applyHideROV(p)
             let ready = withWebView2(p)
+            let dlssNote = await applyMullionDLSS(ready)
             await watchInstaller(p)
-            status = "Starting \(p.game.name)…"
-            try launch(ready)
+            try await prepareMetalVR(p)
+            status = String(localized: "Starting \(p.game.name)…")
+            try launch(ready, logNotes: vkd3dNotes + (dlssNote.map { [$0] } ?? []))
         } catch {
+            metalVRGameEnded(id)
             installWatches[id] = nil
             startFailures[id] = error.localizedDescription
             if let p = prepared { await storeGDKSignIn(p.game, prefix: p.prefix) }
@@ -953,11 +987,11 @@ final class AppModel: ObservableObject {
             f.mullionTemplateCurrent = asset.map { marker.contains($0) } == true && marker.contains("libs\(Self.librarySetVersion)")
         }
         let s = g.settings
-        f.usesDXVK = engine == .dxvk
+        f.usesDXVK = engine.stagingPath(drawing: g.drawsWith) == .dxvk
             || (s.dxvkD3D9 && engine != .mach9 && !usesBundledDXVK(g, engine: engine) && !usesBetaDXVK(g, engine: engine))
         f.dxvkInstalled = runtimes.info[.dxvk] != nil
         f.shared = g.sharedWith != nil
-        f.buildsTemplateOnFirstUse = kind == .mach9 || kind == .x64
+        f.buildsTemplateOnFirstUse = [RuntimeKind.mach9, .x64, .ferry].contains(kind)
         f.hasEnvironment = hasEnvironment
         f.hasTemplate = hasTemplate
         f.librariesInstalled = g.runtimesInstalled.contains(kind.rawValue)
@@ -1039,10 +1073,12 @@ final class AppModel: ObservableObject {
     }
 
     private func checkForStall(_ id: UUID) {
-        guard let g = game(id), g.settings.fastSync, !g.stallPrompted, !usesLinuxEngine(g) else { return }
+        guard let g = game(id), g.settings.fastSync, !g.stallPrompted, !usesLinuxEngine(g), engineHasFastSync(g) else { return }
         let log = logURL(id, "game")
         Task {
-            let stalled = await Task.detached { LogDoctor.diagnose(LogDoctor.read(log), next: nil).contains { $0.fix == .fastSyncOff } }.value
+            let stalled = await Task.detached {
+                LogDoctor.diagnose(LogDoctor.read(log), next: nil, engineHasFastSync: true).contains { $0.fix == .fastSyncOff }
+            }.value
             guard stalled, var g = game(id), g.settings.fastSync, !g.stallPrompted else { return }
             g.stallPrompted = true
             update(g)
@@ -1065,7 +1101,7 @@ final class AppModel: ObservableObject {
         guard let helper = Bundle.main.url(forResource: "d3d12-hide-rov", withExtension: "dll") else { return }
         if (g.settings.hideROV || watchesForROV(g, engine: p.engine) || usesVSyncD3D12(g, engine: p.engine)) && p.engine == .d3dmetal {
             if g.settings.hideROV, let mod = modOwning(target, in: g) {
-                noteModOwns(target, mod, setting: "Hide ROV support", game: g)
+                noteModOwns(target, mod, setting: String(localized: "Hide ROV support"), game: g)
                 return
             }
             if watchesForROV(g, engine: p.engine) {
@@ -1077,7 +1113,7 @@ final class AppModel: ObservableObject {
             if ours && g.hideROVPlaced == target.path { return }
             if fm.exists(target) && !ours {
                 if g.settings.hideROV {
-                    errorMessage = "\(g.name) comes with its own d3d12.dll, so Ferry can't add its ROV helper there. Hide ROV support is off for this game."
+                    errorMessage = String(localized: "\(g.name) comes with its own d3d12.dll, so Ferry can't add its ROV helper there. Hide ROV support is off for this game.")
                 }
                 return
             }
@@ -1100,7 +1136,7 @@ final class AppModel: ObservableObject {
             .appendingPathComponent(usesD3D9Helper(g) ? "d3d9-dxvk.dll" : "d3d9.dll")
         if g.settings.dxvkD3D9 && p.engine != .mach9 && !usesBundledDXVK(g, engine: p.engine) {
             if let mod = modOwning(target, in: g) {
-                noteModOwns(target, mod, setting: "DirectX 9 via DXVK", game: g)
+                noteModOwns(target, mod, setting: String(localized: "DirectX 9 via DXVK"), game: g)
                 return
             }
             if let placed = g.dxvkD3D9Placed, placed != target.path {
@@ -1112,13 +1148,13 @@ final class AppModel: ObservableObject {
             if usesBetaDXVK(g, engine: p.engine), let beta = betaDXVK32() {
                 dll = beta
             } else {
-                if g.dxvkD3D9Placed == nil || !fm.exists(target) { status = "Adding DXVK's DirectX 9…" }
+                if g.dxvkD3D9Placed == nil || !fm.exists(target) { status = String(localized: "Adding DXVK's DirectX 9…") }
                 try? await runtimes.ensure(.dxvk)
                 let dirs = runtimes.dxvkFolders()
                 guard let folder = g.arch == .x86 ? dirs.x32 : dirs.x64 else { return }
                 dll = folder.appendingPathComponent("d3d9.dll")
                 guard fm.exists(dll) else {
-                    errorMessage = "This DXVK version doesn't include DirectX 9, so \(g.name) will keep using WineD3D."
+                    errorMessage = String(localized: "This DXVK version doesn't include DirectX 9, so \(g.name) will keep using WineD3D.")
                     return
                 }
             }
@@ -1177,21 +1213,37 @@ final class AppModel: ObservableObject {
 
     func hasFrameLimiter(_ g: Game) -> Bool {
         let engine = resolvedEngine(g), s = g.settings
-        if engine == .dxvk || (s.dxvkD3D9 && engine != .mach9) { return true }
+        let path = engine.stagingPath(drawing: g.drawsWith)
+        if path == .dxvk || (s.dxvkD3D9 && engine != .mach9) { return true }
         if engine == .mach9 && s.mach9Direct3D != "wined3d" { return true }
         if engine == .mullion && [.dx10, .dx11, .dx12].contains(g.drawsWith) && ["", "dxvk"].contains(s.metalSharpBackend) { return true }
         if g.drawsWith == .dx9 { return true }
-        if [.d3dmetal, .wined3d].contains(engine) && [.dx10, .dx11, .dx12, .unknown].contains(g.drawsWith) { return helpersAllowed(g) }
+        if path == .d3dmetal && [.dx10, .dx11, .dx12, .unknown].contains(g.drawsWith) { return helpersAllowed(g) }
+        if path == .wined3d && [.dx10, .dx11, .dx12, .unknown].contains(g.drawsWith) { return helpersAllowed(g) && vsyncHelperMissing(g) == nil }
         return false
     }
 
+    func vsyncHelperMissing(_ g: Game) -> VSyncHelper.Missing? {
+        let engine = resolvedEngine(g)
+        guard engine.stagingPath(drawing: g.drawsWith) == .wined3d, [.dx10, .dx11, .dx12, .unknown].contains(g.drawsWith),
+              helpersAllowed(g), !usesUpstreamDXMT(g, engine: engine), !usesVKD3DProton(g, engine: engine) else { return nil }
+        if dxgiKeys(g, engine: engine) == nil { return .folderName }
+        if runtimes.info[engine.runtime] != nil && wineLib(g, engine: engine) == nil { return .wineDXGI }
+        return nil
+    }
+
     func vsyncHelpers(_ g: Game, engine: EngineID) -> [String] {
-        guard frameCap(g) != nil, helpersAllowed(g), !usesUpstreamDXMT(g, engine: engine) else { return [] }
-        switch engine {
-        case .d3dmetal: return [.dx10, .dx11, .unknown].contains(g.drawsWith) ? ["d3d11"] : []
-        case .wined3d, .auto: return [.dx10, .dx11, .dx12, .unknown].contains(g.drawsWith) ? ["dxgi"] : []
-        default: return []
-        }
+        guard frameCap(g) != nil, helpersAllowed(g), !usesUpstreamDXMT(g, engine: engine), !usesVKD3DProton(g, engine: engine) else { return [] }
+        return VSyncHelper.names(path: engine.stagingPath(drawing: g.drawsWith), graphics: g.drawsWith,
+                                 dxgiReady: wineLib(g, engine: engine) != nil && dxgiKeys(g, engine: engine) != nil)
+    }
+
+    func dxgiKeys(_ g: Game, engine: EngineID) -> [String]? {
+        VSyncHelper.overrideKeys(folder: URL(fileURLWithPath: g.exePath).deletingLastPathComponent(), prefix: prefixURL(g.id, engine.runtime))
+    }
+
+    func wineLib(_ g: Game, engine: EngineID) -> String? {
+        VSyncHelper.wineLib(wine: runtimes.wine(for: engine.runtime, arch: g.arch), arch: g.arch, exists: { self.fm.exists($0) })
     }
 
     func usesVSyncD3D12(_ g: Game, engine: EngineID) -> Bool {
@@ -1201,14 +1253,7 @@ final class AppModel: ObservableObject {
     static func nativeFirst(_ name: String, in overrides: String) -> String { setting([name], to: "n,b", in: overrides) }
 
     static func setting(_ names: [String], to mode: String, in overrides: String) -> String {
-        var groups: [String] = overrides.split(separator: ";").compactMap { group in
-            let parts = group.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
-            guard parts.count == 2 else { return String(group) }
-            let dlls = parts[0].split(separator: ",").filter { !names.contains(String($0)) }
-            return dlls.isEmpty ? nil : dlls.joined(separator: ",") + "=" + parts[1]
-        }
-        groups.append(names.joined(separator: ",") + "=" + mode)
-        return groups.joined(separator: ";")
+        DLLOverrides.setting(names, to: mode, in: overrides)
     }
 
     func padHelpers(_ g: Game) -> [String] {
@@ -1242,8 +1287,37 @@ final class AppModel: ObservableObject {
                 placed.removeAll { $0 == target.path }
             }
         }
+        for path in placed where URL(fileURLWithPath: path).deletingLastPathComponent().path != dir.path {
+            let target = URL(fileURLWithPath: path), name = target.deletingPathExtension().lastPathComponent
+            let ferrys = [PEArch.x86, .x64].contains { helper(name, $0).map { fm.contentsEqual(atPath: path, andPath: $0.path) } ?? false }
+            if ferrys && modOwning(target, in: g) == nil { fm.removeIfPresent(target) }
+            placed.removeAll { $0 == path }
+        }
         if placed != g.vsyncPlaced {
             g.vsyncPlaced = placed
+            update(g)
+        }
+    }
+
+    private func applyDXGIHelperOverride(_ p: PreparedGame) async {
+        guard var g = game(p.game.id) else { return }
+        let helper = URL(fileURLWithPath: g.exePath).deletingLastPathComponent().appendingPathComponent("dxgi.dll").path
+        let keys = dxgiKeys(g, engine: p.engine) ?? []
+        let wanted = g.vsyncPlaced.contains(helper) ? keys : []
+        let userReg = (try? Data(contentsOf: p.prefix.appendingPathComponent("user.reg"))).map { String(decoding: $0, as: UTF8.self) } ?? ""
+        let change = VSyncHelper.registryChange(wanted: wanted, others: g.dxgiRegistryKeys + keys, userReg: userReg)
+        if let lines = change.lines {
+            let log = logURL(p.game.id, "setup")
+            do {
+                try await applyRegistryLimited(lines, name: "ferry-dxgi-helper", wine: p.wine, env: p.env, prefix: p.prefix, log: log,
+                                               kind: p.kind, what: String(localized: "applying \(g.name)'s Windows settings"))
+            } catch {
+                let line = "Ferry: the VSync helper's registry keys weren't written (\(error.localizedDescription)) and are tried again next start.\n"
+                if let out = try? FileHandle(forWritingTo: log) { _ = try? out.seekToEnd(); try? out.write(contentsOf: Data(line.utf8)); try? out.close() }
+            }
+        }
+        if change.record != g.dxgiRegistryKeys {
+            g.dxgiRegistryKeys = change.record
             update(g)
         }
     }
@@ -1273,14 +1347,14 @@ final class AppModel: ObservableObject {
         let target = URL(fileURLWithPath: g.exePath).deletingLastPathComponent().appendingPathComponent("d3d9.dll")
         if usesD3D9Helper(g) {
             if let mod = modOwning(target, in: g) {
-                if g.settings.drawCopies == true { noteModOwns(target, mod, setting: "Faster screen copies", game: g) }
+                if g.settings.drawCopies == true { noteModOwns(target, mod, setting: String(localized: "Faster screen copies"), game: g) }
                 return
             }
             let current = fm.contentsEqual(atPath: target.path, andPath: helper.path)
             if current && g.drawCopiesPlaced == target.path { return }
             if fm.exists(target) && !current && g.drawCopiesPlaced != target.path {
                 if g.settings.drawCopies == true {
-                    errorMessage = "\(g.name) comes with its own d3d9.dll, so Ferry can't add its faster screen copies there."
+                    errorMessage = String(localized: "\(g.name) comes with its own d3d9.dll, so Ferry can't add its faster screen copies there.")
                 }
                 return
             }
@@ -1301,12 +1375,12 @@ final class AppModel: ObservableObject {
         let target = URL(fileURLWithPath: g.exePath).deletingLastPathComponent().appendingPathComponent("ddraw.dll")
         if g.settings.cncDdraw && !(g.settings.dgVoodoo && g.arch == .x86) {
             if let mod = modOwning(target, in: g) {
-                noteModOwns(target, mod, setting: "the old 2D game fix", game: g)
+                noteModOwns(target, mod, setting: String(localized: "the old 2D game fix"), game: g)
                 return
             }
             if g.cncDdrawPlaced == target.path && fm.exists(target) { return }
             guard !fm.exists(target) else { return }
-            status = "Adding the old 2D game fix…"
+            status = String(localized: "Adding the old 2D game fix…")
             if let dll = await cncDdrawDLL(), (try? fm.copyItem(at: dll, to: target)) != nil {
                 g.cncDdrawPlaced = target.path
                 update(g)
@@ -1320,10 +1394,32 @@ final class AppModel: ObservableObject {
         }
     }
 
-    private func launch(_ p: PreparedGame) throws {
+    private func applyMullionDLSS(_ p: PreparedGame) async -> String? {
+        let exe = URL(fileURLWithPath: p.game.exePath)
+        let (s, engine, linux, backend) = (p.game.settings, p.engine, p.linuxEngine, p.env["GRAPHICS_BACKEND"])
+        return await Task.detached {
+            let route = MullionDLSS.wantedRoute(settings: s, engine: engine, linuxEngine: linux, exe: exe, graphicsBackend: backend)
+            return MullionDLSS.logLine(MullionDLSS.apply(folder: exe.deletingLastPathComponent(), route: route))
+        }.value
+    }
+
+    func shipsDLSS(_ g: Game) -> Bool? {
+        let path = g.exePath
+        if let known = dlssFound[path] { return known }
+        guard !dlssLooking.contains(path) else { return nil }
+        dlssLooking.insert(path)
+        Task {
+            let found = await Task.detached { MullionDLSS.shipsDLSS(exe: URL(fileURLWithPath: path)) }.value
+            dlssLooking.remove(path)
+            dlssFound[path] = found
+        }
+        return nil
+    }
+
+    private func launch(_ p: PreparedGame, logNotes: [String] = []) throws {
         let exe = URL(fileURLWithPath: p.game.exePath)
         guard fm.exists(exe) else {
-            throw FerryError("\(exe.lastPathComponent) isn't where it used to be (\(exe.deletingLastPathComponent().path)). If you moved the \(p.game.noun), use Change Executable in its settings.")
+            throw FerryError(String(localized: "\(exe.lastPathComponent) isn't where it used to be (\(exe.deletingLastPathComponent().path)). If you moved the \(p.game.noun), use Change Executable in its settings."))
         }
         var args: [String]
         switch exe.pathExtension.lowercased() {
@@ -1342,6 +1438,7 @@ final class AppModel: ObservableObject {
         process.currentDirectoryURL = exe.deletingLastPathComponent()
         let log = Shell.openLog(logURL(p.game.id, "game"), truncate: true)
         if p.linuxEngine { log?.write(Data((LinuxEngine.logHeader + "\n").utf8)) }
+        for note in logNotes { log?.write(Data((note + "\n").utf8)) }
         process.standardOutput = log ?? FileHandle.nullDevice
         process.standardError = log ?? FileHandle.nullDevice
         process.standardInput = FileHandle.nullDevice
@@ -1385,19 +1482,14 @@ final class AppModel: ObservableObject {
                 var lookUntil: Date? = nil
                 if status == 0, seconds < 10 {
                     let (_, ps) = await Shell.capture("/bin/ps", ["-axww", "-o", "command="])
-                    if AssistantRuns.mayRestartThroughSteam(status: status, seconds: seconds,
-                                                            steamRunning: AssistantRuns.steamClientRunning(psOutput: ps.lowercased())) {
-                        lookUntil = Date().addingTimeInterval(AssistantRuns.steamRestartWait)
-                    }
+                    lookUntil = AssistantRuns.restartLookDeadline(status: status, seconds: seconds,
+                                                                  steamRunning: AssistantRuns.steamClientRunning(psOutput: ps.lowercased()), now: Date())
                 }
                 while true {
                     let pids = await Self.programsRunning(from: g)
                     self.handoffPIDs[id] = pids
-                    if pids.isEmpty {
-                        guard !handedOff, let until = lookUntil, Date() < until, !stopping.contains(id) else { break }
-                    } else {
-                        handedOff = true
-                    }
+                    guard AssistantRuns.keepLooking(found: !pids.isEmpty, handedOff: &handedOff, now: Date(), until: lookUntil,
+                                                    stoppedByFerry: stopping.contains(id)) else { break }
                     try? await Task.sleep(nanoseconds: 2_000_000_000)
                 }
                 self.handoffPIDs[id] = nil
@@ -1474,6 +1566,7 @@ final class AppModel: ObservableObject {
         linuxSessions.remove(id)
         helpers.removeValue(forKey: id)?.terminate()
         padKeysHelpers.removeValue(forKey: id)?.terminate()
+        metalVRGameEnded(id)
         startedAt[id] = nil
         running.remove(id)
         Task {
@@ -1551,12 +1644,12 @@ final class AppModel: ObservableObject {
             let engine = arch == .x64 ? EngineID.auto : Self.engine(running: arch, sameEnvironmentAs: offer.engine)
             g.settings.engine = engine ?? .auto
             update(g)
-            var text = "\(program.name) is set up. Press Play to start it. You can delete the installer."
+            var text = String(localized: "\(program.name) is set up. Press Play to start it. You can delete the installer.")
             let installer = offer.engine.short
             if engine == .auto, runtimeKind(g) != offer.engine.runtime {
-                text = "\(program.name) is 64-bit, so Ferry will start it with \(resolvedEngine(g).short), which runs 64-bit programs best. If it's missing settings its installer made, set its engine to \(installer) in Settings.\n\n" + text
+                text = String(localized: "\(program.name) is 64-bit, so Ferry will start it with \(resolvedEngine(g).short), which runs 64-bit programs best. If it's missing settings its installer made, set its engine to \(installer) in Settings.\n\n") + text
             } else if engine == nil {
-                text = "\(program.name) is \(arch.label), which \(installer) can't run, so Ferry will start it with \(resolvedEngine(g).short). It won't see settings its installer made in \(installer)'s environment.\n\n" + text
+                text = String(localized: "\(program.name) is \(arch.label), which \(installer) can't run, so Ferry will start it with \(resolvedEngine(g).short). It won't see settings its installer made in \(installer)'s environment.\n\n") + text
             }
             try? await Task.sleep(nanoseconds: 400_000_000)
             noticeMessage = text
@@ -1589,7 +1682,7 @@ final class AppModel: ObservableObject {
         let linux = game(id).map(usesLinuxEngine) ?? false
         if linux {
             guard !preparing.contains(id), !running.contains(id) else {
-                errorMessage = "Quit \(game(id)?.name ?? "it") first, or close the tool already open: on the Linux engine its Windows environment can only run one thing at a time."
+                errorMessage = String(localized: "Quit \(game(id)?.name ?? String(localized: "it")) first, or close the tool already open: on the Linux engine its Windows environment can only run one thing at a time.")
                 return
             }
             preparing.insert(id)
@@ -1613,7 +1706,7 @@ final class AppModel: ObservableObject {
         if fm.exists(driveC) {
             NSWorkspace.shared.open(driveC)
         } else {
-            errorMessage = "\(g.name) doesn't have a Windows environment yet. Press Play once and it'll be created."
+            errorMessage = String(localized: "\(g.name) doesn't have a Windows environment yet. Press Play once and it'll be created.")
         }
     }
 
@@ -1632,7 +1725,7 @@ final class AppModel: ObservableObject {
         let mainOpen = NSApp.windows.contains { $0.isVisible && $0.identifier?.rawValue.hasPrefix("main") == true }
         if !mainOpen, let id {
             let url = logURL(id, name)
-            if fm.exists(url) { NSWorkspace.shared.open(url) } else { errorMessage = "There's no \(name) log yet." }
+            if fm.exists(url) { NSWorkspace.shared.open(url) } else { errorMessage = String(localized: "There's no \(name) log yet.") }
             return
         }
         logsRequest = LogsRequest(gameID: id, name: name)
@@ -1643,7 +1736,7 @@ final class AppModel: ObservableObject {
         let owner = environmentOwner(of: picked)
         let driveC = activePrefix(owner).appendingPathComponent("drive_c")
         guard fm.exists(driveC) else {
-            errorMessage = "\(owner.name) doesn't have a Windows environment yet. Start it once, then add programs to it."
+            errorMessage = String(localized: "\(owner.name) doesn't have a Windows environment yet. Start it once, then add programs to it.")
             return
         }
         let panel = NSOpenPanel()
@@ -1651,7 +1744,7 @@ final class AppModel: ObservableObject {
         panel.allowsMultipleSelection = false
         panel.allowedContentTypes = Self.acceptedExtensions.compactMap { UTType(filenameExtension: $0) }
         panel.directoryURL = driveC
-        panel.message = "Choose a program inside \(owner.name)'s Windows environment (games Steam installs are in Program Files (x86)/Steam/steamapps/common)"
+        panel.message = String(localized: "Choose a program inside \(owner.name)'s Windows environment (games Steam installs are in Program Files (x86)/Steam/steamapps/common)")
         guard panel.runModal() == .OK, let url = panel.url else { return }
 
         Task {
@@ -1707,11 +1800,11 @@ final class AppModel: ObservableObject {
 
     func installSteam() {
         guard Platform.steamWorks else {
-            errorMessage = Platform.steamOnIntel
+            errorMessage = translated(Platform.steamOnIntel)
             return
         }
         guard setupComplete, !setupRunning else {
-            errorMessage = "Finish setting up Ferry first, then install Steam."
+            errorMessage = String(localized: "Finish setting up Ferry first, then install Steam.")
             return
         }
         let id: UUID
@@ -1723,7 +1816,7 @@ final class AppModel: ObservableObject {
             id = existing.id
         } else {
             var settings = GameSettings.defaults()
-            settings.engine = .d3dmetal
+            settings.engine = Platform.steamEntryEngine()
             settings.arguments = Self.steamArguments
             let steam = Game(name: "Steam", exePath: "", arch: .x64, graphics: .unknown, settings: settings)
             games.insert(steam, at: 0)
@@ -1735,17 +1828,17 @@ final class AppModel: ObservableObject {
         Task {
             do {
                 guard let url = URL(string: Self.steamInstaller) else { return }
-                status = "Downloading Steam…"
+                status = String(localized: "Downloading Steam…")
                 let installer = try await runtimes.cachedInstaller(url, name: "SteamSetup.exe")
 
                 var found: URL? = nil
-                for engine in [EngineID.d3dmetal, .dxvk].filter(\.offeredHere) {
+                for engine in (Platform.isIntel ? [EngineID.ferry] : [.d3dmetal, .dxvk]).filter(\.offeredHere) {
                     if var g = game(id) {
                         g.settings.engine = engine
                         update(g)
                     }
                     let p = try await prepare(id)
-                    status = "Installing Steam…"
+                    status = String(localized: "Installing Steam…")
                     await Shell.run(p.wine.path, [installer.path, "/S"], env: p.env, log: logURL(id, "setup"))
                     if let server = runtimes.wineserver(for: p.kind) {
                         await Shell.run(server.path, ["-w"], env: p.env, log: logURL(id, "setup"))
@@ -1757,7 +1850,7 @@ final class AppModel: ObservableObject {
                 }
 
                 guard let steamExe = found, var g = game(id) else {
-                    throw FerryError("Steam's installer didn't finish. Click Install Steam again to retry; if it keeps failing, open Steam's settings in Ferry and click Show Setup Log.")
+                    throw FerryError(String(localized: "Steam's installer didn't finish. Click Install Steam again to retry; if it keeps failing, open Steam's settings in Ferry and click Show Setup Log."))
                 }
                 g.exePath = steamExe.path
                 g.arch = PEInspector.arch(of: steamExe)
@@ -1803,12 +1896,12 @@ final class AppModel: ObservableObject {
             }
             NSWorkspace.shared.activateFileViewerSelecting([app])
         } catch {
-            errorMessage = "Couldn't make the shortcut: \(error.localizedDescription)"
+            errorMessage = String(localized: "Couldn't make the shortcut: \(error.localizedDescription)")
         }
     }
 
     func handle(_ url: URL) {
-        guard url.scheme == "ferry", url.host == "launch", let id = UUID(uuidString: url.lastPathComponent) else { return }
-        if game(id) != nil { play(id) } else { errorMessage = "That shortcut's program was removed from Ferry." }
+        guard let id = LaunchLink.gameID(url) else { return }
+        if game(id) != nil { play(id) } else { errorMessage = String(localized: "That shortcut's program was removed from Ferry.") }
     }
 }

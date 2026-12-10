@@ -1,0 +1,46 @@
+# Mods (ModsView, PendingMod, ModsSearch) before its redesign (8741dd9), as SourcePins extracts it: every behaviour modifier (with
+# dropDestination, accessibilityLabel, contextMenu, onTapGesture), every binding and every button's action, whitespace collapsed.
+modifier: .keyboardShortcut(.defaultAction)
+modifier: .disabled(game == nil)
+modifier: .dropDestination(for: URL.self) { urls, _ in
+modifier: .task { if let g = game { search.start(game: g) } }
+modifier: .onChange(of: model.assistantHandoff?.id, initial: true) { takeHandoff() }
+modifier: .onDisappear {
+modifier: .sheet(item: Binding(get: { pending }, set: { if $0 == nil { dropPending() } })) { item in
+modifier: .alert(notice?.title ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } }),
+modifier: .disabled(working != nil || game == nil)
+modifier: .keyboardShortcut(.cancelAction)
+modifier: .id { ProgressView().controlSize(.small) }
+modifier: .disabled(busy != nil || removing != nil)
+modifier: .help(busy.map { model.modBlockerReason($0) } ?? String(localized: "Take this mod out and put back what it replaced"))
+modifier: .id { ProgressView().controlSize(.small) }
+modifier: .disabled(!r.canAutoInstall || working != nil)
+modifier: .help(r.canAutoInstall ? "Download it, check where it goes, then confirm"
+modifier: .disabled(working != nil)
+binding: text: $search.query
+binding: text: error.localizedDescription
+binding: text: String(localized: "It was installed by its own installer, so Ferry can't take its files out. Use its own uninstaller to remove it from \(g.name).")
+binding: text: parts.joined(separator: "\n\n")
+binding: text: error.localizedDescription
+binding: text: error.localizedDescription
+binding: text: String(localized: "Wait for the current mod to finish, then add \(url.lastPathComponent).")
+binding: text: error.localizedDescription
+binding: text: reason
+binding: text: String
+binding: Binding(get: { pending }, set: { if $0 == nil { dropPending() } })
+binding: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })
+action: { if let g = game { search.start(game: g) } }
+action: {}
+action: { NSWorkspace.shared.open(ModSearch.webSearchURL(game: game?.name ?? "", query: search.query)) }
+action: { chooseOwnFile() }
+action: { dismiss() }
+action: { remove(mod, from: g) }
+action: { openWikiPage(g) }
+action: { autoInstall(r, g) }
+action: { manualInstall(r, g) }
+# Added by the redesign (R5), display only: the More button under a long result's text, the two .onAppear that measure whether
+# the text is cut short, and its text: (the text shown, read as a binding by bindingExpressions' `text:` rule).
+modifier: .onAppear { cut = false }
+modifier: .onAppear { cut = true }
+action: { expanded = true }
+binding: text: r.detail

@@ -1,8 +1,8 @@
 import Foundation
 
 extension RuntimeManager {
-    static var sevenZipFolder: URL { Paths.runtimes.appendingPathComponent("7zip", isDirectory: true) }
-    static var sevenZip: URL { sevenZipFolder.appendingPathComponent("7zz") }
+    nonisolated static var sevenZipFolder: URL { Paths.runtimes.appendingPathComponent("7zip", isDirectory: true) }
+    nonisolated static var sevenZip: URL { sevenZipFolder.appendingPathComponent("7zz") }
 
     var sevenZipInstalled: Bool { FileManager.default.isExecutableFile(atPath: Self.sevenZip.path) }
 
@@ -24,9 +24,9 @@ extension RuntimeManager {
             link = found.asset.browserDownloadUrl
             size = found.asset.size
         }
-        guard let url = URL(string: link) else { throw FerryError("Bad download link for 7-Zip.") }
+        guard let url = URL(string: link) else { throw FerryError(String(localized: "Bad download link for 7-Zip.")) }
 
-        task = "Downloading 7-Zip \(tag)…"
+        task = String(localized: "Downloading 7-Zip \(tag)…")
         defer { task = nil; progress = nil }
         let archive = Paths.cache.appendingPathComponent(url.lastPathComponent)
         try await download(url, to: archive, expectedBytes: size)
@@ -38,7 +38,7 @@ extension RuntimeManager {
         guard await Shell.run("/usr/bin/tar", ["-xf", archive.path, "-C", staging.path]) == 0,
               let tool = fm.firstItem(under: staging, where: { $0.lastPathComponent == "7zz" }) else {
             fm.removeIfPresent(staging)
-            throw FerryError("The 7-Zip download didn't contain the 7zz tool.")
+            throw FerryError(String(localized: "The 7-Zip download didn't contain the 7zz tool."))
         }
         try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: tool.path)
 
@@ -46,7 +46,7 @@ extension RuntimeManager {
             await Shell.run("/usr/bin/codesign", ["--force", "--sign", "-", tool.path])
             guard await Shell.run(tool.path, ["i"]) == 0 else {
                 fm.removeIfPresent(staging)
-                throw FerryError("7-Zip downloaded but wouldn't run on this Mac.")
+                throw FerryError(String(localized: "7-Zip downloaded but wouldn't run on this Mac."))
             }
         }
 

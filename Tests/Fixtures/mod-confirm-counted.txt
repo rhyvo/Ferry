@@ -1,0 +1,130 @@
+# the mod confirmation (ModConfirmView) before its redesign (8741dd9): every condition (if, else if, guard, switch, case, for, while,
+# ForEach; up to its `{`), every .disabled, .help and .keyboardShortcut with the view it sits on (from that view's
+# first line), and the window's or sheet's size. Each block starts with how often 8741dd9 has it; the source must
+# have it at least as often (indentation aside). Blocks are separated by lines of #----.
+#----
+1
+if let problem {
+#----
+3
+switch item.prep {
+#----
+1
+case .ready(_, _, let name, _, _), .installer(_, let name, _): return String(localized: "Install \(name)?")
+#----
+1
+case .chooseVariant(_, _, _, let name, _, _, _): return String(localized: "Which version of \(name)?")
+#----
+1
+case .chooseAsset: return String(localized: "Which download of \(item.title)?")
+#----
+1
+case .manual: return String(localized: "Install \(item.title) by hand")
+#----
+1
+case .browser: return item.title
+#----
+1
+case .ready(let plan, _, let name, _, _):
+#----
+1
+if let updated {
+#----
+1
+if plan.recipe == .program, let updated {
+#----
+1
+else if plan.recipe == .program {
+#----
+1
+if let folder = programFolder(plan) {
+#----
+1
+ForEach(rows) {
+#----
+1
+if let note = row.note {
+#----
+1
+if !plan.overrides.isEmpty {
+#----
+2
+case .installer(let file, _, _):
+#----
+1
+case .chooseVariant(let folders, _, _, _, _, _, _):
+#----
+1
+ForEach(folders, id: \.self) {
+#----
+1
+case .chooseAsset(let assets, let repo):
+#----
+1
+ForEach(assets.indices, id: \.self) {
+#----
+1
+case .manual(let file, let reason):
+#----
+1
+case .browser(_, let reason):
+#----
+1
+if item.unreviewed {
+#----
+1
+guard let g = game, let exe = plan.programExe else {
+#----
+1
+if exe.standardizedFileURL.path.lowercased().hasPrefix(root.standardizedFileURL.path.lowercased() + "/") {
+#----
+1
+guard case .ready(let plan, _, _, _, _) = item.prep, plan.recipe != .program, let g = game else {
+#----
+1
+if owned.contains(t.standardizedFileURL.path.lowercased()), let other = model.modOwning(t, in: g) {
+#----
+1
+else if exists[i] {
+#----
+1
+case .ready, .installer:
+#----
+1
+if problem != nil && !working {
+#----
+1
+case .chooseVariant:
+#----
+2
+case .chooseAsset:
+#----
+1
+case .manual(let file, _):
+#----
+1
+case .browser(let url, _):
+#----
+1
+if working {
+#----
+1
+switch prep {
+#----
+1
+case .ready(_, let staging, _, _, _): return FileManager.default.fileExists(atPath: staging.path)
+#----
+1
+case .installer(let file, _, _): return FileManager.default.fileExists(atPath: file.path)
+#----
+1
+default: return false
+#----
+1
+guard let folder = variant, let g = game else {
+#----
+1
+guard let i = asset, case .chooseAsset(let assets, _) = item.prep, i < assets.count,
+#----
+1
+.frame(width: 540, height: 460)

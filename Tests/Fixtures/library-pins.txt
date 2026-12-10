@@ -1,0 +1,240 @@
+# the library window, first-run setup and the Settings views in Views.swift before its redesign (8741dd9), as SourcePins extracts it: every behaviour modifier (with
+# dropDestination, accessibilityLabel, contextMenu, onTapGesture), every binding and every button's action, whitespace collapsed.
+modifier: .onSubmit { searchFocused = false; listFocused = true }
+modifier: .accessibilityLabel("Clear search")
+modifier: .keyboardShortcut("f").hidden()
+modifier: .disabled(!Platform.steamWorks)
+modifier: .onAppear { listFocused = true }
+modifier: .onChange(of: selection) { _, new in if new != nil { listFocused = true } }
+modifier: .contextMenu(forSelectionType: UUID.self) { ids in
+modifier: .onChange(of: model.assistantDockOpen) { _, open in if !open { listFocused = true } }
+modifier: .onChange(of: model.logsRequest) { _, request in if request != nil { openWindow(id: "logs") } }
+modifier: .onChange(of: model.showStorage) { _, shown in if !shown { model.refreshFreeSpace() } }
+modifier: .dropDestination(for: URL.self) { urls, _ in
+modifier: .sheet(item: Binding(
+modifier: .sheet(isPresented: $model.showStorage) {
+modifier: .sheet(isPresented: $addingXboxGame) {
+modifier: .sheet(item: Binding(
+modifier: .sheet(item: Binding(
+modifier: .keyboardShortcut("o", modifiers: [.command])
+modifier: .disabled(!Platform.steamWorks)
+modifier: .help(Platform.steamWorks ? "" : translated(Platform.steamOnIntel))
+modifier: .help("Add a Windows game or program (⌘O), an Xbox PC game, or install Steam")
+modifier: .accessibilityLabel("Add")
+modifier: .help("Check a program, folder or archive before adding it (⌘K)")
+modifier: .help("See every Windows program Ferry is running, and end stuck ones")
+modifier: .help("Remap controller buttons for every game and app, and save keybinds")
+modifier: .help("Engines, defaults and system setup")
+modifier: .help("Check for a new Ferry and new engines now")
+modifier: .help("Open a bug report on Ferry's GitHub")
+modifier: .help(help)
+modifier: .help(help)
+modifier: .alert("Something went wrong", isPresented: Binding(
+modifier: .alert("Ferry", isPresented: Binding(
+modifier: .alert("\(model.launchFailure?.name ?? String(localized: "The program")) closed right after starting",
+modifier: .keyboardShortcut(.defaultAction)
+modifier: .keyboardShortcut(logFix || quickFix ? nil : .defaultAction)
+modifier: .keyboardShortcut(!quickFix && (logFix || failure.next == nil) ? .defaultAction : nil)
+modifier: .alert("Free up \(DiskUsage.text(model.storageSuggestion ?? 0))?", isPresented: Binding(
+modifier: .alert("Low Power Mode is on", isPresented: Binding(
+modifier: .alert("\(model.rovPrompt.flatMap { model.game($0)?.name } ?? String(localized: "This game")) draws with ROV", isPresented: Binding(
+modifier: .alert("\(model.stallPrompt.flatMap { model.game($0)?.name } ?? String(localized: "This game")) got stuck waiting", isPresented: Binding(
+modifier: .keyboardShortcut(.defaultAction)
+modifier: .alert("Turn on Anti-cheat (Linux engine) for \(model.linuxEngineOffer?.gameName ?? String(localized: "this game"))?",
+modifier: .keyboardShortcut(.defaultAction)
+modifier: .alert("Also add \(model.pairOffer?.role.label?.lowercased() ?? String(localized: "the other program"))?",
+modifier: .keyboardShortcut(.defaultAction)
+modifier: .alert("\(model.installedOffer?.installer ?? String(localized: "The installer")) installed \(model.installedOffer?.programs.first?.name ?? String(localized: "a program"))",
+modifier: .keyboardShortcut(.defaultAction)
+modifier: .confirmationDialog("\(model.installedOffer?.installer ?? String(localized: "The installer")) installed \(model.installedOffer?.programs.count ?? 0) programs",
+modifier: .alert(model.lowDiskPrompt.map(lowDiskTitle) ?? "", isPresented: Binding(
+modifier: .help("Hide this until Ferry next opens, or until space gets lower")
+modifier: .help("Ferry's Storage: old Windows environments and leftovers it doesn't need. macOS ▸ System Settings ▸ General ▸ Storage covers the rest of your Mac.")
+modifier: .help("Hide this until Ferry next opens")
+modifier: .help("Open this version's release notes on GitHub")
+modifier: .help("Open the new version's page on GitHub")
+modifier: .disabled(model.setupRunning)
+modifier: .task { measured = await model.downloadEstimates() }
+modifier: .help("Not selected")
+modifier: .disabled(component.needs != nil || model.installingComponent != nil || model.setupRunning || model.updating || !model.setupComplete)
+modifier: .help("Required")
+modifier: .help("Optional beta download")
+modifier: .disabled(component.needs != nil)
+modifier: .onChange(of: isOn) { _, _ in onChange() }
+modifier: .disabled(model.setupRunning || model.updating || model.installingComponent != nil)
+modifier: .onAppear { model.refreshComponentStatus() }
+modifier: .onChange(of: model.updating) { _, _ in model.refreshComponentStatus() }
+modifier: .onChange(of: model.setupRunning) { _, _ in model.refreshComponentStatus() }
+modifier: .help(message == nil ? "Add a Windows game or app (⌘O)" : "")
+modifier: .accessibilityLabel(message ?? String(localized: "Add a Windows game or app"))
+modifier: .help(game.name)
+modifier: .accessibilityLabel("Starting \(game.name)")
+modifier: .accessibilityLabel("Stop \(game.name)")
+modifier: .accessibilityLabel("Play \(game.name)")
+modifier: .help("Settings for \(game.name) (⌘I)")
+modifier: .accessibilityLabel("Settings for \(game.name)")
+modifier: .help("More for \(game.name): Troubleshoot, Mods, Show Log and more")
+modifier: .accessibilityLabel("More for \(game.name)")
+modifier: .disabled(runtimes.checkingForUpdates || busy)
+modifier: .disabled(busy)
+modifier: .help("Checks for new versions of Ferry and its engines and components once a day, and tells you when updates are available.")
+modifier: .help("Checks for new versions of Ferry and its engines and components each time Ferry opens, so updates show up as soon as they're out.")
+modifier: .alert("Couldn't finish", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+modifier: .task {
+modifier: .sheet(item: $goingBack, onDismiss: {
+modifier: .alert("Not enough space to update", isPresented: Binding(get: { spaceAsk != nil }, set: { if !$0 { spaceAsk = nil } }),
+modifier: .disabled(unavailable != nil)
+modifier: .help(unavailable ?? String(localized: "Lists the earlier versions of \(kind.title) to choose one to go back to."))
+modifier: .disabled(runtimes.info[kind] == nil)
+modifier: .help(runtimes.info[kind] == nil ? String(localized: "It isn't installed.") : kind.removeHelp)
+modifier: .disabled(busy)
+modifier: .disabled(d3dmetal4)
+modifier: .help(d3dmetal4 ? "D3DMetal games run on D3DMetal 4 (beta) while it's installed. Remove it to use an imported D3DMetal."
+modifier: .disabled(d3dmetal4 || !runtimes.hasD3DMetalBackup)
+modifier: .help(runtimes.hasD3DMetalBackup ? "Goes back to the D3DMetal the Game Porting Toolkit came with."
+modifier: .disabled(busy)
+modifier: .help("Opens a new issue on Ferry's GitHub, with the language filled in")
+modifier: .disabled(!customFolder)
+modifier: .disabled(!discordPresence)
+modifier: .disabled(!discordPresence || discordFallbackID.isEmpty)
+modifier: .disabled(runtimes.task != nil)
+modifier: .disabled(runtimes.task != nil)
+modifier: .disabled(runtimes.task != nil)
+modifier: .disabled(model.setupRunning)
+binding: isOn: $isOn
+binding: isOn: $autoUpdateCheck
+binding: isOn: $checkOnLaunch
+binding: isOn: $deleteArchiveAfterAdd
+binding: isOn: $onlineLookup
+binding: isOn: $discordPresence
+binding: isOn: $discordShowFerry
+binding: isOn: $autoRuntimes
+binding: isOn: $fastSync
+binding: isOn: $avx
+binding: isOn: $retina
+binding: isOn: $metalFX
+binding: isOn: $vsync
+binding: isOn: $commandIsCtrl
+binding: selection: $selection
+binding: selection: $tab
+binding: selection: $unpackDestination
+binding: text: $search
+binding: text: component.detail
+binding: text: String(localized: "Install Now adds one component right away. The ticks decide what Run Setup Again installs; unticking doesn't remove anything. Games already in Ferry get new Windows libraries from Reinstall Windows Libraries in their settings.")
+binding: text: versionText(kind)
+binding: text: howTo + "\n\n" + machine
+binding: text: $discordFallbackID
+binding: text: String(localized: "With a Ferry application ID, games Discord doesn't know (most fan games) show as \"Playing Ferry\" with the game's name, and Ferry itself can show while it's open.\n\n1. Create an application named \"Ferry\" at discord.com/developers/applications and paste its Application ID above.\n2. Click Save Ferry's Icon for Discord.\n3. Upload the icon as the App Icon (General Information) and as an art asset named exactly \"ferry\" (Rich Presence ▸ Art Assets).")
+binding: Binding( get: { model.settingsGame.map { TroubleshootTarget(id: $0) } }, set: { model.settingsGame = $0?.id } )
+binding: Binding( get: { model.troubleshootGame.map { TroubleshootTarget(id: $0) } }, set: { model.troubleshootGame = $0?.id } )
+binding: Binding( get: { model.modsGame.map { TroubleshootTarget(id: $0) } }, set: { model.modsGame = $0?.id } )
+binding: Binding( get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } } )
+binding: Binding( get: { model.noticeMessage != nil }, set: { if !$0 { model.noticeMessage = nil; model.noticeLink = nil } } )
+binding: Binding(get: { model.launchFailure != nil }, set: { if !$0 { model.launchFailure = nil } })
+binding: Binding( get: { model.storageSuggestion != nil }, set: { if !$0 { model.storageSuggestion = nil } } )
+binding: Binding( get: { model.lowPowerPrompt != nil }, set: { if !$0 { model.lowPowerPrompt = nil } } )
+binding: Binding( get: { model.rovPrompt != nil }, set: { if !$0 { model.rovPrompt = nil } } )
+binding: Binding( get: { model.stallPrompt != nil }, set: { if !$0 { model.stallPrompt = nil } } )
+binding: Binding(get: { model.linuxEngineOffer != nil }, set: { if !$0 { model.linuxEngineOffer = nil } })
+binding: Binding(get: { model.pairOffer != nil }, set: { if !$0 { model.pairOffer = nil } })
+binding: Binding(get: { model.installedOffer?.programs.count == 1 }, set: { if !$0 { model.installedOffer = nil } })
+binding: Binding(get: { (model.installedOffer?.programs.count ?? 0) > 1 }, set: { if !$0 { model.installedOffer = nil } })
+binding: Binding( get: { model.lowDiskPrompt != nil }, set: { if !$0 { model.lowDiskPrompt = nil } } )
+binding: Binding(get: { error != nil }, set: { if !$0 { error = nil } })
+binding: Binding(get: { spaceAsk != nil }, set: { if !$0 { spaceAsk = nil } })
+action: { search = ""; listFocused = true }
+action: { searchFocused = true }
+action: { model.installSteam() }
+action: { model.chooseFile() }
+action: { addingXboxGame = true }
+action: { model.installSteam() }
+action: { openWindow(id: "analyzer") }
+action: { openWindow(id: "taskManager") }
+action: { openWindow(id: "controller") }
+action: { model.checkForUpdatesNow() }
+action: { NSWorkspace.shared.open(URL(string: "https://github.com/rhyvo/Ferry/issues/new/choose")!) }
+action: { openTab(tab) }
+action: { UserDefaults.standard.set(tab, forKey: SettingsView.tabKey) openSettings() }
+action: {}
+action: { NSWorkspace.shared.open(link.url) }
+action: {}
+action: { model.retryWithFix(failure) }
+action: { model.retry(failure) }
+action: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.troubleshootGame = failure.gameID } }
+action: {}
+action: { model.showStorage = true }
+action: {}
+action: { model.lowPowerAcknowledged = true // After this alert closes: play() may need to show the low-space one. DispatchQueue.main.async { model.play(id) } }
+action: { if let url = URL(string: "x-apple.systempreferences:com.apple.Battery-Settings.extension") { NSWorkspace.shared.open(url) } }
+action: {}
+action: { if var g = model.game(id) { g.settings.hideROV = true; model.update(g) } }
+action: {}
+action: { model.apply(.fastSyncOff, to: id) }
+action: {}
+action: { model.turnOnLinuxEngine(offer.gameID) if offer.play { model.play(offer.gameID) } }
+action: { if offer.play { model.play(offer.gameID) } }
+action: { model.addPartnerProgram(offer) }
+action: {}
+action: { model.useInstalledProgram(offer.programs[0], from: offer) }
+action: {}
+action: { model.useInstalledProgram(program, from: offer) }
+action: {}
+action: { model.showStorage = true }
+action: { model.play(id, spaceChecked: true) }
+action: { model.installUpdates(spaceChecked: true) }
+action: {}
+action: { model.lowDiskHiddenAt = model.diskLevel }
+action: { model.showStorage = true }
+action: { model.runSetup() }
+action: { model.installUpdates() }
+action: { model.ferryUpdateHidden = true }
+action: { NSWorkspace.shared.open(notes) }
+action: { NSWorkspace.shared.open(AppModel.releasesPage) }
+action: { model.runSetup() }
+action: { model.installComponentNow(component) }
+action: { model.runSetup() }
+action: { if runtimes.task == nil { model.chooseFile() } }
+action: { model.stop(game.id) }
+action: { model.play(game.id) }
+action: { model.settingsGame = game.id }
+action: { model.settingsGame = game.id }
+action: { model.troubleshootGame = game.id }
+action: { model.modsGame = game.id }
+action: { model.showLog(game.id, "game") }
+action: { model.showGameInFinder(game.id) }
+action: { model.stop(game.id) }
+action: { model.play(game.id) }
+action: { model.settingsGame = game.id }
+action: { model.openDriveC(game.id) }
+action: { model.showGameInFinder(game.id) }
+action: { model.makeShortcut(game.id) }
+action: { model.showLog(game.id, "game") }
+action: { model.troubleshootGame = game.id }
+action: { model.modsGame = game.id }
+action: { model.openAssistant(for: game.id) }
+action: { model.addProgram(toEnvironmentOf: game.id) }
+action: { model.checkForUpdatesNow() }
+action: { model.installUpdates() }
+action: {}
+action: { model.showStorage = true }
+action: { perform(ask.run) }
+action: {}
+action: { withSpaceCheck(kind) { try await model.updateEngine(kind) } }
+action: { withSpaceCheck(kind) { try await model.updateEngine(kind) } }
+action: { goingBack = kind }
+action: { model.removeEngine(kind) }
+action: { importD3DMetal() }
+action: { runtimes.restoreBundledD3DMetal() }
+action: { chooseUnpackFolder() }
+action: { model.saveIconForDiscord() }
+action: { Task { await runtimes.installRosetta() } }
+action: { Task { do { try await runtimes.installGStreamer() } catch { model.errorMessage = error.localizedDescription } } }
+action: { Task { do { try await runtimes.installSevenZip() } catch { model.errorMessage = error.localizedDescription } } }
+action: { if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") { NSWorkspace.shared.open(url) } }
+action: { model.runSetup() }
+action: { NSWorkspace.shared.open(Paths.root) }
+action: { try? FileManager.default.createDirectory(at: Paths.shortcuts, withIntermediateDirectories: true) NSWorkspace.shared.open(Paths.shortcuts) }
+# Added by the redesign (R5), display only: the banners' text: (Banner's words, read as bindings by bindingExpressions' `text:` rule).
+binding: text: String(localized: "\(DiskSpace.text(model.freeBytes ?? 0)) free. Games write saves, logs and settings as they run; without room they can crash, fail to start or lose progress.")
+binding: text: String(localized: "Includes a Visual C++ fix for D3DMetal games, plus .NET 6 and 8, PhysX and video codecs. New games and apps get them automatically after installing; for ones already in Ferry, use Reinstall Windows Libraries in their settings.")
+binding: text: String(localized: "You have \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? String(localized: "an older version")). \(AppModel.updateHowTo(model.ferryUpdate ?? ""))")

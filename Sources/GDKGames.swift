@@ -22,20 +22,20 @@ struct GDKConfig {
 enum GDKGame {
     static let framework = "Microsoft GDK"
 
-    static let copySteps = """
+    static let copySteps = String(localized: """
     1. On the Windows PC, start the game once until its main menu, then close it.
     2. Open C:\\XboxGames\\<game name>\\Content.
     3. Move the game's .exe to the Desktop, then copy it back into Content. This leaves a normal copy that can run on another computer.
     4. Right-click Content ▸ Compress to ZIP file.
     5. Bring the zip to your Mac and drop it on Ferry.
-    """
+    """)
 
     static func engineChoices(x64Installed: Bool, rosetta: Bool) -> [EngineID] {
         if Platform.isIntel { return [.auto] }
         return x64Installed && rosetta ? [.auto, .d3dmetal, .mullion] : [.auto, .mullion]
     }
 
-    static let intelMessage = "Xbox PC games don't run on Intel Macs: they need Mullion or D3DMetal 4, which only run on Apple silicon."
+    static let intelMessage = String(localized: "Xbox PC games don't run on Intel Macs: they need Mullion or D3DMetal 4, which only run on Apple silicon.")
 
     static func storedEngine(_ stored: EngineID, x64Installed: Bool, rosetta: Bool) -> EngineID {
         engineChoices(x64Installed: x64Installed, rosetta: rosetta).contains(stored) ? stored : .auto
@@ -152,11 +152,11 @@ struct XboxSignInFile {
         let fresh = dir.appendingPathComponent(url.lastPathComponent + ".new")
         try? fm.removeItem(at: fresh)
         guard fm.createFile(atPath: fresh.path, contents: Data(value.utf8), attributes: [.posixPermissions: 0o600]) else {
-            throw FerryError("Couldn't write \(fresh.path)")
+            throw FerryError(String(localized: "Couldn't write \(fresh.path)"))
         }
         guard rename(fresh.path, url.path) == 0 else {
             try? fm.removeItem(at: fresh)
-            throw FerryError("Couldn't replace \(url.path)")
+            throw FerryError(String(localized: "Couldn't replace \(url.path)"))
         }
     }
 

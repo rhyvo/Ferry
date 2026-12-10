@@ -56,6 +56,7 @@ struct AssistantHeader: View {
 
 struct AssistantTranscript: View {
     @EnvironmentObject var model: AppModel
+    @Environment(\.openSettings) private var openSettings
     @ObservedObject var session: AssistantChatSession
 
     var body: some View {
@@ -120,36 +121,38 @@ struct AssistantTranscript: View {
     private func cardView(_ id: UUID, _ card: AssistantCard) -> some View {
         var failure: String? = nil
         if case .failed(let why) = card.state { failure = why }
-        return VStack(alignment: .leading, spacing: 6) {
-            Label(card.title, systemImage: "slider.horizontal.3")
-                .font(.callout.weight(.semibold))
-            Text(card.detail.isEmpty ? card.reason : card.detail)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(card.detail.isEmpty ? 3 : nil)
-                .fixedSize(horizontal: false, vertical: true)
-            if let failure {
-                Text(failure)
-                    .font(.caption)
-                    .foregroundStyle(.red)
-                    .textSelection(.enabled)
-            }
-            HStack(spacing: 8) {
-                if case .fix(let step) = card.kind {
-                    fixButtons(id, card, step)
-                } else {
-                    changeButtons(id, card)
+        return Card {
+            CardRow(symbol: "slider.horizontal.3") {
+                VStack(alignment: .leading, spacing: FerryUI.smallSpacing) {
+                    Text(card.title)
+                        .font(.callout.weight(.semibold))
+                    Text(card.detail.isEmpty ? card.reason : card.detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(card.detail.isEmpty ? 3 : nil)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let failure {
+                        Text(failure)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                            .textSelection(.enabled)
+                    }
+                    HStack(spacing: FerryUI.controlSpacing) {
+                        if case .fix(let step) = card.kind {
+                            fixButtons(id, card, step)
+                        } else {
+                            changeButtons(id, card)
+                        }
+                        if card.startResult == "" {
+                            Text("Started").font(.caption).foregroundStyle(.secondary)
+                        } else if let why = card.startResult {
+                            Text(why).font(.caption).foregroundStyle(.red).textSelection(.enabled)
+                        }
+                    }
                 }
-                if card.startResult == "" {
-                    Text("Started").font(.caption).foregroundStyle(.secondary)
-                } else if let why = card.startResult {
-                    Text(why).font(.caption).foregroundStyle(.red).textSelection(.enabled)
-                }
+                Spacer(minLength: 0)
             }
         }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
     }
 
     @ViewBuilder
@@ -178,8 +181,8 @@ struct AssistantTranscript: View {
             Button(step.button) { session.apply(id) }.disabled(card.working)
         case .picker(let key, let choices):
             let current = model.game(card.game).flatMap { g in SettingsCatalog.entry(key)?.get(g.settings).text } ?? ""
-            let label = choices.first { $0.value == current }?.label.replacingOccurrences(of: " (lowest)", with: "")
-                ?? (key == "maxTessellation" ? current : choices.first?.label ?? "")
+            let label = key == "maxTessellation" && current == "\(SettingsCatalog.tessellationLevels[0])" ? current
+                : choices.first { $0.value == current }?.label ?? (key == "maxTessellation" ? current : choices.first?.label ?? "")
             Menu(label) {
                 ForEach(choices, id: \.value) { choice in
                     Button(choice.label) { session.apply(id, value: choice.value) }
@@ -198,8 +201,9 @@ struct AssistantTranscript: View {
                     Button(step.afterInstall) { session.apply(id) }.disabled(card.working)
                 }
             } else {
-                Button(c != nil && model.installingComponent == c ? "Installing…" : step.button) { session.install(id) }
-                    .disabled(model.installingComponent != nil || model.setupRunning || model.updating)
+                Button(c != nil && model.installingComponent == c ? String(localized: "Installing…") : step.button) { session.install(id) }
+                    .disabled(step.needs != nil || model.installingComponent != nil || model.setupRunning || model.updating)
+                    .help(step.needs ?? "")
             }
         case .library:
             if !done {
@@ -210,7 +214,7 @@ struct AssistantTranscript: View {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
             }
         case .open:
-            Button(step.button) { session.openFix(id) }
+            Button(step.button) { session.openFix(id, openSettings: openSettings) }
             if done { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }
         case .note:
             EmptyView()

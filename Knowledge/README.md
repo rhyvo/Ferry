@@ -15,3 +15,7 @@ Body text, a few short paragraphs.
 
 - Search scores title hits x3, tag hits x2, body hits x1.
 - Settings and Troubleshoot entries are generated from `SettingsCatalog` and `Symptom.guide`, not written here.
+- `how-it-works/installing-microsoft-gdk-games` and `how-it-works/windows-vm-utm` are also shown as cards in + ▸ Add Xbox PC
+  Game… (Sources/GuideLayout.swift), so they keep its shape: an intro paragraph; headings on lines of their own, ending in
+  ":" or starting "Part N:"; "- title: detail" rows; "N. step" lines, with any detail on indented lines under them; any
+  other line is a note. A doc that loses the shape shows as plain text there.

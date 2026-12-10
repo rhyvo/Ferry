@@ -24,12 +24,12 @@ extension AppModel {
     func installLegacyDirectX() async throws {
         if cachedLegacyDirectX() != nil { return }
         guard let lib = Self.windowsLibraries.first(where: { $0.component == .legacyDirectX }) else { return }
-        if !runtimes.isCached(lib.file) { status = "Downloading DirectMusic and DirectPlay (about 105 MB)…" }
+        if !runtimes.isCached(lib.file) { status = String(localized: "Downloading DirectMusic and DirectPlay (about 105 MB)…") }
         guard let package = await cachedFile(for: lib) else {
-            throw FerryError("DirectMusic and DirectPlay couldn't be downloaded. Check your connection and try again.")
+            throw FerryError(String(localized: "DirectMusic and DirectPlay couldn't be downloaded. Check your connection and try again."))
         }
         if !runtimes.sevenZipInstalled { try await runtimes.installSevenZip() }
-        status = "Unpacking DirectMusic and DirectPlay…"
+        status = String(localized: "Unpacking DirectMusic and DirectPlay…")
         let work = Paths.cache.appendingPathComponent("directx-legacy.new", isDirectory: true)
         let cabs = work.appendingPathComponent("cab", isDirectory: true)
         fm.removeIfPresent(work)
@@ -43,7 +43,7 @@ extension AppModel {
         try fm.createDirectory(at: ready, withIntermediateDirectories: true)
         for wanted in Self.directMusicFiles + Self.directPlayFiles {
             guard let found = unpacked.first(where: { $0.lowercased() == wanted }) else {
-                throw FerryError("Microsoft's DirectX package didn't have \(wanted). Try Install Now again.")
+                throw FerryError(String(localized: "Microsoft's DirectX package didn't have \(wanted). Try Install Now again."))
             }
             try fm.moveItem(at: cabs.appendingPathComponent(found), to: ready.appendingPathComponent(wanted))
         }
@@ -58,7 +58,7 @@ extension AppModel {
         let system = p.prefix.appendingPathComponent("drive_c/windows/syswow64", isDirectory: true)
         guard fm.isDirectory(system) else { return }
         do { try await installLegacyDirectX() } catch {
-            errorMessage = "\(error.localizedDescription) \(p.game.name) will use Wine's DirectMusic and DirectPlay."
+            errorMessage = sentences(error.localizedDescription, String(localized: "\(p.game.name) will use Wine's DirectMusic and DirectPlay."))
             return
         }
         guard let source = cachedLegacyDirectX() else { return }
@@ -89,9 +89,9 @@ extension AppModel {
     func installDgVoodoo() async throws {
         if dgVoodooFiles() != nil { return }
         guard let lib = Self.windowsLibraries.first(where: { $0.component == .dgVoodoo }) else { return }
-        status = "Downloading dgVoodoo2…"
+        status = String(localized: "Downloading dgVoodoo2…")
         guard let zip = await cachedFile(for: lib) else {
-            throw FerryError("dgVoodoo2 couldn't be downloaded. Check your connection and try again.")
+            throw FerryError(String(localized: "dgVoodoo2 couldn't be downloaded. Check your connection and try again."))
         }
         let work = Paths.cache.appendingPathComponent("dgVoodoo2.new", isDirectory: true)
         fm.removeIfPresent(work)
@@ -99,7 +99,7 @@ extension AppModel {
         await Shell.run("/usr/bin/ditto", ["-x", "-k", zip.path, work.path])
         let conf = work.appendingPathComponent("dgVoodoo.conf")
         guard let text = try? String(contentsOf: conf, encoding: .utf8) else {
-            throw FerryError("dgVoodoo2's download didn't unpack. Try Install Now again.")
+            throw FerryError(String(localized: "dgVoodoo2's download didn't unpack. Try Install Now again."))
         }
         try Self.dgVoodooConfig(text).write(to: conf, atomically: true, encoding: .utf8)
         fm.removeIfPresent(dgVoodooFolder)
@@ -130,7 +130,7 @@ extension AppModel {
     }
 
     func usesUpstreamDXMT(_ g: Game, engine: EngineID) -> Bool {
-        g.settings.dxmtUpstream && [EngineID.dxvk, .wined3d, .auto].contains(engine)
+        g.settings.dxmtUpstream && [EngineID.dxvk, .wined3d, .auto].contains(engine.stagingPath(drawing: g.drawsWith))
             && [GraphicsAPI.dx10, .dx11].contains(g.drawsWith) && upstreamDXMTInstalled()
             && dxmtBlockedBy(g) == nil
     }
@@ -149,20 +149,20 @@ extension AppModel {
     func installUpstreamDXMT() async throws {
         let release = try await GitHub.latestAsset(repo: "3Shain/dxmt", matching: { $0.hasPrefix("dxmt-") && $0.hasSuffix(".tar.gz") })
         guard let url = URL(string: release.asset.browserDownloadUrl) else {
-            throw FerryError("Couldn't find DXMT's newest release on GitHub. Check your connection and try again.")
+            throw FerryError(String(localized: "Couldn't find DXMT's newest release on GitHub. Check your connection and try again."))
         }
-        status = "Downloading DXMT…"
+        status = String(localized: "Downloading DXMT…")
         let archive = Paths.cache.appendingPathComponent(release.asset.name)
         try await runtimes.download(url, to: archive, expectedBytes: 0)
         defer { fm.removeIfPresent(archive) }
-        status = "Unpacking DXMT…"
+        status = String(localized: "Unpacking DXMT…")
         let unpacked = Paths.runtimes.appendingPathComponent("dxmt.new", isDirectory: true)
         fm.removeIfPresent(unpacked)
         try fm.createDirectory(at: unpacked, withIntermediateDirectories: true)
         defer { fm.removeIfPresent(unpacked) }
         guard await Shell.run("/usr/bin/tar", ["-xzf", archive.path, "-C", unpacked.path]) == 0,
               let unix = fm.firstItem(under: unpacked, where: { $0.lastPathComponent == "x86_64-unix" }) else {
-            throw FerryError("DXMT's download didn't unpack. Try Install Now again.")
+            throw FerryError(String(localized: "DXMT's download didn't unpack. Try Install Now again."))
         }
         let top = unix.deletingLastPathComponent()
         try? release.tag.write(to: top.appendingPathComponent("VERSION"), atomically: true, encoding: .utf8)
@@ -172,7 +172,7 @@ extension AppModel {
 
     func applyUpstreamDXMT(_ p: PreparedGame) {
         var files: [(name: String, from: URL)]? = nil
-        if usesUpstreamDXMT(p.game, engine: p.engine), let wine = runtimes.wine(for: .staging, arch: .x64) {
+        if usesUpstreamDXMT(p.game, engine: p.engine), let wine = runtimes.wine(for: p.engine == .ferry ? .ferry : .staging, arch: .x64) {
             let unixLib = wine.deletingLastPathComponent().deletingLastPathComponent()
                 .appendingPathComponent("lib/wine/x86_64-unix/winemetal.so")
             let ours = upstreamDXMTFolder.appendingPathComponent("x86_64-unix/winemetal.so")
@@ -183,9 +183,9 @@ extension AppModel {
             let dlls = upstreamDXMTFolder.appendingPathComponent(p.game.arch == .x86 ? "i386-windows" : "x86_64-windows")
             files = Self.dxmtFiles.map { (name: $0, from: dlls.appendingPathComponent($0)) }
         } else if p.game.settings.dxmtUpstream, let name = dxmtBlockedBy(p.game) {
-            errorMessage = "\(p.game.name) has its own \(name), so it starts without DXMT (beta): DXMT needs all four of its DLLs next to the \(p.game.noun). Turn DXMT off in its settings to stop this message."
+            errorMessage = String(localized: "\(p.game.name) has its own \(name), so it starts without DXMT (beta): DXMT needs all four of its DLLs next to the \(p.game.noun). Turn DXMT off in its settings to stop this message.")
         }
-        placeBesideGame("dxmt", files, gameID: p.game.id, setting: "DXMT (beta)")
+        placeBesideGame("dxmt", files, gameID: p.game.id, setting: String(localized: "DXMT (beta)"))
     }
 
     func placeBesideGame(_ feature: String, _ files: [(name: String, from: URL)]?, gameID: UUID, setting: String) {
@@ -234,13 +234,13 @@ extension AppModel {
     func applyDDrawFixes(_ p: PreparedGame) async {
         let s = p.game.settings
         let wantsDgVoodoo = s.dgVoodoo && p.game.arch == .x86
-        if !wantsDgVoodoo { placeBesideGame("dgvoodoo", nil, gameID: p.game.id, setting: "the old 3D game fix") }
+        if !wantsDgVoodoo { placeBesideGame("dgvoodoo", nil, gameID: p.game.id, setting: String(localized: "the old 3D game fix")) }
         await applyCncDdraw(p)
         guard wantsDgVoodoo else { return }
         do { try await installDgVoodoo() } catch {
-            errorMessage = "\(error.localizedDescription) \(p.game.name) will start without the old 3D game fix."
+            errorMessage = sentences(error.localizedDescription, String(localized: "\(p.game.name) will start without the old 3D game fix."))
             return
         }
-        placeBesideGame("dgvoodoo", dgVoodooFiles(), gameID: p.game.id, setting: "the old 3D game fix")
+        placeBesideGame("dgvoodoo", dgVoodooFiles(), gameID: p.game.id, setting: String(localized: "the old 3D game fix"))
     }
 }

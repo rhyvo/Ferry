@@ -1,0 +1,46 @@
+# the assistant's chat (AssistantChatView.swift) before its redesign (8741dd9), as SourcePins extracts it: every behaviour modifier (with
+# dropDestination, accessibilityLabel, contextMenu, onTapGesture), every binding and every button's action, whitespace collapsed.
+modifier: .help("The game this chat is about")
+modifier: .help("Change the model in Settings ▸ AI")
+modifier: .help("Ends this chat and starts a new one: the assistant asks again before reading or changing anything")
+modifier: .help("Shrink the assistant to one line; the chat stays")
+modifier: .id(item.id)
+modifier: .id("busy")
+modifier: .onChange(of: session.items.count) { _, _ in
+modifier: .onAppear { DispatchQueue.main.async { scrollToEnd(proxy) } }
+modifier: .disabled(card.working) }
+modifier: .disabled(card.working) }
+modifier: .disabled(card.working)
+modifier: .disabled(card.working)
+modifier: .disabled(card.working)
+modifier: .disabled(card.working)
+modifier: .disabled(step.needs != nil || model.installingComponent != nil || model.setupRunning || model.updating)
+modifier: .help(step.needs ?? "")
+modifier: .help("Copy Reply")
+modifier: .onSubmit(send)
+modifier: .task {
+modifier: .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+modifier: .help("Send (Return)")
+modifier: .keyboardShortcut(".", modifiers: [.command])
+modifier: .help("Stop the reply (⌘.)")
+modifier: .contextMenu {
+binding: selection: Binding( get: { game.flatMap { id in model.game(id).map { $0.id } } }, set: { game = $0 } )
+binding: text: text
+binding: text: text
+binding: text: $draft
+action: { model.newAssistantChat() }
+action: action: collapse
+action: { session.undo(id) }
+action: { session.undo(id) }
+action: { session.start(id) }
+action: { session.apply(id) }
+action: { session.apply(id, value: choice.value) }
+action: { session.apply(id) }
+action: { session.install(id) }
+action: { session.install(id) }
+action: { session.openFix(id, openSettings: openSettings) }
+action: { ChatMarkdownView.copy(text) }
+action: { UserDefaults.standard.set("ai", forKey: SettingsView.tabKey) openSettings() }
+action: action: send
+action: { session.stop() }
+action: { Self.copy(text) }

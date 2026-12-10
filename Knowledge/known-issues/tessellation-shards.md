@@ -11,9 +11,9 @@ It's a drawing bug in DXMT, Mach9's DirectX 11 translator: with tessellation cap
 ## Fix in Ferry
 No Ferry setting fixes this one. What works:
 - Use DirectX 9 (Graphics in the game's settings), if the game also has a DirectX 9 renderer. It has no tessellation, so the shards and vanishing walls both go. You lose the DirectX 10 and 11 extras.
-- Some games' own launcher or settings tie other effects to tessellation. In Batman: Arkham City's launcher, HBAO and MVSS go together with tessellation, so turning tessellation off there also turns those off.
+- Some games' own launcher or settings tie other effects to tessellation. In one 2011 action game's launcher, HBAO and MVSS go together with tessellation, so turning tessellation off there also turns those off.
 
 ## What Ferry can't fix
 The shards themselves need a fix in DXMT. DXMT's plan for its 1.0 release includes tessellation work; Mach9 and Mullion pick up DXMT changes through their own engine updates, which Ferry installs from Settings ▸ Engines.
 
-Example: Batman: Arkham City in DirectX 11 on Mach9.
+Example: a 2011 action game in DirectX 11 on Mach9.

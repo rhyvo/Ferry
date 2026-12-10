@@ -12,6 +12,7 @@ Several of Ferry's fixes work by putting small files next to the game's .exe: VS
 - Ferry never overwrites or removes a file the game or a mod brought, or one changed since Ferry put it there. So your own config or ReShade is kept, and Ferry's fix steps aside for that game.
 - DXMT (beta) needs all four of its files next to the game. If the game's folder already has one that isn't Ferry's, DXMT stays off for that game, and Ferry says which file. Turn DXMT off in its settings to stop the message.
 - VSync helper files are skipped for games with their own dxgi.dll or d3d11.dll; use the game's own VSync setting.
+- On Wine Staging (WineD3D), and on Ferry's Wine Engine for games that aren't DirectX 10 or 11, a dxgi.dll in the game's folder that isn't Ferry's isn't loaded, with VSync on or off: Wine's own is used. Mods installed with Ferry's Mods window still load theirs.
 - Ferry's Mods window installs mods and removes them cleanly, putting the original files back.
 
 ## What Ferry can't fix

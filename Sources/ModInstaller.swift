@@ -12,7 +12,7 @@ enum ModPreparation {
 
 struct ModWebPage: LocalizedError {
     let url: URL
-    static let reason = "That link leads to a web page, not a download, so it opens in your browser."
+    static let reason = String(localized: "That link leads to a web page, not a download, so it opens in your browser.")
     var errorDescription: String? { Self.reason }
 }
 
@@ -80,13 +80,13 @@ extension AppModel {
                 saveAs = "\(repo).zip"
                 repoPage = page
             } else {
-                return .browser(url: URL(string: "https://github.com")!, reason: "Its latest release has no download, so it opens in your browser.")
+                return .browser(url: URL(string: "https://github.com")!, reason: String(localized: "Its latest release has no download, so it opens in your browser."))
             }
         case .directFile(let link):
             source = link.absoluteString
             url = link
         default:
-            throw FerryError("Ferry can't download this one by itself. Use \"Install Manually\".")
+            throw FerryError(String(localized: "Ferry can't download this one by itself. Use \"Install Manually\"."))
         }
         if size == nil { size = await Self.contentLength(url) }
         try checkDownloadSpace(r.title, size: size)
@@ -114,13 +114,13 @@ extension AppModel {
         let url = ModSearch.downloadURL(link)
         var req = URLRequest(url: url, timeoutInterval: 60)
         req.setValue("Ferry-macOS", forHTTPHeaderField: "User-Agent")
-        let shown = given ?? (link.lastPathComponent.isEmpty ? (link.host ?? "the mod") : link.lastPathComponent)
+        let shown = given ?? (link.lastPathComponent.isEmpty ? (link.host ?? String(localized: "the mod")) : link.lastPathComponent)
         guard let (tmp, response) = try? await URLSession.shared.download(for: req) else {
-            throw FerryError("Couldn't download \(shown). Check your internet connection.")
+            throw FerryError(String(localized: "Couldn't download \(shown). Check your internet connection."))
         }
         defer { fm.removeIfPresent(tmp) }
         if let status = (response as? HTTPURLResponse)?.statusCode, !(200..<300).contains(status) {
-            throw FerryError("Couldn't download \(shown) (error \(status)).")
+            throw FerryError(String(localized: "Couldn't download \(shown) (error \(status))."))
         }
         var name = ((given ?? response.suggestedFilename ?? url.lastPathComponent) as NSString).lastPathComponent
         if name.isEmpty || name == "/" { name = "mod download" }
@@ -162,7 +162,7 @@ extension AppModel {
         }
         if isFolder {
             guard await !Task.detached(operation: { ModLayout.escapes(file) }).value else {
-                throw FerryError("This folder holds links to other places, or parts Ferry can't read, so Ferry won't use it.")
+                throw FerryError(String(localized: "This folder holds links to other places, or parts Ferry can't read, so Ferry won't use it."))
             }
             return try await prepareModRoot(ModLayout.contentRoot(file, game: gameFolders(game)), file: file, staging: nil, repoPage: repoPage, name: name, source: source, reviewed: reviewed, game: game)
         }
@@ -173,25 +173,25 @@ extension AppModel {
             try fm.createDirectory(at: unpacked, withIntermediateDirectories: true)
             if let set = ArchiveSet.resolve(file) {
                 guard set.missing.isEmpty else {
-                    throw FerryError("\(file.lastPathComponent) is one part of a set, and these parts aren't next to it: \(set.missing.joined(separator: ", ")).")
+                    throw FerryError(String(localized: "\(file.lastPathComponent) is one part of a set, and these parts aren't next to it: \(set.missing.joined(separator: ", "))."))
                 }
                 try await checkUnpackSpace(set.first, into: unpacked)
                 guard await unpack(set.first, into: unpacked) else {
-                    let problem = "\(file.lastPathComponent) couldn't be unpacked. It may be damaged, password-protected, or a format macOS doesn't read."
+                    let problem = String(localized: "\(file.lastPathComponent) couldn't be unpacked. It may be damaged, password-protected, or a format macOS doesn't read.")
                     guard modWorkFolder(of: file) != nil else { throw FerryError(problem) }
                     if let repoPage {
                         fm.removeIfPresent(work)
-                        return .browser(url: repoPage, reason: problem + " Its repository opens in your browser.")
+                        return .browser(url: repoPage, reason: sentences(problem, String(localized: "Its repository opens in your browser.")))
                     }
                     let kept = try keepInDownloads(file)
                     fm.removeIfPresent(work)
-                    return .manual(file: kept, reason: problem + " It's in your Downloads folder.")
+                    return .manual(file: kept, reason: sentences(problem, String(localized: "It's in your Downloads folder.")))
                 }
             } else {
                 try fm.copyItem(at: file, to: unpacked.appendingPathComponent(file.lastPathComponent))
             }
             if await Task.detached(operation: { ModLayout.escapes(unpacked) }).value {
-                throw FerryError("This archive tries to put files outside its own folder, so Ferry won't use it.")
+                throw FerryError(String(localized: "This archive tries to put files outside its own folder, so Ferry won't use it."))
             }
             return try await prepareModRoot(ModLayout.contentRoot(unpacked, game: gameFolders(game)), file: file, staging: work, repoPage: repoPage,
                                             name: name, source: source, reviewed: reviewed, game: game)
@@ -205,7 +205,7 @@ extension AppModel {
         modWorkInFlight += 1
         defer { modWorkInFlight -= 1 }
         guard case .chooseVariant(_, let file, let staging, let name, let source, let reviewed, let repoPage) = prep else {
-            throw FerryError("There's no choice to make for this mod.")
+            throw FerryError(String(localized: "There's no choice to make for this mod."))
         }
         return try await prepareModRoot(ModLayout.contentRoot(folder, game: gameFolders(game)), file: file, staging: staging, variantChosen: true,
                                         repoPage: repoPage, name: name, source: source, reviewed: reviewed, game: game)
@@ -232,15 +232,15 @@ extension AppModel {
         }
         defer { if let staging, let work = modWorkFolder(of: staging) { fm.removeIfPresent(work) } }
         if let repoPage {
-            let reason = ModLayout.riskyRootReason(folders.root).map { $0 + " Its repository opens in your browser." }
-                ?? "Ferry couldn't tell where this repository's files go, so it opens in your browser."
+            let reason = ModLayout.riskyRootReason(folders.root).map { sentences($0, String(localized: "Its repository opens in your browser.")) }
+                ?? String(localized: "Ferry couldn't tell where this repository's files go, so it opens in your browser.")
             return .browser(url: repoPage, reason: reason)
         }
         let kept = try keepInDownloads(file)
         if let risky = ModLayout.riskyRootReason(folders.root) {
-            return .manual(file: kept, reason: risky + " The mod is in your Downloads folder: move \(game.name) into a folder of its own first, or install it by hand.")
+            return .manual(file: kept, reason: sentences(risky, String(localized: "The mod is in your Downloads folder: move \(game.name) into a folder of its own first, or install it by hand.")))
         }
-        return .manual(file: kept, reason: "Ferry couldn't tell where this mod goes, so it's in your Downloads folder.")
+        return .manual(file: kept, reason: String(localized: "Ferry couldn't tell where this mod goes, so it's in your Downloads folder."))
     }
 
     private func keepInDownloads(_ file: URL) throws -> URL {
@@ -269,7 +269,7 @@ extension AppModel {
     func applyMod(_ prep: ModPreparation, to gameID: UUID) async throws -> InstalledMod {
         modWorkInFlight += 1
         defer { status = nil; modWorkInFlight -= 1 }
-        guard var g = game(gameID) else { throw FerryError("That game isn't in the library anymore.") }
+        guard var g = game(gameID) else { throw FerryError(String(localized: "That game isn't in the library anymore.")) }
         try requireModsIdle(g)
         switch prep {
         case .ready(let plan, _, let name, let source, _):
@@ -279,15 +279,15 @@ extension AppModel {
                 g.vsyncPlaced.removeAll { replaced.contains($0) }
                 update(g)
             }
-            let ferrysOwn = [(g.cncDdrawPlaced, "DirectDraw compatibility (cnc-ddraw)"),
-                             (g.dxvkD3D9Placed, "DirectX 9 via DXVK"), (g.hideROVPlaced, "Hide ROV support"),
-                             (g.drawCopiesPlaced, "Faster screen copies")]
+            let ferrysOwn = [(g.cncDdrawPlaced, String(localized: "DirectDraw compatibility (cnc-ddraw)")),
+                             (g.dxvkD3D9Placed, String(localized: "DirectX 9 via DXVK")), (g.hideROVPlaced, String(localized: "Hide ROV support")),
+                             (g.drawCopiesPlaced, String(localized: "Faster screen copies"))]
                 + g.placedFiles.flatMap { feature, paths in
-                    paths.map { (Optional($0), feature == "dxmt" ? "DXMT (beta)" : "Old 3D game fix (dgVoodoo2)") }
+                    paths.map { (Optional($0), feature == "dxmt" ? String(localized: "DXMT (beta)") : String(localized: "Old 3D game fix (dgVoodoo2)")) }
                 }
             for copy in plan.copies {
                 for case let (placed?, setting) in ferrysOwn where ModLayout.samePath(URL(fileURLWithPath: placed), copy.to) {
-                    throw FerryError("\(copy.to.lastPathComponent) is Ferry's own \(setting) file for this game. Turn that setting off first, or install this mod by hand.")
+                    throw FerryError(String(localized: "\(copy.to.lastPathComponent) is Ferry's own \(setting) file for this game. Turn that setting off first, or install this mod by hand."))
                 }
             }
             try await checkInstallSpace(plan, name: name, game: g)
@@ -298,19 +298,19 @@ extension AppModel {
             var mod = InstalledMod(name: name, source: source, recipe: plan.recipe, files: [], overrides: plan.overrides, addedGameID: updating?.id)
             let allowed = ModLayout.allowedFolders(plan, game: gameFolders(g))
             let backups = bottleURL(gameID).appendingPathComponent("mod-backups/\(mod.id.uuidString)", isDirectory: true)
-            status = "Installing \(name)…"
+            status = String(localized: "Installing \(name)…")
             do {
                 mod.files = try await Task.detached { try ModFiles.apply(plan, backups: backups, within: allowed) }.value
             } catch is ModFiles.Outside {
-                throw FerryError("\(name) would put files outside \(g.name)'s folder, so Ferry didn't install it. Nothing was changed.")
+                throw FerryError(String(localized: "\(name) would put files outside \(g.name)'s folder, so Ferry didn't install it. Nothing was changed."))
             } catch let e as ModFiles.UnreadableFile {
-                throw FerryError("Ferry couldn't read \(URL(fileURLWithPath: e.path).lastPathComponent) back after copying it, so it undid the install. Nothing was changed.")
+                throw FerryError(String(localized: "Ferry couldn't read \(URL(fileURLWithPath: e.path).lastPathComponent) back after copying it, so it undid the install. Nothing was changed."))
             } catch {
-                throw FerryError("Couldn't install \(name): \(error.localizedDescription) Nothing was changed.")
+                throw FerryError(String(localized: "Couldn't install \(name): \(error.localizedDescription) Nothing was changed."))
             }
             guard record(mod, in: gameID) else {
                 _ = ModFiles.remove(mod.files, later: [])
-                throw FerryError("That game isn't in the library anymore, so the mod was taken out again.")
+                throw FerryError(String(localized: "That game isn't in the library anymore, so the mod was taken out again."))
             }
             if updating == nil, plan.recipe == .program, let exe = plan.programExe, let program = ModLayout.programName(plan) {
                 mod.addedGameID = await add(exe, launch: false, name: "\(g.name) (\(program))").value
@@ -333,7 +333,9 @@ extension AppModel {
             let busy = games.filter { $0.id != gameID && (running.contains($0.id) || preparing.contains($0.id)) && prefixURL($0.id, kind) == prefix }
             guard busy.isEmpty else {
                 let names = ListFormatter.localizedString(byJoining: busy.map(\.name))
-                throw FerryError("Quit \(names) first: \(busy.count == 1 ? "it uses" : "they use") the same Windows environment as \(g.name), and the installer needs it to itself.")
+                throw FerryError(busy.count == 1
+                    ? String(localized: "Quit \(names) first: it uses the same Windows environment as \(g.name), and the installer needs it to itself.")
+                    : String(localized: "Quit \(names) first: they use the same Windows environment as \(g.name), and the installer needs it to itself."))
             }
             if let refusal = EngineUpdateGate.startRefusal(updating: self.updating) { throw FerryError(refusal) }
             preparing.insert(gameID)
@@ -343,10 +345,10 @@ extension AppModel {
             let wine: URL, env: [String: String]
             var linuxEngine = false
             if useStaging {
-                status = "Getting Wine Staging ready for \(name)'s installer…"
+                status = String(localized: "Getting Wine Staging ready for \(name)'s installer…")
                 try await runtimes.ensure(.staging)
                 guard let w = runtimes.wine(for: .staging, arch: .x86) else {
-                    throw FerryError("Wine Staging is installed but its wine program is missing. Reinstall it in Settings ▸ Engines.")
+                    throw FerryError(String(localized: "Wine Staging is installed but its wine program is missing. Reinstall it in Settings ▸ Engines."))
                 }
                 try fm.createDirectory(at: prefix.deletingLastPathComponent(), withIntermediateDirectories: true)
                 if !fm.exists(prefix.appendingPathComponent("system.reg")), fm.exists(templateURL(.staging).appendingPathComponent("system.reg")) {
@@ -361,20 +363,20 @@ extension AppModel {
                 env = p.env
                 linuxEngine = p.linuxEngine
             }
-            status = "Running \(name)'s installer…"
+            status = String(localized: "Running \(name)'s installer…")
             let code = await Shell.run(wine.path, args, env: env, cwd: file.deletingLastPathComponent(), log: log)
             if linuxEngine {
                 await Shell.run(wine.path, ["wineserver", "-w"], env: env, log: log)
             } else if let server = runtimes.wineserver(for: kind) { await Shell.run(server.path, ["-w"], env: env, log: log) }
             guard code == 0 else {
-                throw FerryError("\(name)'s installer stopped before finishing (code \(code)), so Ferry didn't list it as installed. Anything it already changed stays.")
+                throw FerryError(String(localized: "\(name)'s installer stopped before finishing (code \(code)), so Ferry didn't list it as installed. Anything it already changed stays."))
             }
             let mod = InstalledMod(name: name, source: source, recipe: .installer, files: [], overrides: [])
-            guard record(mod, in: gameID) else { throw FerryError("That game isn't in the library anymore.") }
+            guard record(mod, in: gameID) else { throw FerryError(String(localized: "That game isn't in the library anymore.")) }
             return mod
 
         case .chooseVariant, .chooseAsset, .manual, .browser:
-            throw FerryError("There's nothing to install yet for this mod.")
+            throw FerryError(String(localized: "There's nothing to install yet for this mod."))
         }
     }
 
@@ -390,12 +392,12 @@ extension AppModel {
         try requireModsIdle(g)
         let mod = g.mods[i]
         if let added = mod.addedGameID, let entry = game(added), !entry.mods.isEmpty {
-            throw FerryError("Remove the mods installed on \(entry.name) first.")
+            throw FerryError(String(localized: "Remove the mods installed on \(entry.name) first."))
         }
         var result = ModFiles.Removal()
         if mod.recipe != .installer {
             guard fm.isDirectory(gameFolders(g).exeFolder) else {
-                throw FerryError("Ferry can't reach \(g.name)'s folder, so nothing was removed. Connect the drive holding \(g.name) first, or put the game back where it was.")
+                throw FerryError(String(localized: "Ferry can't reach \(g.name)'s folder, so nothing was removed. Connect the drive holding \(g.name) first, or put the game back where it was."))
             }
             preparing.insert(gameID)
             defer { preparing.remove(gameID) }
@@ -432,6 +434,6 @@ extension AppModel {
 
     func noteModOwns(_ file: URL, _ mod: InstalledMod, setting: String, game g: Game) {
         guard noticeMessage == nil else { return }
-        noticeMessage = "\(file.lastPathComponent) belongs to the mod \"\(mod.name)\", so \(setting) is off for \(g.name) while that mod is installed."
+        noticeMessage = String(localized: "\(file.lastPathComponent) belongs to the mod \"\(mod.name)\", so \(setting) is off for \(g.name) while that mod is installed.")
     }
 }

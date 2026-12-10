@@ -71,30 +71,30 @@ extension AppModel {
 
     func prepareLinuxEngine(_ g: Game, forLaunch: Bool) async throws -> PreparedGame {
         if !forLaunch && running.contains(g.id) {
-            throw FerryError("Quit \(g.name) first: on the Linux engine its Windows environment can only run one thing at a time.")
+            throw FerryError(String(localized: "Quit \(g.name) first: on the Linux engine its Windows environment can only run one thing at a time."))
         }
         try await runtimes.ensure(.arm64)
         guard let wine = linuxEngineWine() else {
-            throw FerryError("\(g.name) is set to Anti-cheat (Linux engine), which needs MetalSharp Wine 11.12 or later. Update Mullion in Settings ▸ Engines, or turn the setting off in \(g.name)'s settings.")
+            throw FerryError(StartBlocker.linuxEngineMissing(g.name))
         }
         let prefix = linuxEnginePrefix(g.id)
         if fm.exists(prefix.appendingPathComponent("system.reg")) && !fm.exists(prefix.appendingPathComponent(LinuxEngine.marker))
             && !fm.exists(prefix.appendingPathComponent(LinuxEngine.ferryMarker)) {
-            throw FerryError("\(g.name)'s Linux engine environment wasn't made by the Linux engine, so Ferry won't use it. Delete the folder \(prefix.path) and press Play again to make a new one.")
+            throw FerryError(String(localized: "\(g.name)'s Linux engine environment wasn't made by the Linux engine, so Ferry won't use it. Delete the folder \(prefix.path) and press Play again to make a new one."))
         }
         let steam = forLaunch ? try steamLink(for: g) : nil
         let setupLog = logURL(g.id, "setup")
         if !fm.exists(prefix.appendingPathComponent("system.reg")) {
-            status = "Setting up the Linux engine for \(g.name) (first time only, a minute or two)…"
+            status = String(localized: "Setting up the Linux engine for \(g.name) (first time only, a minute or two)…")
             try? fm.createDirectory(at: prefix, withIntermediateDirectories: true)
             try? Data().write(to: prefix.appendingPathComponent(LinuxEngine.ferryMarker))
             await Shell.run(wine.path, ["wineboot", "--init"], env: linuxEngineEnvironment(g, prefix: prefix, steam: nil, forLaunch: false), log: setupLog)
             guard fm.exists(prefix.appendingPathComponent("system.reg")) else {
-                throw FerryError("The Linux engine couldn't create \(g.name)'s Windows environment. Open its settings and click Show Setup Log for details.")
+                throw FerryError(String(localized: "The Linux engine couldn't create \(g.name)'s Windows environment. Open its settings and click Show Setup Log for details."))
             }
         }
         if let steam {
-            status = "Connecting \(g.name) to Steam…"
+            status = String(localized: "Connecting \(g.name) to Steam…")
             let source = steam.folder
             await Task.detached { Self.copySteam(from: source, into: prefix) }.value
         }
@@ -107,11 +107,11 @@ extension AppModel {
         guard owner.id != g.id, owner.exePath.lowercased().hasSuffix("/steam.exe"),
               let appID = LinuxEngine.steamAppID(exePath: g.exePath) else { return nil }
         guard running.contains(owner.id) else {
-            throw FerryError("\(g.name) is a Steam game, so on the Linux engine it connects to the Steam in Ferry, which isn't running. Start \(owner.name), sign in, then press Play again.")
+            throw FerryError(String(localized: "\(g.name) is a Steam game, so on the Linux engine it connects to the Steam in Ferry, which isn't running. Start \(owner.name), sign in, then press Play again."))
         }
         let kind = runtimeKind(owner)
         guard let wine = runtimes.wine(for: kind, arch: .x64) else {
-            throw FerryError("\(kind.title), which \(owner.name) runs on, is missing its wine program. Reinstall it in Settings ▸ Engines.")
+            throw FerryError(String(localized: "\(kind.title), which \(owner.name) runs on, is missing its wine program. Reinstall it in Settings ▸ Engines."))
         }
         return SteamLink(appID: appID, prefix: prefixURL(owner.id, kind), wine: wine,
                          folder: URL(fileURLWithPath: owner.exePath).deletingLastPathComponent())
@@ -120,12 +120,7 @@ extension AppModel {
     func linuxEngineEnvironment(_ g: Game, prefix: URL, steam: SteamLink?, forLaunch: Bool) -> [String: String] {
         let s = g.settings
         var env = ProcessInfo.processInfo.environment
-        if !s.metalSharpBackend.isEmpty { env["GRAPHICS_BACKEND"] = s.metalSharpBackend }
-        if !s.windowsLanguage.isEmpty {
-            env["LANG"] = s.windowsLanguage + ".UTF-8"
-            env["LC_ALL"] = s.windowsLanguage + ".UTF-8"
-        }
-        for (key, value) in EnvText.pairs(s.extraEnv) where !LinuxEngine.reservedVariable(key) { env[key] = value }
+        env.merge(LinuxEngine.gameVariables(s)) { $1 }
         for key in env.keys where LinuxEngine.reservedVariable(key) { env[key] = nil }
         env["WINEPREFIX"] = prefix.path
         env["LINUXHOST_CACHE"] = linuxEngineCache.path

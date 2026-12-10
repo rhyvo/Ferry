@@ -38,6 +38,7 @@ xcrun swiftc -O -swift-version 5 ${FLAGS[@]+"${FLAGS[@]}"} \
   -o "$APP/Contents/MacOS/ferry-mcp"
 
 cp Info.plist "$APP/Contents/Info.plist"
+cp -R Resources/*.lproj "$APP/Contents/Resources/"
 rm -rf "$APP/Contents/Resources/Knowledge"
 cp -R Knowledge "$APP/Contents/Resources/Knowledge"
 cp Resources/ferry-winbuttons.exe "$APP/Contents/Resources/"

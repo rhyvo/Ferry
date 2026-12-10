@@ -12,7 +12,7 @@ extension AppModel {
     }
 
     func modBlockerReason(_ blocker: Game) -> String {
-        running.contains(blocker.id) ? "Quit \(blocker.name) first." : "\(blocker.name) is busy; try again when it's done."
+        running.contains(blocker.id) ? String(localized: "Quit \(blocker.name) first.") : String(localized: "\(blocker.name) is busy; try again when it's done.")
     }
 
     func requireModsIdle(_ g: Game) throws {
@@ -32,7 +32,7 @@ extension AppModel {
         guard let size, size > 0, let free = DiskUsage.free(at: Paths.cache) else { return }
         let need = ModSpace.downloadNeed(size)
         guard ModSpace.enough(free: free, needed: need) else {
-            throw FerryError("\(name) needs about \(needed(need)) free to download, unpack and install, and this Mac has \(DiskUsage.text(free)) free.")
+            throw FerryError(String(localized: "\(name) needs about \(needed(need)) free to download, unpack and install, and this Mac has \(DiskUsage.text(free)) free."))
         }
     }
 
@@ -53,13 +53,13 @@ extension AppModel {
             sevenZip ? Unpacker.sevenZipTotal(listing.output) : AnalyzerModel.parseListing(listing.output).values.reduce(0, +)
         }.value
         guard total > 0, let free = DiskUsage.free(at: dest), !ModSpace.enough(free: free, needed: Int64(total)) else { return }
-        throw FerryError("Unpacking \(archive.lastPathComponent) needs about \(needed(Int64(total))) free, and this Mac has \(DiskUsage.text(free)) free.")
+        throw FerryError(String(localized: "Unpacking \(archive.lastPathComponent) needs about \(needed(Int64(total))) free, and this Mac has \(DiskUsage.text(free)) free."))
     }
 
     func checkInstallSpace(_ plan: ModPlan, name: String, game g: Game) async throws {
         let bytes = await Task.detached { ModSpace.installBytes(plan) }.value
         guard let free = DiskUsage.free(at: gameFolders(g).root), !ModSpace.enough(free: free, needed: bytes) else { return }
-        throw FerryError("Installing \(name) needs about \(needed(bytes)) free on the drive holding \(g.name), and it has \(DiskUsage.text(free)) free.")
+        throw FerryError(String(localized: "Installing \(name) needs about \(needed(bytes)) free on the drive holding \(g.name), and it has \(DiskUsage.text(free)) free."))
     }
 
     func clearModWork() {
@@ -83,15 +83,15 @@ extension AppModel {
             for parent in [Paths.runtimes, Paths.templates] {
                 let folders = (try? fm.contentsOfDirectory(at: parent, includingPropertiesForKeys: nil)) ?? []
                 for folder in folders where ["building", "old", "deleting"].contains(folder.pathExtension) && fm.isDirectory(folder) {
-                    items.append(StorageItem(url: folder, group: "Ferry", title: "Interrupted install (\(folder.deletingPathExtension().lastPathComponent))",
-                                             note: folder.pathExtension != "building" ? "The copy an interrupted update was replacing; the new one is in place."
-                                                 : "An interrupted install; Ferry starts it again from scratch next time.", status: .leftover))
+                    items.append(StorageItem(url: folder, group: "Ferry", title: String(localized: "Interrupted install (\(folder.deletingPathExtension().lastPathComponent))"),
+                                             note: folder.pathExtension != "building" ? String(localized: "The copy an interrupted update was replacing; the new one is in place.")
+                                                 : String(localized: "An interrupted install; Ferry starts it again from scratch next time."), status: .leftover))
                 }
             }
         }
         if !modWorkInUse, !((try? fm.contentsOfDirectory(atPath: modWorkRoot.path)) ?? []).isEmpty {
-            items.append(StorageItem(url: modWorkRoot, group: "Ferry", title: "Mod working files",
-                                     note: "Left from a mod that was being downloaded or unpacked.", status: .leftover))
+            items.append(StorageItem(url: modWorkRoot, group: "Ferry", title: String(localized: "Mod working files"),
+                                     note: String(localized: "Left from a mod that was being downloaded or unpacked."), status: .leftover))
         }
         return items
     }

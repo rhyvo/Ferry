@@ -72,4 +72,5 @@ extension RuntimeManager {
 
 extension Game {
     var noun: String { usesGameMode ? "game" : "app" }
+    var shownNoun: String { localizedNoun(noun) }
 }

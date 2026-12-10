@@ -5,13 +5,13 @@ enum ProgramRole: Equatable {
 
     var label: String? {
         switch self {
-        case .singleplayer: return "Single-player"
-        case .multiplayer: return "Multiplayer"
-        case .launcher: return "Launcher"
-        case .server: return "Dedicated server"
-        case .editor: return "Editor or tools"
-        case .settings: return "Settings"
-        case .benchmark: return "Benchmark"
+        case .singleplayer: return String(localized: "Single-player")
+        case .multiplayer: return String(localized: "Multiplayer")
+        case .launcher: return String(localized: "Launcher")
+        case .server: return String(localized: "Dedicated server")
+        case .editor: return String(localized: "Editor or tools")
+        case .settings: return String(localized: "Settings")
+        case .benchmark: return String(localized: "Benchmark")
         case .other: return nil
         }
     }

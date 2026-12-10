@@ -33,95 +33,95 @@ extension AppModel {
     private static let vcArgs = ["/install", "/quiet", "/norestart"]
 
     static let windowsLibraries: [WinLibrary] = [
-        WinLibrary(name: "Visual C++ 2005 (32-bit)",
+        WinLibrary(name: english("Visual C++ 2005 (32-bit)"),
                    url: "https://download.microsoft.com/download/8/B/4/8B42259F-5D70-43F4-AC2E-4B208FD8D66A/vcredist_x86.EXE",
                    file: "vcredist_2005.x86.exe", method: .exe(["/q"]), needs32bitWine: true),
-        WinLibrary(name: "Visual C++ 2005 (64-bit)",
+        WinLibrary(name: english("Visual C++ 2005 (64-bit)"),
                    url: "https://download.microsoft.com/download/8/B/4/8B42259F-5D70-43F4-AC2E-4B208FD8D66A/vcredist_x64.EXE",
                    file: "vcredist_2005.x64.exe", method: .exe(["/q"]), needs32bitWine: true),
-        WinLibrary(name: "Visual C++ 2008 (32-bit)",
+        WinLibrary(name: english("Visual C++ 2008 (32-bit)"),
                    url: "https://download.microsoft.com/download/5/D/8/5D8C65CB-C849-4025-8E95-C3966CAFD8AE/vcredist_x86.exe",
                    file: "vcredist_2008.x86.exe", method: .exe(["/q"]), needs32bitWine: true),
-        WinLibrary(name: "Visual C++ 2008 (64-bit)",
+        WinLibrary(name: english("Visual C++ 2008 (64-bit)"),
                    url: "https://download.microsoft.com/download/5/D/8/5D8C65CB-C849-4025-8E95-C3966CAFD8AE/vcredist_x64.exe",
                    file: "vcredist_2008.x64.exe", method: .exe(["/q"]), needs32bitWine: true),
-        WinLibrary(name: "Visual C++ 2010 (32-bit)",
+        WinLibrary(name: english("Visual C++ 2010 (32-bit)"),
                    url: "https://download.microsoft.com/download/1/6/5/165255E7-1014-4D0A-B094-B6A430A6BFFC/vcredist_x86.exe",
                    file: "vcredist_2010.x86.exe", method: .exe(["/q", "/norestart"]), needs32bitWine: true),
-        WinLibrary(name: "Visual C++ 2010 (64-bit)",
+        WinLibrary(name: english("Visual C++ 2010 (64-bit)"),
                    url: "https://download.microsoft.com/download/1/6/5/165255E7-1014-4D0A-B094-B6A430A6BFFC/vcredist_x64.exe",
                    file: "vcredist_2010.x64.exe", method: .exe(["/q", "/norestart"]), needs32bitWine: true),
-        WinLibrary(name: "Visual C++ 2012 (32-bit)",
+        WinLibrary(name: english("Visual C++ 2012 (32-bit)"),
                    url: "https://download.microsoft.com/download/1/6/B/16B06F60-3B20-4FF2-B699-5E9B7962F9AE/VSU_4/vcredist_x86.exe",
                    file: "vcredist_2012.x86.exe", method: .exe(vcArgs), needs32bitWine: true),
-        WinLibrary(name: "Visual C++ 2012 (64-bit)",
+        WinLibrary(name: english("Visual C++ 2012 (64-bit)"),
                    url: "https://download.microsoft.com/download/1/6/B/16B06F60-3B20-4FF2-B699-5E9B7962F9AE/VSU_4/vcredist_x64.exe",
                    file: "vcredist_2012.x64.exe", method: .exe(vcArgs), needs32bitWine: true),
-        WinLibrary(name: "Visual C++ 2013 (32-bit)", url: "https://aka.ms/highdpimfc2013x86enu",
+        WinLibrary(name: english("Visual C++ 2013 (32-bit)"), url: "https://aka.ms/highdpimfc2013x86enu",
                    file: "vcredist_2013.x86.exe", method: .exe(vcArgs), needs32bitWine: true),
-        WinLibrary(name: "Visual C++ 2013 (64-bit)", url: "https://aka.ms/highdpimfc2013x64enu",
+        WinLibrary(name: english("Visual C++ 2013 (64-bit)"), url: "https://aka.ms/highdpimfc2013x64enu",
                    file: "vcredist_2013.x64.exe", method: .exe(vcArgs), needs32bitWine: true),
-        WinLibrary(name: "Visual C++ 2015–2022 (32-bit)", url: "https://aka.ms/vs/17/release/vc_redist.x86.exe",
+        WinLibrary(name: english("Visual C++ 2015–2022 (32-bit)"), url: "https://aka.ms/vs/17/release/vc_redist.x86.exe",
                    file: "vc_redist_2015-2022.x86.exe", method: .exe(vcArgs), needs32bitWine: true),
-        WinLibrary(name: "Visual C++ 2015–2022 (64-bit)", url: "https://aka.ms/vs/17/release/vc_redist.x64.exe",
+        WinLibrary(name: english("Visual C++ 2015–2022 (64-bit)"), url: "https://aka.ms/vs/17/release/vc_redist.x64.exe",
                    file: "vc_redist_2015-2022.x64.exe", method: .exe(vcArgs), needs32bitWine: true),
-        WinLibrary(name: "DirectX (June 2010)",
+        WinLibrary(name: english("DirectX (June 2010)"),
                    url: "https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe",
                    file: "directx_Jun2010_redist.exe", method: .directX, needs32bitWine: true, component: .directX),
-        WinLibrary(name: "DirectX shader compiler (64-bit)",
+        WinLibrary(name: english("DirectX shader compiler (64-bit)"),
                    url: "https://raw.githubusercontent.com/mozilla/fxc2/master/dll/d3dcompiler_47.dll",
                    file: "d3dcompiler_47.x64.dll", method: .systemDLL(is64bit: true), needs32bitWine: false, component: .shaderCompiler),
-        WinLibrary(name: "DirectX shader compiler (32-bit)",
+        WinLibrary(name: english("DirectX shader compiler (32-bit)"),
                    url: "https://raw.githubusercontent.com/mozilla/fxc2/master/dll/d3dcompiler_47_32.dll",
                    file: "d3dcompiler_47.x86.dll", method: .systemDLL(is64bit: false), needs32bitWine: true, component: .shaderCompiler),
-        WinLibrary(name: ".NET Framework 4.8",
+        WinLibrary(name: english(".NET Framework 4.8"),
                    url: "https://download.visualstudio.microsoft.com/download/pr/2d6bb6b2-226a-4baa-bdec-798822606ff1/8494001c276a4b96804cde7829c04d7f/ndp48-x86-x64-allos-enu.exe",
                    file: "ndp48-x86-x64-allos-enu.exe", method: .dotNet, needs32bitWine: true, slow: true, component: .dotNet48),
-        WinLibrary(name: ".NET 4.0 (for Microsoft's .NET loader)",
+        WinLibrary(name: english(".NET 4.0 (for Microsoft's .NET loader)"),
                    url: "https://download.microsoft.com/download/9/5/A/95A9616B-7A37-4AF6-BC36-D6EA96C8DAAE/dotNetFx40_Full_x86_x64.exe",
                    file: AppModel.dotNet40File, method: .cacheOnly, needs32bitWine: true, component: .dotNet48,
                    sha256: "65e064258f2e418816b304f646ff9e87af101e4c9552ab064bb74d281c38659f"),
-        WinLibrary(name: ".NET 6 Desktop Runtime (64-bit)", url: "https://aka.ms/dotnet/6.0/windowsdesktop-runtime-win-x64.exe",
+        WinLibrary(name: english(".NET 6 Desktop Runtime (64-bit)"), url: "https://aka.ms/dotnet/6.0/windowsdesktop-runtime-win-x64.exe",
                    file: "windowsdesktop-runtime-6.x64.exe", method: .exe(vcArgs), needs32bitWine: true, component: .dotNetModern),
-        WinLibrary(name: ".NET 6 Desktop Runtime (32-bit)", url: "https://aka.ms/dotnet/6.0/windowsdesktop-runtime-win-x86.exe",
+        WinLibrary(name: english(".NET 6 Desktop Runtime (32-bit)"), url: "https://aka.ms/dotnet/6.0/windowsdesktop-runtime-win-x86.exe",
                    file: "windowsdesktop-runtime-6.x86.exe", method: .exe(vcArgs), needs32bitWine: true, component: .dotNetModern),
-        WinLibrary(name: ".NET 8 Desktop Runtime (64-bit)", url: "https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x64.exe",
+        WinLibrary(name: english(".NET 8 Desktop Runtime (64-bit)"), url: "https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x64.exe",
                    file: "windowsdesktop-runtime-8.x64.exe", method: .exe(vcArgs), needs32bitWine: true, component: .dotNetModern),
-        WinLibrary(name: ".NET 8 Desktop Runtime (32-bit)", url: "https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x86.exe",
+        WinLibrary(name: english(".NET 8 Desktop Runtime (32-bit)"), url: "https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x86.exe",
                    file: "windowsdesktop-runtime-8.x86.exe", method: .exe(vcArgs), needs32bitWine: true, component: .dotNetModern),
-        WinLibrary(name: "XNA Framework 4.0",
+        WinLibrary(name: english("XNA Framework 4.0"),
                    url: "https://download.microsoft.com/download/A/C/2/AC2C903B-E6E8-42C2-9FD7-BEBAC362A930/xnafx40_redist.msi",
                    file: "xnafx40_redist.msi", method: .msi, needs32bitWine: true, component: .xna),
-        WinLibrary(name: "Visual Basic 6 runtime",
+        WinLibrary(name: english("Visual Basic 6 runtime"),
                    url: "https://web.archive.org/web/20070204154430id_/https://download.microsoft.com/download/5/a/d/5ad868a0-8ecd-4bb0-a882-fe53eb7ef348/VB6.0-KB290887-X86.exe",
                    file: "VB6.0-KB290887-X86.exe", method: .extractThenRun(inner: "vbrun60sp6.exe", args: ["/Q"]),
                    needs32bitWine: true, component: .vb6,
                    sha256: "467b5a10c369865f2021d379fc0933cb382146b702bbca4bcb703fc86f4322bb"),
-        WinLibrary(name: "OpenAL", url: "https://www.openal.org/downloads/oalinst.zip",
+        WinLibrary(name: english("OpenAL"), url: "https://www.openal.org/downloads/oalinst.zip",
                    file: "oalinst.zip", method: .zip(inner: "oalinst.exe", args: ["/s"]), needs32bitWine: true, component: .openAL),
-        WinLibrary(name: "PhysX (legacy games)",
+        WinLibrary(name: english("PhysX (legacy games)"),
                    url: "https://us.download.nvidia.com/Windows/9.13.0604/PhysX-9.13.0604-SystemSoftware-Legacy.msi",
                    file: "PhysX-9.13.0604-Legacy.msi", method: .msi, needs32bitWine: true, component: .physX),
-        WinLibrary(name: "LAV Filters (video codecs, 64-bit)", url: "", file: "LAVFilters-x64.zip",
+        WinLibrary(name: english("LAV Filters (video codecs, 64-bit)"), url: "", file: "LAVFilters-x64.zip",
                    method: .directShowZip(folder: "LAV Filters\\x64"), needs32bitWine: false,
                    githubRepo: "Nevcairiel/LAVFilters",
                    githubAsset: { $0.hasPrefix("LAVFilters-") && $0.hasSuffix("-x64.zip") }, component: .lav),
-        WinLibrary(name: "LAV Filters (video codecs, 32-bit)", url: "", file: "LAVFilters-x86.zip",
+        WinLibrary(name: english("LAV Filters (video codecs, 32-bit)"), url: "", file: "LAVFilters-x86.zip",
                    method: .directShowZip(folder: "LAV Filters\\x86"), needs32bitWine: true,
                    githubRepo: "Nevcairiel/LAVFilters",
                    githubAsset: { $0.hasPrefix("LAVFilters-") && $0.hasSuffix("-x86.zip") }, component: .lav),
-        WinLibrary(name: "cnc-ddraw (old 2D game fix)", url: "", file: "cnc-ddraw.zip",
+        WinLibrary(name: english("cnc-ddraw (old 2D game fix)"), url: "", file: "cnc-ddraw.zip",
                    method: .cacheOnly, needs32bitWine: false,
                    githubRepo: "FunkyFr3sh/cnc-ddraw", githubAsset: { $0 == "cnc-ddraw.zip" }, component: .cncDdraw),
-        WinLibrary(name: "DirectX (February 2010) for DirectMusic and DirectPlay",
+        WinLibrary(name: english("DirectX (February 2010) for DirectMusic and DirectPlay"),
                    url: "https://web.archive.org/web/20100205000000id_/https://download.microsoft.com/download/E/E/1/EE17FF74-6C45-4575-9CF4-7FC2597ACD18/directx_feb2010_redist.exe",
                    file: "directx_feb2010_redist.exe", method: .cacheOnly, needs32bitWine: true, component: .legacyDirectX,
                    sha256: "f6d191e89a963d7cca34f169d30f49eab99c1ed3bb92da73ec43617caaa1e93f"),
-        WinLibrary(name: "dgVoodoo2 (old 3D game fix)", url: "", file: "dgVoodoo2.zip", method: .cacheOnly, needs32bitWine: false,
+        WinLibrary(name: english("dgVoodoo2 (old 3D game fix)"), url: "", file: "dgVoodoo2.zip", method: .cacheOnly, needs32bitWine: false,
                    githubRepo: "dege-diosg/dgVoodoo2",
                    githubAsset: { $0.hasPrefix("dgVoodoo2_") && $0.hasSuffix(".zip") && !$0.contains("_dbg") && !$0.contains("_dev") },
                    component: .dgVoodoo),
-        WinLibrary(name: "WebView2", url: "https://go.microsoft.com/fwlink/?linkid=2124701",
+        WinLibrary(name: english("WebView2"), url: "https://go.microsoft.com/fwlink/?linkid=2124701",
                    file: "MicrosoftEdgeWebView2RuntimeInstallerX64.exe", method: .cacheOnly, needs32bitWine: true,
                    component: .webView2),
     ]
@@ -180,8 +180,8 @@ extension AppModel {
             if lib.component == .legacyDirectX && cachedLegacyDirectX() != nil { continue }
             if lib.component == .dgVoodoo && dgVoodooFiles() != nil { continue }
             if lib.file == Self.dotNet40File && cachedDotNetLoader() != nil { continue }
-            if !runtimes.isCached(lib.file) { status = "Downloading \(lib.name)…" }
-            if await cachedFile(for: lib) == nil { skipped.append(lib.name) }
+            if !runtimes.isCached(lib.file) { status = String(localized: "Downloading \(translated(lib.name))…") }
+            if await cachedFile(for: lib) == nil { skipped.append(translated(lib.name)) }
         }
         return skipped
     }
@@ -211,12 +211,12 @@ extension AppModel {
             tried.insert(lib.file)
             let skippedBefore = skipped.count
             defer { if skipped.count > skippedBefore { failed.insert(lib.file) } }
-            if !runtimes.isCached(lib.file) { report("Downloading \(lib.name)…", for: kind) }
+            if !runtimes.isCached(lib.file) { report(String(localized: "Downloading \(translated(lib.name))…"), for: kind) }
             guard let file = await cachedFile(for: lib) else {
-                skipped.append(lib.name)
+                skipped.append(translated(lib.name))
                 continue
             }
-            report(lib.slow ? "Installing \(lib.name). This one takes several minutes…" : "Installing \(lib.name)…", for: kind)
+            report(lib.slow ? String(localized: "Installing \(translated(lib.name)). This one takes several minutes…") : String(localized: "Installing \(translated(lib.name))…"), for: kind)
 
             let limit = lib.component.installerLimit
             let watchdog = Task { () -> Bool in
@@ -242,7 +242,7 @@ extension AppModel {
                     await Shell.run(wine.path, [installer.path] + args, env: env, log: log)
                     await waitForWine()
                 } else {
-                    skipped.append(lib.name)
+                    skipped.append(translated(lib.name))
                 }
                 fm.removeIfPresent(unpack)
 
@@ -265,7 +265,7 @@ extension AppModel {
                 if let installer = fm.firstItem(under: unpack, where: { $0.lastPathComponent.lowercased() == inner.lowercased() }) {
                     await Shell.run(wine.path, [installer.path] + args, env: env, log: log)
                 } else {
-                    skipped.append(lib.name)
+                    skipped.append(translated(lib.name))
                 }
                 await waitForWine()
                 fm.removeIfPresent(unpack)
@@ -275,7 +275,7 @@ extension AppModel {
                 fm.removeIfPresent(dest)
                 await Shell.run("/usr/bin/ditto", ["-x", "-k", file.path, dest.path], log: log)
                 let filters = ((try? fm.contentsOfDirectory(atPath: dest.path)) ?? []).filter { $0.lowercased().hasSuffix(".ax") }
-                if filters.isEmpty { skipped.append(lib.name); continue }
+                if filters.isEmpty { skipped.append(translated(lib.name)); continue }
                 for ax in filters {
                     await Shell.run(wine.path, ["regsvr32", "/s", "C:\\Program Files (x86)\\\(folder)\\\(ax)"], env: env, log: log)
                 }
@@ -305,7 +305,7 @@ extension AppModel {
                 guard fm.isDirectory(dest) else { continue }
                 let out = dest.appendingPathComponent("d3dcompiler_47.dll")
                 fm.removeIfPresent(out)
-                if (try? fm.copyItem(at: file, to: out)) == nil { skipped.append(lib.name) }
+                if (try? fm.copyItem(at: file, to: out)) == nil { skipped.append(translated(lib.name)) }
 
             case .cacheOnly:
                 break
@@ -313,7 +313,7 @@ extension AppModel {
             await waitForWine()
             watchdog.cancel()
             if await watchdog.value {
-                skipped.append("\(lib.name) (it stopped responding, so Ferry skipped it)")
+                skipped.append(String(localized: "\(translated(lib.name)) (it stopped responding, so Ferry skipped it)"))
                 timedOut = true
             }
         }
@@ -367,13 +367,13 @@ extension AppModel {
             do {
                 let prepared = try await prepare(id)
                 if prepared.linuxEngine {
-                    throw FerryError("\(prepared.game.name) runs on the Linux engine, whose Windows environment gets its libraries from the game's own installer (Steam runs it). Ferry's library installs are for its other engines.")
+                    throw FerryError(String(localized: "\(prepared.game.name) runs on the Linux engine, whose Windows environment gets its libraries from the game's own installer (Steam runs it). Ferry's library installs are for its other engines."))
                 }
                 let skipped = await installLibraries(prepared)
                 if !skipped.isEmpty {
-                    errorMessage = "These couldn't be downloaded: \(skipped.joined(separator: ", ")). Check your connection and try again."
+                    errorMessage = String(localized: "These couldn't be downloaded: \(ListFormatter.localizedString(byJoining: skipped)). Check your connection and try again.")
                 } else {
-                    noticeMessage = "Windows libraries reinstalled."
+                    noticeMessage = String(localized: "Windows libraries reinstalled.")
                 }
             } catch {
                 errorMessage = error.localizedDescription

@@ -15,4 +15,4 @@ It was seen in a DirectX 9 game on Mullion, which draws DirectX 9 through WineD3
 ## What Ferry can't fix
 The pink videos come from WineMetalGL and need a fix in MetalSharp Wine.
 
-Example: Call of Duty 4: Modern Warfare's videos on Mullion with WineMetalGL.
+Example: a 2007 DirectX 9 shooter's intro videos on Mullion with WineMetalGL.

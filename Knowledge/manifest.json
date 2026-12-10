@@ -1,19 +1,25 @@
 {
-  "version": 16,
-  "minFerry": "1.5.6",
+  "version": 17,
+  "minFerry": "1.6.0",
   "suggestedModels": {
     "claude": "claude-opus-5-5",
     "chatgpt": "gpt-6.2-astra",
     "gemini": "gemini-3.5-flash-lite"
   },
   "files": [
+    "known-issues/ferry-wine-engine-virtual-machine.md",
     "how-it-works/apple-limits.md",
     "how-it-works/engines.md",
+    "how-it-works/dlss-metalfx.md",
+    "how-it-works/directx-12-intel-macs.md",
     "how-it-works/environments.md",
     "how-it-works/graphics-apis.md",
     "how-it-works/installing-microsoft-gdk-games.md",
     "how-it-works/microsoft-gdk-games.md",
+    "how-it-works/performance.md",
+    "how-it-works/play-on-another-screen.md",
     "how-it-works/rosetta-and-fex.md",
+    "how-it-works/vr-games.md",
     "how-it-works/windows-vm-utm.md",
     "how-it-works/wine.md",
     "known-issues/anti-cheat-linux-engine.md",
@@ -34,6 +40,7 @@
     "known-issues/own-dlls-reshade.md",
     "known-issues/pink-videos.md",
     "known-issues/playstation-controllers.md",
+    "known-issues/rockstar-games-launcher.md",
     "known-issues/saves-and-engines.md",
     "known-issues/shader-cache.md",
     "known-issues/steam-games.md",
@@ -43,6 +50,9 @@
     "ferry/intel-macs.md",
     "ferry/assistant.md",
     "ferry/release-notes.md",
+    "ferry/ferry-wine-engine.md",
+    "ferry/ferry-wine-engine-fixes.md",
+    "ferry/languages.md",
     "how-it-works/engine-updates.md"
   ]
 }

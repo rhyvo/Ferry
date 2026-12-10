@@ -55,7 +55,7 @@ final class AnalyzerModel: ObservableObject {
         let isFolder = fm.isDirectory(url)
         let isArchive = Self.isArchive(url)
         guard isFolder || isArchive || Self.programExtensions.contains(ext) else {
-            problem = "Ferry can check Windows programs (.exe, .msi, .bat), folders, and .zip, .rar or .7z archives (including multi-part ones)."
+            problem = String(localized: "Ferry can check Windows programs (.exe, .msi, .bat), folders, and .zip, .rar or .7z archives (including multi-part ones).")
             return
         }
         remember(url)
@@ -94,13 +94,12 @@ final class AnalyzerModel: ObservableObject {
     private func unpackArchive(_ dropped: URL) async -> URL? {
         let fm = FileManager.default
         guard let set = ArchiveSet.resolve(dropped) else {
-            problem = "Ferry doesn't recognise \(dropped.lastPathComponent) as an archive."
+            problem = String(localized: "Ferry doesn't recognise \(dropped.lastPathComponent) as an archive.")
             return nil
         }
         if !set.missing.isEmpty {
-            let list = set.missing.joined(separator: ", ")
-            let verb = set.missing.count == 1 ? "isn't" : "aren't"
-            problem = "\(dropped.lastPathComponent) is one part of a multi-part archive, and \(list) \(verb) in the same folder. Put every part in one folder, then drop any of them again."
+            let list = ListFormatter.localizedString(byJoining: set.missing)
+            problem = String(localized: "\(dropped.lastPathComponent) is one part of a multi-part archive, and \(list) aren't in the same folder. Put every part in one folder, then drop any of them again. [\(set.missing.count)]", comment: "The [number] only chooses between isn't and aren't; it isn't shown")
             return nil
         }
         sourceName = set.baseName
@@ -108,13 +107,13 @@ final class AnalyzerModel: ObservableObject {
 
         let runtimes = AppModel.shared.runtimes
         if !runtimes.sevenZipInstalled && (set.isMultiPart || Component.isOn(.sevenZip)) {
-            working = "Getting 7-Zip (under 1 MB)…"
+            working = String(localized: "Getting 7-Zip (under 1 MB)…")
             progress = nil
             do {
                 try await runtimes.installSevenZip()
             } catch {
                 if set.isMultiPart {
-                    problem = "Multi-part archives need 7-Zip, and it couldn't be downloaded: \(error.localizedDescription)"
+                    problem = String(localized: "Multi-part archives need 7-Zip, and it couldn't be downloaded: \(error.localizedDescription)")
                     return nil
                 }
             }
@@ -129,11 +128,11 @@ final class AnalyzerModel: ObservableObject {
         do {
             try fm.createDirectory(at: container, withIntermediateDirectories: true)
         } catch {
-            problem = "Couldn't create a folder to unpack into in \(place.url.path): \(error.localizedDescription)"
+            problem = String(localized: "Couldn't create a folder to unpack into in \(place.url.path): \(error.localizedDescription)")
             return nil
         }
 
-        working = "Looking inside \(name)…"
+        working = String(localized: "Looking inside \(name)…")
         progress = nil
         var total = 0
         var tarSizes: [String: Int] = [:]
@@ -150,8 +149,8 @@ final class AnalyzerModel: ObservableObject {
 
         if total > 0, let free = DiskUsage.free(at: place.url).map(Int.init), total + 300_000_000 > free {
             cleanUp(container)
-            let drive = (try? place.url.resourceValues(forKeys: [.volumeNameKey]).volumeName) ?? "This drive"
-            problem = "\(name) unpacks to \(Self.bytes(total)), but \(drive) only has \(Self.bytes(free)) free. Free up some space, or pick a bigger drive in Settings ▸ Defaults ▸ Games and Apps from archives."
+            let drive = (try? place.url.resourceValues(forKeys: [.volumeNameKey]).volumeName) ?? String(localized: "This drive")
+            problem = String(localized: "\(name) unpacks to \(Self.bytes(total)), but \(drive) only has \(Self.bytes(free)) free. Free up some space, or pick a bigger drive in Settings ▸ General ▸ Games and Apps from Archives.")
             return nil
         }
 
@@ -164,7 +163,7 @@ final class AnalyzerModel: ObservableObject {
             if !ok && result.tryTar && !set.isMultiPart {
                 fm.removeIfPresent(container)
                 try? fm.createDirectory(at: container, withIntermediateDirectories: true)
-                working = "Looking inside \(name)…"
+                working = String(localized: "Looking inside \(name)…")
                 let listing = await Shell.capture("/usr/bin/tar", ["-tvf", set.first.path])
                 tarSizes = await Task.detached { Self.parseListing(listing.output) }.value
                 tarEntries = listing.output.split(whereSeparator: \.isNewline).count
@@ -176,7 +175,7 @@ final class AnalyzerModel: ObservableObject {
         }
         guard ok else {
             cleanUp(container)
-            problem = reason ?? "\(name) couldn't be unpacked. It may be damaged, password-protected, or a format macOS doesn't read."
+            problem = reason ?? String(localized: "\(name) couldn't be unpacked. It may be damaged, password-protected, or a format macOS doesn't read.")
             return nil
         }
         unpackedContainer = container
@@ -189,7 +188,7 @@ final class AnalyzerModel: ObservableObject {
     private func extractWithSevenZip(_ tool: URL, _ archive: URL, into container: URL, total: Int,
                                      name: String) async -> (ok: Bool, problem: String?, tryTar: Bool) {
         let tracker = UnpackTracker()
-        working = "Unpacking \(name)…"
+        working = String(localized: "Unpacking \(name)…")
         progress = 0
         let poll = Task { @MainActor [weak self] in
             var measureEvery = 0.5
@@ -207,8 +206,8 @@ final class AnalyzerModel: ObservableObject {
                 if let fraction = [reported, measured].compactMap({ $0 }).min().map({ min(0.99, $0) }) {
                     self?.progress = fraction
                     self?.working = total > 0
-                        ? "Unpacking \(name): \(Self.bytes(Int(Double(total) * fraction))) of \(Self.bytes(total)) (\(Int(fraction * 100))%)"
-                        : "Unpacking \(name): \(Int(fraction * 100))%"
+                        ? String(localized: "Unpacking \(name): \(Self.bytes(Int(Double(total) * fraction))) of \(Self.bytes(total)) (\(Int(fraction * 100))%)")
+                        : String(localized: "Unpacking \(name): \(Int(fraction * 100))%")
                 }
                 try? await Task.sleep(nanoseconds: 250_000_000)
             }
@@ -226,7 +225,7 @@ final class AnalyzerModel: ObservableObject {
         let totalBytes = sizes.values.reduce(0, +)
         let counter = UnpackCounter()
         let measureDisk = totalEntries < 2000
-        working = "Unpacking \(name)…"
+        working = String(localized: "Unpacking \(name)…")
         let poll = Task { @MainActor [weak self] in
             var measureEvery = 0.5
             var lastMeasured = Date.distantPast
@@ -244,14 +243,14 @@ final class AnalyzerModel: ObservableObject {
                 if totalBytes > 0 {
                     let fraction = min(0.99, Double(written) / Double(totalBytes))
                     self?.progress = fraction
-                    self?.working = "Unpacking \(name): \(Self.bytes(written)) of \(Self.bytes(totalBytes)) (\(Int(fraction * 100))%)"
+                    self?.working = String(localized: "Unpacking \(name): \(Self.bytes(written)) of \(Self.bytes(totalBytes)) (\(Int(fraction * 100))%)")
                 } else if totalEntries > 0 && done.files > 0 {
                     let fraction = min(0.99, Double(done.files) / Double(totalEntries))
                     self?.progress = fraction
-                    self?.working = "Unpacking \(name): \(done.files) of \(totalEntries) items (\(Int(fraction * 100))%)"
+                    self?.working = String(localized: "Unpacking \(name): \(done.files) of \(totalEntries) items (\(Int(fraction * 100))%)")
                 } else {
                     self?.progress = nil
-                    self?.working = "Unpacking \(name): \(Self.bytes(written)) so far…"
+                    self?.working = String(localized: "Unpacking \(name): \(Self.bytes(written)) so far…")
                 }
                 try? await Task.sleep(nanoseconds: 250_000_000)
             }
@@ -312,7 +311,7 @@ final class AnalyzerModel: ObservableObject {
     }
 
     private func run(root: URL, exe: URL?, keeping known: [URL]? = nil) async {
-        working = "Reading \(exe?.lastPathComponent ?? root.lastPathComponent)…"
+        working = String(localized: "Reading \(exe?.lastPathComponent ?? root.lastPathComponent)…")
         let rosetta = AppModel.shared.runtimes.rosetta
         let pinned = exe
         let result = await Task.detached { () -> AnalysisReport? in
@@ -328,7 +327,7 @@ final class AnalyzerModel: ObservableObject {
                 unpackedDiscarded = true
             }
         } else {
-            problem = "There's no Windows program in there (no .exe, .msi or .bat)."
+            problem = String(localized: "There's no Windows program in there (no .exe, .msi or .bat).")
         }
     }
 
@@ -373,14 +372,14 @@ final class AnalyzerModel: ObservableObject {
             do {
                 try fm.moveItem(at: r.root, to: dest)
             } catch {
-                problem = "Couldn't move it into \(destination.path): \(error.localizedDescription)"
+                problem = String(localized: "Couldn't move it into \(destination.path): \(error.localizedDescription)")
                 return
             }
             exe = URL(fileURLWithPath: dest.path + r.exe.path.dropFirst(r.root.path.count))
             cleanUp(container)
             unpackedContainer = nil
             unpackedDestination = nil
-            note = "Unpacked to \((dest.path as NSString).abbreviatingWithTildeInPath)."
+            note = String(localized: "Unpacked to \((dest.path as NSString).abbreviatingWithTildeInPath).")
 
             if UserDefaults.standard.bool(forKey: "deleteArchiveAfterAdd") && !archiveParts.isEmpty {
                 var failed: [String] = []
@@ -389,7 +388,7 @@ final class AnalyzerModel: ObservableObject {
                 }
                 archiveDeleted = failed.isEmpty
                 if !failed.isEmpty {
-                    note = "Couldn't delete \(failed.joined(separator: ", ")); you can delete it yourself."
+                    note = String(localized: "Couldn't delete \(ListFormatter.localizedString(byJoining: failed)); you can delete it yourself.")
                 }
             }
         }
@@ -408,11 +407,11 @@ struct AnalyzerView: View {
     var body: some View {
         VStack(spacing: 0) {
             dropArea
-                .padding(16)
+                .padding(FerryUI.padding)
             Divider()
             if analyzer.working == nil && (analyzer.report != nil || analyzer.problem != nil) {
                 HStack {
-                    Button { analyzer.reset() } label: { Label("All Checks", systemImage: "chevron.left") }
+                    Button { analyzer.reset() } label: { Label("All Checks", systemImage: "chevron.backward") }
                         .help("Back to your library and recent checks")
                     Spacer()
                     if let url = analyzer.lastChecked {
@@ -421,29 +420,38 @@ struct AnalyzerView: View {
                     }
                 }
                 .buttonStyle(.borderless)
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
+                .padding(.horizontal, FerryUI.pagePadding)
+                .padding(.top, FerryUI.headerSpacing)
             }
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: FerryUI.spacing) {
                     if let working = analyzer.working {
-                        if let progress = analyzer.progress {
-                            VStack(alignment: .leading, spacing: 8) {
-                                TaskProgressBar(value: progress)
-                                Text(working)
-                                    .font(.callout)
-                                    .foregroundStyle(.secondary)
-                                    .monospacedDigit()
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        } else {
-                            HStack {
-                                ProgressView().controlSize(.small)
-                                Text(working).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        Card {
+                            if let progress = analyzer.progress {
+                                VStack(alignment: .leading, spacing: FerryUI.controlSpacing) {
+                                    TaskProgressBar(value: progress)
+                                    Text(working)
+                                        .font(.callout)
+                                        .foregroundStyle(.secondary)
+                                        .monospacedDigit()
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                .padding(FerryUI.padding)
+                            } else {
+                                HStack(spacing: FerryUI.spacing) {
+                                    ProgressView().controlSize(.small)
+                                    Text(working).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                                }
+                                .padding(FerryUI.padding)
                             }
                         }
                     } else if let problem = analyzer.problem {
-                        Label(problem, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                        Card {
+                            CardRow(symbol: "exclamationmark.triangle.fill", color: Color(FerryStatus.Kind.attention)) {
+                                Text(problem).fixedSize(horizontal: false, vertical: true)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }
                     } else if let report = analyzer.report {
                         ReportView(report: report)
                     } else {
@@ -451,12 +459,12 @@ struct AnalyzerView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(20)
+                .padding(FerryUI.pagePadding)
             }
             if let report = analyzer.report, analyzer.working == nil {
                 Divider()
                 actionBar(report)
-                    .padding(14)
+                    .padding(FerryUI.padding)
             }
         }
         .frame(minWidth: 560, minHeight: 620)
@@ -468,44 +476,51 @@ struct AnalyzerView: View {
     }
 
     private var startPage: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: FerryUI.spacing) {
             Text("Ferry reads the program's files without running it, and tells you what it is, what it needs, whether anything will block it, and which settings to use.")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             let games = model.games.filter { !$0.exePath.isEmpty }
             if !games.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Your Library").font(.headline)
-                    Text("See what Ferry found in a game or app you've already added, and why it picked its engine.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    ForEach(games) { g in
-                        startRow(title: g.name, detail: model.subtitle(for: g)) {
-                            GameIconView(game: g, side: 26)
-                        } action: {
-                            analyzer.analyze(URL(fileURLWithPath: g.exePath))
+                SectionHeading(String(localized: "Your Library"))
+                Text("See what Ferry found in a game or app you've already added, and why it picked its engine.")
+                    .cardFooter()
+                Card {
+                    CardRows {
+                        ForEach(games) { g in
+                            CardRowDivider(inset: startRowDividerInset)
+                            startRow(title: g.name, detail: model.subtitle(for: g)) {
+                                GameIconView(game: g, side: 26)
+                            } action: {
+                                analyzer.analyze(URL(fileURLWithPath: g.exePath))
+                            }
                         }
                     }
                 }
             }
             let recents = recentChecks
             if !recents.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Recent Checks").font(.headline)
-                    ForEach(recents, id: \.self) { url in
-                        startRow(title: url.lastPathComponent,
-                                 detail: (url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath) {
-                            Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
-                                .resizable()
-                                .frame(width: 26, height: 26)
-                        } action: {
-                            analyzer.analyze(url)
+                SectionHeading(String(localized: "Recent Checks"))
+                Card {
+                    CardRows {
+                        ForEach(recents, id: \.self) { url in
+                            CardRowDivider(inset: startRowDividerInset)
+                            startRow(title: url.lastPathComponent,
+                                     detail: (url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath) {
+                                Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+                                    .resizable()
+                                    .frame(width: 26, height: 26)
+                            } action: {
+                                analyzer.analyze(url)
+                            }
                         }
                     }
                 }
             }
         }
     }
+
+    private var startRowDividerInset: CGFloat { FerryUI.rowHorizontal + 26 + FerryUI.spacing }
 
     private var recentChecks: [URL] {
         (UserDefaults.standard.stringArray(forKey: AnalyzerModel.recentsKey) ?? [])
@@ -516,18 +531,17 @@ struct AnalyzerView: View {
     private func startRow<Icon: View>(title: String, detail: String, @ViewBuilder icon: () -> Icon,
                                       action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 10) {
+            HStack(alignment: .center, spacing: FerryUI.spacing) {
                 icon()
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: FerryUI.textGap) {
                     Text(title).lineLimit(1)
                     Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                 }
                 Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                Image(systemName: "chevron.forward").foregroundStyle(.tertiary)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 7)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color.secondary.opacity(0.08)))
+            .padding(.horizontal, FerryUI.rowHorizontal)
+            .padding(.vertical, FerryUI.controlSpacing)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -535,12 +549,10 @@ struct AnalyzerView: View {
     }
 
     private var dropArea: some View {
-        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
-        return HStack(spacing: 14) {
-            Image(systemName: "stethoscope")
-                .font(.system(size: 30, weight: .light))
-                .foregroundStyle(targeted ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.secondary))
-            VStack(alignment: .leading, spacing: 3) {
+        let shape = FerryUI.cardShape
+        return HStack(spacing: FerryUI.headerSpacing) {
+            IconTile(symbol: "stethoscope", tint: targeted ? nil : .secondary)
+            VStack(alignment: .leading, spacing: FerryUI.textGap) {
                 Text("Drop a program, folder or archive to check it").font(.headline)
                 Text(".exe, .msi, .bat, a folder, or .zip / .rar / .7z (any part of a multi-part archive)")
                     .font(.caption)
@@ -548,10 +560,10 @@ struct AnalyzerView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
-            Button("Choose…") { choose() }
+            Button { choose() } label: { Label("Choose…", systemImage: "folder") }
         }
-        .padding(16)
-        .background(shape.fill(targeted ? AnyShapeStyle(.tint.opacity(0.14)) : AnyShapeStyle(Color.secondary.opacity(0.06))))
+        .padding(FerryUI.padding)
+        .background(shape.fill(targeted ? AnyShapeStyle(.tint.opacity(0.14)) : AnyShapeStyle(FerryUI.fill)))
         .overlay(shape.strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [7, 5]))
             .foregroundStyle(targeted ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.secondary.opacity(0.4))))
     }
@@ -562,13 +574,13 @@ struct AnalyzerView: View {
         panel.allowsMultipleSelection = false
         panel.allowedContentTypes = (AnalyzerModel.programExtensions + AnalyzerModel.archivePickerExtensions)
             .compactMap { UTType(filenameExtension: $0) } + [.folder]
-        panel.message = "Choose a Windows program, a folder, or an archive"
+        panel.message = String(localized: "Choose a Windows program, a folder, or an archive")
         if panel.runModal() == .OK, let url = panel.url { analyzer.analyze(url) }
     }
 
     @ViewBuilder
     private func actionBar(_ report: AnalysisReport) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: FerryUI.controlSpacing) {
             if let note = analyzer.note {
                 Label(note, systemImage: "info.circle")
                     .font(.caption)
@@ -594,10 +606,10 @@ struct AnalyzerView: View {
                 Label("\(existing.name) is already in your library", systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("Open Its Settings") {
+                Button {
                     model.settingsGame = existing.id
                     openWindow(id: "main")
-                }
+                } label: { Label("Open Its Settings", systemImage: "gearshape") }
             } else if let added = analyzer.addedName {
                 Label(analyzer.archiveDeleted ? "\(added) is in your library; the archive was deleted" : "\(added) is in your library",
                       systemImage: "checkmark.circle.fill")
@@ -610,9 +622,9 @@ struct AnalyzerView: View {
             }
             if existing == nil || analyzer.addedName != nil {
                 Spacer()
-                Button("Add to Ferry") { analyzer.add(play: false) }
+                Button { analyzer.add(play: false) } label: { Label("Add to Ferry", systemImage: "plus") }
                     .disabled(!canAdd(report))
-                Button("Add and Play") { analyzer.add(play: true) }
+                Button { analyzer.add(play: true) } label: { Label("Add and Play", systemImage: "play.fill") }
                     .buttonStyle(.borderedProminent)
                     .disabled(!canAdd(report))
             }
@@ -629,113 +641,119 @@ private struct ReportView: View {
     @ObservedObject private var analyzer = AnalyzerModel.shared
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(report.name).font(.title2.weight(.semibold))
+        VStack(alignment: .leading, spacing: FerryUI.spacing) {
+            HStack(alignment: .center, spacing: FerryUI.controlSpacing) {
+                Text(report.name).font(.title2.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 verdictBadge
             }
 
             if report.candidates.count > 1 {
-                if report.asksWhichProgram {
-                    Label("This folder has more than one program. Choose the one Ferry should start. When single-player and multiplayer are separate programs, Ferry offers to add the other one as its own entry too.",
-                          systemImage: "questionmark.circle")
-                        .font(.callout)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Picker("Program to run", selection: Binding(get: { report.exe }, set: { analyzer.choose($0) })) {
-                    ForEach(report.candidates, id: \.self) { url in
-                        Text(report.candidateLabels[url].map { "\($0) — \(relativePath(url))" } ?? relativePath(url)).tag(url)
+                Card {
+                    if report.asksWhichProgram {
+                        CardRow(symbol: "questionmark.circle") {
+                            Text("This folder has more than one program. Choose the one Ferry should start. When single-player and multiplayer are separate programs, Ferry offers to add the other one as its own entry too.")
+                                .font(.callout)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        CardDivider()
+                    }
+                    CardRow(symbol: "play.circle") {
+                        Picker("Program to run", selection: Binding(get: { report.exe }, set: { analyzer.choose($0) })) {
+                            ForEach(report.candidates, id: \.self) { url in
+                                Text(report.candidateLabels[url].map { "\($0) — \(relativePath(url))" } ?? relativePath(url)).tag(url)
+                            }
+                        }
+                        .disabled(analyzer.unpackedDiscarded)
+                        .help(analyzer.unpackedDiscarded ? "Ferry can't run this one, so it threw away the unpacked copy. Use Check Again to unpack it and choose another program."
+                              : "Ferry ranks the programs it found: a game's single-player program first, then multiplayer and launchers; servers, editors and settings tools last.")
                     }
                 }
-                .disabled(analyzer.unpackedDiscarded)
-                .help(analyzer.unpackedDiscarded ? "Ferry can't run this one, so it threw away the unpacked copy. Use Check Again to unpack it and choose another program."
-                      : "Ferry ranks the programs it found: a game's single-player program first, then multiplayer and launchers; servers, editors and settings tools last.")
             } else {
                 Text(report.exe.path).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                    .padding(.horizontal, FerryUI.captionGap)
             }
 
-            section("What it is") {
-                row("Type", report.isInstaller ? "Installer" : (report.framework.map { "\($0) game" } ?? "Windows program"))
+            section(String(localized: "What it is")) {
+                row("Type", report.isInstaller ? String(localized: "Installer") : (report.framework.map { String(localized: "\($0) game") } ?? String(localized: "Windows program")))
                 row("Architecture", report.arch.label)
-                row("Graphics", report.graphics == .unknown ? "Not detected" : report.graphics.label)
-                row("Needs", report.libraries.isEmpty ? "Nothing beyond standard Windows" : report.libraries.joined(separator: ", "))
+                row("Graphics", report.graphics == .unknown ? String(localized: "Not detected") : report.graphics.label)
+                row("Needs", report.libraries.isEmpty ? String(localized: "Nothing beyond standard Windows") : ListFormatter.localizedString(byJoining: report.libraries.map(translated)))
             }
 
             if !report.findings.isEmpty {
-                section("Worth knowing") {
+                section(String(localized: "Worth knowing")) {
                     ForEach(report.findings.sorted { $0.level.rawValue > $1.level.rawValue }) { finding in
-                        Label {
+                        CardRowDivider(inset: FerryUI.rowHorizontal + FerryUI.iconColumn + FerryUI.spacing)
+                        CardRow(symbol: icon(finding.level), color: color(finding.level)) {
                             Text(finding.text).fixedSize(horizontal: false, vertical: true)
-                        } icon: {
-                            Image(systemName: icon(finding.level)).foregroundStyle(color(finding.level))
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
                 }
             }
 
             if report.verdict != .wontWork {
-                section("Recommended settings") {
-                    row("Translation", report.engine.title)
+                section(String(localized: "Recommended settings")) {
+                    row("Translation", report.engine.shownTitle)
                     row("Windows version", windowsName(report.settings.windowsVersion))
                     if report.settings.cncDdraw {
-                        row("Old 2D game fix", "On (cnc-ddraw)")
+                        row("Old 2D game fix", String(localized: "On (cnc-ddraw)"))
                     }
                     if !report.settings.metalSharpBackend.isEmpty {
                         row("MetalSharp draws with", ["dxvk": "DXVK", "wine": "WineD3D", "vkd3d": "VKD3D-Proton"][report.settings.metalSharpBackend] ?? report.settings.metalSharpBackend)
                     }
                     if !report.reasons.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
-                            ForEach(report.reasons, id: \.self) { reason in
-                                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                    Text("•")
-                                    Text(reason).fixedSize(horizontal: false, vertical: true)
+                        CardRowDivider()
+                        CardRow {
+                            VStack(alignment: .leading, spacing: FerryUI.smallSpacing) {
+                                ForEach(report.reasons, id: \.self) { reason in
+                                    HStack(alignment: .firstTextBaseline, spacing: FerryUI.smallSpacing) {
+                                        Text("•")
+                                        Text(reason).fixedSize(horizontal: false, vertical: true)
+                                    }
+                                    .font(.callout)
+                                    .foregroundStyle(.secondary)
                                 }
-                                .font(.callout)
-                                .foregroundStyle(.secondary)
                             }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        .padding(.top, 4)
                     }
                 }
             }
 
             Text("This is a best guess from the program's files; Ferry hasn't run it. If it doesn't start, Ferry offers the next engine to try.")
-                .font(.caption)
-                .foregroundStyle(.tertiary)
+                .cardFooter()
         }
     }
 
     private var verdictBadge: some View {
-        let (text, tint): (String, Color) = {
+        let (text, kind): (String, FerryStatus.Kind) = {
             switch report.verdict {
-            case .shouldWork: return ("Should work", .green)
-            case .mightWork: return ("Might work", .orange)
-            case .wontWork: return ("Won't run", .red)
+            case .shouldWork: return (String(localized: "Should work"), .ok)
+            case .mightWork: return (String(localized: "Might work"), .attention)
+            case .wontWork: return (String(localized: "Won't run"), .problem)
             }
         }()
-        return Text(text)
-            .font(.callout.weight(.semibold))
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(Capsule().fill(tint.opacity(0.18)))
-            .foregroundStyle(tint)
+        return Badge(text, kind: kind)
     }
 
+    @ViewBuilder
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.headline)
-            VStack(alignment: .leading, spacing: 8) { content() }
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.secondary.opacity(0.07)))
-        }
+        SectionHeading(title)
+        Card { CardRows { content() } }
     }
 
-    private func row(_ label: String, _ value: String) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(label).foregroundStyle(.secondary).frame(width: 120, alignment: .leading)
-            Text(value).fixedSize(horizontal: false, vertical: true)
+    @ViewBuilder
+    private func row(_ label: LocalizedStringKey, _ value: String) -> some View {
+        CardRowDivider()
+        CardRow {
+            HStack(alignment: .firstTextBaseline, spacing: FerryUI.controlSpacing) {
+                Text(label).foregroundStyle(.secondary).frame(width: 120, alignment: .leading)
+                Text(value).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 
@@ -746,11 +764,11 @@ private struct ReportView: View {
 
     private func windowsName(_ tag: String) -> String {
         switch tag {
-        case "win11": return "Windows 11"
-        case "win81": return "Windows 8.1"
-        case "win7": return "Windows 7"
-        case "winxp64": return "Windows XP"
-        default: return "Windows 10"
+        case "win11": return String(localized: "Windows 11")
+        case "win81": return String(localized: "Windows 8.1")
+        case "win7": return String(localized: "Windows 7")
+        case "winxp64": return String(localized: "Windows XP")
+        default: return String(localized: "Windows 10")
         }
     }
 
@@ -764,9 +782,9 @@ private struct ReportView: View {
 
     private func color(_ level: Finding.Level) -> Color {
         switch level {
-        case .info: return .blue
-        case .warning: return .orange
-        case .blocker: return .red
+        case .info: return Color(FerryStatus.Kind.neutral)
+        case .warning: return Color(FerryStatus.Kind.attention)
+        case .blocker: return Color(FerryStatus.Kind.problem)
         }
     }
 }

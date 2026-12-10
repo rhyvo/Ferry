@@ -92,47 +92,53 @@ enum AntiCheat {
     }
 
     static func listed(_ labels: [String]) -> String {
-        labels.count < 2 ? labels.joined() : labels.dropLast().joined(separator: ", ") + " and " + labels[labels.count - 1]
+        guard labels.count >= 2 else { return labels.joined() }
+        let head = labels.dropLast().joined(separator: String(localized: ", ", comment: "Between names in a list"))
+        return String(localized: "\(head) and \(labels[labels.count - 1])", comment: "The last two names of a list")
     }
 
     static var linuxWhy: String { Platform.isIntel ? intelWhy : appleSiliconWhy }
-    private static let intelWhy = "Easy Anti-Cheat and BattlEye only work outside Windows in games that allow Linux players (as on Steam Deck), on MetalSharp Wine's Linux engine, which only runs on Apple-silicon Macs."
-    private static let appleSiliconWhy = "Easy Anti-Cheat and BattlEye only work outside Windows in games that allow Linux players (as on Steam Deck). For those, set the game's engine to Mullion and turn on Anti-cheat (Linux engine) in its settings: a beta that runs it on MetalSharp Wine's Linux engine. It's tested with Easy Anti-Cheat, not yet with BattlEye."
-    static let offline = "Single-player or offline modes may still work."
-    static let kernelWhy = "kernel-level anti-cheat, which runs inside Windows itself and can't run on a Mac at all, so online play won't work in Ferry on any engine."
+    private static var intelWhy: String { String(localized: "Easy Anti-Cheat and BattlEye only work outside Windows in games that allow Linux players (as on Steam Deck), on MetalSharp Wine's Linux engine, which only runs on Apple-silicon Macs.") }
+    private static var appleSiliconWhy: String { String(localized: "Easy Anti-Cheat and BattlEye only work outside Windows in games that allow Linux players (as on Steam Deck). For those, set the game's engine to Mullion and turn on Anti-cheat (Linux engine) in its settings: a beta that runs it on MetalSharp Wine's Linux engine. It's tested with Easy Anti-Cheat, not yet with BattlEye.") }
+    static var offline: String { String(localized: "Single-player or offline modes may still work.") }
+    static var kernelWhy: String { String(localized: "kernel-level anti-cheat, which runs inside Windows itself and can't run on a Mac at all, so online play won't work in Ferry on any engine.") }
 
     static func warning(_ label: String, listed: AntiCheatList.Entry? = nil) -> String {
+        sentences(String(localized: "\(label) found."), verdict(label, listed: listed))
+    }
+
+    static func verdict(_ label: String, listed: AntiCheatList.Entry? = nil) -> String {
         if kind(of: label) == .kernel {
-            return "\(label) found. It's \(kernelWhy) \(offline)"
+            return sentences(String(localized: "It's \(kernelWhy)"), offline)
         }
         if let e = listed {
-            let says = "AreWeAntiCheatYet says \(e.status.meaning) (\(e.name))."
-            if !e.status.works { return "\(label) found. \(says) So online play won't work in Ferry. \(offline)" }
-            if Platform.isIntel, kind(of: label) == .linuxCapable { return "\(label) found. \(says) \(intelWhy) \(offline)" }
+            let says = String(localized: "AreWeAntiCheatYet says \(e.status.meaning) (\(e.name)).")
+            if !e.status.works { return sentences(says, String(localized: "So online play won't work in Ferry."), offline) }
+            if Platform.isIntel, kind(of: label) == .linuxCapable { return sentences(says, intelWhy, offline) }
             if label == easyAntiCheat {
-                return "\(label) found. \(says) Turn on Anti-cheat (Linux engine) in its settings, with the engine set to Mullion: a beta that runs it on MetalSharp Wine's Linux engine. \(offline)"
+                return sentences(says, String(localized: "Turn on Anti-cheat (Linux engine) in its settings, with the engine set to Mullion: a beta that runs it on MetalSharp Wine's Linux engine."), offline)
             }
             if kind(of: label) == .linuxCapable {
-                return "\(label) found. \(says) Ferry's Linux engine runs Easy Anti-Cheat but hasn't been tested with \(label) yet, so online play may not work. \(offline)"
+                return sentences(says, String(localized: "Ferry's Linux engine runs Easy Anti-Cheat but hasn't been tested with \(label) yet, so online play may not work."), offline)
             }
         }
         switch kind(of: label) {
         case .linuxCapable:
-            return "\(label) found. Online play only works if the game allows Linux players. \(linuxWhy) \(offline)"
+            return sentences(String(localized: "Online play only works if the game allows Linux players."), linuxWhy, offline)
         case .kernel, .unknown:
-            return "\(label) found. Anti-cheat usually blocks online play in Ferry, and kernel-level anti-cheat can't run on a Mac at all. \(offline)"
+            return sentences(String(localized: "Anti-cheat usually blocks online play in Ferry, and kernel-level anti-cheat can't run on a Mac at all."), offline)
         }
     }
 
     static func summary(_ r: Report) -> String? {
         guard let label = r.kernel ?? r.labels.first else { return nil }
-        return warning(label, listed: r.listed).replacingOccurrences(of: "\(label) found. ", with: "Uses \(listed(r.labels)). ")
+        return sentences(String(localized: "Uses \(listed(r.labels))."), verdict(label, listed: r.listed))
     }
 
-    static var logDetail: String { "This engine can't run it, so online play won't work here. \(linuxWhy) \(offline)" }
+    static var logDetail: String { sentences(String(localized: "This engine can't run it, so online play won't work here."), linuxWhy, offline) }
 
     static var multiplayerNote: String {
-        Platform.isIntel ? "Games with anti-cheat usually can't play online in Ferry on an Intel Mac, and kernel-level anti-cheat can't run on a Mac at all." : appleSiliconMultiplayerNote
+        Platform.isIntel ? String(localized: "Games with anti-cheat usually can't play online in Ferry on an Intel Mac, and kernel-level anti-cheat can't run on a Mac at all.")
+            : String(localized: "Online games with Easy Anti-Cheat that allow Linux players can try Anti-cheat (Linux engine) in their settings (a beta, on Mullion); other anti-cheat games usually can't play online in Ferry, and kernel-level anti-cheat can't run on a Mac at all.")
     }
-    private static let appleSiliconMultiplayerNote = "Online games with Easy Anti-Cheat that allow Linux players can try Anti-cheat (Linux engine) in their settings (a beta, on Mullion); other anti-cheat games usually can't play online in Ferry, and kernel-level anti-cheat can't run on a Mac at all."
 }

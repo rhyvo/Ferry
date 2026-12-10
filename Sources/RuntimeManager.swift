@@ -7,11 +7,18 @@ struct RuntimeInfo: Codable {
     var dxvk32: String? = nil
     var d3dmetalImported: String? = nil
     var asset: String? = nil
+    var hasFastSync: Bool? = nil
 }
 
 @MainActor
 final class RuntimeManager: ObservableObject {
-    @Published private(set) var info: [RuntimeKind: RuntimeInfo] = [:]
+    @Published private(set) var info: [RuntimeKind: RuntimeInfo] = [:] {
+        didSet {
+            Platform.ferryEngineInstalled = info[.ferry] != nil
+            MetalVulkan.installed = metalVulkanFiles() != nil
+            Platform.fastSyncRuntimes = Set(info.filter { $0.value.hasFastSync == true }.keys)
+        }
+    }
     @Published var task: String? = nil
     @Published var progress: Double? = nil
     @Published var rosetta: Bool = true
@@ -22,6 +29,7 @@ final class RuntimeManager: ObservableObject {
     @Published private(set) var checkingForUpdates = false
     @Published private(set) var earlier: [RuntimeKind: [EarlierRelease]] = [:]
     @Published private(set) var earlierUnreachable: Set<RuntimeKind> = []
+    @Published private(set) var waitsForFerry: [RuntimeKind: String] = [:]
 
     private var inflight: [RuntimeKind: Task<Void, Error>] = [:]
     private let fm = FileManager.default
@@ -33,11 +41,13 @@ final class RuntimeManager: ObservableObject {
         if let saved = UserDefaults.standard.dictionary(forKey: "latestVersions") as? [String: String] {
             for (key, tag) in saved { if let kind = RuntimeKind(rawValue: key) { latest[kind] = tag } }
         }
+        devUpdates()
         Task { await checkRosetta() }
     }
 
     func updateAvailable(_ kind: RuntimeKind) -> Bool {
-        EngineReleases.isUpdate(installed: info[kind]?.version, latest: latest[kind], skipped: skipped(kind))
+        if kind == .metalvulkan, let l = latest[kind], MetalVulkan.files(tag: l) == nil { return false }
+        return EngineReleases.isUpdate(installed: info[kind]?.version, latest: latest[kind], skipped: skipped(kind))
     }
 
     func skipped(_ kind: RuntimeKind) -> Set<String> {
@@ -59,10 +69,25 @@ final class RuntimeManager: ObservableObject {
         let tags = EngineReleases.usable(list, mac: GitHub.macOSMajor, matching: kind.matches).map(\.release.tagName)
         if let installed = info[kind]?.version {
             earlier[kind] = EngineReleases.earlier(list, installed: installed, mac: GitHub.macOSMajor, matching: kind.matches)
+                .filter { kind != .metalvulkan || !MetalVulkan.goBackChoices([$0.tag]).isEmpty }
+        }
+        if kind == .metalvulkan {
+            let u = MetalVulkan.update(installed: info[kind]?.version, newestOnGitHub: tags.first)
+            waitsForFerry[kind] = u.waitsForFerry
+            if let offer = u.offer { latest[kind] = offer } else { latest[kind] = info[kind]?.version }
+            return tags
         }
         guard let offered = EngineReleases.offered(tags, installed: info[kind]?.version, skipped: skipped(kind)) else { return nil }
         latest[kind] = offered
+        devUpdates()
         return tags
+    }
+
+    private func devUpdates() {
+        #if !FERRY_RELEASE
+        guard let n = Int(ProcessInfo.processInfo.environment["FERRY_DEV_UPDATES"] ?? "") else { return }
+        for kind in RuntimeKind.allCases.filter({ info[$0] != nil }).prefix(n) { latest[kind] = (info[kind]?.version ?? "") + ".1" }
+        #endif
     }
 
     func lookUpEarlierReleases() async {
@@ -111,6 +136,102 @@ final class RuntimeManager: ObservableObject {
         info = fresh
         RuntimeKind.d3dmetalWine = fresh[.x64] != nil ? .x64 : .gptk
         hasD3DMetalBackup = fm.exists(gptkBackup)
+        probeFastSyncInBackground(fresh)
+    }
+
+    private var fastSyncProbe: Task<Void, Never>? = nil
+
+    private func probeFastSyncInBackground(_ installed: [RuntimeKind: RuntimeInfo]) {
+        guard installed.contains(where: { $0.value.hasFastSync == nil && $0.key.hasEnvironment }) else { return }
+        let folders = Dictionary(uniqueKeysWithValues: installed.keys.map { ($0, folder($0)) })
+        fastSyncProbe = Task { [weak self] in
+            let results = await Task.detached(priority: .utility) { Self.probeUnknown(installed, folders: folders) }.value
+            guard let self else { return }
+            let accepted = Self.acceptedProbes(results, current: self.info)
+            guard !accepted.isEmpty else { return }
+            var next = self.info
+            for (kind, probed) in accepted {
+                next[kind] = probed
+                try? self.save(probed, for: kind)
+            }
+            self.info = next
+        }
+    }
+
+    nonisolated static func probeUnknown(_ installed: [RuntimeKind: RuntimeInfo], folders: [RuntimeKind: URL]) -> [RuntimeKind: RuntimeInfo] {
+        var out: [RuntimeKind: RuntimeInfo] = [:]
+        for (kind, i) in installed {
+            if let folder = folders[kind], let probed = probedIfNeeded(i, kind: kind, folder: folder) { out[kind] = probed }
+        }
+        return out
+    }
+
+    nonisolated static func acceptedProbes(_ results: [RuntimeKind: RuntimeInfo], current: [RuntimeKind: RuntimeInfo]) -> [RuntimeKind: RuntimeInfo] {
+        results.filter { kind, probed in
+            guard let now = current[kind], now.hasFastSync == nil else { return false }
+            return now.version == probed.version && now.binDir == probed.binDir && now.asset == probed.asset
+                && now.d3dmetalImported == probed.d3dmetalImported
+        }
+    }
+
+    nonisolated static func unpack(_ archive: URL, into staging: URL) async -> Bool {
+        if archive.lastPathComponent.lowercased().hasSuffix(".dmg") { return await copyApps(fromDiskImage: archive, into: staging) }
+        if archive.lastPathComponent.lowercased().hasSuffix(".tar.zst") { return await unpackZstd(archive, into: staging) }
+        let status = archive.lastPathComponent.lowercased().hasSuffix(".zip")
+            ? await Shell.run("/usr/bin/ditto", ["-x", "-k", archive.path, staging.path])
+            : await Shell.run("/usr/bin/tar", ["-xf", archive.path, "-C", staging.path])
+        guard status == 0 else { return false }
+        await Shell.run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", staging.path])
+        return true
+    }
+
+    nonisolated static func unpackZstd(_ archive: URL, into staging: URL, sevenZip tool: URL? = nil) async -> Bool {
+        let fm = FileManager.default
+        let work = staging.deletingLastPathComponent().appendingPathComponent(staging.lastPathComponent + ".zst", isDirectory: true)
+        try? fm.removeItem(at: work)
+        defer { try? fm.removeItem(at: work) }
+        guard (try? fm.createDirectory(at: work, withIntermediateDirectories: true)) != nil,
+              await Shell.run((tool ?? sevenZip).path, ["x", "-y", "-o\(work.path)", archive.path]) == 0,
+              let tar = (try? fm.contentsOfDirectory(atPath: work.path))?.first(where: { $0.lowercased().hasSuffix(".tar") }),
+              await Shell.run("/usr/bin/tar", ["-xf", work.appendingPathComponent(tar).path, "-C", staging.path]) == 0 else { return false }
+        await Shell.run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", staging.path])
+        return true
+    }
+
+    nonisolated static func copyApps(fromDiskImage image: URL, into staging: URL) async -> Bool {
+        let fm = FileManager.default
+        let mount = fm.temporaryDirectory.appendingPathComponent("ferry-mount-\(UUID().uuidString)", isDirectory: true)
+        try? fm.createDirectory(at: mount, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: mount) }
+        guard await Shell.run("/usr/bin/hdiutil", ["attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mount.path, image.path]) == 0 else {
+            return false
+        }
+        let apps = ((try? fm.contentsOfDirectory(atPath: mount.path)) ?? []).filter { $0.hasSuffix(".app") }
+        var copied = !apps.isEmpty
+        for app in apps where copied {
+            copied = await Shell.run("/usr/bin/ditto", [mount.appendingPathComponent(app).path, staging.appendingPathComponent(app).path]) == 0
+        }
+        await Shell.run("/usr/bin/hdiutil", ["detach", mount.path, "-force"])
+        return copied
+    }
+
+    nonisolated static func probeFastSync(runtimeFolder: URL, binDir: String?) -> Bool {
+        let base = binDir.map { runtimeFolder.appendingPathComponent($0, isDirectory: true).deletingLastPathComponent() } ?? runtimeFolder
+        let wineLib = base.appendingPathComponent("lib/wine", isDirectory: true)
+        let folders = ((try? FileManager.default.contentsOfDirectory(atPath: wineLib.path)) ?? []).filter { $0.hasSuffix("-unix") }
+        let markers = ["WINEMSYNC", "WINEESYNC"].map { Data($0.utf8) }
+        return folders.contains { folder in
+            guard let ntdll = try? Data(contentsOf: wineLib.appendingPathComponent(folder).appendingPathComponent("ntdll.so"),
+                                        options: .mappedIfSafe) else { return false }
+            return markers.contains { ntdll.range(of: $0) != nil }
+        }
+    }
+
+    nonisolated static func probedIfNeeded(_ i: RuntimeInfo, kind: RuntimeKind, folder: URL) -> RuntimeInfo? {
+        guard i.hasFastSync == nil, kind.hasEnvironment else { return nil }
+        var probed = i
+        probed.hasFastSync = probeFastSync(runtimeFolder: folder, binDir: i.binDir)
+        return probed
     }
 
     private func save(_ value: RuntimeInfo, for kind: RuntimeKind) throws {
@@ -155,6 +276,15 @@ final class RuntimeManager: ObservableObject {
         return name.map { folder.appendingPathComponent($0) }
     }
 
+    func metalVulkanFiles() -> (driver: URL, dlls: URL)? {
+        guard let i = info[.metalvulkan] else { return nil }
+        return MetalVulkan.installedFiles(root: folder(.metalvulkan), binDir: i.binDir, dllDir: i.dxvk64)
+    }
+
+    func sunshineApp() -> URL? { binDir(.sunshine)?.deletingLastPathComponent().deletingLastPathComponent() }
+
+    func metalVRRoot() -> URL? { binDir(.metalvr)?.deletingLastPathComponent() }
+
     func wineserver(for kind: RuntimeKind) -> URL? {
         guard let bin = binDir(kind) else { return nil }
         let ws = bin.appendingPathComponent("wineserver")
@@ -178,50 +308,93 @@ final class RuntimeManager: ObservableObject {
 
     @discardableResult
     func install(_ kind: RuntimeKind, tag wanted: String? = nil) async throws -> [String] {
-        task = "Looking up the latest \(kind.title)…"
+        if kind == .sunshine, Sunshine.running() != nil {
+            throw FerryError(String(localized: "Quit Sunshine first: Settings ▸ Streaming ▸ Quit Sunshine. Then try again."))
+        }
+        task = String(localized: "Looking up the latest \(kind.title)…")
         progress = nil
         defer { task = nil; progress = nil }
 
-        let list = EngineReleases.usable(try await GitHub.releases(repo: kind.repo), mac: GitHub.macOSMajor, matching: kind.matches)
-        let tags = list.map(\.release.tagName)
-        let pick = wanted ?? EngineReleases.offered(tags, installed: info[kind]?.version, skipped: skipped(kind))
-        guard let found = list.first(where: { $0.release.tagName == pick }) else {
-            throw FerryError(wanted.map { "\(kind.title) \($0) can't be downloaded anymore: it isn't among its releases for this Mac." }
-                             ?? "Couldn't find a macOS download in \(kind.repo)'s releases.")
+        let tags: [String], tag: String
+        var found: (release: GHRelease, asset: GHAsset)? = nil
+        var downloads: [(name: String, url: URL, size: Int)] = []
+        if kind == .metalvulkan {
+            guard let t = MetalVulkan.tagToInstall(wanted: wanted), let files = MetalVulkan.files(tag: t) else {
+                throw FerryError(String(localized: "Ferry installs only the MetalVulkan versions it has checked, and \(wanted ?? "") isn't one of them yet. A Ferry update brings newer ones."))
+            }
+            (tag, tags) = (t, MetalVulkan.pinnedTags)
+            for f in files {
+                guard let url = MetalVulkan.downloadURL(tag: t, file: f.name) else { throw FerryError(String(localized: "Bad download link for \(kind.title).")) }
+                downloads.append((f.name, url, f.size))
+            }
+        } else {
+            let list = EngineReleases.usable(try await GitHub.releases(repo: kind.repo), mac: GitHub.macOSMajor, matching: kind.matches)
+            tags = list.map(\.release.tagName)
+            let pick = wanted ?? EngineReleases.offered(tags, installed: info[kind]?.version, skipped: skipped(kind))
+            guard let f = list.first(where: { $0.release.tagName == pick }) else {
+                throw FerryError(wanted.map { String(localized: "\(kind.title) \($0) can't be downloaded anymore: it isn't among its releases for this Mac.") }
+                                 ?? String(localized: "Couldn't find a macOS download in \(kind.repo)'s releases."))
+            }
+            guard let url = URL(string: f.asset.browserDownloadUrl) else { throw FerryError(String(localized: "Bad download link for \(kind.title).")) }
+            (tag, found) = (f.release.tagName, f)
+            downloads = [(f.asset.name, url, f.asset.size)]
         }
-        let (tag, asset) = (found.release.tagName, found.asset)
-        guard let url = URL(string: asset.browserDownloadUrl) else { throw FerryError("Bad download link for \(kind.title).") }
 
-        let archive = Paths.cache.appendingPathComponent(asset.name)
-        if fm.byteSize(archive) != asset.size {
-            task = "Downloading \(kind.title) \(tag)…"
-            try await download(url, to: archive, expectedBytes: asset.size)
+        let archives = downloads.map { Paths.cache.appendingPathComponent($0.name) }
+        for (d, archive) in zip(downloads, archives) where fm.byteSize(archive) != d.size {
+            task = String(localized: "Downloading \(kind.title) \(tag)…")
+            try await download(d.url, to: archive, expectedBytes: d.size)
+        }
+        let archive = archives[0]
+        if kind == .metalvulkan {
+            task = String(localized: "Checking \(kind.title)…")
+            for (f, path) in zip(MetalVulkan.files(tag: tag) ?? [], archives) where ModFiles.sha256(path) != f.sha256 {
+                archives.forEach { fm.removeIfPresent($0) }
+                throw FerryError(String(localized: "\(kind.title) \(tag) didn't match its published checksum (or its checksum couldn't be read), so Ferry didn't install it. Try again; if it keeps happening, the download may have been tampered with."))
+            }
+            try await installSevenZip()
         }
 
-        task = "Unpacking \(kind.title)…"
+        if kind == .metalvr {
+            task = String(localized: "Checking \(kind.title)…")
+            guard let found, let sumAsset = found.release.assets.first(where: { $0.name == found.asset.name + ".sha256" }),
+                  let sumURL = URL(string: sumAsset.browserDownloadUrl),
+                  let (sumData, _) = try? await URLSession.shared.data(from: sumURL),
+                  let sumText = String(data: sumData, encoding: .utf8),
+                  MetalVR.checksumMatches(archive: archive, checksumFile: sumText) else {
+                fm.removeIfPresent(archive)
+                throw FerryError(String(localized: "\(kind.title) \(tag) didn't match its published checksum (or its checksum couldn't be read), so Ferry didn't install it. Try again; if it keeps happening, the download may have been tampered with."))
+            }
+        }
+
+        task = String(localized: "Unpacking \(kind.title)…")
         progress = nil
         let staging = Paths.runtimes.appendingPathComponent(kind.rawValue + ".new", isDirectory: true)
         fm.removeIfPresent(staging)
         try fm.createDirectory(at: staging, withIntermediateDirectories: true)
-        let status: Int32
-        if asset.name.lowercased().hasSuffix(".zip") {
-            status = await Shell.run("/usr/bin/ditto", ["-x", "-k", archive.path, staging.path])
-        } else {
-            status = await Shell.run("/usr/bin/tar", ["-xf", archive.path, "-C", staging.path])
+        for a in archives {
+            guard await Self.unpack(a, into: staging) else {
+                fm.removeIfPresent(staging)
+                archives.forEach { fm.removeIfPresent($0) }
+                throw FerryError(String(localized: "Couldn't unpack \(a.lastPathComponent). The download may be damaged; try again."))
+            }
         }
-        guard status == 0 else {
-            fm.removeIfPresent(staging)
-            fm.removeIfPresent(archive)
-            throw FerryError("Couldn't unpack \(asset.name). The download may be damaged; try again.")
+
+        if kind == .sunshine {
+            guard let app = fm.firstItem(under: staging, where: { $0.lastPathComponent == "Sunshine.app" }),
+                  await Shell.run("/usr/bin/codesign", ["--verify", "--deep", "--strict", "-R", Sunshine.signingRequirement, app.path]) == 0 else {
+                fm.removeIfPresent(staging)
+                fm.removeIfPresent(archive)
+                throw FerryError(String(localized: "The Sunshine download isn't signed by LizardByte, so Ferry didn't install it. Try again; if it keeps happening, the download may have been tampered with."))
+            }
         }
-        await Shell.run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", staging.path])
 
         let dest = folder(kind)
         if kind == .gptk { fm.removeIfPresent(gptkBackup) }
         try fm.swapIn(staging, for: dest)
 
         var newInfo = RuntimeInfo(version: tag)
-        newInfo.asset = asset.name
+        newInfo.asset = downloads[0].name
         let prefix = dest.path + "/"
         func relative(_ u: URL) -> String { u.path.replacingOccurrences(of: prefix, with: "") }
 
@@ -232,10 +405,31 @@ final class RuntimeManager: ObservableObject {
                     $0.lastPathComponent == name && self.fm.exists($0.appendingPathComponent("d3d11.dll"))
                 }
             }
-            guard let x64 = dllFolder("x64") else { throw FerryError("The DXVK download didn't contain 64-bit DLLs.") }
+            guard let x64 = dllFolder("x64") else { throw FerryError(String(localized: "The DXVK download didn't contain 64-bit DLLs.")) }
             newInfo.dxvk64 = relative(x64)
             newInfo.dxvk32 = dllFolder("x32").map(relative)
-        case .gptk, .staging, .arm64, .mach9, .x64:
+        case .metalvr:
+            guard let server = fm.firstItem(under: dest, where: { $0.lastPathComponent == "metalvrd" && $0.deletingLastPathComponent().lastPathComponent == "bin" }),
+                  fm.exists(server.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent(MetalVR.runtimeManifest)) else {
+                throw FerryError(String(localized: "The MetalVR download didn't contain its server and runtime."))
+            }
+            newInfo.binDir = relative(server.deletingLastPathComponent())
+        case .sunshine:
+            guard let app = fm.firstItem(under: dest, where: { $0.lastPathComponent == "Sunshine.app" }) else {
+                throw FerryError(String(localized: "The Sunshine download didn't contain Sunshine."))
+            }
+            newInfo.binDir = relative(app.appendingPathComponent("Contents/MacOS", isDirectory: true))
+        case .metalvulkan:
+            guard let driver = fm.firstItem(under: dest, where: { $0.lastPathComponent == MetalVulkan.driverFile }),
+                  fm.exists(driver.deletingLastPathComponent().appendingPathComponent("libMoltenVK.dylib")),
+                  let dlls = fm.firstItem(under: dest, where: { u in
+                      u.lastPathComponent == MetalVulkan.dllFolder && MetalVulkan.dlls.allSatisfy { self.fm.exists(u.appendingPathComponent($0 + ".dll")) }
+                  }) else {
+                throw FerryError(String(localized: "The MetalVulkan download didn't contain vkd3d-proton's DLLs and its Vulkan driver."))
+            }
+            newInfo.binDir = relative(driver.deletingLastPathComponent())
+            newInfo.dxvk64 = relative(dlls)
+        case .gptk, .staging, .arm64, .mach9, .x64, .ferry:
             func inBin(_ name: String) -> URL? {
                 fm.firstItem(under: dest, where: {
                     $0.lastPathComponent == name && ["bin", "MacOS"].contains($0.deletingLastPathComponent().lastPathComponent)
@@ -243,12 +437,13 @@ final class RuntimeManager: ObservableObject {
                 })
             }
             guard let wineProgram = inBin("wineserver") ?? inBin("wine") else {
-                throw FerryError("The \(kind.title) download didn't contain Wine.")
+                throw FerryError(String(localized: "The \(kind.title) download didn't contain Wine."))
             }
             newInfo.binDir = relative(wineProgram.deletingLastPathComponent())
+            newInfo.hasFastSync = Self.probeFastSync(runtimeFolder: dest, binDir: newInfo.binDir)
         }
         try save(newInfo, for: kind)
-        fm.removeIfPresent(archive)
+        archives.forEach { fm.removeIfPresent($0) }
         latest[kind] = tag
         saveLatest()
         reload()
@@ -305,7 +500,7 @@ final class RuntimeManager: ObservableObject {
             }
         }
         guard ok else {
-            throw FerryError("The download from \(url.host ?? "the internet") stopped. Check your connection and try again; it carries on from where it stopped.")
+            throw FerryError(String(localized: "The download from \(url.host ?? String(localized: "the internet")) stopped. Check your connection and try again; it carries on from where it stopped."))
         }
         fm.removeIfPresent(dest)
         if parts.count == 1 {
@@ -314,7 +509,7 @@ final class RuntimeManager: ObservableObject {
             guard await join(parts, into: dest), fm.byteSize(dest) == expectedBytes else {
                 fm.removeIfPresent(dest)
                 parts.forEach(fm.removeIfPresent)
-                throw FerryError("The download from \(url.host ?? "the internet") came out the wrong size. Try again.")
+                throw FerryError(String(localized: "The download from \(url.host ?? String(localized: "the internet")) came out the wrong size. Try again."))
             }
             parts.forEach(fm.removeIfPresent)
         }
@@ -334,7 +529,7 @@ final class RuntimeManager: ObservableObject {
     static func sizeText(_ done: Int, of total: Int) -> String {
         let f = ByteCountFormatter()
         f.countStyle = .file
-        return "\(f.string(fromByteCount: Int64(done))) of \(f.string(fromByteCount: Int64(total)))"
+        return String(localized: "\(f.string(fromByteCount: Int64(done))) of \(f.string(fromByteCount: Int64(total)))")
     }
 
     private func acceptsRanges(_ url: URL) async -> Bool {
@@ -420,7 +615,7 @@ final class RuntimeManager: ObservableObject {
 
     func importD3DMetal(from dmg: URL) async throws {
         try await ensure(.gptk)
-        task = "Opening \(dmg.lastPathComponent)…"
+        task = String(localized: "Opening \(dmg.lastPathComponent)…")
         progress = nil
         defer { task = nil }
 
@@ -429,7 +624,7 @@ final class RuntimeManager: ObservableObject {
               let plist = try? PropertyListSerialization.propertyList(from: Data(output.utf8), options: [], format: nil) as? [String: Any],
               let entities = plist["system-entities"] as? [[String: Any]],
               let mount = entities.compactMap({ $0["mount-point"] as? String }).first
-        else { throw FerryError("macOS couldn't open that disk image.") }
+        else { throw FerryError(String(localized: "macOS couldn't open that disk image.")) }
         let volume = URL(fileURLWithPath: mount)
 
         do {
@@ -443,28 +638,28 @@ final class RuntimeManager: ObservableObject {
             }
             guard let newExternal = fm.firstItem(under: volume, where: {
                 $0.lastPathComponent == "external" && self.fm.exists($0.appendingPathComponent("D3DMetal.framework"))
-            }) else { throw FerryError("That disk image doesn't contain D3DMetal. Download \"Evaluation environment for Windows games\" from developer.apple.com/games.") }
+            }) else { throw FerryError(String(localized: "That disk image doesn't contain D3DMetal. Download \"Evaluation environment for Windows games\" from developer.apple.com/games.")) }
 
             let runtime = folder(.gptk)
             guard let framework = fm.firstItem(under: runtime, where: { $0.lastPathComponent == "D3DMetal.framework" }) else {
-                throw FerryError("Couldn't find D3DMetal inside the installed Game Porting Toolkit.")
+                throw FerryError(String(localized: "Couldn't find D3DMetal inside the installed Game Porting Toolkit."))
             }
             let external = framework.deletingLastPathComponent()
-            let newVersion = d3dmetalVersion(in: newExternal) ?? "this version"
+            let newVersion = d3dmetalVersion(in: newExternal) ?? String(localized: "this version")
             if !Self.wineRuns(d3dmetal: newExternal.deletingLastPathComponent().appendingPathComponent("wine"),
                               engine: external.deletingLastPathComponent().appendingPathComponent("wine")) {
-                throw FerryError("D3DMetal \(newVersion) needs a newer Wine than Ferry's D3DMetal engine has, so games wouldn't start with it. Ferry kept the D3DMetal it has. It can use this one once a Game Porting Toolkit 4 build of Wine is released; Ferry's update check installs that when it is.")
+                throw FerryError(String(localized: "D3DMetal \(newVersion) needs a newer Wine than Ferry's D3DMetal engine has, so games wouldn't start with it. Ferry kept the D3DMetal it has. It can use this one once a Game Porting Toolkit 4 build of Wine is released; Ferry's update check installs that when it is."))
             }
 
-            task = "Backing up the bundled D3DMetal…"
+            task = String(localized: "Backing up the bundled D3DMetal…")
             if !fm.exists(gptkBackup) {
                 await Shell.run("/bin/cp", ["-cR", runtime.path, gptkBackup.path])
             }
 
-            task = "Installing the new D3DMetal…"
+            task = String(localized: "Installing the new D3DMetal…")
             fm.removeIfPresent(external)
             guard await Shell.run("/usr/bin/ditto", [newExternal.path, external.path]) == 0 else {
-                throw FerryError("Copying D3DMetal failed. Use Restore to put the bundled one back.")
+                throw FerryError(String(localized: "Copying D3DMetal failed. Use Restore to put the bundled one back."))
             }
             let newWine = newExternal.deletingLastPathComponent().appendingPathComponent("wine")
             let oldWine = external.deletingLastPathComponent().appendingPathComponent("wine")
@@ -571,21 +766,21 @@ final class RuntimeManager: ObservableObject {
 
     func installGStreamer() async throws {
         if gstreamerInstalled { return }
-        guard let package = await gstreamerPackage() else { throw FerryError("Couldn't find the GStreamer download.") }
+        guard let package = await gstreamerPackage() else { throw FerryError(String(localized: "Couldn't find the GStreamer download.")) }
         let version = package.version
         let url = package.url
-        task = "Downloading GStreamer \(version)…"
+        task = String(localized: "Downloading GStreamer \(version)…")
         defer { task = nil; progress = nil }
         let pkg = Paths.cache.appendingPathComponent("gstreamer-\(version).pkg")
         if fm.byteSize(pkg) == 0 {
             try await download(url, to: pkg, expectedBytes: await remoteSize(url) ?? 0)
         }
-        task = "Installing GStreamer \(version) (macOS will ask for your password)…"
+        task = String(localized: "Installing GStreamer \(version) (macOS will ask for your password)…")
         progress = nil
         let script = "do shell script \"/usr/sbin/installer -pkg \" & quoted form of \"\(pkg.path)\" & \" -target /\" with administrator privileges"
         await Shell.run("/usr/bin/osascript", ["-e", script])
         guard gstreamerInstalled else {
-            throw FerryError("GStreamer didn't install (the password prompt may have been cancelled).")
+            throw FerryError(String(localized: "GStreamer didn't install (the password prompt may have been cancelled)."))
         }
         fm.removeIfPresent(pkg)
     }
@@ -596,7 +791,7 @@ final class RuntimeManager: ObservableObject {
     }
 
     func installRosetta() async {
-        task = "Installing Rosetta 2…"
+        task = String(localized: "Installing Rosetta 2…")
         defer { task = nil }
         let script = "do shell script \"/usr/sbin/softwareupdate --install-rosetta --agree-to-license\" with administrator privileges"
         await Shell.run("/usr/bin/osascript", ["-e", script])

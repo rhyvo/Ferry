@@ -25,7 +25,7 @@ struct ModConfirmView: View {
     }
 
     private var game: Game? { model.game(gameID) }
-    private var gameName: String { game?.name ?? "the game" }
+    private var gameName: String { game?.name ?? String(localized: "the game") }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -35,8 +35,11 @@ struct ModConfirmView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     content
                     if let problem {
-                        Label(problem, systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                        Card {
+                            CardRow(symbol: "exclamationmark.triangle.fill", color: .orange) {
+                                Text(problem).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
                     }
                 }
                 .padding(20)
@@ -56,10 +59,10 @@ struct ModConfirmView: View {
 
     private var heading: String {
         switch item.prep {
-        case .ready(_, _, let name, _, _), .installer(_, let name, _): return "Install \(name)?"
-        case .chooseVariant(_, _, _, let name, _, _, _): return "Which version of \(name)?"
-        case .chooseAsset: return "Which download of \(item.title)?"
-        case .manual: return "Install \(item.title) by hand"
+        case .ready(_, _, let name, _, _), .installer(_, let name, _): return String(localized: "Install \(name)?")
+        case .chooseVariant(_, _, _, let name, _, _, _): return String(localized: "Which version of \(name)?")
+        case .chooseAsset: return String(localized: "Which download of \(item.title)?")
+        case .manual: return String(localized: "Install \(item.title) by hand")
         case .browser: return item.title
         }
     }
@@ -82,18 +85,23 @@ struct ModConfirmView: View {
                     Text("Its \(plan.copies.count) files go into a new folder next to the game: \(folder). The game itself isn't changed.")
                         .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text("Its \(plan.copies.count) files go into the game folder\(game.map { " (\(model.gameFolders($0).root.lastPathComponent))" } ?? ""), so it finds the game's data. None of the game's own files are replaced, and Remove in the Mods window takes them all out again.")
+                    Text(game.map { String(localized: "Its \(plan.copies.count) files go into the game folder (\(model.gameFolders($0).root.lastPathComponent)), so it finds the game's data. None of the game's own files are replaced, and Remove in the Mods window takes them all out again.") }
+                         ?? String(localized: "Its \(plan.copies.count) files go into the game folder, so it finds the game's data. None of the game's own files are replaced, and Remove in the Mods window takes them all out again."))
                         .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             } else {
-                Text("These files go into the game folder\(game.map { " (\(model.gameFolders($0).root.lastPathComponent))" } ?? ""):")
-                LazyVStack(alignment: .leading, spacing: 4) {
-                    ForEach(rows) { row in
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text(row.path).font(.callout.monospaced()).lineLimit(1).truncationMode(.middle)
-                            if let note = row.note { Text("— \(note)").font(.caption).foregroundStyle(.orange) }
+                Text(game.map { String(localized: "These files go into the game folder (\(model.gameFolders($0).root.lastPathComponent)):") } ?? String(localized: "These files go into the game folder:"))
+                Card {
+                    LazyVStack(alignment: .leading, spacing: 4) {
+                        ForEach(rows) { row in
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                Text(row.path).font(.callout.monospaced()).lineLimit(1).truncationMode(.middle)
+                                if let note = row.note { Text("— \(note)").font(.caption).foregroundStyle(.orange) }
+                            }
                         }
                     }
+                    .padding(.horizontal, FerryUI.rowHorizontal)
+                    .padding(.vertical, FerryUI.rowVertical)
                 }
                 if !plan.overrides.isEmpty {
                     let dlls = plan.overrides.compactMap { $0.split(separator: "=").first.map { "\($0).dll" } }
@@ -107,27 +115,41 @@ struct ModConfirmView: View {
             unreviewedLine
             Text("Runs this installer inside \(gameName)'s Windows environment. Ferry can't undo what it changes.")
                 .fixedSize(horizontal: false, vertical: true)
-            Text(file.lastPathComponent).font(.callout.monospaced()).foregroundStyle(.secondary)
+            Card {
+                CardRow(symbol: "shippingbox") {
+                    Text(file.lastPathComponent).font(.callout.monospaced()).foregroundStyle(.secondary)
+                }
+            }
         case .chooseVariant(let folders, _, _, _, _, _, _):
             Text("This mod comes in several versions, and Ferry can't tell which one suits \(gameName). Pick one:")
                 .fixedSize(horizontal: false, vertical: true)
-            Picker("Version", selection: $variant) {
-                ForEach(folders, id: \.self) { Text($0.lastPathComponent).tag(Optional($0)) }
+            Card {
+                Picker("Version", selection: $variant) {
+                    ForEach(folders, id: \.self) { Text($0.lastPathComponent).tag(Optional($0)) }
+                }
+                .pickerStyle(.radioGroup).labelsHidden()
+                .padding(FerryUI.padding)
             }
-            .pickerStyle(.radioGroup).labelsHidden()
         case .chooseAsset(let assets, let repo):
             Text("The latest release of \(repo) has several downloads, and Ferry can't tell which one suits \(gameName). Pick one:")
                 .fixedSize(horizontal: false, vertical: true)
-            Picker("Download", selection: $asset) {
-                ForEach(assets.indices, id: \.self) { i in
-                    Text("\(assets[i].name)  (\(ByteCountFormatter.string(fromByteCount: Int64(assets[i].size), countStyle: .file)))")
-                        .tag(Optional(i))
+            Card {
+                Picker("Download", selection: $asset) {
+                    ForEach(assets.indices, id: \.self) { i in
+                        Text("\(assets[i].name)  (\(ByteCountFormatter.string(fromByteCount: Int64(assets[i].size), countStyle: .file)))")
+                            .tag(Optional(i))
+                    }
                 }
+                .pickerStyle(.radioGroup).labelsHidden()
+                .padding(FerryUI.padding)
             }
-            .pickerStyle(.radioGroup).labelsHidden()
         case .manual(let file, let reason):
             Text(reason).fixedSize(horizontal: false, vertical: true)
-            Text(file.lastPathComponent).font(.callout.monospaced()).foregroundStyle(.secondary)
+            Card {
+                CardRow(symbol: "doc.zipper") {
+                    Text(file.lastPathComponent).font(.callout.monospaced()).foregroundStyle(.secondary)
+                }
+            }
             Text("Nothing was changed. The mod's own readme usually says where its files go.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         case .browser(_, let reason):
@@ -138,7 +160,7 @@ struct ModConfirmView: View {
     @ViewBuilder
     private var unreviewedLine: some View {
         if item.unreviewed {
-            Label("Not reviewed by PCGamingWiki", systemImage: "exclamationmark.shield").foregroundStyle(.orange)
+            Badge(String(localized: "Not reviewed by PCGamingWiki"), kind: .attention)
         }
     }
 
@@ -158,9 +180,9 @@ struct ModConfirmView: View {
         rows = targets.enumerated().map { i, t in
             var note: String? = nil
             if owned.contains(t.standardizedFileURL.path.lowercased()), let other = model.modOwning(t, in: g) {
-                note = "replaces a file from \(other.name)"
+                note = String(localized: "replaces a file from \(other.name)")
             } else if exists[i] {
-                note = "replaces the game's file, backed up"
+                note = String(localized: "replaces the game's file, backed up")
             }
             return Row(id: i, path: modDisplayPath(t, root: root), note: note)
         }
@@ -201,7 +223,7 @@ struct ModConfirmView: View {
     private var progress: some View {
         if working {
             ProgressView().controlSize(.small)
-            Text(model.status ?? "Working…").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Text(model.status ?? String(localized: "Working…")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
         }
     }
 

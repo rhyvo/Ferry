@@ -1,0 +1,8 @@
+# the assistant's permission panel (AssistantPromptView, AssistantPrompter) before its redesign (8741dd9), as SourcePins extracts it: every behaviour modifier (with
+# dropDestination, accessibilityLabel, contextMenu, onTapGesture), every binding and every button's action, whitespace collapsed.
+modifier: .keyboardShortcut(.cancelAction)
+modifier: .disabled(!ready)
+modifier: .task {
+modifier: .id { close() }
+action: { answer(false) }
+action: { answer(true) }

@@ -1,0 +1,75 @@
+# the assistant's permission panel (AssistantPromptView, AssistantPrompter) before its redesign (8741dd9): every condition (if, else if, guard, switch, case, for, while,
+# ForEach; up to its `{`), every .disabled, .help and .keyboardShortcut with the view it sits on (from that view's
+# first line), and the window's or sheet's size. Each block starts with how often 8741dd9 has it; the source must
+# have it at least as often (indentation aside). Blocks are separated by lines of #----.
+#----
+1
+if let body = prompt.body {
+#----
+1
+for p in queue.removeAll(chat: chat) {
+#----
+1
+if shown?.id == p.id {
+#----
+1
+guard shown?.id == id else {
+#----
+1
+for c in waiting.removeValue(forKey: id) ?? [] {
+#----
+1
+guard shown == nil, let p = queue.current else {
+#----
+1
+if let main = mainWindow {
+#----
+1
+while let sheet = parent.attachedSheet {
+#----
+1
+if NSApp.isActive {
+#----
+1
+if main.isMiniaturized {
+#----
+2
+if !NSApp.isActive {
+#----
+2
+guard let panel = shown?.panel else {
+#----
+1
+if let parent = panel.sheetParent {
+#----
+1
+if status == .notDetermined {
+#----
+1
+guard shown?.id == p.id else {
+#----
+1
+guard status == .authorized || status == .provisional else {
+#----
+1
+guard let window = panel.sheetParent == nil ? panel : mainWindow else {
+#----
+1
+if window.isMiniaturized {
+#----
+1
+Button(prompt.deny) { answer(false) }
+.keyboardShortcut(.cancelAction)
+#----
+1
+HStack {
+Spacer()
+Button(prompt.deny) { answer(false) }
+.keyboardShortcut(.cancelAction)
+// No default button: a stray Return or Enter never allows anything.
+Button(prompt.allow) { answer(true) }
+}
+.disabled(!ready)
+#----
+1
+.frame(width: 460)

@@ -14,12 +14,12 @@ extension AppModel {
     func installDotNetLoader() async throws {
         if cachedDotNetLoader() != nil { return }
         guard let lib = Self.windowsLibraries.first(where: { $0.file == Self.dotNet40File }) else { return }
-        if !runtimes.isCached(lib.file) { status = "Downloading Microsoft's .NET loader (about 50 MB)…" }
+        if !runtimes.isCached(lib.file) { status = String(localized: "Downloading Microsoft's .NET loader (about 50 MB)…") }
         guard let package = await cachedFile(for: lib) else {
-            throw FerryError("Microsoft's .NET loader couldn't be downloaded. Check your connection and try again.")
+            throw FerryError(String(localized: "Microsoft's .NET loader couldn't be downloaded. Check your connection and try again."))
         }
         if !runtimes.sevenZipInstalled { try await runtimes.installSevenZip() }
-        status = "Unpacking Microsoft's .NET loader…"
+        status = String(localized: "Unpacking Microsoft's .NET loader…")
         let work = Paths.cache.appendingPathComponent("dotnet-loader.new", isDirectory: true)
         fm.removeIfPresent(work)
         try fm.createDirectory(at: work, withIntermediateDirectories: true)
@@ -34,7 +34,7 @@ extension AppModel {
             let dest = ready.appendingPathComponent(to)
             try fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
             guard fm.exists(work.appendingPathComponent(from)) else {
-                throw FerryError("Microsoft's .NET package didn't have its loader. Try again.")
+                throw FerryError(String(localized: "Microsoft's .NET package didn't have its loader. Try again."))
             }
             try fm.moveItem(at: work.appendingPathComponent(from), to: dest)
         }
@@ -60,12 +60,12 @@ extension AppModel {
     func installManagedDirectX() async throws {
         if cachedManagedDirectX() != nil { return }
         guard let lib = Self.windowsLibraries.first(where: { $0.component == .directX }) else { return }
-        if !runtimes.isCached(lib.file) { status = "Downloading DirectX (June 2010)…" }
+        if !runtimes.isCached(lib.file) { status = String(localized: "Downloading DirectX (June 2010)…") }
         guard let package = await cachedFile(for: lib) else {
-            throw FerryError("DirectX (June 2010) couldn't be downloaded for Managed DirectX. Check your connection and try again.")
+            throw FerryError(String(localized: "DirectX (June 2010) couldn't be downloaded for Managed DirectX. Check your connection and try again."))
         }
         if !runtimes.sevenZipInstalled { try await runtimes.installSevenZip() }
-        status = "Unpacking Managed DirectX…"
+        status = String(localized: "Unpacking Managed DirectX…")
         let work = Paths.cache.appendingPathComponent("managed-directx.new", isDirectory: true)
         fm.removeIfPresent(work)
         try fm.createDirectory(at: work, withIntermediateDirectories: true)
@@ -77,7 +77,7 @@ extension AppModel {
         await Shell.run(zip, ["e", "-y", "-o" + older.path, work.appendingPathComponent("Apr2006_MDX1_x86_Archive.cab").path])
         let ready = work.appendingPathComponent("ready", isDirectory: true)
         func place(_ from: URL, name: String, version: String) throws {
-            guard fm.exists(from) else { throw FerryError("Microsoft's DirectX package didn't have \(name) \(version).") }
+            guard fm.exists(from) else { throw FerryError(String(localized: "Microsoft's DirectX package didn't have \(name) \(version).")) }
             let dir = ready.appendingPathComponent("GAC/\(name)/\(version)__\(Self.managedDirectXToken)", isDirectory: true)
             try fm.createDirectory(at: dir, withIntermediateDirectories: true)
             try fm.copyItem(at: from, to: dir.appendingPathComponent(name + ".dll"))
@@ -108,7 +108,7 @@ extension AppModel {
         }
         if loaderMissing {
             do { try await installDotNetLoader() } catch {
-                errorMessage = "\(error.localizedDescription) \(p.game.name) may not start."
+                errorMessage = sentences(error.localizedDescription, String(localized: "\(p.game.name) may not start."))
                 return
             }
             guard let source = cachedDotNetLoader() else { return }
@@ -132,7 +132,7 @@ extension AppModel {
         let gac = windows.appendingPathComponent("assembly/GAC", isDirectory: true)
         if !fm.exists(gac.appendingPathComponent("Microsoft.DirectX.Direct3D")) {
             do { try await installManagedDirectX() } catch {
-                errorMessage = "\(error.localizedDescription) \(p.game.name) may not start if it uses Managed DirectX."
+                errorMessage = sentences(error.localizedDescription, String(localized: "\(p.game.name) may not start if it uses Managed DirectX."))
                 return
             }
             guard let source = cachedManagedDirectX(),

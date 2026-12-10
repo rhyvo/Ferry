@@ -8,8 +8,8 @@ struct AssistantPromptView: View {
     @State private var ready = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
+        VStack(alignment: .leading, spacing: FerryUI.headerSpacing) {
+            HStack(alignment: .center, spacing: FerryUI.headerSpacing) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 48, height: 48)
                 Text(prompt.title)
                     .font(.headline)
@@ -17,15 +17,16 @@ struct AssistantPromptView: View {
                     .textSelection(.enabled)
             }
             if let body = prompt.body {
-                ScrollView {
-                    Text(body)
-                        .font(.system(.caption, design: .monospaced))
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(8)
+                Card {
+                    ScrollView {
+                        Text(body)
+                            .font(.system(.caption, design: .monospaced))
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(FerryUI.rowHorizontal)
+                    }
+                    .frame(maxHeight: 280)
                 }
-                .frame(maxHeight: 280)
-                .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
             }
             HStack {
                 Spacer()
@@ -39,7 +40,7 @@ struct AssistantPromptView: View {
             try? await Task.sleep(for: .milliseconds(500))
             ready = true
         }
-        .padding(20)
+        .padding(FerryUI.pagePadding)
         .frame(width: 460)
         .ferryTheme()
     }
@@ -132,7 +133,7 @@ final class AssistantPrompter: NSObject, UNUserNotificationCenterDelegate {
             return
         }
         let content = UNMutableNotificationContent()
-        content.title = "Ferry: the assistant is asking"
+        content.title = String(localized: "Ferry: the assistant is asking")
         content.body = p.title
         content.sound = .default
         try? await center.add(UNNotificationRequest(identifier: p.id.uuidString, content: content, trigger: nil))

@@ -1,0 +1,80 @@
+            HStack {
+                // Removing is in the bottom bar on every page, the Mac's usual place for it.
+                Button(role: .destructive) { confirmRemove = true } label: {
+                    Text("Remove from Ferry…").foregroundStyle(.red)
+                }
+                if model.preparing.contains(gameID), let status = model.status {
+                    ProgressView().controlSize(.small)
+                    Text(status).font(.caption).foregroundStyle(.secondary).lineLimit(2).truncationMode(.middle)
+                }
+                Spacer()
+                Button("Cancel") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("Save") {
+                    if let draft { model.saveSettings(draft, openedAs: opened) }
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+            }
+            .padding()
+        }
+        .frame(minWidth: 560, idealWidth: 620, minHeight: 560, idealHeight: 720)
+        .onAppear {
+            draft = model.game(gameID)
+            opened = draft
+            xboxSignedIn = model.xboxSignedIn(gameID)
+            // Ferry saw ROV drawing: show the Advanced setting that fixes it.
+            if let d = draft, d.rovSeen && !d.settings.hideROV { showAdvanced = true }
+        }
+        .onChange(of: model.assistantChangeRevision) {
+            // The assistant changed (or an undo put back) something while the sheet is open: show it, keeping what the
+            // person changed here.
+            guard let live = model.game(gameID), let o = opened, let d = draft else { return }
+            draft = AssistantEdits.merged(live: live, original: o, edited: d)
+            opened = live
+        }
+        .onChange(of: model.assistantHandoff?.id, initial: true) {
+            guard let h = model.assistantHandoff, !h.taken, h.game == gameID, case .removeGame = h.ask else { return }
+            h.taken = true
+            removeHandoff = h
+            confirmRemove = true
+        }
+        .onChange(of: confirmRemove) {
+            // delete_game reads what happened from the library.
+            if !confirmRemove { removeHandoff?.finish("closed"); removeHandoff = nil }
+        }
+        .onDisappear { removeHandoff?.finish("closed") }
+        .confirmationDialog("Remove \(draft?.name ?? String(localized: "this program")) from Ferry?", isPresented: $confirmRemove) {
+            if draft?.sharedWith != nil {
+                Button("Remove") {
+                    model.remove(gameID, deleteWindowsFiles: false)
+                    dismiss()
+                }
+            } else {
+                Button("Remove but Keep Its Environment") {
+                    model.remove(gameID, deleteWindowsFiles: false)
+                    dismiss()
+                }
+                Button("Remove and Delete Its Environment and Saves", role: .destructive) {
+                    model.remove(gameID, deleteWindowsFiles: true)
+                    dismiss()
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(removeMessage)
+        }
+    }
+
+    private var removeMessage: String {
+        guard let g = draft else { return "" }
+        // So the person knows the dialog isn't something they opened.
+        let asked = removeHandoff != nil ? String(localized: "The assistant asked to remove \(g.name).") : ""
+        if g.sharedWith != nil {
+            return sentences(asked, String(localized: "Only the Ferry entry goes away. \(model.environmentOwner(of: g).name)'s Windows environment, and the \(g.shownNoun) inside it, stay."))
+        }
+        let sharing = model.sharers(of: g.id).count
+        let sharers = sharing == 0 ? "" : String(localized: "The \(sharing) programs added to its environment will be removed from Ferry too.")
+        return sentences(asked, String(localized: "The \(g.shownNoun)'s own files on your Mac are never touched."), sharers)
+    }
+}

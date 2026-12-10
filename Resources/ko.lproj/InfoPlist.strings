@@ -1,0 +1,9 @@
+/* What macOS shows when Ferry asks for a permission (Info.plist). Machine-translated, not yet reviewed. */
+
+"NSCameraUsageDescription" = "Ferry에서 실행하는 Windows 프로그램은 화상 통화와 스트리밍을 위해 카메라를 사용할 수 있습니다.";
+"NSDesktopFolderUsageDescription" = "데스크탑에서 실행하는 Windows 게임과 프로그램은 그곳에서 파일을 읽습니다.";
+"NSDocumentsFolderUsageDescription" = "문서에서 실행하는 Windows 게임과 프로그램은 그곳에서 파일을 읽고 저장합니다.";
+"NSDownloadsFolderUsageDescription" = "다운로드에서 실행하는 Windows 게임과 프로그램은 그곳에서 파일을 읽습니다.";
+"NSMicrophoneUsageDescription" = "Ferry에서 실행하는 Windows 프로그램은 음성 채팅과 녹음을 위해 마이크를 사용할 수 있습니다.";
+"NSNetworkVolumesUsageDescription" = "네트워크 드라이브에 저장된 Windows 게임과 프로그램은 해당 드라이브에서 읽힙니다.";
+"NSRemovableVolumesUsageDescription" = "외장 드라이브에 설치된 Windows 게임과 프로그램은 해당 드라이브에서 읽힙니다.";

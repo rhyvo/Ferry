@@ -16,33 +16,35 @@ struct EngineGoBackSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Go Back to an Earlier Version").font(.headline)
-            Text("\(kind.title) \(Self.shown(installed)) is installed. Choose the version to go back to.")
-                .font(.callout).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            List(releases, selection: $selection) { release in
-                HStack(spacing: 8) {
-                    Text(Self.shown(release.tag))
-                    if skipped.contains(release.tag) {
-                        Text("Skipped")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 1)
-                            .background(Capsule().fill(Color.secondary.opacity(0.15)))
-                    }
-                    Spacer()
-                    if let date = release.published {
-                        Text(date.formatted(date: .abbreviated, time: .omitted)).foregroundStyle(.secondary)
-                    }
+            HStack(spacing: FerryUI.headerSpacing) {
+                IconTile(symbol: "clock.arrow.circlepath")
+                VStack(alignment: .leading, spacing: FerryUI.textGap) {
+                    Text("Go Back to an Earlier Version").font(.headline)
+                    Text("\(kind.title) \(Self.shown(installed)) is installed. Choose the version to go back to.")
+                        .font(.callout).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .tag(release.tag)
             }
-            .listStyle(.bordered(alternatesRowBackgrounds: true))
-            .frame(height: 220)
+            Card {
+                List(releases, selection: $selection) { release in
+                    HStack(spacing: 8) {
+                        Text(Self.shown(release.tag))
+                        if skipped.contains(release.tag) {
+                            Badge(String(localized: "Skipped"), kind: .neutral)
+                        }
+                        Spacer()
+                        if let date = release.published {
+                            Text(date.formatted(date: .abbreviated, time: .omitted)).foregroundStyle(.secondary)
+                        }
+                    }
+                    .tag(release.tag)
+                }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .frame(height: 220)
+            }
             Text("The versions you go back from aren't offered as updates again. Newer versions still are.")
-                .font(.callout).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+                .cardFooter()
             HStack {
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)

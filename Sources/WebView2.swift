@@ -19,11 +19,11 @@ extension AppModel {
     func installWebView2() async throws {
         if webView2Folder() != nil { webView2Installed = true; return }
         guard let wine = runtimes.wine(for: .staging, arch: .x64), fm.isDirectory(templateURL(.staging)) else {
-            throw FerryError("WebView2 is installed with the Wine Staging engine, which isn't set up. Use Settings ▸ Components ▸ Run Setup Again.")
+            throw FerryError(String(localized: "WebView2 is installed with the Wine Staging engine, which isn't set up. Use Settings ▸ Components ▸ Run Setup Again."))
         }
-        status = "Downloading WebView2 (about 215 MB, only once)…"
+        status = String(localized: "Downloading WebView2 (about 215 MB, only once)…")
         guard let installer = await webView2Installer() else {
-            throw FerryError("WebView2 couldn't be downloaded. Check your connection and try again.")
+            throw FerryError(String(localized: "WebView2 couldn't be downloaded. Check your connection and try again."))
         }
 
         let building = Paths.runtimes.appendingPathComponent("webview2.building", isDirectory: true)
@@ -34,7 +34,7 @@ extension AppModel {
         let env = baseEnvironment(prefix: building)
         let server = runtimes.wineserver(for: .staging)
 
-        status = "Installing WebView2 (only once, usually a couple of minutes)…"
+        status = String(localized: "Installing WebView2 (only once, usually a couple of minutes)…")
         let watchdog = Task {
             try? await Task.sleep(nanoseconds: 20 * 60 * 1_000_000_000)
             if !Task.isCancelled, let server { await Shell.run(server.path, ["-k"], env: env, log: log) }
@@ -47,7 +47,7 @@ extension AppModel {
         try fm.moveItem(at: building, to: Self.webView2Prefix)
         guard webView2Folder() != nil else {
             fm.removeIfPresent(Self.webView2Prefix)
-            throw FerryError("WebView2 didn't install. Details are in \(log.path).")
+            throw FerryError(String(localized: "WebView2 didn't install. Details are in \(log.path)."))
         }
         webView2Installed = true
     }

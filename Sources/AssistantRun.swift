@@ -73,7 +73,7 @@ extension AppModel {
         if preparing.contains(g.id) { return "\(g.name) is already starting. wait_for_game with until: started waits for it." }
         let downloads = pendingDownloads(g.id)
         if !downloads.isEmpty {
-            guard await askAlways(c, .download, game: g, detail: "download " + downloads.joined(separator: ", ") + " to start \(g.name)") else {
+            guard await askAlways(c, .download, game: g, detail: String(localized: "download \(downloads.joined(separator: ", ")) to start \(g.name)", comment: "What the assistant asks to do: Let the assistant …?")) else {
                 throw AssistantFailure(AssistantPrompts.refused)
             }
         }
@@ -228,7 +228,7 @@ extension AppModel {
 extension AppModel {
     func assistantInstallComponent(_ c: AssistantCall) async throws -> String {
         guard let asked = string(c, "name") else { throw AssistantFailure("Say which component (name), as engines_and_components lists it.") }
-        let optional = Component.allCases.filter { $0.tier != .required && (!Platform.isIntel || $0.availableHere) }
+        let optional = Component.allCases.filter { $0.tier != .required && (!Platform.isIntel || $0.listedHere) }
         let q = AssistantLookup.normalized(asked)
         let found = optional.filter { AssistantLookup.normalized($0.title) == q || $0.rawValue.lowercased() == asked.lowercased() }
         let containing = optional.filter { AssistantLookup.normalized($0.title).contains(q) }
@@ -237,10 +237,13 @@ extension AppModel {
                                    + "Components: " + optional.map(\.title).joined(separator: "; ") + ".")
         }
         if componentStatus[comp]?.installed == true { return "\(comp.title) is already installed." }
+        if let needs = comp.englishNeeds { throw AssistantFailure("\(comp.title) can't be installed on this Mac: \(needs.prefix(1).lowercased() + needs.dropFirst()).") }
         if let busy = installingComponent { throw AssistantFailure("Ferry is installing \(busy.title) now. Try again when it's done.") }
         guard !setupRunning, !updating else { throw AssistantFailure("Ferry is setting up or installing updates. Try again when it's done.") }
-        let size = comp.approxBytes > 0 ? " (about \(max(1, comp.approxBytes / 1_000_000)) MB)" : ""
-        guard await askAlways(c, .download, game: nil, detail: "download and install \(comp.title)\(size)") else {
+        let mb = max(1, comp.approxBytes / 1_000_000)
+        guard await askAlways(c, .download, game: nil, detail: comp.approxBytes > 0
+                ? String(localized: "download and install \(comp.shownTitle) (about \(mb) MB)", comment: "What the assistant asks to do: Let the assistant …?")
+                : String(localized: "download and install \(comp.shownTitle)", comment: "What the assistant asks to do: Let the assistant …?")) else {
             throw AssistantFailure(AssistantPrompts.refused)
         }
         let shown = errorMessage
@@ -286,11 +289,12 @@ extension AppModel {
         switch r.link {
         case .githubRepo(let owner, let repo): from = "github.com/\(owner)/\(repo)"
         case .directFile(let u), .webPage(let u): from = u.host ?? u.absoluteString
-        case nil: from = "the web"
+        case nil: from = String(localized: "the web")
         }
-        guard await askAlways(c, .download, game: g, detail: "download the mod “\(AssistantPrompts.oneLine(r.title))” from \(from)"
-                              + (r.reviewed ? "" : " (not reviewed by PCGamingWiki)")
-                              + " for \(g.name).\nFerry then shows what it would change, and installs nothing unless you confirm.") else {
+        let mod = AssistantPrompts.oneLine(r.title)
+        let what = r.reviewed ? String(localized: "download the mod “\(mod)” from \(from) for \(g.name).", comment: "What the assistant asks to do: Let the assistant …?")
+            : String(localized: "download the mod “\(mod)” from \(from) (not reviewed by PCGamingWiki) for \(g.name).", comment: "What the assistant asks to do: Let the assistant …?")
+        guard await askAlways(c, .download, game: g, detail: what + "\n" + String(localized: "Ferry then shows what it would change, and installs nothing unless you confirm.")) else {
             throw AssistantFailure(AssistantPrompts.refused)
         }
         let wasOpen = modsGame == g.id
@@ -309,7 +313,7 @@ extension AppModel {
         case .none: throw AssistantFailure("No mod called “\(asked)”. Installed: \(g.mods.map(\.name).joined(separator: "; ")).")
         }
         if let busy = modBlocker(g) { throw AssistantFailure(modBlockerReason(busy)) }
-        guard await askAlways(c, .delete, game: g, detail: "remove the mod “\(AssistantPrompts.oneLine(mod.name))” from \(g.name), putting back the files it replaced") else {
+        guard await askAlways(c, .delete, game: g, detail: String(localized: "remove the mod “\(AssistantPrompts.oneLine(mod.name))” from \(g.name), putting back the files it replaced", comment: "What the assistant asks to do: Let the assistant …?")) else {
             throw AssistantFailure(AssistantPrompts.refused)
         }
         let entry = mod.addedGameID.flatMap { game($0) }

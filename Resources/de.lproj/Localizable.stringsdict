@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%@ installed %lld programs</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ hat %2$lld Programm installiert</string>
+			<key>other</key>
+			<string>%1$@ hat %2$lld Programme installiert</string>
+		</dict>
+	</dict>
+	<key>%@ is one part of a multi-part archive, and %@ aren't in the same folder. Put every part in one folder, then drop any of them again. [%lld]</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ ist ein Teil eines mehrteiligen Archivs, und %2$@ liegt nicht im selben Ordner. Lege alle Teile in einen Ordner und lege dann einen davon erneut ab.</string>
+			<key>other</key>
+			<string>%1$@ ist ein Teil eines mehrteiligen Archivs, und %2$@ liegen nicht im selben Ordner. Lege alle Teile in einen Ordner und lege dann einen davon erneut ab.</string>
+		</dict>
+	</dict>
+	<key>%@'s Windows environment can't run 32-bit programs and has to be replaced. Quit %@ first: they use it. [%lld]</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Die Windows-Umgebung von %1$@ kann keine 32-Bit-Programme ausführen und muss ersetzt werden. Beende zuerst %2$@: Es verwendet sie.</string>
+			<key>other</key>
+			<string>Die Windows-Umgebung von %1$@ kann keine 32-Bit-Programme ausführen und muss ersetzt werden. Beende zuerst %2$@: Sie verwenden sie.</string>
+		</dict>
+	</dict>
+	<key>%@: changed since the assistant set them, so Ferry left them as they are. [%lld]</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@: hat sich geändert, seit der Assistent es festgelegt hat, daher hat Ferry es unverändert gelassen.</string>
+			<key>other</key>
+			<string>%1$@: haben sich geändert, seit der Assistent sie festgelegt hat, daher hat Ferry sie unverändert gelassen.</string>
+		</dict>
+	</dict>
+	<key>%@: none of its tools are used: the assistant can take only %lld tools.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@: Keines seiner Werkzeuge wird verwendet: Der Assistent kann nur %2$lld Werkzeug übernehmen.</string>
+			<key>other</key>
+			<string>%1$@: Keines seiner Werkzeuge wird verwendet: Der Assistent kann nur %2$lld Werkzeuge übernehmen.</string>
+		</dict>
+	</dict>
+	<key>%@: only its first %lld tools are used.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@: Nur sein erstes Werkzeug wird verwendet.</string>
+			<key>other</key>
+			<string>%1$@: Nur seine ersten %2$lld Werkzeuge werden verwendet.</string>
+		</dict>
+	</dict>
+	<key>%lld background programs</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Hintergrundprogramm</string>
+			<key>other</key>
+			<string>%1$lld Hintergrundprogramme</string>
+		</dict>
+	</dict>
+	<key>%lld files, in %@'s folder.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Datei, im Ordner von %2$@.</string>
+			<key>other</key>
+			<string>%1$lld Dateien, im Ordner von %2$@.</string>
+		</dict>
+	</dict>
+	<key>%lld games</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Spiel</string>
+			<key>other</key>
+			<string>%1$lld Spiele</string>
+		</dict>
+	</dict>
+	<key>%lld games are in Sunshine's list.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Spiel ist in der Liste von Sunshine.</string>
+			<key>other</key>
+			<string>%1$lld Spiele sind in der Liste von Sunshine.</string>
+		</dict>
+	</dict>
+	<key>%lld programs</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Programm</string>
+			<key>other</key>
+			<string>%1$lld Programme</string>
+		</dict>
+	</dict>
+	<key>%lld tools</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Werkzeug</string>
+			<key>other</key>
+			<string>%1$lld Werkzeuge</string>
+		</dict>
+	</dict>
+	<key>%lld updates available</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Update verfügbar</string>
+			<key>other</key>
+			<string>%1$lld Updates verfügbar</string>
+		</dict>
+	</dict>
+	<key>Delete %lld Items…</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Objekt löschen …</string>
+			<key>other</key>
+			<string>%1$lld Objekte löschen …</string>
+		</dict>
+	</dict>
+	<key>Delete %lld items?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$lld Objekt löschen?</string>
+			<key>other</key>
+			<string>%1$lld Objekte löschen?</string>
+		</dict>
+	</dict>
+	<key>Its %lld files go into a new folder next to the game: %@. The game itself isn't changed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Seine %1$lld Datei kommt in einen neuen Ordner neben dem Spiel: %2$@. Das Spiel selbst wird nicht geändert.</string>
+			<key>other</key>
+			<string>Seine %1$lld Dateien kommen in einen neuen Ordner neben dem Spiel: %2$@. Das Spiel selbst wird nicht geändert.</string>
+		</dict>
+	</dict>
+	<key>Its %lld files go into the game folder (%@), so it finds the game's data. None of the game's own files are replaced, and Remove in the Mods window takes them all out again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Seine %1$lld Datei kommt in den Spielordner (%2$@), damit es die Daten des Spiels findet. Keine der eigenen Dateien des Spiels wird ersetzt, und „Entfernen“ im Fenster „Mods“ nimmt sie wieder heraus.</string>
+			<key>other</key>
+			<string>Seine %1$lld Dateien kommen in den Spielordner (%2$@), damit es die Daten des Spiels findet. Keine der eigenen Dateien des Spiels wird ersetzt, und „Entfernen“ im Fenster „Mods“ nimmt sie alle wieder heraus.</string>
+		</dict>
+	</dict>
+	<key>Its %lld files go into the game folder, so it finds the game's data. None of the game's own files are replaced, and Remove in the Mods window takes them all out again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Seine %1$lld Datei kommt in den Spielordner, damit es die Daten des Spiels findet. Keine der eigenen Dateien des Spiels wird ersetzt, und „Entfernen“ im Fenster „Mods“ nimmt sie wieder heraus.</string>
+			<key>other</key>
+			<string>Seine %1$lld Dateien kommen in den Spielordner, damit es die Daten des Spiels findet. Keine der eigenen Dateien des Spiels wird ersetzt, und „Entfernen“ im Fenster „Mods“ nimmt sie alle wieder heraus.</string>
+		</dict>
+	</dict>
+	<key>Permanently delete the archive's %lld parts after adding (can't be undone)</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Den %1$lld Teil des Archivs nach dem Hinzufügen endgültig löschen (kann nicht widerrufen werden)</string>
+			<key>other</key>
+			<string>Die %1$lld Teile des Archivs nach dem Hinzufügen endgültig löschen (kann nicht widerrufen werden)</string>
+		</dict>
+	</dict>
+	<key>The %lld programs added to its environment will be removed from Ferry too.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Das %1$lld Programm, das zu seiner Umgebung hinzugefügt wurde, wird ebenfalls aus Ferry entfernt.</string>
+			<key>other</key>
+			<string>Die %1$lld Programme, die zu seiner Umgebung hinzugefügt wurden, werden ebenfalls aus Ferry entfernt.</string>
+		</dict>
+	</dict>
+	<key>The assistant stopped after %lld steps. Ask again to let it go on.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Der Assistent hat nach %1$lld Schritt gestoppt. Frage erneut, damit er weitermacht.</string>
+			<key>other</key>
+			<string>Der Assistent hat nach %1$lld Schritten gestoppt. Frage erneut, damit er weitermacht.</string>
+		</dict>
+	</dict>
+	<key>Unpacking %@: %lld of %lld items (%lld%%)</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ wird entpackt: %2$lld von %3$lld Objekt (%4$lld %%)</string>
+			<key>other</key>
+			<string>%1$@ wird entpackt: %2$lld von %3$lld Objekten (%4$lld %%)</string>
+		</dict>
+	</dict>
+	<key>Wine stopped responding while %@, so Ferry stopped it after %lld minutes. Details are in %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Wine hat aufgehört zu reagieren, während %1$@, daher hat Ferry es nach %2$lld Minute gestoppt. Details stehen in %3$@.</string>
+			<key>other</key>
+			<string>Wine hat aufgehört zu reagieren, während %1$@, daher hat Ferry es nach %2$lld Minuten gestoppt. Details stehen in %3$@.</string>
+		</dict>
+	</dict>
+	<key>it took longer than %lld seconds to answer.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>die Antwort hat länger als %1$lld Sekunde gedauert.</string>
+			<key>other</key>
+			<string>die Antwort hat länger als %1$lld Sekunden gedauert.</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

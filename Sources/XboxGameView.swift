@@ -12,29 +12,41 @@ struct XboxGameView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 14) {
-                Text("Add an Xbox PC Game").font(.title2.bold())
+            VStack(alignment: .leading, spacing: FerryUI.padding) {
+                VStack(alignment: .leading, spacing: FerryUI.captionGap) {
+                    Text("Add an Xbox PC Game").font(.title2.bold())
+                    if let intro = model.knowledge.doc(Self.guideID).flatMap({ GuideLayout.parse($0.body)?.intro }), !intro.isEmpty {
+                        Text(verbatim: intro)
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .textSelection(.enabled)
+                    }
+                }
                 dropArea
             }
-            .padding(20)
+            .padding(FerryUI.pagePadding)
             Divider()
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: FerryUI.spacing) {
                     if let guide = model.knowledge.doc(Self.guideID) {
-                        GuideText(text: guide.body)
+                        GuideCards(text: guide.body, showsIntro: false)
                     } else {
-                        Text(GDKGame.copySteps).fixedSize(horizontal: false, vertical: true)
+                        GuideCards(text: GDKGame.copySteps)
                     }
                     if let vm = model.knowledge.doc(Self.vmGuideID) {
-                        Divider()
-                        Text(vm.title).font(.headline)
-                        GuideText(text: vm.body)
+                        Divider().padding(.top, FerryUI.spacing)
+                        Text(verbatim: vm.title).font(.title3.bold()).padding(.top, FerryUI.spacing)
+                        GuideCards(text: vm.body)
                     }
                 }
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(20)
+                .padding(FerryUI.pagePadding)
             }
+            #if !FERRY_RELEASE
+            .devScrollAnchor()
+            #endif
             Divider()
             HStack {
                 Spacer()
@@ -51,12 +63,10 @@ struct XboxGameView: View {
     }
 
     private var dropArea: some View {
-        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
-        return HStack(spacing: 14) {
-            Image(systemName: "arrow.down.doc")
-                .font(.system(size: 30, weight: .light))
-                .foregroundStyle(targeted ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.secondary))
-            VStack(alignment: .leading, spacing: 3) {
+        let shape = FerryUI.cardShape
+        return HStack(spacing: FerryUI.headerSpacing) {
+            IconTile(symbol: "arrow.down.doc", tint: targeted ? nil : .secondary)
+            VStack(alignment: .leading, spacing: FerryUI.textGap) {
                 Text("Drop the game you copied from Windows here").font(.headline)
                 Text("The .zip, or the Content folder. Don't have it yet? Follow the steps below.")
                     .font(.caption)
@@ -66,8 +76,8 @@ struct XboxGameView: View {
             Spacer()
             Button("Choose…") { choose() }
         }
-        .padding(16)
-        .background(shape.fill(targeted ? AnyShapeStyle(.tint.opacity(0.14)) : AnyShapeStyle(Color.secondary.opacity(0.06))))
+        .padding(FerryUI.padding)
+        .background(shape.fill(targeted ? AnyShapeStyle(.tint.opacity(0.14)) : AnyShapeStyle(FerryUI.fill)))
         .overlay(shape.strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [7, 5]))
             .foregroundStyle(targeted ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.secondary.opacity(0.4))))
     }
@@ -78,7 +88,7 @@ struct XboxGameView: View {
         panel.allowsMultipleSelection = false
         panel.allowedContentTypes = (AnalyzerModel.archivePickerExtensions + AnalyzerModel.programExtensions)
             .compactMap { UTType(filenameExtension: $0) } + [.folder]
-        panel.message = "Choose the .zip or the Content folder you copied from Windows"
+        panel.message = String(localized: "Choose the .zip or the Content folder you copied from Windows")
         if panel.runModal() == .OK, let url = panel.url { check(url) }
     }
 
@@ -89,22 +99,62 @@ struct XboxGameView: View {
     }
 }
 
-private struct GuideText: View {
+private struct GuideCards: View {
     let text: String
+    var showsIntro = true
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(Array(text.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
-                let trimmed = line.trimmingCharacters(in: .whitespaces)
-                if trimmed.isEmpty {
-                    Spacer().frame(height: 4)
-                } else if (trimmed.hasSuffix(":") || trimmed.hasPrefix("Part ")) && !line.hasPrefix(" ")
-                            && !trimmed.hasPrefix("-") && !(trimmed.first?.isNumber ?? false) {
-                    Text(verbatim: trimmed.hasSuffix(":") ? String(trimmed.dropLast()) : trimmed).font(.headline).padding(.top, 4)
-                } else {
-                    Text(verbatim: trimmed)
-                        .padding(.leading, line.hasPrefix(" ") ? 20 : 0)
+        if let layout = GuideLayout.parse(text) {
+            VStack(alignment: .leading, spacing: FerryUI.spacing) {
+                if showsIntro && !layout.intro.isEmpty {
+                    Text(verbatim: layout.intro)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                }
+                ForEach(Array(layout.sections.enumerated()), id: \.offset) { _, section in
+                    if let title = section.title { SectionHeading(title) }
+                    ForEach(Array(section.blocks.enumerated()), id: \.offset) { _, block in
+                        switch block {
+                        case .card(let entries): card(entries)
+                        case .note(let title, let text):
+                            Banner(symbol: "info.circle", kind: .neutral, title: title, text: text) { EmptyView() }
+                                .padding(.top, FerryUI.spacing)
+                        }
+                    }
+                }
+            }
+        } else {
+            Card {
+                Text(verbatim: text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(FerryUI.padding)
+            }
+        }
+    }
+
+    private func card(_ entries: [GuideLayout.Entry]) -> some View {
+        Card {
+            ForEach(Array(entries.enumerated()), id: \.offset) { i, entry in
+                switch entry {
+                case .step(let number, let title, let details):
+                    if i > 0 { CardDivider(inset: 48) }
+                    ChecklistStep(number: number, done: false, title: title,
+                                  caption: details.isEmpty ? nil : details.joined(separator: "\n"))
+                case .row(let title, let detail):
+                    if i > 0 { CardDivider() }
+                    CardRow(symbol: GuideLayout.symbol(forRow: title)) {
+                        VStack(alignment: .leading, spacing: FerryUI.textGap) {
+                            Text(verbatim: title).fontWeight(.medium)
+                            if let detail {
+                                Text(verbatim: detail)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                    }
                 }
             }
         }

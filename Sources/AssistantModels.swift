@@ -5,11 +5,11 @@ enum AssistantProvider: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .apple: return "Apple (on this Mac)"
+        case .apple: return String(localized: "Apple (on this Mac)")
         case .claude: return "Claude"
         case .chatgpt: return "ChatGPT"
         case .gemini: return "Gemini"
-        case .other: return "Other (OpenAI-compatible)"
+        case .other: return String(localized: "Other (OpenAI-compatible)")
         }
     }
 
@@ -58,17 +58,17 @@ enum AssistantModels {
         var t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         while t.hasSuffix("/") { t.removeLast() }
         guard let url = URL(string: t), url.scheme != nil, url.host != nil else {
-            return .refused("That isn't a web address. Use something like https://example.com/v1.")
+            return .refused(String(localized: "That isn't a web address. Use something like https://example.com/v1."))
         }
         guard ChatBase.isAllowed(url) else {
-            return .refused("Use an https:// address. Plain http:// works only for a server on this Mac (localhost).")
+            return .refused(String(localized: "Use an https:// address. Plain http:// works only for a server on this Mac (localhost)."))
         }
         return .ok(url)
     }
 
     static func needs(_ p: AssistantProvider, hasKey: Bool, appleReason: String?) -> String? {
         if p == .apple { return appleReason }
-        if p.needsKey, !hasKey { return "Add your API key." }
+        if p.needsKey, !hasKey { return String(localized: "Add your API key.") }
         return nil
     }
 
@@ -76,15 +76,16 @@ enum AssistantModels {
         if let n = needs(c.provider, hasKey: hasKey, appleReason: appleReason) { return n }
         if c.provider == .apple { return nil }
         if c.provider == .other {
-            if c.base.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "Add the service's address." }
+            if c.base.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return String(localized: "Add the service's address.") }
             if case .refused(let why) = baseURL(c.base) { return why }
         }
-        if c.model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "Choose a model." }
+        if c.model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return String(localized: "Choose a model.") }
         return nil
     }
 
     static func billingNote(_ p: AssistantProvider) -> String {
-        "Kept in your Mac's Keychain. Using it is billed by \(p == .other ? "the service" : p.title) to your account."
+        p == .other ? String(localized: "Kept in your Mac's Keychain. Using it is billed by the service to your account.")
+            : String(localized: "Kept in your Mac's Keychain. Using it is billed by \(p.title) to your account.")
     }
 
     static func sameModel(_ a: String, _ b: String) -> Bool {

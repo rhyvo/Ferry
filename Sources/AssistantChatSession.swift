@@ -86,7 +86,7 @@ final class AssistantChatSession: ObservableObject {
     init(model: AppModel, gameID: UUID?) {
         self.model = model
         self.gameID = gameID
-        model.assistantChats[chatID] = AssistantChat(id: chatID, client: "Ferry's assistant")
+        model.assistantChats[chatID] = AssistantChat(id: chatID, client: String(localized: "Ferry's assistant"))
     }
 
     private var game: Game? { gameID.flatMap { model.game($0) } }
@@ -107,7 +107,7 @@ final class AssistantChatSession: ObservableObject {
         let question = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !question.isEmpty, !busy, !ended else { return }
         if model.assistantChats[chatID] == nil {
-            model.assistantChats[chatID] = AssistantChat(id: chatID, client: "Ferry's assistant")
+            model.assistantChats[chatID] = AssistantChat(id: chatID, client: String(localized: "Ferry's assistant"))
         }
         let backend: AssistantBackend?
         if let o = backendOverride {
@@ -127,7 +127,7 @@ final class AssistantChatSession: ObservableObject {
                 case .found(let k): key = k
                 case .missing where c.provider.needsKey:
                     items.append(.person(id: UUID(), text: question))
-                    note("\(c.provider.title): Add your API key.")
+                    note(String(localized: "\(c.provider.title): Add your API key."))
                     return
                 case .missing: key = ""
                 case .unreadable:
@@ -139,7 +139,7 @@ final class AssistantChatSession: ObservableObject {
                 if case .ok(let url) = AssistantModels.baseURL(c.base), c.provider == .other { base = url }
                 guard let base else {
                     items.append(.person(id: UUID(), text: question))
-                    note("Add the service's address in Settings ▸ AI.")
+                    note(String(localized: "Add the service's address in Settings ▸ AI."))
                     return
                 }
                 backend = AssistantBackend(provider: c.provider, base: base, key: key, model: c.model.trimmingCharacters(in: .whitespacesAndNewlines))
@@ -155,7 +155,7 @@ final class AssistantChatSession: ObservableObject {
                 chat.allowedServers = []
             }
             if hadHistory {
-                note("Now using \(provider.title). It doesn't see the messages before this. Ferry will ask again before reading or changing anything.")
+                note(String(localized: "Now using \(provider.title). It doesn't see the messages before this. Ferry will ask again before reading or changing anything."))
             }
         }
         historyProvider = provider
@@ -209,7 +209,7 @@ final class AssistantChatSession: ObservableObject {
 
     private func runApple(_ question: String, turn mine: Int) async {
         guard activeTurn == mine, !ended else { finish(mine); return }
-        guard #available(macOS 26.4, *) else { note("Needs macOS 26.4 or later."); finish(mine); return }
+        guard #available(macOS 26.4, *) else { note(String(localized: "Needs macOS 26.4 or later.")); finish(mine); return }
         guard let chat = model.assistantChats[chatID] else { finish(mine); return }
         let apple: AppleChat
         if let a = appleChat as? AppleChat, a.chat === chat {
@@ -271,7 +271,7 @@ final class AssistantChatSession: ObservableObject {
         var failed: [String] = []
         for config in MCPServerConfig.load(.standard) where config.enabled {
             let part = MCPClientWire.serverPart(config.name)
-            if clients[part] != nil { failed.append("\(config.name) didn't start: another server's name is too like it. Rename one."); continue }
+            if clients[part] != nil { failed.append(String(localized: "\(config.name) didn't start: another server's name is too like it. Rename one.")); continue }
             clients[part] = MCPClient(config: config)
             order.append(part)
         }
@@ -301,7 +301,7 @@ final class AssistantChatSession: ObservableObject {
             case .failure(let error):
                 client.stop()
                 let why = (error as? MCPClientError)?.message ?? error.localizedDescription
-                failed.append("\(client.config.name) didn't start: \(AssistantText.scrub(why, home: NSHomeDirectory(), user: NSUserName(), gameFolder: nil))")
+                failed.append(String(localized: "\(client.config.name) didn't start: \(AssistantText.scrub(why, home: NSHomeDirectory(), user: NSUserName(), gameFolder: nil))"))
             }
         }
         let capped = MCPClientWire.capTools(started, room: MCPClientWire.maxTools - AppModel.assistantTools.count)
@@ -311,7 +311,7 @@ final class AssistantChatSession: ObservableObject {
 
     private func runMCPTool(_ call: ChatToolCall, client: MCPClient, tool: String, turn mine: Int) async -> ChatToolOutput {
         let server = client.config.name
-        items.append(.activity(id: UUID(), text: "Using \(server): \(tool.replacingOccurrences(of: "_", with: " "))"))
+        items.append(.activity(id: UUID(), text: String(localized: "Using \(server): \(tool.replacingOccurrences(of: "_", with: " "))")))
         func out(_ text: String, _ isError: Bool) -> ChatToolOutput {
             let clean = AssistantText.scrub(text, home: NSHomeDirectory(), user: NSUserName(), gameFolder: nil)
             let cut = clean.count > 20_000 ? String(clean.prefix(20_000)) + "…(cut)" : clean
@@ -333,14 +333,14 @@ final class AssistantChatSession: ObservableObject {
     private func activity(_ call: ChatToolCall) -> String {
         let args = call.arguments ?? [:]
         let g = try? model.assistantGame(AssistantCall(chat: chatID, args: args))
-        let name = g?.name ?? (args["game"] as? String) ?? "the game"
+        let name = g?.name ?? (args["game"] as? String) ?? String(localized: "the game")
         switch call.name {
-        case "read_log": return "Reading \(name)'s log"
-        case "start_game": return "Starting \(name)"
+        case "read_log": return String(localized: "Reading \(name)'s log")
+        case "start_game": return String(localized: "Starting \(name)")
         case "set_setting":
-            guard let key = args["key"] as? String, let entry = SettingsCatalog.entry(key) else { return "Changing a setting" }
-            return "Changing \(g.map { model.settingContext($0).title(key) } ?? entry.title)"
-        default: return "Using \(call.name.replacingOccurrences(of: "_", with: " "))"
+            guard let key = args["key"] as? String, let entry = SettingsCatalog.entry(key) else { return String(localized: "Changing a setting") }
+            return String(localized: "Changing \(g.map { model.settingContext($0).title(key) } ?? translated(entry.title))")
+        default: return String(localized: "Using \(call.name.replacingOccurrences(of: "_", with: " "))")
         }
     }
 
@@ -371,9 +371,9 @@ final class AssistantChatSession: ObservableObject {
         busy = false
         model.assistantPrompter.cancel(chat: chatID)
         if let id = streaming, let i = items.firstIndex(where: { $0.id == id }), case .assistant(_, let text) = items[i] {
-            items[i] = .assistant(id: id, text: text + " (stopped)")
+            items[i] = .assistant(id: id, text: text + String(localized: " (stopped)"))
         } else {
-            note("Stopped.")
+            note(String(localized: "Stopped."))
         }
         streaming = nil
     }

@@ -1,0 +1,26 @@
+# the Updates sheets (UpdateListSheet, UpdatePrompts) before its redesign (8741dd9): every condition (if, else if, guard, switch, case, for, while,
+# ForEach; up to its `{`), every .disabled, .help and .keyboardShortcut with the view it sits on (from that view's
+# first line), and the window's or sheet's size. Each block starts with how often 8741dd9 has it; the source must
+# have it at least as often (indentation aside). Blocks are separated by lines of #----.
+#----
+1
+ForEach(items, id: \.title) {
+#----
+1
+if let url = item.url {
+#----
+1
+if let note {
+#----
+1
+if let secondary {
+#----
+1
+if let url = model.updateItems.first?.url {
+#----
+1
+Button(primary) { dismiss(); action() }
+.keyboardShortcut(.defaultAction)
+#----
+1
+.frame(width: 420)
