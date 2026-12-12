@@ -27,23 +27,80 @@ extension AppModel {
     func downloadEstimates() async -> [Component: Int] {
         var sizes: [Component: Int] = [:]
         for component in Component.allCases {
-            guard let kind = component.runtime, runtimes.info[kind] == nil else { continue }
+            if isDownloaded(component) { sizes[component] = 0; continue }
+            guard let kind = component.runtime else { continue }
             if let found = try? await GitHub.latestAsset(repo: kind.repo, matching: kind.matches) {
                 sizes[component] = found.asset.size
             }
         }
         if !runtimes.gstreamerInstalled, let package = await runtimes.gstreamerPackage() {
-            sizes[.gstreamer] = await runtimes.remoteSize(package.url) ?? 0
+            sizes[.gstreamer] = await runtimes.remoteSize(package.url)
         }
         return sizes
     }
 
-    static func plannedBytes(measured: [Component: Int]) -> Int {
-        Component.allCases.filter(Component.isOn).reduce(0) { $0 + (measured[$1] ?? $1.approxBytes) }
+    static func plannedBytes(measured: [Component: Int]) -> Int? {
+        SetupSpace.download(Component.allCases.filter(Component.isOn), measured: measured)
     }
 
-    func runSetup() {
-        guard !setupRunning else { return }
+    func setupPeak() -> Int64 {
+        let ticked = Component.allCases.filter(Component.isOn)
+        return SetupSpace.setupPeak(adding: ticked.filter { !isDownloaded($0) },
+                                    environments: ticked.compactMap(\.runtime).filter(\.hasEnvironment), libraries: ticked)
+    }
+
+    func peak(of c: Component) -> Int64 {
+        SetupSpace.componentPeak(c, missingFrom: environments(for: c).filter { !libraryInstalled(c, in: $0) }.count, cached: isCached(c))
+    }
+
+    private func isDownloaded(_ c: Component) -> Bool {
+        if let kind = c.runtime { return runtimes.info[kind] != nil }
+        if SetupSpace.size(c).inEach == 0 { return computeComponentStatus(c).installed }
+        return isCached(c)
+    }
+
+    private func isCached(_ c: Component) -> Bool {
+        let files = Self.windowsLibraries.filter { $0.component == c }.map(\.file)
+        return !files.isEmpty && files.allSatisfy { runtimes.isCached($0) || ($0 == Self.dotNet40File && cachedDotNetLoader() != nil) }
+    }
+
+    func hasRoom(for peak: Int64) -> Bool {
+        guard let free = DiskUsage.free(at: Paths.root), let needed = SetupSpace.shortfall(free: free, peak: peak) else { return true }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Not enough space to install")
+        alert.informativeText = SetupSpace.message(needed: needed, free: free)
+        alert.addButton(withTitle: String(localized: "Free Up Space…"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        alert.addButton(withTitle: String(localized: "Install Anyway"))
+        let asking = NSApp.keyWindow
+        #if !FERRY_RELEASE
+        devPressFreeUpSpace(alert)
+        #endif
+        switch alert.runModal() {
+        case .alertFirstButtonReturn:
+            openStorage(from: asking)
+            return false
+        case .alertThirdButtonReturn: return true
+        default: return false
+        }
+    }
+
+    private func openStorage(from window: NSWindow?) {
+        if !setupComplete {
+            NSWorkspace.shared.open(Self.macStorageSettings)
+        } else if let window, AppDelegate.isSettings(window) {
+            UserDefaults.standard.set("storage", forKey: SettingsView.tabKey)
+        } else if troubleshootGame != nil {
+            troubleshootGame = nil
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { self.showStorage = true }
+        } else {
+            showStorage = true
+        }
+    }
+
+    func runSetup(spaceChecked: Bool = false) {
+        guard !installBusy else { return }
+        guard spaceChecked || hasRoom(for: setupPeak()), !installBusy else { return }
         setupRunning = true
         setupError = nil
         for step in SetupStep.allCases { setupSteps[step] = step.availableHere ? .pending : .off }
@@ -411,6 +468,46 @@ extension AppModel {
     }
 }
 
+struct SetupSpaceLine: View {
+    @EnvironmentObject var model: AppModel
+    let measured: [Component: Int]?
+    let ticks: Int
+    @State private var peak: Int64? = nil
+    @State private var free: Int64? = nil
+
+    private struct Reading: Equatable {
+        let ticks: Int
+        let free: Int64?
+    }
+
+    var body: some View {
+        VStack(spacing: 10) {
+            if let free, let peak, let short = SetupSpace.shortfall(free: free, peak: peak) {
+                Text(SetupSpace.message(needed: short, free: free))
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let measured, let peak {
+                Group {
+                    if let download = AppModel.plannedBytes(measured: measured) {
+                        Text("About \(DiskSpace.text(Int64(download))) to download, \(SetupSpace.text(peak)) on disk")
+                    } else {
+                        Text("About \(SetupSpace.text(peak)) on disk")
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+        }
+        .task(id: Reading(ticks: ticks, free: model.freeBytes)) {
+            peak = model.setupPeak()
+            free = DiskUsage.free(at: Paths.root)
+        }
+    }
+}
+
 #if !FERRY_RELEASE
 import AppKit
 
@@ -445,8 +542,12 @@ extension AppModel {
                 startedAt[first.id] = Date().addingTimeInterval(shown == "1" ? -12 * 60 : -(Double(shown.dropLast()) ?? 0))
             }
             if env["FERRY_DEV_GAME_SETTINGS"] != nil, let first = games.first { settingsGame = first.id }
-            if env["FERRY_DEV_SETUP"] == "1" && !setupComplete { runSetup() }
+            if env["FERRY_DEV_SETUP"] == "1" && !setupComplete { runSetup(spaceChecked: true) }
             if let show = env["FERRY_DEV_SHOW"] { devShow(show) }
+            if let install = env["FERRY_DEV_INSTALL"] {
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                if install == "setup" { runSetup() } else if let c = Component(rawValue: install) { installComponentNow(c) }
+            }
             guard let paths = env["FERRY_DEV_ADD"] else { return }
             while setupRunning || !setupComplete { try? await Task.sleep(nanoseconds: 2_000_000_000) }
             for path in paths.split(separator: ":") {
@@ -458,6 +559,13 @@ extension AppModel {
 }
 
 extension AppModel {
+    fileprivate func devPressFreeUpSpace(_ alert: NSAlert) {
+        guard let after = ProcessInfo.processInfo.environment["FERRY_DEV_FREE_UP"].flatMap(Double.init) else { return }
+        RunLoop.main.add(Timer(timeInterval: after, repeats: false) { _ in
+            MainActor.assumeIsolated { alert.buttons[0].performClick(nil) }
+        }, forMode: .common)
+    }
+
     private func devOpenWindow(_ value: String, analyze: String?) async {
         let parts = value.split(separator: "@").map(String.init)
         let id = parts[0]
@@ -491,6 +599,9 @@ extension AppModel {
             ferryUpdate = "1.6.1"
             librariesOutdated = true
             freeBytes = 2_000_000_000
+        case "busy":
+            installingComponent = .physX
+            librariesOutdated = true
         case "assistant": devAssistant()
         case "prompt": devPrompt()
         default: break

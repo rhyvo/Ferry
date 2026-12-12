@@ -15,25 +15,39 @@ final class SunshineWatch: ObservableObject {
     }
 }
 
+@MainActor
+final class SunshineReader: ObservableObject {
+    @Published private(set) var snapshot: Sunshine.Snapshot?
+    private let queue = DispatchQueue(label: "app.ferry.sunshine-files", qos: .userInitiated)
+
+    func refresh() {
+        queue.async {
+            let read = Sunshine.snapshot()
+            DispatchQueue.main.async { if self.snapshot != read { self.snapshot = read } }
+        }
+    }
+}
+
 struct StreamingSettings: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var runtimes: RuntimeManager
     @ObservedObject private var watch = SunshineWatch.shared
-    @State private var findings: [LogFinding] = []
-    @State private var listChanged: Date? = nil
-    @State private var webUIUnknown = false
-    @State private var accountMade: Bool? = nil
-    @State private var devices: [Sunshine.PairedDevice] = []
-    @State private var logRead = false
+    @StateObject private var reader = SunshineReader()
+    @State private var windowVisible = true
     @State private var pairing = false
     @State private var removingExtra = false
     @State private var quitting: Bool? = nil
     @State private var quitError: String? = nil
+    @State private var endingStream: Bool? = nil
 
+    @State private var checking = false
+    private var busy: Bool { checking || quitting != nil }
+
+    private var files: Sunshine.Snapshot { reader.snapshot ?? Sunshine.Snapshot() }
     private var running: NSRunningApplication? { watch.running }
     private var installed: Bool { runtimes.info[.sunshine] != nil }
     private var isRunning: Bool { running != nil }
-    private var refused: [Sunshine.Permission] { Sunshine.Permission.refused(in: findings) }
+    private var refused: [Sunshine.Permission] { Sunshine.Permission.refused(in: files.findings) }
     private var installNeeds: String? {
         Sunshine.installNeeds(available: Sunshine.availableHere, setupComplete: model.setupComplete, setupRunning: model.setupRunning,
                               busy: model.installingComponent != nil || model.updating)
@@ -68,12 +82,20 @@ struct StreamingSettings: View {
             .padding(20)
         }
         .sheet(isPresented: $pairing, onDismiss: refresh) { SunshinePairSheet() }
-        .sheet(isPresented: $removingExtra, onDismiss: refresh) { SunshineRemoveExtraSheet() }
+        .sheet(isPresented: $removingExtra, onDismiss: refresh) { SunshineRemoveExtraSheet(devices: files.devices) }
+        .confirmationDialog("End the stream?", isPresented: Binding(get: { endingStream != nil }, set: { if !$0 { endingStream = nil } }),
+                            presenting: endingStream) { reopen in
+            Button(reopen ? String(localized: "Restart Sunshine") : String(localized: "Quit Sunshine"), role: .destructive) { quit(reopen: reopen) }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("A device is streaming from this Mac. Its stream will end.")
+        }
         .onChange(of: model.games) { _, _ in refresh() }
         .onChange(of: runtimes.info[.sunshine]?.version) { _, _ in refresh() }
         .onChange(of: running?.processIdentifier) { _, _ in refresh() }
-        .task {
-            while !Task.isCancelled {
+        .background(WindowVisibility { windowVisible = $0 })
+        .task(id: windowVisible) {
+            while windowVisible && !Task.isCancelled {
                 refresh()
                 try? await Task.sleep(nanoseconds: 3_000_000_000)
             }
@@ -89,7 +111,7 @@ struct StreamingSettings: View {
                           status: FerryStatus(kind: kind, symbol: symbol, text: state)) {
             primaryButton
             Button { restart(reopen: false) } label: { Label("Quit Sunshine", systemImage: "power") }
-                .disabled(!isRunning || quitting != nil)
+                .disabled(!isRunning || busy)
                 .help(openNeeds ?? "")
         } secondary: {
             Button { NSWorkspace.shared.open(Sunshine.webUI) } label: { Label("Open Sunshine's Page", systemImage: "globe") }
@@ -108,7 +130,7 @@ struct StreamingSettings: View {
                 Label(quitError, systemImage: "exclamationmark.triangle")
                     .font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
             }
-            if webUIUnknown {
+            if installed && files.confUnreadable {
                 Label("Ferry couldn't read Sunshine's settings file (sunshine.conf), so it left it as it is and couldn't limit Sunshine's page to this Mac. Make Sunshine's username and password right after opening it, or set Origin Web UI Allowed to PC in Sunshine's settings.",
                       systemImage: "exclamationmark.triangle")
                     .font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
@@ -144,15 +166,26 @@ struct StreamingSettings: View {
         } else if !isRunning {
             Button { quitError = nil; model.openSunshine() } label: { Label("Open Sunshine", systemImage: "play.circle") }
                 .buttonStyle(.borderedProminent)
-                .disabled(quitting != nil)
+                .disabled(busy)
         } else {
             Button { restart(reopen: true) } label: { Label("Restart Sunshine", systemImage: "arrow.clockwise") }
-                .disabled(quitting != nil)
+                .disabled(busy)
                 .help("Quits Sunshine and opens it again, so it uses the permissions you allowed and the newest game list.")
         }
     }
 
     private func restart(reopen: Bool) {
+        guard !busy else { return }
+        checking = true
+        Task { @MainActor in
+            let streaming = await model.sunshineIsStreaming()
+            checking = false
+            if streaming { endingStream = reopen } else { quit(reopen: reopen) }
+        }
+    }
+
+    private func quit(reopen: Bool) {
+        guard !busy else { return }
         quitError = nil
         quitting = reopen
         Task { @MainActor in
@@ -164,9 +197,9 @@ struct StreamingSettings: View {
 
     @ViewBuilder
     private var checklist: some View {
-        let screenOK = isRunning && logRead && !refused.contains(.screenRecording)
-        let names = Sunshine.deviceNames(devices)
-        let duplicates = Sunshine.duplicateFindings(devices)
+        let screenOK = isRunning && files.logRead && !refused.contains(.screenRecording)
+        let names = Sunshine.deviceNames(files.devices)
+        let duplicates = Sunshine.duplicateFindings(files.devices)
         ChecklistStep(number: 1, done: installed, title: String(localized: "Install Sunshine"),
                       caption: String(localized: "Downloads LizardByte's own Sunshine app (about 40 MB). Ferry checks it's signed by LizardByte."))
         CardDivider(inset: 48)
@@ -183,7 +216,7 @@ struct StreamingSettings: View {
             }
         }
         CardDivider(inset: 48)
-        ChecklistStep(number: 4, done: accountMade == true, title: String(localized: "Make Sunshine's username and password"),
+        ChecklistStep(number: 4, done: files.accountMade == true, title: String(localized: "Make Sunshine's username and password"),
                       caption: String(localized: "Click Open Sunshine's Page, make them there and keep them."),
                       info: sentences(String(localized: "Your browser warns that the connection isn't private, because Sunshine uses its own certificate: choose to continue to localhost (in Safari: Show Details, then visit this website)."),
                                       String(localized: "When it installs Sunshine, Ferry sets Sunshine's page to open only on this Mac, so nobody else on your network can make its sign-in first. Sunshine's own setting Origin Web UI Allowed changes that.")))
@@ -217,7 +250,7 @@ struct StreamingSettings: View {
     @ViewBuilder
     private var permissions: some View {
         ForEach(Array(Sunshine.Permission.allCases.enumerated()), id: \.element) { i, p in
-            let finding = findings.first { $0.id == "sunshine-\(p.rawValue)" }
+            let finding = files.findings.first { $0.id == "sunshine-\(p.rawValue)" }
             if i > 0 { CardDivider() }
             CardRow(symbol: finding == nil ? symbol(p) : "exclamationmark.triangle.fill", color: finding == nil ? .secondary : .orange) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -246,35 +279,27 @@ struct StreamingSettings: View {
 
     @ViewBuilder
     private var games: some View {
-        let count = Sunshine.ferryGames(in: try? Data(contentsOf: Sunshine.appsFile)).count
         CardRow(symbol: "list.bullet.rectangle") {
-            Text(String(localized: "\(count) games are in Sunshine's list."))
+            Text(String(localized: "\(files.games) games are in Sunshine's list."))
+                .opacity(reader.snapshot == nil ? 0 : 1)
             Spacer()
         }
-        if Sunshine.restartNeeded(listChanged: listChanged, sunshineStarted: running?.launchDate) {
+        if Sunshine.restartNeeded(listChanged: files.listChanged, sunshineStarted: running?.launchDate) {
             CardDivider()
             CardRow(symbol: "arrow.clockwise.circle", color: .orange) {
                 Text("Sunshine is open with an older list. Restart it to see the change in Moonlight.")
                     .font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
                 Spacer()
-                Button("Restart Sunshine") { restart(reopen: true) }.disabled(quitting != nil)
+                Button("Restart Sunshine") { restart(reopen: true) }.disabled(busy)
             }
         }
     }
 
-    private func refresh() {
-        let log = LogDoctor.read(Sunshine.logFile)
-        logRead = !log.isEmpty
-        findings = LogDoctor.sunshine(log)
-        let state = try? Data(contentsOf: Sunshine.stateFile)
-        accountMade = Sunshine.accountMade(log: log, state: state)
-        devices = Sunshine.pairedDevices(state: state)
-        webUIUnknown = installed && Sunshine.webUILimitUnknown(confFile: Sunshine.confFile)
-        listChanged = (try? Sunshine.appsFile.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
-    }
+    private func refresh() { reader.refresh() }
 }
 
 struct SunshineRemoveExtraSheet: View {
+    let devices: [Sunshine.PairedDevice]
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var watch = SunshineWatch.shared
     @State private var user = ""
@@ -284,7 +309,7 @@ struct SunshineRemoveExtraSheet: View {
     @State private var done = false
 
     var body: some View {
-        let findings = Sunshine.duplicateFindings(Sunshine.pairedDevices(state: try? Data(contentsOf: Sunshine.stateFile)))
+        let findings = Sunshine.duplicateFindings(devices)
         VStack(alignment: .leading, spacing: 14) {
             Text("Remove Extra Pairings").font(.title3.weight(.semibold))
             Text(sentences(findings.joined(separator: " "), String(localized: "Ferry keeps the newest pairing of each device and removes the others through Sunshine. Pairings of other devices aren't touched.")))

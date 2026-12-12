@@ -116,6 +116,7 @@ struct AppleReply {
 
     private func turn(_ message: String, game g: Game?, onText: (String) -> Void) async throws -> AppleReply {
         let switchesAtStart = switches
+        if let g { await model.lookForAntiCheat(g.exePath) }
         var (pick, sortedAsQuestion) = g == nil ? (SymptomPick.none, false) : try await pickSymptom(message, game: g)
         try Task.checkCancellation()
         if pick == .none, let g, AppleChatLogic.asksAboutAntiCheat(message), !model.antiCheatReport(g).labels.isEmpty {

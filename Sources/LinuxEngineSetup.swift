@@ -39,6 +39,7 @@ extension AppModel {
     func antiCheatReport(_ g: Game) -> AntiCheat.Report {
         let exe = URL(fileURLWithPath: g.exePath)
         let scan = antiCheatScans[g.exePath] ?? {
+            guard (try? fm.contentsOfDirectory(atPath: exe.deletingLastPathComponent().path)) != nil else { return (found: [], steamID: "") }
             let s = (found: AntiCheat.scan(exe: exe), steamID: LinuxEngine.steamAppID(exePath: g.exePath) ?? "")
             antiCheatScans[g.exePath] = s
             return s

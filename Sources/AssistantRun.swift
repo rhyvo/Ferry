@@ -240,6 +240,9 @@ extension AppModel {
         if let needs = comp.englishNeeds { throw AssistantFailure("\(comp.title) can't be installed on this Mac: \(needs.prefix(1).lowercased() + needs.dropFirst()).") }
         if let busy = installingComponent { throw AssistantFailure("Ferry is installing \(busy.title) now. Try again when it's done.") }
         guard !setupRunning, !updating else { throw AssistantFailure("Ferry is setting up or installing updates. Try again when it's done.") }
+        if let free = DiskUsage.free(at: Paths.root), let needed = SetupSpace.shortfall(free: free, peak: peak(of: comp)) {
+            throw AssistantFailure("\(comp.title) needs about \(SetupSpace.text(needed)) free while it installs, and this Mac has \(DiskSpace.text(free)). Nothing was downloaded. The person can free up space first (Settings ▸ Storage shows what Ferry can delete), or use Install Now in Settings ▸ Components, which asks whether to install anyway.")
+        }
         let mb = max(1, comp.approxBytes / 1_000_000)
         guard await askAlways(c, .download, game: nil, detail: comp.approxBytes > 0
                 ? String(localized: "download and install \(comp.shownTitle) (about \(mb) MB)", comment: "What the assistant asks to do: Let the assistant …?")
@@ -247,7 +250,7 @@ extension AppModel {
             throw AssistantFailure(AssistantPrompts.refused)
         }
         let shown = errorMessage
-        installComponentNow(comp)
+        installComponentNow(comp, spaceChecked: true)
         guard installingComponent == comp else { throw AssistantFailure("Ferry couldn't start installing \(comp.title).") }
         _ = await poll(seconds: 60 * 60) { installingComponent == comp ? nil : true }
         if installingComponent == comp { return "\(comp.title) is still installing after an hour; Settings ▸ Components shows how it's going." }

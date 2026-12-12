@@ -172,9 +172,6 @@ else if let error = model.setupError {
 if model.setupError != nil {
 #----
 1
-guard let measured else {
-#----
-1
 switch state {
 #----
 1
@@ -576,7 +573,7 @@ Text(buttonTitle).frame(minWidth: 220)
 }
 .buttonStyle(.borderedProminent)
 .controlSize(.large)
-.disabled(model.setupRunning)
+.disabled(model.installBusy)
 #----
 1
 Button("Install Now") { model.installComponentNow(component) }
@@ -786,4 +783,4 @@ do { try await runtimes.installSevenZip() } catch { model.errorMessage = error.l
 #----
 1
 Button { model.runSetup() } label: { Label("Run Setup Again", systemImage: "arrow.clockwise") }
-.disabled(model.setupRunning)
+.disabled(model.installBusy)

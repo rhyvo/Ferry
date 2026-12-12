@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import Foundation
 import UniformTypeIdentifiers
 
@@ -31,9 +32,12 @@ final class AppModel: ObservableObject {
     static let shared = AppModel()
 
     let runtimes = RuntimeManager()
+    private var readiness: AnyCancellable? = nil
     @Published var games: [Game] = []
     @Published private(set) var dlssFound: [String: Bool] = [:]
     private var dlssLooking: Set<String> = []
+    @Published private(set) var antiCheatSeen: [String: Bool] = [:]
+    private var antiCheatLooking: Set<String> = []
     @Published var running: Set<UUID> = []
     @Published var preparing: Set<UUID> = []
     @Published var gettingReady = 0
@@ -110,6 +114,7 @@ final class AppModel: ObservableObject {
     let fm = FileManager.default
 
     init() {
+        readiness = runtimes.readinessChanged.sink { [weak self] in self?.objectWillChange.send() }
         Paths.ensure()
         fm.deleteInBackground(fm.restoreInterruptedSwaps(in: Paths.templates))
         clearModWork()
@@ -427,7 +432,7 @@ final class AppModel: ObservableObject {
     }
 
     func recommendedEngine(_ g: Game) -> EngineID {
-        let isExe = URL(fileURLWithPath: g.exePath).pathExtension.lowercased() == "exe"
+        let isExe = g.exePath.lowercased().hasSuffix(".exe")
         let framework = (g.framework?.isEmpty ?? true) ? nil : g.framework
         return EngineAdvisor.pick(arch: g.arch, graphics: g.drawsWith, framework: framework, isExe: isExe, rosetta: runtimes.rosetta).engine
     }
@@ -1042,12 +1047,28 @@ final class AppModel: ObservableObject {
         return !hasAntiCheat(g)
     }
 
-    func hasAntiCheat(_ g: Game) -> Bool {
-        let dir = URL(fileURLWithPath: g.exePath).deletingLastPathComponent()
-        let names = ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? [])
-            + ((try? fm.contentsOfDirectory(atPath: dir.deletingLastPathComponent().path)) ?? [])
+    func hasAntiCheat(_ g: Game) -> Bool { Self.antiCheatFound(exePath: g.exePath) ?? false }
+
+    private nonisolated static func antiCheatFound(exePath: String) -> Bool? {
+        let fm = FileManager.default, dir = URL(fileURLWithPath: exePath).deletingLastPathComponent()
+        guard let beside = try? fm.contentsOfDirectory(atPath: dir.path) else { return nil }
+        let names = beside + ((try? fm.contentsOfDirectory(atPath: dir.deletingLastPathComponent().path)) ?? [])
         let antiCheat = ["easyanticheat", "battleye", "beservice", "vgk", "xigncode", "gameguard", "eaanticheat", "ace-base"]
         return names.contains { name in antiCheat.contains { name.lowercased().contains($0) } }
+    }
+
+    func lookAtGameFolder(_ exePath: String) {
+        XAudio2Usage.look(in: URL(fileURLWithPath: exePath, isDirectory: false)) { [weak self] in self?.objectWillChange.send() }
+        guard antiCheatLooking.insert(exePath).inserted else { return }
+        Task {
+            await lookForAntiCheat(exePath)
+            antiCheatLooking.remove(exePath)
+        }
+    }
+
+    func lookForAntiCheat(_ exePath: String) async {
+        let found = await Task.detached { Self.antiCheatFound(exePath: exePath) }.value
+        if let found, antiCheatSeen[exePath] != found { antiCheatSeen[exePath] = found }
     }
 
     static let autoTessellationStart = SettingsCatalog.autoTessellationStart
@@ -1211,6 +1232,13 @@ final class AppModel: ObservableObject {
         g.sharedWith == nil && g.exePath.lowercased().hasSuffix(".exe") && !hasAntiCheat(g)
     }
 
+    func helpersShown(_ g: Game) -> Bool {
+        guard g.sharedWith == nil, g.exePath.lowercased().hasSuffix(".exe") else { return false }
+        if let seen = antiCheatSeen[g.exePath] { return !seen }
+        lookAtGameFolder(g.exePath)
+        return true
+    }
+
     func hasFrameLimiter(_ g: Game) -> Bool {
         let engine = resolvedEngine(g), s = g.settings
         let path = engine.stagingPath(drawing: g.drawsWith)
@@ -1218,17 +1246,20 @@ final class AppModel: ObservableObject {
         if engine == .mach9 && s.mach9Direct3D != "wined3d" { return true }
         if engine == .mullion && [.dx10, .dx11, .dx12].contains(g.drawsWith) && ["", "dxvk"].contains(s.metalSharpBackend) { return true }
         if g.drawsWith == .dx9 { return true }
-        if path == .d3dmetal && [.dx10, .dx11, .dx12, .unknown].contains(g.drawsWith) { return helpersAllowed(g) }
-        if path == .wined3d && [.dx10, .dx11, .dx12, .unknown].contains(g.drawsWith) { return helpersAllowed(g) && vsyncHelperMissing(g) == nil }
+        if path == .d3dmetal && [.dx10, .dx11, .dx12, .unknown].contains(g.drawsWith) { return helpersShown(g) }
+        if path == .wined3d && [.dx10, .dx11, .dx12, .unknown].contains(g.drawsWith) { return helpersShown(g) && vsyncHelperMissing(g) == nil }
         return false
     }
 
     func vsyncHelperMissing(_ g: Game) -> VSyncHelper.Missing? {
         let engine = resolvedEngine(g)
         guard engine.stagingPath(drawing: g.drawsWith) == .wined3d, [.dx10, .dx11, .dx12, .unknown].contains(g.drawsWith),
-              helpersAllowed(g), !usesUpstreamDXMT(g, engine: engine), !usesVKD3DProton(g, engine: engine) else { return nil }
-        if dxgiKeys(g, engine: engine) == nil { return .folderName }
-        if runtimes.info[engine.runtime] != nil && wineLib(g, engine: engine) == nil { return .wineDXGI }
+              helpersShown(g), !wantsUpstreamDXMT(g, engine: engine), !usesVKD3DProton(g, engine: engine) else { return nil }
+        let folder = URL(fileURLWithPath: g.exePath, isDirectory: false).deletingLastPathComponent()
+        if !VSyncHelper.folderNameWorks(folder, prefix: prefixURL(g.id, engine.runtime)) { return .folderName }
+        if runtimes.info[engine.runtime] != nil && wineLib(g, engine: engine) == nil {
+            return VSyncHelper.wineLibTooLong(wine: runtimes.wine(for: engine.runtime, arch: g.arch)) ? .enginePath : .wineDXGI
+        }
         return nil
     }
 

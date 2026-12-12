@@ -514,9 +514,21 @@ struct LibraryUpdateBanner: View {
 
     var body: some View {
         Banner(symbol: "sparkles", kind: .neutral, title: String(localized: "New Windows libraries"),
-               text: String(localized: "Includes a Visual C++ fix for D3DMetal games, plus .NET 6 and 8, PhysX and video codecs. New games and apps get them automatically after installing; for ones already in Ferry, use Reinstall Windows Libraries in their settings.")) {
+               text: String(localized: "Includes a Visual C++ fix for D3DMetal games, plus .NET 6 and 8, PhysX and video codecs. New games and apps get them automatically after installing; for ones already in Ferry, use Reinstall Windows Libraries in their settings."),
+               detail: { InstallWaitLine() }) {
             Button("Install") { model.runSetup() }
+                .disabled(model.installBusy)
                 .buttonStyle(.borderedProminent)
+        }
+    }
+}
+
+struct InstallWaitLine: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        if let wait = model.installWait {
+            Text(wait).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -641,6 +653,7 @@ struct SetupView: View {
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                if !model.setupRunning { SetupSpaceLine(measured: measured, ticks: selectionVersion) }
                 Button {
                     model.runSetup()
                 } label: {
@@ -648,7 +661,8 @@ struct SetupView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
-                .disabled(model.setupRunning)
+                .disabled(model.installBusy)
+                if !model.setupRunning { InstallWaitLine() }
             }
             .frame(maxWidth: 480)
             .padding(.horizontal, 24)
@@ -656,16 +670,13 @@ struct SetupView: View {
             .frame(maxWidth: .infinity)
         }
         .modifier(ErrorAlert())
-        .task { measured = await model.downloadEstimates() }
+        .task(id: model.setupRunning) { measured = model.setupRunning ? nil : await model.downloadEstimates() }
     }
 
     private var buttonTitle: String {
         if model.setupRunning { return String(localized: "Installing…") }
         if model.setupError != nil { return String(localized: "Try Again") }
-        _ = selectionVersion
-        guard let measured else { return String(localized: "Install") }
-        let bytes = AppModel.plannedBytes(measured: measured)
-        return String(localized: "Install (about \(ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)))")
+        return String(localized: "Install")
     }
 
     private func number(_ step: SetupStep) -> Int {
@@ -877,6 +888,7 @@ struct ComponentSettings: View {
                         Button("Run Setup Again") { model.runSetup() }
                             .disabled(model.setupRunning || model.updating || model.installingComponent != nil)
                         InfoButton(text: String(localized: "Install Now adds one component right away. The ticks decide what Run Setup Again installs; unticking doesn't remove anything. Games already in Ferry get new Windows libraries from Reinstall Windows Libraries in their settings."))
+                        InstallWaitLine()
                         Spacer(minLength: 0)
                     }
                 }
@@ -1258,7 +1270,7 @@ struct EngineSettings: View {
         }
         .alert("Not enough space to update", isPresented: Binding(get: { spaceAsk != nil }, set: { if !$0 { spaceAsk = nil } }),
                presenting: spaceAsk) { ask in
-            Button("Free Up Space…") { model.showStorage = true }
+            Button("Free Up Space…") { UserDefaults.standard.set("storage", forKey: SettingsView.tabKey) }
             Button(ask.action) { perform(ask.run) }
             Button("Cancel", role: .cancel) {}
         } message: { ask in
@@ -1737,7 +1749,8 @@ struct SystemSettings: View {
                         Text("Reinstalls anything missing and rebuilds the ready-made Windows environments. Your games, settings and saves are kept.")
                             .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         Button { model.runSetup() } label: { Label("Run Setup Again", systemImage: "arrow.clockwise") }
-                            .disabled(model.setupRunning)
+                            .disabled(model.installBusy)
+                        InstallWaitLine()
                     }
                 }
             }

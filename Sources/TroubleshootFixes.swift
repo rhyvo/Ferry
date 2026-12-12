@@ -2,7 +2,7 @@ import Foundation
 
 enum Symptom: String, CaseIterable, Identifiable {
     case blackScreen, blackObjects, vanishingObjects, blurryTextures, crashes, missingFile, lowSpace, slow, vsync, sound, noMusic, garbledText, multiplayer, blankLauncher,
-         mouseStuck, pointerShows, antiCheat, vrHeadset, fileDialog, notifications, noDLSS, streaming, dx12Intel
+         mouseStuck, pointerShows, clicksTooLow, antiCheat, vrHeadset, fileDialog, notifications, noDLSS, streaming, dx12Intel
     var id: String { rawValue }
     static var shownHere: [Symptom] { allCases.filter { $0 != .dx12Intel || Platform.isIntel } }
     var title: String {
@@ -23,6 +23,7 @@ enum Symptom: String, CaseIterable, Identifiable {
         case .blankLauncher: return english("A launcher's window or login page is blank")
         case .mouseStuck: return english("The mouse is stuck inside the window")
         case .pointerShows: return english("The Mac's mouse pointer shows while I play")
+        case .clicksTooLow: return english("In full screen, clicks land too low or the picture looks stretched")
         case .antiCheat: return english("Anti-cheat stops it, or it can't play online")
         case .vrHeadset: return english("My VR headset shows nothing, or the game doesn't see it")
         case .fileDialog: return english("An Open or Save dialog looks like Windows, not the Mac's")
@@ -51,7 +52,7 @@ enum Symptom: String, CaseIterable, Identifiable {
         case .slow:
             return "Offers turning off Low Power Mode if it is on, a 30 frames per second limit for steadier pacing and less heat and battery use (if Ferry can limit the engine; otherwise set it in the game's own settings), MetalFX upscaling for DirectX 9 games on Mach9 (renders at 75% resolution), DirectX 8 through Metal for DirectX 8 games on Mach9 (Mach9 0.7.0 or later, which needs macOS 27; it also sets Mach9 renderer to Metal when that is what it waits on, and is greyed with what it needs otherwise), turning Fast synchronization (MSync) back on where the engine has it and it is off (if it was turned off for blurry textures or a hang, leave it off), and Try DXMT (beta) on DXVK or WineD3D. Close other apps while playing, especially on a Mac with 8 GB of memory: when memory runs short macOS moves data to disk and games stutter. To see what holds the Mac back, Task Manager ▸ Performance (Window ▸ Task Manager) shows the processor, memory with its pressure, the graphics chip, the disk and the network over the last 60 seconds, with a line where the game started."
         case .vsync:
-            return "Where Ferry's VSync and frame rate limit need a helper next to the game (D3DMetal, and WineD3D: Wine Staging's WineD3D path and Ferry's Wine Engine for games that aren't DirectX 10 or 11, with DirectX 10–12 or apps), Ferry leaves it out for games with anti-cheat, and on WineD3D also when the game's folder path has letters other than plain English ones (or other unusual characters) or the engine's own dxgi.dll is missing: VSync and Frame rate limit are then greyed in the settings with what they need; use the game's own settings, move the game, or reinstall the engine. Offers turning VSync on when it's off and can apply. On WineD3D, a dxgi.dll in the game's folder isn't loaded unless it's Ferry's helper, with VSync on or off: Wine's own is used; a mod installed with Ferry's Mods window, or WINEDLLOVERRIDES=dxgi=n,b in the game's Environment variables, loads the game's own. Then a reminder that some games sync or cap frames themselves: check the game's own VSync and frame rate settings."
+            return "Where Ferry's VSync and frame rate limit need a helper next to the game (D3DMetal, and WineD3D: Wine Staging's WineD3D path and Ferry's Wine Engine for games that aren't DirectX 10 or 11, with DirectX 10–12 or apps), Ferry leaves it out for games with anti-cheat, and on WineD3D also when the game's folder path has letters other than plain English ones (or one of \\ * ? \" < > |), or the engine's own dxgi.dll is missing or at a path too long for Windows: VSync and Frame rate limit are then greyed in the settings with what they need; use the game's own settings, move the game, or reinstall the engine. Offers turning VSync on when it's off and can apply. On WineD3D, a dxgi.dll in the game's folder isn't loaded unless it's Ferry's helper, with VSync on or off: Wine's own is used; a mod installed with Ferry's Mods window, or WINEDLLOVERRIDES=dxgi=n,b in the game's Environment variables, loads the game's own. Then a reminder that some games sync or cap frames themselves: check the game's own VSync and frame rate settings."
         case .sound:
             return "Crackling usually means the processor is fully busy and the sound misses its deadline. Offers a 30 frames per second limit to give it room and turning off Low Power Mode if it is on. Close other apps while playing: in testing, crackling lined up with the processor being fully loaded and memory being moved to disk."
         case .noMusic:
@@ -80,6 +81,8 @@ enum Symptom: String, CaseIterable, Identifiable {
             return "Intel Macs only. DirectX 12 games run there with MetalVulkan, an optional download (Settings ▸ Components) with MetalVulkan's vkd3d-proton and its MoltenVK, on Ferry's Wine Engine (beta), on Macs with AMD graphics that support Metal 3 and macOS 15 or later; it's greyed with what it needs on other Macs, and Intel's own graphics don't qualify. 64-bit games only. Offers, in order: installing MetalVulkan (greyed with what the Mac lacks), switching the game to Ferry's Wine Engine with DirectX 12 through vkd3d-proton on (greyed until that engine is installed), or turning that setting on when the game is already on the engine. Ferry puts d3d12, d3d12core, dxgi, d3d11 and d3d10core next to the game's program at each start and keeps Wine's fixme messages off (with them on, MetalVulkan's vkd3d-proton crashes); a DLL the game came with is left alone and used instead, and the log says so. Then showing the log. It hasn't been tried on a real Intel Mac yet."
         case .pointerShows:
             return "On the Mach9 engine, offers Exclusive full-screen mode: Mach9 normally shows full screen at a scaled, virtual resolution, keeping the mouse in the game but leaving the Mac's pointer drawn; exclusive full screen lets the game hide it, and the screen switches resolution while it runs. Otherwise click once inside the window so it is the active app (macOS only lets the app in front hide the pointer; the pointer returns while the game's own menus are open), or switch engine."
+        case .clicksTooLow:
+            return "Also for a mouse that is offset or misaligned, or a picture at the wrong size, in full screen: clicks land lower than the pointer, often more so further down the screen. Offers, in order: for an Xbox PC game (Microsoft GDK), a note that Ferry corrects the size by itself about 3 seconds after the game goes full screen while it starts, and once more about 10 seconds after (new in Ferry 1.6.1); leaving full screen and going into it again, which gets the size right on any engine, with the game's own full-screen key or setting, or the green window button; on Ferry's Wine Engine older than \(GameSettings.fullScreenClicksVersion), updating it in Settings ▸ Engines, since programs that start in full screen with a smaller resolution could sit too low there; then, except for Xbox PC games, switching engine."
         }
     }
     var icon: String {
@@ -100,6 +103,7 @@ enum Symptom: String, CaseIterable, Identifiable {
         case .blankLauncher: return "macwindow"
         case .mouseStuck: return "cursorarrow.rays"
         case .pointerShows: return "cursorarrow"
+        case .clicksTooLow: return "cursorarrow.click"
         case .antiCheat: return "checkmark.shield"
         case .vrHeadset: return "visionpro"
         case .fileDialog: return "folder"
@@ -328,6 +332,15 @@ enum TroubleshootFixes {
                 b.note(String(localized: "Click once inside its window so it's the active app: macOS only lets the app in front hide the pointer. If its own menus use the mouse, the pointer comes back while they're open."))
                 b.switchEngine()
             }
+        case .clicksTooLow:
+            if c.setting.isGDK {
+                b.note(String(localized: "When an Xbox PC game goes full screen while it starts, Ferry corrects its size by itself about 3 seconds later, and once more after about 10 seconds. If it's still wrong then, do this:"))
+            }
+            b.note(String(localized: "Leave full screen, then go into it again: that gets the size right. Use the full-screen key or setting of the game or app itself, or the green window button if its window has one."))
+            if engine == .ferry, let version = c.setting.ferryEngineVersion, EngineReleases.isNewer(GameSettings.fullScreenClicksVersion, than: version) {
+                b.note(String(localized: "Before version \(GameSettings.fullScreenClicksVersion) of Ferry's Wine Engine, a program that starts in full screen with a smaller resolution can sit too low, so some clicks land lower than the pointer. Update it in Settings ▸ Engines."))
+            }
+            if !c.setting.isGDK { b.switchEngine() }
         case .blankLauncher:
             if c.setting.webView2Installed {
                 b.toggle("webview2", String(localized: "WebView2 for launchers"),

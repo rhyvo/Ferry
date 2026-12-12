@@ -12,6 +12,21 @@ struct LogFinding: Identifiable, Equatable {
         case reportMultiplyAdd
         case reportAllDX9Features
         case none
+
+        func inEffect(_ s: GameSettings, engine current: EngineID, linuxEngine: Bool, linuxEngineInstalled: Bool,
+                      webView2Installed: Bool, free: Int64?) -> Bool {
+            switch self {
+            case .engine(let engine): return current == engine
+            case .webView2: return webView2Installed && s.webView2
+            case .fastSyncOff: return !s.fastSync
+            case .useDX9: return s.useDX9
+            case .linuxEngine: return linuxEngine && linuxEngineInstalled
+            case .freeSpace: return free != nil && DiskSpace.level(free: free) == .ok
+            case .reportMultiplyAdd: return s.reportMultiplyAdd
+            case .reportAllDX9Features: return s.reportAllDX9Features
+            case .library, .none: return false
+            }
+        }
     }
     let id: String
     let title: String

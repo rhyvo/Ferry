@@ -5,7 +5,7 @@ let pids = Set(NSRunningApplication.runningApplications(withBundleIdentifier: "a
 guard !pids.isEmpty else { print("The dev copy isn't open (Tests/ui/dev-copy.sh)."); exit(1) }
 let all = (CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]]) ?? []
 let windows = all.filter {
-    pids.contains(($0[kCGWindowOwnerPID as String] as? Int32) ?? -1) && ($0[kCGWindowLayer as String] as? Int) == 0
+    pids.contains(($0[kCGWindowOwnerPID as String] as? Int32) ?? -1) && [0, 8].contains($0[kCGWindowLayer as String] as? Int)
 }
 func describe(_ w: [String: Any]) -> String {
     let b = w[kCGWindowBounds as String] as? [String: Any] ?? [:]

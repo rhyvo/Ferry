@@ -148,9 +148,17 @@ extension AppModel {
         webView2Installed = all[.webView2]?.installed ?? false
     }
 
-    func installComponentNow(_ c: Component) {
-        guard installingComponent == nil, !setupRunning, !updating else { return }
+    var installBusy: Bool { installingComponent != nil || setupRunning || updating }
+
+    var installWait: String? {
+        if setupRunning { return String(localized: "Waiting for Ferry's setup to finish.") }
+        return installBusy ? String(localized: "Waiting for the install or update in progress to finish.") : nil
+    }
+
+    func installComponentNow(_ c: Component, spaceChecked: Bool = false) {
+        guard !installBusy else { return }
         if let needs = c.needs { errorMessage = needs; return }
+        guard spaceChecked || hasRoom(for: peak(of: c)), !installBusy else { return }
         installingComponent = c
         if c.tier != .beta { UserDefaults.standard.set(true, forKey: c.defaultsKey) }
         Task {

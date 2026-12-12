@@ -249,6 +249,8 @@ func runSunshineTests() {
     check(!everything.contains("menu bar ▸ Restart") && !everything.contains("menu-bar icon ▸ Restart"), "no text says Sunshine's own menu ▸ Restart")
     check(Symptom.streaming.guide.contains("paired more than once") && Symptom.streaming.guide.contains("Personal Hotspot"), "streaming: the guide has both")
 
+    streamingPageTests(log: log, findings: findings)
+
     let repo = ProcessInfo.processInfo.environment["FERRY_REPO"] ?? "."
     let doc = try? String(contentsOfFile: repo + "/Knowledge/how-it-works/play-on-another-screen.md", encoding: .utf8)
     check(doc?.contains("title: Play on another screen") == true && (doc?.count ?? 9999) < 4000, "Play on another screen: exists, under 4,000 characters")
@@ -257,5 +259,54 @@ func runSunshineTests() {
         check(doc?.contains(word) == true, "the doc covers \(word)")
     }
     let manifest = (try? String(contentsOfFile: repo + "/Knowledge/manifest.json", encoding: .utf8)) ?? ""
-    check(manifest.contains("\"how-it-works/play-on-another-screen.md\"") && manifest.contains("\"version\": 17"), "doc listed, manifest version not bumped")
+    check(manifest.contains("\"how-it-works/play-on-another-screen.md\"") && manifest.contains("\"version\": 18"), "doc listed, manifest version not bumped")
+}
+
+private func streamingPageTests(log: String, findings: [LogFinding]) {
+    let folder = tempDir()
+    check(Sunshine.snapshot(folder: folder) == Sunshine.Snapshot(), "snapshot: nothing without Sunshine's files")
+    func write(_ text: String, _ name: String) { try! Data(text.utf8).write(to: folder.appendingPathComponent(name)) }
+    write(log, "sunshine.log")
+    write(#"{"username": "me", "root": {"named_devices": [{"uuid": "A", "name": "Phone", "cert": "x"}]}}"#, "sunshine_state.json")
+    write(#"{"env": {}, "apps": [{"name": "Desktop"}, {"name": "G", "detached": ["/usr/bin/open ferry://launch/\#(UUID().uuidString)"]}]}"#, "apps.json")
+    try! Data([0xff, 0xfe, 0xff]).write(to: folder.appendingPathComponent("sunshine.conf"))
+    let snapshot = Sunshine.snapshot(folder: folder)
+    check(snapshot.findings == findings && snapshot.logRead && snapshot.accountMade == true && snapshot.devices.map { $0.name } == ["Phone"]
+          && snapshot.games == 1 && snapshot.listChanged != nil && snapshot.confUnreadable, "snapshot: everything the page shows")
+    check(Sunshine.snapshot(folder: folder) == snapshot, "snapshot: the same while the files are")
+    write("port = 50000\n", "sunshine.conf")
+    check(Sunshine.snapshot(folder: folder) != snapshot, "snapshot: different once one changes")
+    try? FileManager.default.removeItem(at: folder)
+
+    check(Sunshine.videoPort(conf: nil) == 47998 && Sunshine.videoPort(conf: "port = 50000 # mine") == 50009 && Sunshine.videoPort(conf: "port =\n") == 47998,
+          "streaming: the video port")
+    let udp = socket(AF_INET, SOCK_DGRAM, 0), tcp = socket(AF_INET, SOCK_STREAM, 0)
+    func bound(_ fd: Int32) -> UInt16 {
+        var a = sockaddr_in(), size = socklen_t(MemoryLayout<sockaddr_in>.size)
+        a.sin_family = sa_family_t(AF_INET)
+        a.sin_addr.s_addr = inet_addr("127.0.0.1")
+        return withUnsafeMutablePointer(to: &a) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { _ = bind(fd, $0, size); _ = getsockname(fd, $0, &size) }
+            return UInt16(bigEndian: $0.pointee.sin_port)
+        }
+    }
+    let port = bound(udp), tcpPort = bound(tcp), me = getpid(), portConf = "port = \(port - 9)"
+    check(port > 1024 && Sunshine.udpPorts(of: me).contains(port) && Sunshine.isStreaming(pids: [me], conf: portConf), "streaming: seen by its open port")
+    check(!Sunshine.udpPorts(of: me).contains(tcpPort), "streaming: not a TCP port")
+    check(!Sunshine.isStreaming(pids: [], conf: portConf), "streaming: not without Sunshine open")
+    close(udp); close(tcp)
+    check(!Sunshine.isStreaming(pids: [me], conf: portConf), "streaming: over once the port is closed")
+
+    let page = repoText("Sources/StreamingView.swift")
+    let settings = page.components(separatedBy: "/// Remove Extra Pairings, with the sign-in").first ?? ""
+    check(page.contains("queue.async {\n            let read = Sunshine.snapshot()\n            DispatchQueue.main.async { if self.snapshot != read { self.snapshot = read } }")
+          && page.components(separatedBy: "Sunshine.snapshot()").count == 2 && !settings.contains("contentsOf:"), "streaming page: files read off the main thread")
+    check(page.contains(".background(WindowVisibility { windowVisible = $0 })\n        .task(id: windowVisible) {\n            while windowVisible && !Task.isCancelled {"),
+          "streaming page: read only while it can be seen")
+    check(page.contains("let streaming = await model.sunshineIsStreaming()\n            checking = false\n            if streaming { endingStream = reopen } else { quit(reopen: reopen) }")
+          && page.components(separatedBy: "model.quitSunshine(").count == 2 && page.components(separatedBy: " quit(reopen: reopen)").count == 3,
+          "streaming page: asks before ending a stream")
+    check(page.contains("private var busy: Bool { checking || quitting != nil }") && page.contains("guard !busy else { return }\n        checking = true")
+          && page.components(separatedBy: ".disabled(busy)").count == 4 && page.contains(".disabled(!isRunning || busy)"),
+          "streaming page: one click on Quit or Restart at a time")
 }

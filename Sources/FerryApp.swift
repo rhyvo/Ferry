@@ -133,6 +133,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) { registerURLHandler() }
 
+    func applicationDidBecomeActive(_ notification: Notification) {
+        MainActor.assumeIsolated { AppModel.shared.runtimes.recheckMissingRosetta() }
+    }
+
     private func registerURLHandler() {
         NSAppleEventManager.shared().setEventHandler(
             self,
@@ -198,7 +202,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             item.representedObject = opener
             closed.append(item)
         }
-        if !open.contains(where: isSettings) {
+        if !open.contains(where: Self.isSettings) {
             let item = NSMenuItem(title: String(localized: "Settings…"), action: #selector(openSettings), keyEquivalent: "")
             item.target = self
             closed.append(item)
@@ -210,12 +214,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return menu
     }
 
-    private func isSettings(_ window: NSWindow) -> Bool {
+    static func isSettings(_ window: NSWindow) -> Bool {
         window.identifier?.rawValue.localizedCaseInsensitiveContains("settings") == true
     }
 
     private func dockTitle(_ window: NSWindow) -> String {
-        isSettings(window) ? String(localized: "Settings – \(window.title)") : window.title
+        Self.isSettings(window) ? String(localized: "Settings – \(window.title)") : window.title
     }
 
     @objc private func showWindow(_ sender: NSMenuItem) {

@@ -21,14 +21,20 @@ func runPerformanceViewTests() {
           "the sampler runs only while the tab can be seen")
     check(sampler.contains("func start() {\n        guard timer == nil else { return }\n        history = []")
           && sampler.contains("if PerfMath.isGap(seconds: seconds) {"), "readings start afresh after a pause or sleep")
-    check(code.contains("let all = sampler.history.compactMap { s in value(s).map { PerfGraph.Point(x: s.at.timeIntervalSince(now), y: $0) } }\nreturn PerfMath.trimmed(all.map { ($0.x, $0.y) }, window: Double(PerfMath.window))")
+    check(code.contains("for known in sampler.network {") && code.contains("let now = s?.network.first { $0.id == known.id }") && code.contains("value: now.map { String(localized: \"S: ")
+          && code.contains("let known = sampler.network.first { $0.id == id }, n = latest?.network.first { $0.id == id }")
+          && unindented(sampler).contains("self.network = rows\nself.history = ") && sampler.contains("self?.networkHistory.pause()")
+          && !sampler.contains("network = []\n        history"), "network rows kept until the first new reading")
+    check(code.contains("let runs = PerfMath.runs(sampler.history.map { (x: $0.at.timeIntervalSince(now), y: value($0)) })")
+          && code.contains("PerfMath.trimmed(run, window: Double(PerfMath.window)).map { PerfGraph.Point(x: $0.x, y: $0.y, run: i) }")
+          && code.components(separatedBy: "series: .value(title, \"\\(line.id) \\(p.run)\")").count == 3
           && sampler.contains("func most(_ a: Double?, _ b: Double?) -> Double? { a.map { max($0, b ?? 0) } ?? b }"),
           "graphs: only the last 60 seconds, missing readings left out")
     check(code.contains(".accessibilityElement(children: .ignore)\n.accessibilityLabel(title)\n.accessibilityValue(now)")
           && code.components(separatedBy: "PerfGraph(title:").dropFirst().allSatisfy { $0.prefix(300).contains("now: ") },
           "graphs speak their reading now")
     check(sampler.contains("NET_RT_IFLIST2") && !sampler.contains("if_data.self") && sampler.contains("isDue(last: volume.at, now: now.at, every: 30)")
-          && sampler.contains("for id in now.network.keys where names[id] == nil { names[id] = (id, false) }")
+          && sampler.contains("names.update(now.network.map { Array($0.keys) } ?? [], now: now.at, lookUp: interfaceNames)")
           && sampler.contains("!PerfMath.isLinkLocalIPv4(") && sampler.contains("MTLCopyAllDevices()") && !sampler.contains("MTLCreateSystemDefaultDevice"),
           "sampler: 64-bit network, free space every 30 s, names cached, no self-assigned address, no GPU switch")
     check(sampler.contains("DispatchSource.makeTimerSource(queue: queue)") && sampler.contains("repeating: 1,")

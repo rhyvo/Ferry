@@ -46,19 +46,21 @@ extension AppModel {
             return
         }
         Task {
-            await checkFerryVersion()
+            let ferryReached = await checkFerryVersion()
             ferryUpdateHidden = false
-            guard await runtimes.checkForUpdates() else {
+            let enginesReached = await runtimes.checkForUpdates()
+            let result = UpdateCheck.result(enginesInstalled: runtimes.info.count, enginesReached: enginesReached, ferryReached: ferryReached)
+            let newFerry = ferryUpdate.map { Platform.isIntel
+                ? String(localized: "Ferry \($0) is available. Download it from the banner at the top of Ferry's window (Ferry-\($0)-Intel.dmg, the Intel Mac version).")
+                : String(localized: "Ferry \($0) is available. Download it from the banner at the top of Ferry's window.") }
+            if result == .unreachable {
                 errorMessage = String(localized: "Couldn't reach GitHub to check for updates. Check your internet connection and try again.")
-                return
-            }
-            if runtimes.availableUpdates.isEmpty {
+            } else if result == .nothingInstalled {
+                noticeMessage = sentences(newFerry ?? "", String(localized: "No engines are installed yet, so there's nothing to check. Install them with Settings ▸ Components ▸ Run Setup Again."))
+            } else if runtimes.availableUpdates.isEmpty {
                 let waiting = runtimes.waitsForFerry[.metalvulkan].map(MetalVulkan.waitsText) ?? ""
                 defer { if !waiting.isEmpty { noticeMessage = sentences(noticeMessage ?? "", waiting) } }
-                noticeMessage = ferryUpdate.map { Platform.isIntel
-                    ? String(localized: "Ferry \($0) is available. Download it from the banner at the top of Ferry's window (Ferry-\($0)-Intel.dmg, the Intel Mac version).")
-                    : String(localized: "Ferry \($0) is available. Download it from the banner at the top of Ferry's window.") }
-                    ?? String(localized: "Everything is up to date.")
+                noticeMessage = newFerry ?? String(localized: "Everything is up to date.")
             } else {
                 showUpdatePrompt = true
             }
@@ -93,12 +95,14 @@ extension AppModel {
             : String(localized: "Download it and drag it into Applications; your games and settings are kept.")
     }
 
-    func checkFerryVersion() async {
-        guard let (tag, _) = try? await GitHub.latestAssets(repo: "rhyvo/Ferry"), !tag.isEmpty else { return }
+    @discardableResult
+    func checkFerryVersion() async -> Bool {
+        guard let (tag, _) = try? await GitHub.latestAssets(repo: "rhyvo/Ferry"), !tag.isEmpty else { return false }
         lastFerryCheck = Date()
         let latest = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
         let mine = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         ferryUpdate = Self.isNewer(latest, than: mine) ? latest : nil
+        return true
     }
 
     static func isNewer(_ a: String, than b: String) -> Bool { KnowledgeManifest.isNewer(a, than: b) }

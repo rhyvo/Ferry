@@ -480,6 +480,8 @@
 
 /* ComponentStatus.swift */
 "finishing the library installs" = "de installaties van de bibliotheek afronden";
+"Waiting for Ferry's setup to finish." = "Wacht tot de configuratie van Ferry klaar is.";
+"Waiting for the install or update in progress to finish." = "Wacht tot de lopende installatie of update klaar is.";
 "%@ didn't install completely. Details are in Ferry's Logs folder (%@)." = "%1$@ is niet volledig geïnstalleerd. Details staan in de map Logs van Ferry (%2$@).";
 "cnc-ddraw couldn't be downloaded. Check your connection and try again." = "cnc-ddraw kon niet worden gedownload. Controleer je verbinding en probeer het opnieuw.";
 "%@ couldn't be downloaded. Check your connection and try again." = "%1$@ kon niet worden gedownload. Controleer je verbinding en probeer het opnieuw.";
@@ -1398,8 +1400,9 @@
 "Needs the engine installed. Once it is, Ferry checks whether it has Fast Sync." = "Vereist dat de engine is geïnstalleerd. Daarna controleert Ferry of hij Snelle sync heeft.";
 "Needs Ferry's Wine Engine {macFeaturesVersion} or later: update it in Settings ▸ Engines." = "Vereist Ferry's Wine Engine {macFeaturesVersion} of nieuwer: werk hem bij in Instellingen ▸ Engines.";
 "Needs MetalSharp Wine 11.12 or later: update Mullion in Settings ▸ Engines." = "Vereist MetalSharp Wine 11.12 of nieuwer: werk Mullion bij in Instellingen ▸ Engines.";
-"Needs the {noun}'s folder path in plain English letters, digits and common punctuation on this engine. Move the {noun} to such a folder, or use its own setting." = "Vereist op deze engine een mappad van de {noun} met alleen gewone Engelse letters, cijfers en gangbare leestekens. Verplaats de {noun} naar zo'n map of gebruik de eigen instelling.";
+"Needs the {noun}'s folder path in plain English letters, digits and common punctuation, without \\ * ? \" < > |, on this engine. Move the {noun} to such a folder, or use its own setting." = "Vereist op deze engine een mappad van de {noun} met alleen gewone Engelse letters, cijfers en gangbare leestekens, zonder \\ * ? \" < > |. Verplaats de {noun} naar zo'n map of gebruik de eigen instelling.";
 "Needs the engine's own dxgi.dll for this {noun}, which is missing from the engine's files. Reinstall the engine, or use the {noun}'s own setting." = "Vereist de eigen dxgi.dll van de engine voor deze {noun}, die in de bestanden van de engine ontbreekt. Installeer de engine opnieuw of gebruik de eigen instelling van de {noun}.";
+"Needs a shorter path to this engine's files: it's longer than Windows allows for this {noun}. Use the {noun}'s own setting." = "Vereist een korter pad naar de bestanden van deze engine: het is langer dan Windows toestaat voor deze {noun}. Gebruik de eigen instelling van de {noun}.";
 "Set in {owner}'s settings, whose Windows environment this uses." = "Ingesteld in de instellingen van {owner}, van wie de Windows-omgeving hiervoor wordt gebruikt.";
 "Needs Use DirectX 9 on." = "Vereist dat 'Gebruik DirectX 9' aanstaat.";
 "Needs DirectX 9 via DXVK on." = "Vereist dat 'DirectX 9 via DXVK' aanstaat.";
@@ -1556,6 +1559,8 @@
 "Ready · its engine downloads at the first start" = "Klaar · de engine wordt bij de eerste start gedownload";
 
 /* Setup.swift */
+"Not enough space to install" = "Niet genoeg ruimte om te installeren";
+"Install Anyway" = "Installeer toch";
 "Rosetta 2 didn't install. macOS asks for your password to install it; click Try Again and enter it." = "Rosetta 2 is niet geïnstalleerd. macOS vraagt om je wachtwoord om het te installeren; klik op Probeer opnieuw en voer het in.";
 "GStreamer (video cutscenes)" = "GStreamer (videotussenfilmpjes)";
 "7-Zip (faster unpacking)" = "7-Zip (sneller uitpakken)";
@@ -1577,6 +1582,11 @@
 "Ferry is already installing something. Try again when it's done." = "Ferry is al iets aan het installeren. Probeer het opnieuw als het klaar is.";
 "%@ is back to %@. Games and apps pick it up the next time they start." = "%1$@ is terug bij %2$@. Games en apps nemen het over bij de volgende start.";
 "Quit Sunshine first: Settings ▸ Streaming ▸ Quit Sunshine. Then remove it." = "Stop eerst Sunshine: Instellingen ▸ Streaming ▸ Stop Sunshine. Verwijder het daarna.";
+"About %@ to download, %@ on disk" = "Ongeveer %1$@ te downloaden, %2$@ op schijf";
+"About %@ on disk" = "Ongeveer %@ op schijf";
+
+/* SetupSpace.swift */
+"This needs about %@ free while it downloads and sets up, and this Mac has %@. If space runs out partway, it won't finish." = "Hiervoor is ongeveer %1$@ vrij nodig tijdens het downloaden en instellen, en deze Mac heeft %2$@. Als de ruimte halverwege opraakt, wordt het niet afgerond.";
 
 /* SevenZip.swift */
 "Bad download link for 7-Zip." = "Ongeldige downloadlink voor 7-Zip.";
@@ -1685,9 +1695,12 @@
 "Ferry keeps the list up to date as you add, rename and remove games, next to any apps you added in Sunshine yourself. Sunshine reads it when it starts." = "Ferry houdt de lijst up-to-date wanneer je games toevoegt, hernoemt en verwijdert, naast apps die je zelf in Sunshine hebt toegevoegd. Sunshine leest hem bij het starten.";
 "Controllers" = "Controllers";
 "Sunshine on a Mac passes on the other device's touch, keyboard and mouse. A controller held at the other device needs LizardByte's separate, paid virtual controller driver, which Ferry doesn't install. A controller connected to the Mac itself works as usual." = "Sunshine op een Mac geeft de aanraking, het toetsenbord en de muis van het andere apparaat door. Een controller bij het andere apparaat heeft het aparte, betaalde virtuele controllerstuurprogramma van LizardByte nodig, dat Ferry niet installeert. Een controller die op de Mac zelf is aangesloten, werkt zoals gewoonlijk.";
+"End the stream?" = "Stream beëindigen?";
+"Quit Sunshine" = "Stop Sunshine";
+"Restart Sunshine" = "Herstart Sunshine";
+"A device is streaming from this Mac. Its stream will end." = "Een apparaat streamt van deze Mac. De stream wordt beëindigd.";
 "Sunshine" = "Sunshine";
 "Sunshine %@" = "Sunshine %1$@";
-"Quit Sunshine" = "Stop Sunshine";
 "Open Sunshine's Page" = "Open de pagina van Sunshine";
 "Pair a Device…" = "Koppel een apparaat…";
 "Ferry couldn't read Sunshine's settings file (sunshine.conf), so it left it as it is and couldn't limit Sunshine's page to this Mac. Make Sunshine's username and password right after opening it, or set Origin Web UI Allowed to PC in Sunshine's settings." = "Ferry kon het instellingenbestand van Sunshine (sunshine.conf) niet lezen, dus het is gelaten zoals het is en de pagina van Sunshine kon niet tot deze Mac worden beperkt. Maak de gebruikersnaam en het wachtwoord van Sunshine direct na het openen aan of zet 'Origin Web UI Allowed' op PC in de instellingen van Sunshine.";
@@ -1701,7 +1714,6 @@
 "Install Sunshine" = "Installeer Sunshine";
 "Downloads LizardByte's own Sunshine app (about 40 MB). Ferry checks it's signed by LizardByte." = "Downloadt de eigen Sunshine-app van LizardByte (ongeveer 40 MB). Ferry controleert of hij door LizardByte is ondertekend.";
 "Open Sunshine" = "Open Sunshine";
-"Restart Sunshine" = "Herstart Sunshine";
 "Quits Sunshine and opens it again, so it uses the permissions you allowed and the newest game list." = "Stopt Sunshine en opent het opnieuw, zodat het de toegestane toestemmingen en de nieuwste gamelijst gebruikt.";
 "macOS asks to let Sunshine record the screen and the Mac's sound, and find devices on your network: click Allow." = "macOS vraagt of Sunshine het scherm en het geluid van de Mac mag opnemen en apparaten in je netwerk mag vinden: klik op Sta toe.";
 "Allow what Sunshine needs" = "Sta toe wat Sunshine nodig heeft";
@@ -1740,9 +1752,7 @@
 "That didn't pair: check the PIN Moonlight shows, or choose this Mac in Moonlight again for a new one, then click Look Again." = "Dat koppelde niet: controleer de pincode die Moonlight toont of kies in Moonlight opnieuw deze Mac voor een nieuwe en klik dan op Zoek opnieuw.";
 
 /* Sunshine.swift */
-"Waiting for Ferry's setup to finish." = "Wacht tot de configuratie van Ferry klaar is.";
 "Needs Ferry set up first: click Install in the main window." = "Vereist eerst de configuratie van Ferry: klik in het hoofdvenster op Installeer.";
-"Waiting for the install or update in progress to finish." = "Wacht tot de lopende installatie of update klaar is.";
 "Needs Sunshine: install it above." = "Vereist Sunshine: installeer het hierboven.";
 "Needs Sunshine open: click Open Sunshine." = "Vereist dat Sunshine openstaat: klik op Open Sunshine.";
 "%@ is paired more than once, so Sunshine refuses it." = "%1$@ is meer dan eens gekoppeld, dus Sunshine weigert het.";
@@ -1807,6 +1817,7 @@
 "End all programs of %@" = "Beëindig alle programma's van %1$@";
 "CPU use. 100% is one full core. A program that sits at 0% for minutes while you wait is usually stuck." = "CPU-gebruik. 100% is één volledige kern. Een programma dat minutenlang op 0% staat terwijl je wacht, is meestal vastgelopen.";
 "GPU use: how much of the time the graphics chip spent on this program's drawing." = "GPU-gebruik: hoeveel van de tijd de grafische chip aan het tekenen van dit programma besteedde.";
+"End Task" = "Beëindig";
 "Close %@" = "Sluit %1$@";
 "End %@" = "Beëindig %1$@";
 
@@ -1864,6 +1875,7 @@
 "A launcher's window or login page is blank" = "Het venster of de inlogpagina van een launcher is leeg";
 "The mouse is stuck inside the window" = "De muis zit vast in het venster";
 "The Mac's mouse pointer shows while I play" = "De muisaanwijzer van de Mac is zichtbaar terwijl ik speel";
+"In full screen, clicks land too low or the picture looks stretched" = "In volledig scherm komen klikken te laag terecht of lijkt het beeld uitgerekt";
 "Anti-cheat stops it, or it can't play online" = "Anti-cheat houdt het tegen of het kan niet online worden gespeeld";
 "My VR headset shows nothing, or the game doesn't see it" = "Mijn VR-bril toont niets of de game ziet hem niet";
 "An Open or Save dialog looks like Windows, not the Mac's" = "Een Open- of Bewaar-dialoog ziet eruit als die van Windows, niet als die van de Mac";
@@ -1931,6 +1943,9 @@
 "It's on for this %@, which lets it hide the Mac's pointer. If the pointer still shows, try the steps below." = "Het staat aan voor deze %1$@, waardoor hij de aanwijzer van de Mac kan verbergen. Als de aanwijzer nog steeds zichtbaar is, probeer dan de stappen hieronder.";
 "Mach9 normally shows full-screen programs at a scaled, virtual resolution. In that mode it keeps the mouse in the %@ but can leave the Mac's pointer on screen. Exclusive full-screen lets the %@ hide it; the screen switches resolution when the %@ starts and quits." = "Mach9 toont programma's op volledig scherm normaal op een geschaalde, virtuele resolutie. In die modus houdt het de muis in de %1$@ maar kan het de aanwijzer van de Mac op het scherm laten staan. Exclusief volledig scherm laat de %2$@ hem verbergen; het scherm schakelt van resolutie wanneer de %3$@ start en stopt.";
 "Click once inside its window so it's the active app: macOS only lets the app in front hide the pointer. If its own menus use the mouse, the pointer comes back while they're open." = "Klik één keer in het venster zodat het de actieve app is: macOS laat alleen de app op de voorgrond de aanwijzer verbergen. Als de eigen menu's de muis gebruiken, komt de aanwijzer terug zolang ze openstaan.";
+"When an Xbox PC game goes full screen while it starts, Ferry corrects its size by itself about 3 seconds later, and once more after about 10 seconds. If it's still wrong then, do this:" = "Als een Xbox-pc-game tijdens het starten naar volledig scherm gaat, corrigeert Ferry de grootte na ongeveer 3 seconden vanzelf, en na ongeveer 10 seconden nog een keer. Klopt het dan nog niet, doe dan dit:";
+"Leave full screen, then go into it again: that gets the size right. Use the full-screen key or setting of the game or app itself, or the green window button if its window has one." = "Verlaat volledig scherm en ga er opnieuw naartoe: dan klopt de grootte. Gebruik de toets of instelling voor volledig scherm van de game of app zelf, of de groene vensterknop als het venster die heeft.";
+"Before version %@ of Ferry's Wine Engine, a program that starts in full screen with a smaller resolution can sit too low, so some clicks land lower than the pointer. Update it in Settings ▸ Engines." = "Vóór versie %1$@ van Ferry's Wine Engine kan een programma dat in volledig scherm met een lagere resolutie start te laag staan, waardoor sommige klikken onder de aanwijzer terechtkomen. Werk hem bij in Instellingen ▸ Engines.";
 "This points it at Ferry's shared copy." = "Dit wijst het naar het gedeelde exemplaar van Ferry.";
 "Ferry installs it once (about 215 MB) and shares it between games; afterwards, turn on WebView2 for launchers here or in the game's settings." = "Ferry installeert het één keer (ongeveer 215 MB) en deelt het tussen games; zet daarna 'WebView2 voor launchers' hier of in de instellingen van de game aan.";
 "WebView2 doesn't work for every launcher under Wine. If it stays blank, look for the launcher's offline mode, or add the game's own .exe to Ferry to start it without the launcher." = "WebView2 werkt onder Wine niet voor elke launcher. Als het leeg blijft, zoek dan naar de offlinemodus van de launcher of voeg de eigen .exe van de game toe aan Ferry om hem zonder de launcher te starten.";
@@ -2062,9 +2077,10 @@
 
 /* Updates.swift */
 "Finish Ferry's setup first; it installs the newest versions of everything." = "Rond eerst de configuratie van Ferry af; die installeert de nieuwste versies van alles.";
-"Couldn't reach GitHub to check for updates. Check your internet connection and try again." = "Kon GitHub niet bereiken om op updates te controleren. Controleer je internetverbinding en probeer het opnieuw.";
 "Ferry %@ is available. Download it from the banner at the top of Ferry's window (Ferry-%@-Intel.dmg, the Intel Mac version)." = "Ferry %1$@ is beschikbaar. Download het via de banner bovenaan het venster van Ferry (Ferry-%2$@-Intel.dmg, de versie voor Macs met Intel).";
 "Ferry %@ is available. Download it from the banner at the top of Ferry's window." = "Ferry %1$@ is beschikbaar. Download het via de banner bovenaan het venster van Ferry.";
+"Couldn't reach GitHub to check for updates. Check your internet connection and try again." = "Kon GitHub niet bereiken om op updates te controleren. Controleer je internetverbinding en probeer het opnieuw.";
+"No engines are installed yet, so there's nothing to check. Install them with Settings ▸ Components ▸ Run Setup Again." = "Er zijn nog geen engines geïnstalleerd, dus er valt niets te controleren. Installeer ze met Instellingen ▸ Onderdelen ▸ Voer configuratie opnieuw uit.";
 "Everything is up to date." = "Alles is up-to-date.";
 "Ferry %@ is installed. Your games and settings are kept." = "Ferry %1$@ is geïnstalleerd. Je games en instellingen blijven behouden.";
 "See What's New" = "Bekijk wat er nieuw is";
@@ -2173,7 +2189,6 @@
 "Engines come from the free, open-source Wine and DXVK builds on GitHub; Visual C++, DirectX and .NET come from Microsoft. You can keep using your Mac while it installs." = "Engines komen uit de gratis, opensource builds van Wine en DXVK op GitHub; Visual C++, DirectX en .NET komen van Microsoft. Je kunt je Mac blijven gebruiken terwijl het installeert.";
 "Engines come from the free, open-source Wine, Game Porting Toolkit, DXVK and MetalSharp builds on GitHub; Visual C++, DirectX and .NET come from Microsoft. You can keep using your Mac while it installs." = "Engines komen uit de gratis, opensource builds van Wine, Game Porting Toolkit, DXVK en MetalSharp op GitHub; Visual C++, DirectX en .NET komen van Microsoft. Je kunt je Mac blijven gebruiken terwijl het installeert.";
 "Try Again" = "Probeer opnieuw";
-"Install (about %@)" = "Installeer (ongeveer %1$@)";
 "Not selected" = "Niet geselecteerd";
 "Ferry needs these to run Windows games and programs, so they can't be turned off." = "Ferry heeft deze nodig om Windows-games en -programma's te draaien, dus ze kunnen niet worden uitgezet.";
 "Experimental downloads, not part of setup. Each is installed only when you click its button, and used only where you turn it on." = "Experimentele downloads, geen onderdeel van de configuratie. Elk wordt alleen geïnstalleerd als je op de knop klikt en alleen gebruikt waar je het aanzet.";

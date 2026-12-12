@@ -63,9 +63,10 @@ struct PerformanceView: View {
         }
         list.append(Resource(id: "disk", kind: .disk, title: String(localized: "Disk"), symbol: "internaldrive", color: .green,
                              value: Self.percent(s?.disk.active)))
-        for n in s?.network ?? [] {
-            list.append(Resource(id: "net:" + n.id, kind: .network, title: n.name, symbol: n.isWiFi ? "wifi" : "network", color: .orange,
-                                 value: String(localized: "S: \(Self.bits(n.send))  R: \(Self.bits(n.receive))")))
+        for known in sampler.network {
+            let now = s?.network.first { $0.id == known.id }
+            list.append(Resource(id: "net:" + known.id, kind: .network, title: known.name, symbol: known.isWiFi ? "wifi" : "network", color: .orange,
+                                 value: now.map { String(localized: "S: \(Self.bits($0.send))  R: \(Self.bits($0.receive))") } ?? "–"))
         }
         return list
     }
@@ -131,8 +132,10 @@ struct PerformanceView: View {
 
     private func points(_ value: (PerfSample) -> Double?) -> [PerfGraph.Point] {
         guard let now = latest?.at else { return [] }
-        let all = sampler.history.compactMap { s in value(s).map { PerfGraph.Point(x: s.at.timeIntervalSince(now), y: $0) } }
-        return PerfMath.trimmed(all.map { ($0.x, $0.y) }, window: Double(PerfMath.window)).map { PerfGraph.Point(x: $0.x, y: $0.y) }
+        let runs = PerfMath.runs(sampler.history.map { (x: $0.at.timeIntervalSince(now), y: value($0)) })
+        return runs.enumerated().flatMap { i, run in
+            PerfMath.trimmed(run, window: Double(PerfMath.window)).map { PerfGraph.Point(x: $0.x, y: $0.y, run: i) }
+        }
     }
 
     private func cpuPage(_ color: Color) -> some View {
@@ -297,7 +300,7 @@ struct PerformanceView: View {
     }
 
     private func networkPage(_ id: String, _ color: Color) -> some View {
-        let n = latest?.network.first { $0.id == id }
+        let known = sampler.network.first { $0.id == id }, n = latest?.network.first { $0.id == id }
         let fastest = sampler.history.flatMap { $0.network.filter { $0.id == id }.map { max($0.send, $0.receive) } }.max() ?? 0
         let scale = PerfMath.networkScale(maxBytesPerSecond: fastest)
         let top = scale.top * PerfMath.bitsPerSecond(unit: scale.unit) / 8
@@ -317,9 +320,9 @@ struct PerformanceView: View {
             }
             PerfStats(live: [(String(localized: "Send"), n.map { Self.bits($0.send) } ?? "–"),
                              (String(localized: "Receive"), n.map { Self.bits($0.receive) } ?? "–")],
-                      details: [(String(localized: "Connection"), n?.name ?? "–"),
+                      details: [(String(localized: "Connection"), known?.name ?? "–"),
                                 (String(localized: "Device"), id),
-                                (String(localized: "IPv4 address"), n?.address ?? "–")])
+                                (String(localized: "IPv4 address"), known?.address ?? "–")])
         }
     }
 
@@ -351,6 +354,7 @@ struct PerfGraph: View {
     struct Point: Identifiable {
         let x: Double
         let y: Double
+        var run = 0
         var id: Double { x }
     }
     struct Line: Identifiable {
@@ -380,6 +384,7 @@ struct PerfGraph: View {
             }
             .font(.caption)
             .foregroundStyle(.secondary)
+            .environment(\.layoutDirection, .leftToRight)
             Group {
                 chart.frame(height: height)
                 if !compact { PerfTimeLabels() }
@@ -396,11 +401,11 @@ struct PerfGraph: View {
             ForEach(lines) { line in
                 ForEach(line.points) { p in
                     if line.filled {
-                        AreaMark(x: .value(time, p.x), y: .value(title, p.y), series: .value(title, line.id), stacking: .unstacked)
+                        AreaMark(x: .value(time, p.x), y: .value(title, p.y), series: .value(title, "\(line.id) \(p.run)"), stacking: .unstacked)
                             .foregroundStyle(fill)
                             .interpolationMethod(smooth ? .monotone : .linear)
                     }
-                    LineMark(x: .value(time, p.x), y: .value(title, p.y), series: .value(title, line.id))
+                    LineMark(x: .value(time, p.x), y: .value(title, p.y), series: .value(title, "\(line.id) \(p.run)"))
                         .foregroundStyle(color)
                         .lineStyle(StrokeStyle(lineWidth: compact ? 1 : 1.5, dash: line.dashed ? [5, 3] : []))
                         .interpolationMethod(smooth ? .monotone : .linear)
@@ -588,7 +593,7 @@ extension Array {
     subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }
 
-private struct WindowVisibility: NSViewRepresentable {
+struct WindowVisibility: NSViewRepresentable {
     let changed: (Bool) -> Void
 
     func makeNSView(context: Context) -> VisibilityView {

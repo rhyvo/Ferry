@@ -23,6 +23,7 @@
 #include <set>
 #include <string>
 #include "private.h"
+#include "FullScreenNudge.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -102,6 +103,8 @@ HRESULT WINAPI QueryApiImpl( REFCLSID clsid, REFIID iid, void **out )
     HRESULT hr = REGDB_E_CLASSNOTREG;
     LPCSTR name = nullptr;
     CHAR clsidStr[39], iidStr[39], line[256];
+
+    StartFullScreenNudge(); // here: every game asks for its services as it starts
 
     if ( IsEqualGUID( clsid, CLSID_XThreadingImpl ) )
     {

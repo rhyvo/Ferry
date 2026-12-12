@@ -26,6 +26,7 @@
             // Ferry saw ROV drawing: show the Advanced setting that fixes it.
             if let d = draft, d.rovSeen && !d.settings.hideROV { showAdvanced = true }
         }
+        .task(id: draft?.exePath) { if let path = draft?.exePath { model.lookAtGameFolder(path) } }
         .onChange(of: model.assistantChangeRevision) {
             // The assistant changed (or an undo put back) something while the sheet is open: show it, keeping what the
             // person changed here.

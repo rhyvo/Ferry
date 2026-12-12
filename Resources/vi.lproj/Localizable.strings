@@ -480,6 +480,8 @@
 
 /* ComponentStatus.swift */
 "finishing the library installs" = "đang hoàn tất việc cài thư viện";
+"Waiting for Ferry's setup to finish." = "Đang chờ thiết lập Ferry hoàn tất.";
+"Waiting for the install or update in progress to finish." = "Đang chờ việc cài đặt hoặc cập nhật đang diễn ra hoàn tất.";
 "%@ didn't install completely. Details are in Ferry's Logs folder (%@)." = "%1$@ chưa được cài đầy đủ. Chi tiết nằm trong thư mục Logs của Ferry (%2$@).";
 "cnc-ddraw couldn't be downloaded. Check your connection and try again." = "Không tải được cnc-ddraw. Hãy kiểm tra kết nối rồi thử lại.";
 "%@ couldn't be downloaded. Check your connection and try again." = "Không tải được %1$@. Hãy kiểm tra kết nối rồi thử lại.";
@@ -1398,8 +1400,9 @@
 "Needs the engine installed. Once it is, Ferry checks whether it has Fast Sync." = "Cần cài engine. Sau khi cài, Ferry kiểm tra xem nó có Đồng bộ nhanh không.";
 "Needs Ferry's Wine Engine {macFeaturesVersion} or later: update it in Settings ▸ Engines." = "Cần Ferry's Wine Engine {macFeaturesVersion} trở lên: hãy cập nhật trong Cài đặt ▸ Engine.";
 "Needs MetalSharp Wine 11.12 or later: update Mullion in Settings ▸ Engines." = "Cần MetalSharp Wine 11.12 trở lên: hãy cập nhật Mullion trong Cài đặt ▸ Engine.";
-"Needs the {noun}'s folder path in plain English letters, digits and common punctuation on this engine. Move the {noun} to such a folder, or use its own setting." = "Trên engine này, đường dẫn thư mục của {noun} chỉ được dùng chữ cái tiếng Anh thông thường, chữ số và dấu câu phổ biến. Hãy chuyển {noun} sang thư mục như vậy, hoặc dùng cài đặt riêng của nó.";
+"Needs the {noun}'s folder path in plain English letters, digits and common punctuation, without \\ * ? \" < > |, on this engine. Move the {noun} to such a folder, or use its own setting." = "Trên engine này, đường dẫn thư mục của {noun} chỉ được dùng chữ cái tiếng Anh thông thường, chữ số và dấu câu phổ biến, không có \\ * ? \" < > |. Hãy chuyển {noun} sang thư mục như vậy, hoặc dùng cài đặt riêng của nó.";
 "Needs the engine's own dxgi.dll for this {noun}, which is missing from the engine's files. Reinstall the engine, or use the {noun}'s own setting." = "Cần dxgi.dll riêng của engine cho {noun} này, nhưng tệp đó không có trong các tệp của engine. Hãy cài lại engine, hoặc dùng cài đặt riêng của {noun}.";
+"Needs a shorter path to this engine's files: it's longer than Windows allows for this {noun}. Use the {noun}'s own setting." = "Cần đường dẫn ngắn hơn đến các tệp của engine này: nó dài hơn mức Windows cho phép với {noun} này. Hãy dùng cài đặt riêng của {noun}.";
 "Set in {owner}'s settings, whose Windows environment this uses." = "Đặt trong cài đặt của {owner}, môi trường Windows mà nó dùng.";
 "Needs Use DirectX 9 on." = "Cần bật Dùng DirectX 9.";
 "Needs DirectX 9 via DXVK on." = "Cần bật DirectX 9 qua DXVK.";
@@ -1556,6 +1559,8 @@
 "Ready · its engine downloads at the first start" = "Sẵn sàng · engine sẽ được tải về khi khởi động lần đầu";
 
 /* Setup.swift */
+"Not enough space to install" = "Không đủ dung lượng để cài đặt";
+"Install Anyway" = "Vẫn cài";
 "Rosetta 2 didn't install. macOS asks for your password to install it; click Try Again and enter it." = "Rosetta 2 chưa được cài. macOS hỏi mật khẩu của bạn để cài nó; hãy nhấp Thử lại và nhập mật khẩu.";
 "GStreamer (video cutscenes)" = "GStreamer (đoạn phim)";
 "7-Zip (faster unpacking)" = "7-Zip (giải nén nhanh hơn)";
@@ -1577,6 +1582,11 @@
 "Ferry is already installing something. Try again when it's done." = "Ferry đang cài một thứ khác. Hãy thử lại khi nó xong.";
 "%@ is back to %@. Games and apps pick it up the next time they start." = "%1$@ đã về %2$@. Trò chơi và ứng dụng sẽ dùng nó ở lần khởi động tiếp theo.";
 "Quit Sunshine first: Settings ▸ Streaming ▸ Quit Sunshine. Then remove it." = "Hãy thoát Sunshine trước: Cài đặt ▸ Phát trực tuyến ▸ Thoát Sunshine. Rồi gỡ nó.";
+"About %@ to download, %@ on disk" = "Tải khoảng %1$@, chiếm %2$@ trên ổ đĩa";
+"About %@ on disk" = "Chiếm khoảng %@ trên ổ đĩa";
+
+/* SetupSpace.swift */
+"This needs about %@ free while it downloads and sets up, and this Mac has %@. If space runs out partway, it won't finish." = "Cần khoảng %1$@ trống khi tải và thiết lập, và máy Mac này có %2$@. Nếu hết chỗ giữa chừng, quá trình cài sẽ không hoàn tất.";
 
 /* SevenZip.swift */
 "Bad download link for 7-Zip." = "Liên kết tải xuống của 7-Zip không hợp lệ.";
@@ -1685,9 +1695,12 @@
 "Ferry keeps the list up to date as you add, rename and remove games, next to any apps you added in Sunshine yourself. Sunshine reads it when it starts." = "Ferry giữ danh sách luôn cập nhật khi bạn thêm, đổi tên và gỡ trò chơi, bên cạnh các ứng dụng bạn tự thêm trong Sunshine. Sunshine đọc nó khi khởi động.";
 "Controllers" = "Tay cầm";
 "Sunshine on a Mac passes on the other device's touch, keyboard and mouse. A controller held at the other device needs LizardByte's separate, paid virtual controller driver, which Ferry doesn't install. A controller connected to the Mac itself works as usual." = "Sunshine trên Mac chuyển tiếp thao tác chạm, bàn phím và chuột của thiết bị kia. Tay cầm cầm ở thiết bị kia cần trình điều khiển tay cầm ảo riêng, có phí của LizardByte, thứ Ferry không cài. Tay cầm nối với chính máy Mac vẫn hoạt động bình thường.";
+"End the stream?" = "Kết thúc truyền phát?";
+"Quit Sunshine" = "Thoát Sunshine";
+"Restart Sunshine" = "Khởi động lại Sunshine";
+"A device is streaming from this Mac. Its stream will end." = "Một thiết bị đang nhận truyền phát từ máy Mac này. Phiên truyền phát đó sẽ kết thúc.";
 "Sunshine" = "Sunshine";
 "Sunshine %@" = "Sunshine %1$@";
-"Quit Sunshine" = "Thoát Sunshine";
 "Open Sunshine's Page" = "Mở trang của Sunshine";
 "Pair a Device…" = "Ghép nối thiết bị…";
 "Ferry couldn't read Sunshine's settings file (sunshine.conf), so it left it as it is and couldn't limit Sunshine's page to this Mac. Make Sunshine's username and password right after opening it, or set Origin Web UI Allowed to PC in Sunshine's settings." = "Ferry không đọc được tệp cài đặt của Sunshine (sunshine.conf), nên để nguyên và không giới hạn được trang của Sunshine trên máy Mac này. Hãy tạo tên người dùng và mật khẩu cho Sunshine ngay sau khi mở nó, hoặc đặt Origin Web UI Allowed thành PC trong cài đặt của Sunshine.";
@@ -1701,7 +1714,6 @@
 "Install Sunshine" = "Cài Sunshine";
 "Downloads LizardByte's own Sunshine app (about 40 MB). Ferry checks it's signed by LizardByte." = "Tải ứng dụng Sunshine của chính LizardByte (khoảng 40 MB). Ferry kiểm tra nó do LizardByte ký.";
 "Open Sunshine" = "Mở Sunshine";
-"Restart Sunshine" = "Khởi động lại Sunshine";
 "Quits Sunshine and opens it again, so it uses the permissions you allowed and the newest game list." = "Thoát Sunshine rồi mở lại, để nó dùng các quyền bạn đã cho phép và danh sách trò chơi mới nhất.";
 "macOS asks to let Sunshine record the screen and the Mac's sound, and find devices on your network: click Allow." = "macOS hỏi có cho Sunshine ghi màn hình và âm thanh của máy Mac, và tìm thiết bị trong mạng của bạn không: hãy nhấp Cho phép.";
 "Allow what Sunshine needs" = "Cho phép những gì Sunshine cần";
@@ -1740,9 +1752,7 @@
 "That didn't pair: check the PIN Moonlight shows, or choose this Mac in Moonlight again for a new one, then click Look Again." = "Chưa ghép nối được: hãy kiểm tra mã PIN Moonlight hiện, hoặc chọn lại máy Mac này trong Moonlight để lấy mã mới, rồi nhấp Tìm lại.";
 
 /* Sunshine.swift */
-"Waiting for Ferry's setup to finish." = "Đang chờ thiết lập Ferry hoàn tất.";
 "Needs Ferry set up first: click Install in the main window." = "Cần thiết lập Ferry trước: nhấp Cài đặt trong cửa sổ chính.";
-"Waiting for the install or update in progress to finish." = "Đang chờ việc cài đặt hoặc cập nhật đang diễn ra hoàn tất.";
 "Needs Sunshine: install it above." = "Cần Sunshine: hãy cài nó ở trên.";
 "Needs Sunshine open: click Open Sunshine." = "Cần Sunshine đang mở: hãy nhấp Mở Sunshine.";
 "%@ is paired more than once, so Sunshine refuses it." = "%1$@ được ghép nối nhiều lần, nên Sunshine từ chối nó.";
@@ -1807,6 +1817,7 @@
 "End all programs of %@" = "Kết thúc mọi chương trình của %1$@";
 "CPU use. 100% is one full core. A program that sits at 0% for minutes while you wait is usually stuck." = "Mức dùng CPU. 100% là một lõi đầy đủ. Chương trình nằm ở 0% hàng phút trong khi bạn chờ thường là đã bị kẹt.";
 "GPU use: how much of the time the graphics chip spent on this program's drawing." = "Mức dùng GPU: phần thời gian chip đồ họa dành cho việc vẽ của chương trình này.";
+"End Task" = "Kết thúc";
 "Close %@" = "Đóng %1$@";
 "End %@" = "Kết thúc %1$@";
 
@@ -1864,6 +1875,7 @@
 "A launcher's window or login page is blank" = "Cửa sổ hoặc trang đăng nhập của trình khởi chạy bị trống";
 "The mouse is stuck inside the window" = "Chuột bị kẹt trong cửa sổ";
 "The Mac's mouse pointer shows while I play" = "Con trỏ chuột của Mac hiện trong khi tôi chơi";
+"In full screen, clicks land too low or the picture looks stretched" = "Ở chế độ toàn màn hình, cú nhấp bị lệch xuống dưới hoặc hình ảnh trông bị kéo giãn";
 "Anti-cheat stops it, or it can't play online" = "Chống gian lận chặn nó, hoặc nó không chơi trực tuyến được";
 "My VR headset shows nothing, or the game doesn't see it" = "Kính VR của tôi không hiện gì, hoặc trò chơi không thấy nó";
 "An Open or Save dialog looks like Windows, not the Mac's" = "Hộp thoại Mở hoặc Lưu trông như của Windows, không phải của Mac";
@@ -1931,6 +1943,9 @@
 "It's on for this %@, which lets it hide the Mac's pointer. If the pointer still shows, try the steps below." = "Nó đang bật cho %1$@ này, cho phép nó ẩn con trỏ của Mac. Nếu con trỏ vẫn hiện, hãy thử các bước bên dưới.";
 "Mach9 normally shows full-screen programs at a scaled, virtual resolution. In that mode it keeps the mouse in the %@ but can leave the Mac's pointer on screen. Exclusive full-screen lets the %@ hide it; the screen switches resolution when the %@ starts and quits." = "Mach9 thường hiện các chương trình toàn màn hình ở độ phân giải ảo đã co giãn. Ở chế độ đó nó giữ chuột trong %1$@ nhưng có thể để lại con trỏ của Mac trên màn hình. Toàn màn hình độc quyền cho phép %2$@ ẩn nó; màn hình đổi độ phân giải khi %3$@ khởi động và thoát.";
 "Click once inside its window so it's the active app: macOS only lets the app in front hide the pointer. If its own menus use the mouse, the pointer comes back while they're open." = "Hãy nhấp một lần trong cửa sổ của nó để nó là ứng dụng đang hoạt động: macOS chỉ cho ứng dụng ở phía trước ẩn con trỏ. Nếu menu của chính nó dùng chuột, con trỏ quay lại khi chúng đang mở.";
+"When an Xbox PC game goes full screen while it starts, Ferry corrects its size by itself about 3 seconds later, and once more after about 10 seconds. If it's still wrong then, do this:" = "Khi một trò chơi Xbox PC chuyển sang toàn màn hình trong lúc khởi động, Ferry tự sửa kích thước của nó sau khoảng 3 giây, và thêm một lần nữa sau khoảng 10 giây. Nếu sau đó vẫn sai, hãy làm như sau:";
+"Leave full screen, then go into it again: that gets the size right. Use the full-screen key or setting of the game or app itself, or the green window button if its window has one." = "Hãy thoát toàn màn hình rồi vào lại: kích thước sẽ đúng. Dùng phím hoặc cài đặt toàn màn hình của chính trò chơi hay ứng dụng đó, hoặc nút cửa sổ màu xanh lá nếu cửa sổ của nó có.";
+"Before version %@ of Ferry's Wine Engine, a program that starts in full screen with a smaller resolution can sit too low, so some clicks land lower than the pointer. Update it in Settings ▸ Engines." = "Trước phiên bản %1$@ của Ferry's Wine Engine, chương trình khởi động ở chế độ toàn màn hình với độ phân giải nhỏ hơn có thể nằm quá thấp, nên một số cú nhấp rơi xuống dưới con trỏ. Hãy cập nhật trong Cài đặt ▸ Engine.";
 "This points it at Ferry's shared copy." = "Việc này trỏ nó tới bản dùng chung của Ferry.";
 "Ferry installs it once (about 215 MB) and shares it between games; afterwards, turn on WebView2 for launchers here or in the game's settings." = "Ferry cài nó một lần (khoảng 215 MB) và dùng chung giữa các trò chơi; sau đó, hãy bật WebView2 cho trình khởi chạy ở đây hoặc trong cài đặt của trò chơi.";
 "WebView2 doesn't work for every launcher under Wine. If it stays blank, look for the launcher's offline mode, or add the game's own .exe to Ferry to start it without the launcher." = "WebView2 không chạy được với mọi trình khởi chạy trên Wine. Nếu nó vẫn trống, hãy tìm chế độ ngoại tuyến của trình khởi chạy, hoặc thêm tệp .exe của chính trò chơi vào Ferry để khởi động mà không cần trình khởi chạy.";
@@ -2062,9 +2077,10 @@
 
 /* Updates.swift */
 "Finish Ferry's setup first; it installs the newest versions of everything." = "Hãy hoàn tất thiết lập Ferry trước; nó cài các phiên bản mới nhất của mọi thứ.";
-"Couldn't reach GitHub to check for updates. Check your internet connection and try again." = "Không kết nối được tới GitHub để kiểm tra cập nhật. Hãy kiểm tra kết nối Internet rồi thử lại.";
 "Ferry %@ is available. Download it from the banner at the top of Ferry's window (Ferry-%@-Intel.dmg, the Intel Mac version)." = "Ferry %1$@ đã có. Hãy tải từ biểu ngữ ở đầu cửa sổ Ferry (Ferry-%2$@-Intel.dmg, phiên bản cho máy Mac Intel).";
 "Ferry %@ is available. Download it from the banner at the top of Ferry's window." = "Ferry %1$@ đã có. Hãy tải từ biểu ngữ ở đầu cửa sổ Ferry.";
+"Couldn't reach GitHub to check for updates. Check your internet connection and try again." = "Không kết nối được tới GitHub để kiểm tra cập nhật. Hãy kiểm tra kết nối Internet rồi thử lại.";
+"No engines are installed yet, so there's nothing to check. Install them with Settings ▸ Components ▸ Run Setup Again." = "Chưa cài engine nào nên không có gì để kiểm tra. Hãy cài bằng Cài đặt ▸ Thành phần ▸ Chạy lại thiết lập.";
 "Everything is up to date." = "Mọi thứ đều đã mới nhất.";
 "Ferry %@ is installed. Your games and settings are kept." = "Ferry %1$@ đã được cài. Trò chơi và cài đặt của bạn được giữ nguyên.";
 "See What's New" = "Xem có gì mới";
@@ -2173,7 +2189,6 @@
 "Engines come from the free, open-source Wine and DXVK builds on GitHub; Visual C++, DirectX and .NET come from Microsoft. You can keep using your Mac while it installs." = "Engine đến từ các bản dựng Wine và DXVK mã nguồn mở miễn phí trên GitHub; Visual C++, DirectX và .NET đến từ Microsoft. Bạn có thể tiếp tục dùng máy Mac trong khi cài.";
 "Engines come from the free, open-source Wine, Game Porting Toolkit, DXVK and MetalSharp builds on GitHub; Visual C++, DirectX and .NET come from Microsoft. You can keep using your Mac while it installs." = "Engine đến từ các bản dựng Wine, Game Porting Toolkit, DXVK và MetalSharp mã nguồn mở miễn phí trên GitHub; Visual C++, DirectX và .NET đến từ Microsoft. Bạn có thể tiếp tục dùng máy Mac trong khi cài.";
 "Try Again" = "Thử lại";
-"Install (about %@)" = "Cài đặt (khoảng %1$@)";
 "Not selected" = "Chưa chọn";
 "Ferry needs these to run Windows games and programs, so they can't be turned off." = "Ferry cần những thứ này để chạy trò chơi và chương trình Windows, nên không tắt được.";
 "Experimental downloads, not part of setup. Each is installed only when you click its button, and used only where you turn it on." = "Bản tải thử nghiệm, không thuộc phần thiết lập. Mỗi cái chỉ được cài khi bạn nhấp nút của nó, và chỉ dùng ở nơi bạn bật.";

@@ -185,7 +185,7 @@ func runMetalVRTests() {
     let article = try? String(contentsOfFile: repo + "/Knowledge/how-it-works/vr-games.md", encoding: .utf8)
     check(article != nil && (article?.count ?? 9999) < 4000, "vr-games.md exists, under 4,000 characters")
     let manifest = (try? String(contentsOfFile: repo + "/Knowledge/manifest.json", encoding: .utf8)) ?? ""
-    check(manifest.contains("\"how-it-works/vr-games.md\"") && manifest.contains("\"version\": 17"), "article listed, manifest version not bumped")
+    check(manifest.contains("\"how-it-works/vr-games.md\"") && manifest.contains("\"version\": 18"), "article listed, manifest version not bumped")
     for game in ["Subnautica", "ABE VR", "Raw Data", "BONELAB", "Blade & Sorcery", "BeamNG", "Half-Life", "Beat Saber"] {
         check(article?.contains(game) == false, "the article names no game: \(game)")
     }

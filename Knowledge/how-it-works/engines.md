@@ -32,3 +32,7 @@ Ferry's Wine Engine (beta)
 - Adds 4 GB for 32-bit programs, menus in the Mac menu bar, Fast Sync, Mac Open and Save panels, Mac notifications and launcher sign-in windows. Installed from Settings ▸ Components; Auto never picks it. See Ferry's Wine Engine (beta).
 
 Only D3DMetal (and Rosetta 2) come from Apple. The other engines and their graphics layers are open source, made by independent developers and volunteers, and update from their own projects. What changed in the latest MetalSharp Wine is in What's new in the engines.
+
+Checking for updates: Ferry ▸ Check for Updates… asks GitHub about Ferry and each installed engine. With no engine installed it says there's nothing to check; "Couldn't reach GitHub" means the connection failed.
+
+The top of a game's settings says whether it can start and what it needs. It follows along when an engine is installed, and looks for Rosetta 2 again when you come back to Ferry.

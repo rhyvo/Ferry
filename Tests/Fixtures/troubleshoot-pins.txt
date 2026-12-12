@@ -1,6 +1,6 @@
 # Troubleshoot (TroubleshootView) before its redesign (7703702), as SourcePins extracts it: every behaviour modifier (with
 # dropDestination, accessibilityLabel, contextMenu, onTapGesture), every binding and every button's action, whitespace collapsed.
-modifier: .onAppear { if let g = game { findings = model.logFindings(g) } }
+modifier: .onAppear { if let g = game { findings = model.logFindings(g); model.lookAtGameFolder(g.exePath) } }
 modifier: .task { await model.refreshAntiCheatList() }
 modifier: .help("Opens the assistant at the bottom of Ferry's window about this \(g.shownNoun): it can read the log and settings, and suggest or make changes")
 modifier: .help("Opens a bug report on Ferry's GitHub with this \(g.shownNoun)'s details filled in (no file paths). You can read and change everything before sending it.")

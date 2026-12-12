@@ -16,6 +16,8 @@ Needs: a Mac with Apple silicon (M1 or later) and macOS 14 or later. Mach9 needs
 
 Installing: download the .dmg from Ferry's GitHub releases and drag Ferry into Applications. The first time, macOS blocks it because it isn't from the App Store or a registered developer: open System Settings ▸ Privacy & Security and click Open Anyway next to Ferry. Then Ferry's setup screen lists what it will install; the first time takes a while, mostly for .NET.
 
+Disk space: setup shows how much it downloads and how much room it takes. With everything recommended on Apple silicon that's about 2.8 GB to download and 18 GB on disk, because the engines are unpacked and each gets a ready-made Windows environment; unticking MetalSharp Wine or Mach9 needs less. If there isn't enough room, setup and Install Now (Settings ▸ Components) say how much is needed and how much is free before anything is downloaded, and Free Up Space… there opens Ferry's Storage (during setup, the Mac's own). Without a connection, setup shows only the room on disk. An engine added with Install Now builds its ready-made environment the first time a game starts on it: about 3 to 4 GB more than Install Now asks for.
+
 Updating: Ferry tells you when a new version is out. Updating keeps your games, settings and engines, which live outside Ferry.app.
 
 Where things are: games run from wherever you keep them. Engines and Windows environments are in ~/Library/Application Support/Ferry. To uninstall, delete Ferry.app, and that folder too if you want everything gone.

@@ -88,8 +88,7 @@ final class AssistantServer: @unchecked Sendable {
                 continue
             }
             var on: Int32 = 1
-            setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &on, socklen_t(MemoryLayout<Int32>.size))
-            guard fcntl(fd, F_SETFL, O_NONBLOCK) == 0 else {
+            guard setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &on, socklen_t(MemoryLayout<Int32>.size)) == 0, fcntl(fd, F_SETFL, O_NONBLOCK) == 0 else {
                 close(fd)
                 continue
             }

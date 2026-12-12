@@ -3,6 +3,7 @@
 # FrameLimitPicker, ArgsEditor and EnvEditor in Views.swift. GameSettingsViewTests checks each file has exactly these.
 GameSettingsView.swift: .onChange(of: game.wrappedValue.iconMode) { _, mode in
 GameSettingsView.swift: .task(id: game.wrappedValue.exePath) {
+GameSettingsView.swift: .task(id: draft?.exePath) { if let path = draft?.exePath { model.lookAtGameFolder(path) } }
 GameSettingsView.swift: .disabled(needs != nil)
 GameSettingsView.swift: .disabled(autoNeeds != nil)
 GameSettingsView.swift: .disabled(c.needs("linuxEngine") != nil && !game.wrappedValue.settings.linuxEngine)

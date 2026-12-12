@@ -134,7 +134,8 @@ struct TaskManagerView: View {
 
     private let memoryWidth: CGFloat = 80
     private let usageWidth: CGFloat = 50
-    private let endWidth: CGFloat = 64
+    private let endWidth: CGFloat = 116
+    @State private var scrollBarWidth: CGFloat = 0
 
     private static func percent(_ value: Double?) -> String { value.map { String(format: "%.0f%%", $0) } ?? "–" }
     private static func spoken(_ value: Double?) -> String { value.map { String(localized: "\(Int($0.rounded())) percent") } ?? String(localized: "not measured yet") }
@@ -266,7 +267,7 @@ struct TaskManagerView: View {
                 .frame(width: usageWidth, alignment: .trailing)
                 .accessibilityLabel("GPU \(Self.spoken(gpu[p.id]))")
                 .help("GPU use: how much of the time the graphics chip spent on this program's drawing.")
-            Button("End") { model.endWindowsProgram(p, owner: owner) }
+            Button("End Task") { model.endWindowsProgram(p, owner: owner) }
                 .controlSize(.small)
                 .frame(width: endWidth, alignment: .trailing)
                 .help("Close \(p.name)")

@@ -40,6 +40,7 @@ func runGameSettingsViewTests() {
                             Label("\(add)", systemImage: "plus.circle")
                         }
                         .buttonStyle(.borderless)
+                        .fixedSize()
                     }
                     ForEach(
             """)), "\(key): Add sits on the title line, the rows under it")

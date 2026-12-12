@@ -21,7 +21,7 @@ struct TroubleshootView: View {
                         if let symptom { steps(for: symptom, g) } else { symptomList }
                     }
 #----
-            .onAppear { if let g = game { findings = model.logFindings(g) } }
+            .onAppear { if let g = game { findings = model.logFindings(g); model.lookAtGameFolder(g.exePath) } }
             .task { await model.refreshAntiCheatList() }
 #----
                 if let g = game { Text(model.usesLinuxEngine(g) ? String(localized: "\(g.name) · \(model.resolvedEngine(g).short) on the Linux engine") : "\(g.name) · \(model.resolvedEngine(g).short)").foregroundStyle(.secondary) }

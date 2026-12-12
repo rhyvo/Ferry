@@ -8,7 +8,12 @@ VR is a beta in Ferry: the switch is called VR (Beta). It hasn't been tried with
 
 What a game needs. The game runs on the Mullion engine, MetalVR is installed, and VR (Beta) is turned on in the game's settings. Until then that switch is greyed out and says what it needs; it is never hidden on Apple silicon. Games that use OpenXR talk to MetalVR directly. Games that need SteamVR run through SteamVR inside the game's Windows environment, which MetalVR gives its own driver; start SteamVR once in that environment first.
 
-Headsets. MetalVR's own list marks the Oculus Rift CV1 as tried on hardware, and its front page also marks Meta Quest (through ALVR) and PlayStation VR2, though its own headset guides still say those two haven't shown a picture yet. Built but not tried by anyone yet: Oculus Rift S, Valve Steam Frame, Valve Index and HTC Vive, Vive Pro and Vive Pro 2. Treat everything but the Rift CV1 as unproven, and expect rough edges. Ferry itself hasn't been tried with a headset yet.
+Headsets. MetalVR says these have been tried on real hardware so far (its release notes for 0.3.0, December 2026; that exact build was tested with a simulated headset only):
+- Oculus Rift CV1, Meta Quest headsets (through ALVR) and PlayStation VR2.
+- HTC Vive Pro, in part: the picture and head turning work, positions from the base stations don't yet. Its wands connect, but their buttons haven't been tried in a game.
+Not tried by MetalVR yet: Valve Steam Frame, Valve Index, Oculus Rift S, HTC Vive and Vive Pro 2. Expect rough edges. Ferry itself hasn't been tried with a headset yet.
+
+New in MetalVR 0.3.0. MetalVR says SteamVR games on a Quest stutter less. It can also show VR games that draw with OpenGL, but those need WineMetalGL 4.8.0, and MetalSharp Wine 14.0 (the newest) has 4.6.0, so they don't work in Ferry yet. Update MetalVR in Settings ▸ Engines; no setting changes.
 
 Setting it up per game. In the game's settings, under Compatibility, turn on VR (Beta) and pick VR headset.
 - Meta Quest or another headset streamed with ALVR: open ALVR (version 20) on the headset, which shows a name such as 1234.client. Type it in Headset name. The Mac and headset need the same network, or a USB cable (name it client.wired and install Android's platform tools).

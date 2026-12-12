@@ -212,6 +212,7 @@ struct GameSettingsView: View {
             xboxSignedIn = model.xboxSignedIn(gameID)
             if let d = draft, d.rovSeen && !d.settings.hideROV { showAdvanced = true }
         }
+        .task(id: draft?.exePath) { if let path = draft?.exePath { model.lookAtGameFolder(path) } }
         .onChange(of: model.assistantChangeRevision) {
             guard let live = model.game(gameID), let o = opened, let d = draft else { return }
             draft = AssistantEdits.merged(live: live, original: o, edited: d)
@@ -853,7 +854,7 @@ extension GameSettingsView {
         Card {
             CardRow(symbol: "folder") {
                 HStack {
-                    Text((URL(fileURLWithPath: game.wrappedValue.exePath).deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath)
+                    Text((URL(fileURLWithPath: game.wrappedValue.exePath, isDirectory: false).deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath)
                         .foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle).textSelection(.enabled)
                     Spacer()
                     Button { model.showGameInFinder(gameID) } label: { Label("Show in Finder", systemImage: "folder") }
@@ -969,6 +970,7 @@ struct ArgsEditor: View {
                     Label("Add Argument", systemImage: "plus.circle")
                 }
                 .buttonStyle(.borderless)
+                .fixedSize()
             }
             ForEach($rows) { $row in
                 HStack(spacing: 4) {
@@ -1008,6 +1010,7 @@ struct EnvEditor: View {
                     Label("Add Variable", systemImage: "plus.circle")
                 }
                 .buttonStyle(.borderless)
+                .fixedSize()
             }
             ForEach(rows) { row in
                 HStack(spacing: 4) {

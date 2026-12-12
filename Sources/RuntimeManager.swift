@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 struct RuntimeInfo: Codable {
@@ -43,6 +44,15 @@ final class RuntimeManager: ObservableObject {
         }
         devUpdates()
         Task { await checkRosetta() }
+    }
+
+    var readinessChanged: AnyPublisher<Void, Never> { Self.readinessChanged(info: $info, rosetta: $rosetta) }
+
+    nonisolated static func readinessChanged<Info: Publisher, Rosetta: Publisher>(info: Info, rosetta: Rosetta) -> AnyPublisher<Void, Never>
+        where Info.Failure == Never, Rosetta.Output == Bool, Rosetta.Failure == Never {
+        info.dropFirst().map { _ in () }
+            .merge(with: rosetta.removeDuplicates().dropFirst().map { _ in () })
+            .eraseToAnyPublisher()
     }
 
     func updateAvailable(_ kind: RuntimeKind) -> Bool {
@@ -788,6 +798,11 @@ final class RuntimeManager: ObservableObject {
     func checkRosetta() async {
         if Platform.isIntel { rosetta = true; return }
         rosetta = await Shell.run("/usr/bin/arch", ["-x86_64", "/usr/bin/true"]) == 0
+    }
+
+    func recheckMissingRosetta() {
+        guard !rosetta else { return }
+        Task { await checkRosetta() }
     }
 
     func installRosetta() async {

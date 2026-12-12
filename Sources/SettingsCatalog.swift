@@ -134,8 +134,9 @@ enum SettingsCatalog {
     static let fastSyncNeedsText = english("Needs the engine installed. Once it is, Ferry checks whether it has Fast Sync.")
     static let macFeaturesNeedsText = english("Needs Ferry's Wine Engine {macFeaturesVersion} or later: update it in Settings ▸ Engines.")
     static let linuxEngineNeedsText = english("Needs MetalSharp Wine 11.12 or later: update Mullion in Settings ▸ Engines.")
-    static let vsyncFolderNeedsText = english("Needs the {noun}'s folder path in plain English letters, digits and common punctuation on this engine. Move the {noun} to such a folder, or use its own setting.")
+    static let vsyncFolderNeedsText = english("Needs the {noun}'s folder path in plain English letters, digits and common punctuation, without \\ * ? \" < > |, on this engine. Move the {noun} to such a folder, or use its own setting.")
     static let vsyncWineDXGINeedsText = english("Needs the engine's own dxgi.dll for this {noun}, which is missing from the engine's files. Reinstall the engine, or use the {noun}'s own setting.")
+    static let vsyncEnginePathNeedsText = english("Needs a shorter path to this engine's files: it's longer than Windows allows for this {noun}. Use the {noun}'s own setting.")
     private static let vsyncNeeds: (SettingContext) -> String? = { $0.vsyncHelperMissing?.needsText }
     private static let byKey = Dictionary(uniqueKeysWithValues: all.map { ($0.key, $0) })
 
@@ -249,7 +250,7 @@ enum SettingsCatalog {
         make("fpsLimit", english("Frame rate limit"), graphicsSection, int(\.fpsLimit),
              info: english("Caps the frame rate. Lower limits keep frame pacing even, leave the processor room for sound, and run cooler on battery."),
              appliesTo: { $0.hasFrameLimiter || $0.vsyncHelperMissing != nil },
-             needs: vsyncNeeds, needsTexts: [vsyncFolderNeedsText, vsyncWineDXGINeedsText],
+             needs: vsyncNeeds, needsTexts: [vsyncFolderNeedsText, vsyncWineDXGINeedsText, vsyncEnginePathNeedsText],
              choices: [(.int(0), "Off (the display's rate with VSync on)")] + [30, 40, 45, 60, 90, 120].map { (.int($0), "\($0) FPS") },
              shownInfo: { c in
                  !c.hasFrameLimiter && c.vsyncHelperMissing == nil ? english("Ferry can't limit the frame rate of this {noun}'s graphics on this engine, or the {noun} has anti-cheat. Use the {noun}'s own setting instead.")
@@ -258,7 +259,7 @@ enum SettingsCatalog {
              }),
         make("vsync", english("VSync"), graphicsSection, bool(\.vsync),
              info: english("Shows each frame in step with the display's refresh, so the picture doesn't tear (a frame showing partway through another), and keeps the {noun} from drawing more frames than the display can show: {hz} a second on this Mac's display. The time it would spend on frames you never see goes to the {noun} and macOS instead, and the Mac runs cooler. Use the frame rate limit with it to cap lower. Mullion's DirectX 10–12 can still tear. Turn it off for the highest frame rate and lowest input delay."),
-             needs: vsyncNeeds, needsTexts: [vsyncFolderNeedsText, vsyncWineDXGINeedsText]),
+             needs: vsyncNeeds, needsTexts: [vsyncFolderNeedsText, vsyncWineDXGINeedsText, vsyncEnginePathNeedsText]),
         make("macFullScreenButton", english("Native full-screen button"), graphicsSection, bool(\.macFullScreenButton),
              info: english("Enables the green window button for a windowed {noun}, opening it in a macOS full-screen space.")),
 

@@ -5,7 +5,7 @@ extension AppModel {
         AssistantTool("list_games", "Lists every game and app in Ferry's library: its name, how it draws (DirectX version), 32- or 64-bit, the engine it runs on, and whether it is running now.",
                       kind: nil) { m, _ in m.assistantListGames() },
         AssistantTool("game_details", "Shows one game's settings as Ferry's settings window does: each setting's key, title, current value and the values it can take. A setting that is greyed out says what it is waiting for. Read a setting's full explanation with read_knowledge, id settings/<key>.",
-                      kind: .read, args: ["game": gameArg], required: ["game"]) { m, c in try m.assistantGameDetails(c) },
+                      kind: .read, args: ["game": gameArg], required: ["game"]) { m, c in try await m.assistantGameDetails(c) },
         AssistantTool("read_log", "Reads the log of a game's most recent start (which: game), or of Ferry setting up its Windows environment and libraries (which: setup). Gives Ferry's own diagnosis first, then the lines that matter: errors, warnings, crashes and the end of the log. With search, also the lines around each match.",
                       kind: .read, args: ["game": gameArg, "which": ("string", "game (default) or setup."),
                                           "search": ("string", "Optional words to look for in the log, such as a DLL or file name.")],
@@ -46,7 +46,8 @@ extension AppModel {
         return AssistantLookup.capped(lines, max: 200).joined(separator: "\n")
     }
 
-    func assistantGameDetails(_ c: AssistantCall) throws -> String {
+    func assistantGameDetails(_ c: AssistantCall) async throws -> String {
+        await lookForAntiCheat(try assistantGame(c).exePath)
         let g = try assistantGame(c)
         let ctx = settingContext(g)
         var out = ["\(g.name) (id \(g.id.uuidString))", "Program: \(g.exePath)", "Runs as: \(subtitle(for: g))"]

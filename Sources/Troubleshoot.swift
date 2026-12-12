@@ -41,7 +41,7 @@ struct TroubleshootView: View {
                 }
                 .padding(FerryUI.pagePadding)
             }
-            .onAppear { if let g = game { findings = model.logFindings(g) } }
+            .onAppear { if let g = game { findings = model.logFindings(g); model.lookAtGameFolder(g.exePath) } }
             .task { await model.refreshAntiCheatList() }
             #if !FERRY_RELEASE
             .devTroubleshoot(symptom: $symptom)
@@ -309,7 +309,9 @@ struct TroubleshootView: View {
     }
 
     private func findingIcon(_ f: LogFinding, _ g: Game) -> StepIcon {
-        guard done.contains("log-" + f.id) else { return StepIcon(symbol: "exclamationmark.triangle.fill", kind: .attention) }
+        let inEffect = f.fix.inEffect(g.settings, engine: model.resolvedEngine(g), linuxEngine: model.usesLinuxEngine(g),
+                                      linuxEngineInstalled: model.linuxEngineWine() != nil, webView2Installed: model.webView2Installed, free: model.freeBytes)
+        guard done.contains("log-" + f.id) || inEffect else { return StepIcon(symbol: "exclamationmark.triangle.fill", kind: .attention) }
         if case .library = f.fix, model.preparing.contains(g.id) { return .working }
         return StepIcon(symbol: "checkmark.circle.fill", kind: .ok)
     }

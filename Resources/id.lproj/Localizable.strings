@@ -480,6 +480,8 @@
 
 /* ComponentStatus.swift */
 "finishing the library installs" = "menyelesaikan pemasangan pustaka";
+"Waiting for Ferry's setup to finish." = "Menunggu penyiapan Ferry selesai.";
+"Waiting for the install or update in progress to finish." = "Menunggu pemasangan atau pembaruan yang sedang berjalan selesai.";
 "%@ didn't install completely. Details are in Ferry's Logs folder (%@)." = "%1$@ tidak terpasang sepenuhnya. Detailnya ada di folder Log Ferry (%2$@).";
 "cnc-ddraw couldn't be downloaded. Check your connection and try again." = "cnc-ddraw tidak dapat diunduh. Periksa koneksi Anda dan coba lagi.";
 "%@ couldn't be downloaded. Check your connection and try again." = "%1$@ tidak dapat diunduh. Periksa koneksi Anda dan coba lagi.";
@@ -1398,8 +1400,9 @@
 "Needs the engine installed. Once it is, Ferry checks whether it has Fast Sync." = "Memerlukan mesin terpasang. Setelah itu, Ferry memeriksa apakah mesin itu memiliki Fast Sync.";
 "Needs Ferry's Wine Engine {macFeaturesVersion} or later: update it in Settings ▸ Engines." = "Memerlukan Ferry's Wine Engine {macFeaturesVersion} atau yang lebih baru: perbarui di Pengaturan ▸ Mesin.";
 "Needs MetalSharp Wine 11.12 or later: update Mullion in Settings ▸ Engines." = "Memerlukan MetalSharp Wine 11.12 atau yang lebih baru: perbarui Mullion di Pengaturan ▸ Mesin.";
-"Needs the {noun}'s folder path in plain English letters, digits and common punctuation on this engine. Move the {noun} to such a folder, or use its own setting." = "Di engine ini, jalur folder {noun} hanya boleh berisi huruf Inggris biasa, angka, dan tanda baca umum. Pindahkan {noun} ke folder seperti itu, atau gunakan pengaturannya sendiri.";
+"Needs the {noun}'s folder path in plain English letters, digits and common punctuation, without \\ * ? \" < > |, on this engine. Move the {noun} to such a folder, or use its own setting." = "Di engine ini, jalur folder {noun} hanya boleh berisi huruf Inggris biasa, angka, dan tanda baca umum, tanpa \\ * ? \" < > |. Pindahkan {noun} ke folder seperti itu, atau gunakan pengaturannya sendiri.";
 "Needs the engine's own dxgi.dll for this {noun}, which is missing from the engine's files. Reinstall the engine, or use the {noun}'s own setting." = "Memerlukan dxgi.dll milik engine untuk {noun} ini, yang tidak ada di file engine. Instal ulang engine, atau gunakan pengaturan milik {noun} sendiri.";
+"Needs a shorter path to this engine's files: it's longer than Windows allows for this {noun}. Use the {noun}'s own setting." = "Memerlukan jalur yang lebih pendek ke file engine ini: jalurnya lebih panjang daripada yang diizinkan Windows untuk {noun} ini. Gunakan pengaturan milik {noun} sendiri.";
 "Set in {owner}'s settings, whose Windows environment this uses." = "Diatur di pengaturan {owner}, yang lingkungan Windows-nya dipakai di sini.";
 "Needs Use DirectX 9 on." = "Memerlukan Gunakan DirectX 9 aktif.";
 "Needs DirectX 9 via DXVK on." = "Memerlukan DirectX 9 lewat DXVK aktif.";
@@ -1556,6 +1559,8 @@
 "Ready · its engine downloads at the first start" = "Siap · mesinnya diunduh saat pertama kali dijalankan";
 
 /* Setup.swift */
+"Not enough space to install" = "Ruang tidak cukup untuk memasang";
+"Install Anyway" = "Tetap Pasang";
 "Rosetta 2 didn't install. macOS asks for your password to install it; click Try Again and enter it." = "Rosetta 2 tidak terpasang. macOS meminta kata sandi Anda untuk memasangnya; klik Coba Lagi dan masukkan.";
 "GStreamer (video cutscenes)" = "GStreamer (cutscene video)";
 "7-Zip (faster unpacking)" = "7-Zip (ekstrak lebih cepat)";
@@ -1577,6 +1582,11 @@
 "Ferry is already installing something. Try again when it's done." = "Ferry sedang memasang sesuatu. Coba lagi setelah selesai.";
 "%@ is back to %@. Games and apps pick it up the next time they start." = "%1$@ kembali ke %2$@. Game dan app memakainya saat dijalankan berikutnya.";
 "Quit Sunshine first: Settings ▸ Streaming ▸ Quit Sunshine. Then remove it." = "Keluar dari Sunshine dulu: Pengaturan ▸ Streaming ▸ Keluar dari Sunshine. Lalu hapus.";
+"About %@ to download, %@ on disk" = "Sekitar %1$@ untuk diunduh, %2$@ di disk";
+"About %@ on disk" = "Sekitar %@ di disk";
+
+/* SetupSpace.swift */
+"This needs about %@ free while it downloads and sets up, and this Mac has %@. If space runs out partway, it won't finish." = "Ini memerlukan sekitar %1$@ ruang kosong saat mengunduh dan menyiapkan, dan Mac ini memiliki %2$@. Jika ruang habis di tengah jalan, pemasangan tidak akan selesai.";
 
 /* SevenZip.swift */
 "Bad download link for 7-Zip." = "Tautan unduhan 7-Zip tidak valid.";
@@ -1685,9 +1695,12 @@
 "Ferry keeps the list up to date as you add, rename and remove games, next to any apps you added in Sunshine yourself. Sunshine reads it when it starts." = "Ferry menjaga daftar tetap terbaru saat Anda menambah, mengganti nama, dan menghapus game, di samping app apa pun yang Anda tambahkan sendiri di Sunshine. Sunshine membacanya saat dimulai.";
 "Controllers" = "Kontroler";
 "Sunshine on a Mac passes on the other device's touch, keyboard and mouse. A controller held at the other device needs LizardByte's separate, paid virtual controller driver, which Ferry doesn't install. A controller connected to the Mac itself works as usual." = "Sunshine di Mac meneruskan sentuhan, keyboard, dan mouse dari perangkat lain. Kontroler yang dipegang di perangkat lain memerlukan driver kontroler virtual berbayar yang terpisah dari LizardByte, yang tidak dipasang Ferry. Kontroler yang tersambung ke Mac sendiri berfungsi seperti biasa.";
+"End the stream?" = "Akhiri streaming?";
+"Quit Sunshine" = "Keluar dari Sunshine";
+"Restart Sunshine" = "Mulai Ulang Sunshine";
+"A device is streaming from this Mac. Its stream will end." = "Sebuah perangkat sedang streaming dari Mac ini. Streaming-nya akan berakhir.";
 "Sunshine" = "Sunshine";
 "Sunshine %@" = "Sunshine %1$@";
-"Quit Sunshine" = "Keluar dari Sunshine";
 "Open Sunshine's Page" = "Buka Halaman Sunshine";
 "Pair a Device…" = "Pasangkan Perangkat…";
 "Ferry couldn't read Sunshine's settings file (sunshine.conf), so it left it as it is and couldn't limit Sunshine's page to this Mac. Make Sunshine's username and password right after opening it, or set Origin Web UI Allowed to PC in Sunshine's settings." = "Ferry tidak dapat membaca file pengaturan Sunshine (sunshine.conf), jadi membiarkannya apa adanya dan tidak dapat membatasi halaman Sunshine hanya untuk Mac ini. Buat nama pengguna dan kata sandi Sunshine tepat setelah membukanya, atau atur Origin Web UI Allowed ke PC di pengaturan Sunshine.";
@@ -1701,7 +1714,6 @@
 "Install Sunshine" = "Pasang Sunshine";
 "Downloads LizardByte's own Sunshine app (about 40 MB). Ferry checks it's signed by LizardByte." = "Mengunduh app Sunshine dari LizardByte (sekitar 40 MB). Ferry memeriksa bahwa app itu ditandatangani LizardByte.";
 "Open Sunshine" = "Buka Sunshine";
-"Restart Sunshine" = "Mulai Ulang Sunshine";
 "Quits Sunshine and opens it again, so it uses the permissions you allowed and the newest game list." = "Menutup Sunshine lalu membukanya lagi, agar memakai izin yang Anda berikan dan daftar game terbaru.";
 "macOS asks to let Sunshine record the screen and the Mac's sound, and find devices on your network: click Allow." = "macOS meminta izin agar Sunshine merekam layar dan suara Mac, serta menemukan perangkat di jaringan Anda: klik Izinkan.";
 "Allow what Sunshine needs" = "Izinkan yang dibutuhkan Sunshine";
@@ -1740,9 +1752,7 @@
 "That didn't pair: check the PIN Moonlight shows, or choose this Mac in Moonlight again for a new one, then click Look Again." = "Tidak berhasil dipasangkan: periksa PIN yang ditampilkan Moonlight, atau pilih Mac ini di Moonlight lagi untuk yang baru, lalu klik Cari Lagi.";
 
 /* Sunshine.swift */
-"Waiting for Ferry's setup to finish." = "Menunggu penyiapan Ferry selesai.";
 "Needs Ferry set up first: click Install in the main window." = "Memerlukan Ferry disiapkan dulu: klik Pasang di jendela utama.";
-"Waiting for the install or update in progress to finish." = "Menunggu pemasangan atau pembaruan yang sedang berjalan selesai.";
 "Needs Sunshine: install it above." = "Memerlukan Sunshine: pasang di atas.";
 "Needs Sunshine open: click Open Sunshine." = "Memerlukan Sunshine terbuka: klik Buka Sunshine.";
 "%@ is paired more than once, so Sunshine refuses it." = "%1$@ dipasangkan lebih dari sekali, jadi Sunshine menolaknya.";
@@ -1807,6 +1817,7 @@
 "End all programs of %@" = "Akhiri semua program %1$@";
 "CPU use. 100% is one full core. A program that sits at 0% for minutes while you wait is usually stuck." = "Penggunaan CPU. 100% adalah satu core penuh. Program yang tetap di 0% selama beberapa menit saat Anda menunggu biasanya macet.";
 "GPU use: how much of the time the graphics chip spent on this program's drawing." = "Penggunaan GPU: seberapa banyak waktu chip grafis dipakai untuk menggambar program ini.";
+"End Task" = "Akhiri";
 "Close %@" = "Tutup %1$@";
 "End %@" = "Akhiri %1$@";
 
@@ -1864,6 +1875,7 @@
 "A launcher's window or login page is blank" = "Jendela atau halaman login launcher kosong";
 "The mouse is stuck inside the window" = "Mouse terjebak di dalam jendela";
 "The Mac's mouse pointer shows while I play" = "Penunjuk mouse Mac tampil saat saya bermain";
+"In full screen, clicks land too low or the picture looks stretched" = "Di layar penuh, klik jatuh terlalu rendah atau gambar tampak melar";
 "Anti-cheat stops it, or it can't play online" = "Anti-cheat menghentikannya, atau tidak dapat bermain online";
 "My VR headset shows nothing, or the game doesn't see it" = "Headset VR saya tidak menampilkan apa-apa, atau game tidak melihatnya";
 "An Open or Save dialog looks like Windows, not the Mac's" = "Dialog Buka atau Simpan terlihat seperti Windows, bukan milik Mac";
@@ -1931,6 +1943,9 @@
 "It's on for this %@, which lets it hide the Mac's pointer. If the pointer still shows, try the steps below." = "Aktif untuk %1$@ ini, yang memungkinkannya menyembunyikan penunjuk Mac. Jika penunjuk masih tampil, coba langkah di bawah.";
 "Mach9 normally shows full-screen programs at a scaled, virtual resolution. In that mode it keeps the mouse in the %@ but can leave the Mac's pointer on screen. Exclusive full-screen lets the %@ hide it; the screen switches resolution when the %@ starts and quits." = "Mach9 biasanya menampilkan program layar penuh pada resolusi virtual yang diskalakan. Dalam mode itu, ia menjaga mouse di %1$@ tetapi dapat membiarkan penunjuk Mac di layar. Layar penuh eksklusif memungkinkan %2$@ menyembunyikannya; layar berganti resolusi saat %3$@ dimulai dan berakhir.";
 "Click once inside its window so it's the active app: macOS only lets the app in front hide the pointer. If its own menus use the mouse, the pointer comes back while they're open." = "Klik sekali di dalam jendelanya agar menjadi app aktif: macOS hanya membiarkan app di depan menyembunyikan penunjuk. Jika menunya sendiri memakai mouse, penunjuk kembali selama menu terbuka.";
+"When an Xbox PC game goes full screen while it starts, Ferry corrects its size by itself about 3 seconds later, and once more after about 10 seconds. If it's still wrong then, do this:" = "Saat game Xbox PC masuk ke layar penuh ketika dimulai, Ferry memperbaiki ukurannya sendiri sekitar 3 detik kemudian, dan sekali lagi setelah sekitar 10 detik. Jika setelah itu masih salah, lakukan ini:";
+"Leave full screen, then go into it again: that gets the size right. Use the full-screen key or setting of the game or app itself, or the green window button if its window has one." = "Keluar dari layar penuh, lalu masuk lagi: ukurannya akan benar. Gunakan tombol atau pengaturan layar penuh milik game atau app itu sendiri, atau tombol jendela hijau jika jendelanya punya.";
+"Before version %@ of Ferry's Wine Engine, a program that starts in full screen with a smaller resolution can sit too low, so some clicks land lower than the pointer. Update it in Settings ▸ Engines." = "Sebelum versi %1$@ dari Ferry's Wine Engine, program yang dimulai dalam layar penuh dengan resolusi lebih kecil bisa berada terlalu rendah, sehingga sebagian klik jatuh di bawah penunjuk. Perbarui di Pengaturan ▸ Mesin.";
 "This points it at Ferry's shared copy." = "Ini mengarahkannya ke salinan bersama Ferry.";
 "Ferry installs it once (about 215 MB) and shares it between games; afterwards, turn on WebView2 for launchers here or in the game's settings." = "Ferry memasangnya sekali (sekitar 215 MB) dan membagikannya di antara game; setelah itu, aktifkan WebView2 untuk launcher di sini atau di pengaturan game.";
 "WebView2 doesn't work for every launcher under Wine. If it stays blank, look for the launcher's offline mode, or add the game's own .exe to Ferry to start it without the launcher." = "WebView2 tidak berfungsi untuk semua launcher di Wine. Jika tetap kosong, cari mode offline launcher, atau tambahkan .exe game itu sendiri ke Ferry untuk menjalankannya tanpa launcher.";
@@ -2062,9 +2077,10 @@
 
 /* Updates.swift */
 "Finish Ferry's setup first; it installs the newest versions of everything." = "Selesaikan dulu penyiapan Ferry; ia memasang versi terbaru dari semuanya.";
-"Couldn't reach GitHub to check for updates. Check your internet connection and try again." = "Tidak dapat menjangkau GitHub untuk memeriksa pembaruan. Periksa koneksi internet Anda dan coba lagi.";
 "Ferry %@ is available. Download it from the banner at the top of Ferry's window (Ferry-%@-Intel.dmg, the Intel Mac version)." = "Ferry %1$@ tersedia. Unduh dari banner di bagian atas jendela Ferry (Ferry-%2$@-Intel.dmg, versi untuk Mac Intel).";
 "Ferry %@ is available. Download it from the banner at the top of Ferry's window." = "Ferry %1$@ tersedia. Unduh dari banner di bagian atas jendela Ferry.";
+"Couldn't reach GitHub to check for updates. Check your internet connection and try again." = "Tidak dapat menjangkau GitHub untuk memeriksa pembaruan. Periksa koneksi internet Anda dan coba lagi.";
+"No engines are installed yet, so there's nothing to check. Install them with Settings ▸ Components ▸ Run Setup Again." = "Belum ada mesin yang dipasang, jadi tidak ada yang perlu diperiksa. Pasang dengan Pengaturan ▸ Komponen ▸ Jalankan Penyiapan Lagi.";
 "Everything is up to date." = "Semuanya sudah yang terbaru.";
 "Ferry %@ is installed. Your games and settings are kept." = "Ferry %1$@ terpasang. Game dan pengaturan Anda tetap ada.";
 "See What's New" = "Lihat Yang Baru";
@@ -2173,7 +2189,6 @@
 "Engines come from the free, open-source Wine and DXVK builds on GitHub; Visual C++, DirectX and .NET come from Microsoft. You can keep using your Mac while it installs." = "Mesin berasal dari build Wine dan DXVK yang gratis dan open source di GitHub; Visual C++, DirectX, dan .NET berasal dari Microsoft. Anda dapat terus memakai Mac saat pemasangan berlangsung.";
 "Engines come from the free, open-source Wine, Game Porting Toolkit, DXVK and MetalSharp builds on GitHub; Visual C++, DirectX and .NET come from Microsoft. You can keep using your Mac while it installs." = "Mesin berasal dari build Wine, Game Porting Toolkit, DXVK, dan MetalSharp yang gratis dan open source di GitHub; Visual C++, DirectX, dan .NET berasal dari Microsoft. Anda dapat terus memakai Mac saat pemasangan berlangsung.";
 "Try Again" = "Coba Lagi";
-"Install (about %@)" = "Pasang (sekitar %1$@)";
 "Not selected" = "Tidak dipilih";
 "Ferry needs these to run Windows games and programs, so they can't be turned off." = "Ferry memerlukan ini untuk menjalankan game dan program Windows, jadi tidak dapat dimatikan.";
 "Experimental downloads, not part of setup. Each is installed only when you click its button, and used only where you turn it on." = "Unduhan eksperimental, bukan bagian dari penyiapan. Masing-masing dipasang hanya saat Anda mengklik tombolnya, dan dipakai hanya di tempat Anda mengaktifkannya.";

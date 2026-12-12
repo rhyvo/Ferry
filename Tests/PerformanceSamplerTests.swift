@@ -60,6 +60,61 @@ func runPerformanceSamplerTests() {
           "network: 64-bit counters by interface, past 4 GiB, other messages skipped")
     check(PerfMath.interfaceBytes(Array(message(info).prefix(40))).isEmpty && PerfMath.interfaceBytes([]).isEmpty,
           "network: a short buffer reads nothing")
+    func list(_ sizes: [Int], failing error: Int32 = ENOMEM) -> (result: [UInt8]?, calls: Int, room: [Int]) {
+        var calls = 0, room: [Int] = []
+        let result = PerfMath.growingList { buffer, length in
+            let real = sizes[min(calls, sizes.count - 1)]
+            calls += 1
+            guard let buffer else { length = real; return 0 }
+            room.append(length)
+            guard length >= real else { return error }
+            buffer.storeBytes(of: 7, as: UInt8.self)
+            length = real
+            return 0
+        }
+        return (result, calls, room)
+    }
+    let grown = list([1000, 4000])
+    check(grown.result?.count == 4000 && grown.result?.first == 7 && grown.calls == 2 && grown.room[0] >= 4096, "network: room for a list that grows")
+    let again = list([1000, 100_000])
+    check(again.result?.count == 100_000 && again.calls == 4, "network: one more try when the list outgrew its room")
+    check(list([1000, 100_000, 1000, 100_000]).calls == 4 && list([1000, 100_000, 1000, 100_000]).result == nil, "network: one more try only")
+    check(list([1000, 100_000], failing: EPERM).calls == 2 && list([0]).result == nil, "network: another error isn't tried again")
+
+    let start = Date(timeIntervalSince1970: 1000)
+    func en0(_ sent: UInt64, _ received: UInt64) -> NetworkHistory.Bytes { ["en0": (sent, received, "10.0.0.2")] }
+    let plain: (String) -> (name: String, isWiFi: Bool) = { ($0 == "en0" ? "Wi-Fi" : $0, $0 == "en0") }
+    var net = NetworkHistory()
+    check(net.reading(en0(100, 100), at: start, name: plain).isEmpty, "network: no rows without two readings")
+    let first = net.reading(en0(300, 1100), at: start + 1, name: plain)
+    check(first == [NetworkReading(id: "en0", name: "Wi-Fi", isWiFi: true, send: 200, receive: 1000, address: "10.0.0.2")], "network: speeds between readings")
+    check(net.reading(nil, at: start + 2, name: plain).isEmpty && net.rows == first, "network: a failed reading has no speeds, the rows stay")
+    check(net.reading(en0(700, 3100), at: start + 3, name: plain).map(\.receive) == [1000], "network: the speed since the last reading there was")
+    let before = net.rows
+    net.pause()
+    check(net.reading(en0(9000, 9000), at: start + 4, name: plain).isEmpty && net.rows == before, "network: rows kept after a pause, no old speeds")
+    check(net.reading(en0(9100, 9200), at: start + 5, name: plain).map(\.receive) == [200], "network: new speeds from the second reading")
+    check(net.reading(en0(99_100, 99_200), at: start + 500, name: plain).isEmpty && net.rows.map(\.id) == ["en0"], "network: rows kept after sleep, no old speeds")
+    check(net.reading([:], at: start + 501, name: plain).isEmpty && net.rows.isEmpty, "network: rows gone once the connection is")
+    _ = net.reading(en0(0, 0), at: start + 502, name: plain); _ = net.reading(en0(0, 500), at: start + 503, name: plain)
+    check((4...30).allSatisfy { net.reading(nil, at: start + 500 + Double($0), name: plain).isEmpty } && net.rows.map(\.id) == ["en0"],
+          "network: no flat line while readings keep failing")
+    let runs = PerfMath.runs([(x: -5, y: 1), (x: -4, y: 2), (x: -3, y: nil), (x: -2, y: nil), (x: -1, y: 3), (x: 0, y: nil)])
+    check(runs.map { $0.map(\.x) } == [[-5, -4], [-1]] && PerfMath.runs([(x: 0, y: nil)]).isEmpty, "graph: a gap where readings are missing")
+
+    var known: [String: (name: String, isWiFi: Bool)] = ["en0": ("Wi-Fi", true)], asked = 0
+    var names = InterfaceNames()
+    func update(_ ids: [String], _ after: Double) { names.update(ids, now: start + after) { asked += 1; return known } }
+    update(["en0"], 0); update(["en0"], 1)
+    check(asked == 1 && names["en0"].name == "Wi-Fi" && names["en0"].isWiFi, "network: names asked for once")
+    update(["en0", "en7"], 2); update(["en0", "en7"], 3)
+    check(asked == 2 && names["en7"].name == "en7", "network: an unnamed one keeps its BSD name")
+    known["en7"] = ("USB LAN", false)
+    update(["en0", "en7"], 12); update(["en0", "en7"], 13)
+    check(asked == 3 && names["en7"].name == "USB LAN", "network: and gets its name on a later reading")
+    update(["en0", "bridge100"], 14)
+    check(asked == 4, "network: a new connection is asked for at once")
+
     check(PerfMath.rate(previous: 4_294_000_000, current: 4_332_000_000, seconds: 1) == 38_000_000, "rate: past 4 GiB is a speed")
     check(PerfMath.isLinkLocalIPv4("169.254.12.3") && !PerfMath.isLinkLocalIPv4("10.0.0.2") && !PerfMath.isLinkLocalIPv4("192.169.254.1"),
           "network: a self-assigned address isn't a connection")

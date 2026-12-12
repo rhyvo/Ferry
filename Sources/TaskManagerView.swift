@@ -144,7 +144,8 @@ struct TaskManagerView: View {
 
     private let memoryWidth: CGFloat = 80
     private let usageWidth: CGFloat = 50
-    private let endWidth: CGFloat = 64
+    private let endWidth: CGFloat = 116
+    @State private var scrollBarWidth: CGFloat = 0
 
     private static func percent(_ value: Double?) -> String { value.map { String(format: "%.0f%%", $0) } ?? "–" }
     private static func spoken(_ value: Double?) -> String { value.map { String(localized: "\(Int($0.rounded())) percent") } ?? String(localized: "not measured yet") }
@@ -192,6 +193,7 @@ struct TaskManagerView: View {
                     }
                     .padding(.horizontal, FerryUI.padding)
                     .padding(.bottom, FerryUI.padding)
+                    .background(ScrollBarProbe(width: $scrollBarWidth))
                 }
             }
             Divider()
@@ -238,7 +240,7 @@ struct TaskManagerView: View {
         .foregroundStyle(.secondary)
         .padding(.leading, FerryUI.padding + FerryUI.rowHorizontal)
         .padding(.trailing, FerryUI.padding + FerryUI.rowHorizontal
-                 + NSScroller.scrollerWidth(for: .regular, scrollerStyle: NSScroller.preferredScrollerStyle))
+                 + scrollBarWidth)
         .padding(.vertical, 6)
         .accessibilityHidden(true)
     }
@@ -327,7 +329,7 @@ struct TaskManagerView: View {
                 .frame(width: usageWidth, alignment: .trailing)
                 .accessibilityLabel("GPU \(Self.spoken(gpu[p.id]))")
                 .help("GPU use: how much of the time the graphics chip spent on this program's drawing.")
-            Button("End") { model.endWindowsProgram(p, owner: owner) }
+            Button("End Task") { model.endWindowsProgram(p, owner: owner) }
                 .controlSize(.small)
                 .frame(width: endWidth, alignment: .trailing)
                 .help("Close \(p.name)")
@@ -362,4 +364,40 @@ struct TaskManagerView: View {
         lastCPU = Dictionary(uniqueKeysWithValues: list.map { ($0.id, $0.cpuNanoseconds) })
         lastSample = now
     }
+}
+
+private struct ScrollBarProbe: NSViewRepresentable {
+    @Binding var width: CGFloat
+
+    final class Probe: NSView {
+        var report: (CGFloat) -> Void = { _ in }
+        private var tokens: [NSObjectProtocol] = []
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            tokens.forEach(NotificationCenter.default.removeObserver)
+            tokens = []
+            guard let sv = enclosingScrollView else { return }
+            sv.postsFrameChangedNotifications = true
+            sv.contentView.postsFrameChangedNotifications = true
+            for object in [sv, sv.contentView] as [NSView] {
+                tokens.append(NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification, object: object, queue: .main) { [weak self] _ in self?.measure() })
+            }
+            tokens.append(NotificationCenter.default.addObserver(forName: NSScroller.preferredScrollerStyleDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.measure() })
+            measure()
+        }
+        override func layout() { super.layout(); measure() }
+        func measure() {
+            guard let sv = enclosingScrollView else { return }
+            let taken = max(0, (sv.frame.width - sv.contentView.frame.width).rounded())
+            DispatchQueue.main.async { self.report(taken) }
+        }
+        deinit { tokens.forEach(NotificationCenter.default.removeObserver) }
+    }
+
+    func makeNSView(context: Context) -> Probe {
+        let v = Probe()
+        v.report = { w in if w != width { width = w } }
+        return v
+    }
+    func updateNSView(_ v: Probe, context: Context) { v.report = { w in if w != width { width = w } }; v.measure() }
 }

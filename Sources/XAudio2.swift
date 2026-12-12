@@ -9,7 +9,8 @@ enum XAudio2Usage {
         (6, "3eda9b49-2085-498b-9bb2-39a6778493de"), (7, "5a508685-a254-4fba-9b82-9a24b00306af"),
     ]
     private static var cache: [String: [Int]] = [:]
-    private static var reading: Set<String> = []
+    private static var known: [String: [Int]] = [:]
+    private static var looking: Set<String> = []
 
     static func versions(in exe: URL) -> [Int] {
         let files = files(of: exe)
@@ -18,29 +19,31 @@ enum XAudio2Usage {
     }
 
     static func knownVersions(in exe: URL, whenRead: @escaping @MainActor () -> Void) -> [Int]? {
-        let files = files(of: exe)
-        let missing = files.filter { cache[$0.key] == nil }
-        if missing.isEmpty { return merged(files) }
-        let keys = Set(missing.map(\.key))
-        guard reading.isDisjoint(with: keys) else { return nil }
-        reading.formUnion(keys)
-        let urls = missing.map(\.url)
+        if let versions = known[exe.path] { return versions }
+        look(in: exe, whenRead: whenRead)
+        return nil
+    }
+
+    static func look(in exe: URL, whenRead: @escaping @MainActor () -> Void) {
+        guard looking.insert(exe.path).inserted else { return }
+        let read = cache
         Task.detached {
-            let found = urls.map { versions(inFile: $0) }
+            let files = files(of: exe)
+            let found = files.map { ($0.key, read[$0.key] ?? versions(inFile: $0.url)) }
             await MainActor.run {
-                for (f, versions) in zip(missing, found) { cache[f.key] = versions }
-                reading.subtract(keys)
-                whenRead()
+                for (key, versions) in found { cache[key] = versions }
+                looking.remove(exe.path)
+                let versions = merged(files)
+                if known[exe.path] != versions { known[exe.path] = versions; whenRead() }
             }
         }
-        return nil
     }
 
     private static func merged(_ files: [(url: URL, key: String)]) -> [Int] {
         Array(Set(files.flatMap { cache[$0.key] ?? [] })).sorted()
     }
 
-    private static func files(of exe: URL) -> [(url: URL, key: String)] {
+    private nonisolated static func files(of exe: URL) -> [(url: URL, key: String)] {
         let dlls = ((try? FileManager.default.contentsOfDirectory(at: exe.deletingLastPathComponent(),
                                                                   includingPropertiesForKeys: [.contentModificationDateKey])) ?? [])
             .filter { $0.pathExtension.lowercased() == "dll" }
@@ -103,7 +106,7 @@ extension AppModel {
 
     func usesSDKXAudio2(_ g: Game) -> Bool {
         guard runtimeKind(g) != .gptk else { return false }
-        let versions = XAudio2Usage.knownVersions(in: URL(fileURLWithPath: g.exePath)) { [weak self] in self?.objectWillChange.send() }
+        let versions = XAudio2Usage.knownVersions(in: URL(fileURLWithPath: g.exePath, isDirectory: false)) { [weak self] in self?.objectWillChange.send() }
         return !(versions ?? []).isEmpty
     }
 }

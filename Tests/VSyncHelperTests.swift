@@ -17,9 +17,12 @@ func runVSyncHelperTests() {
     check(VSyncHelper.wineLib(wine: wine, arch: .x64, exists: { _ in false }) == nil, "no_wine_lib_without_wine's_dxgi")
     let deep = URL(fileURLWithPath: "/" + String(repeating: "d", count: 230) + "/wine/bin/wine")
     check(VSyncHelper.wineLib(wine: deep, arch: .x64, exists: all) == nil, "no_wine_lib_too_long_for_the_helper")
+    check(VSyncHelper.wineLibTooLong(wine: deep) && !VSyncHelper.wineLibTooLong(wine: wine) && !VSyncHelper.wineLibTooLong(wine: nil),
+          "too_long_is_its_own_reason_not_a_missing_dxgi")
     let edge = URL(fileURLWithPath: "/" + String(repeating: "d", count: 260 - 1 - VSyncHelper.maxTail - "Z:\\".count - "\\wine\\lib\\wine".count) + "/wine/bin/wine")
     check(VSyncHelper.wineLib(wine: edge, arch: .x64, exists: all).map { $0.utf16.count + VSyncHelper.maxTail } == 259,
           "wine_lib_longest_that_fits")
+    check(!VSyncHelper.wineLibTooLong(wine: edge), "wine_lib_longest_that_fits_isn't_too_long")
 
     let root = tempDir()
     make(root, ["wine/bin/wine", "wine/lib/wine/x86_64-windows/dxgi.dll"])
@@ -59,6 +62,21 @@ func runVSyncHelperTests() {
           "dxgi_keys_drive_c_lookalike_is_z_only")
     check(VSyncHelper.overrideKeys(folder: URL(fileURLWithPath: "/Users/me/ゲーム"), prefix: prefix) == nil
           && VSyncHelper.overrideKeys(folder: URL(fileURLWithPath: "/Users/me/a\"b"), prefix: prefix) == nil, "no_dxgi_keys_beyond_plain_ascii")
+    for c in "\\*?\"<>|" {
+        check(VSyncHelper.overrideKeys(folder: URL(fileURLWithPath: "/Users/me/a\(c)b/G"), prefix: prefix) == nil, "no_dxgi_keys_with_\(c)")
+    }
+    check(VSyncHelper.overrideKeys(folder: URL(fileURLWithPath: "/Users/me/My: Game"), prefix: prefix) == ["Z:\\Users\\me\\My: Game\\dxgi"], "dxgi_keys_with_a_colon")
+    check(VSyncHelper.overrideKeys(folder: URL(fileURLWithPath: "/Users/me//Games/./Old/../G"), prefix: prefix) == ["Z:\\Users\\me\\Games\\G\\dxgi"],
+          "dxgi_keys_path_shortened")
+    for (path, works) in [("/Users/me/G", true), ("/Users/me/a?b/G", false), ("/Users/me/a?b/../G", true), ("/Users/me/ゲーム", false), ("/Users/me/My: G", true)] {
+        let folder = URL(fileURLWithPath: path)
+        check(VSyncHelper.folderNameWorks(folder, prefix: prefix) == works && (VSyncHelper.overrideKeys(folder: folder, prefix: prefix) != nil) == works,
+              "folder_name_works_\(path)")
+    }
+    let odd = URL(fileURLWithPath: "/Volumes/ゲーム/1")
+    check(VSyncHelper.overrideKeys(folder: odd.appendingPathComponent("drive_c/G"), prefix: odd) == ["C:\\G\\dxgi"]
+          && !VSyncHelper.folderNameWorks(odd.appendingPathComponent("drive_c/é"), prefix: odd), "folder_name_below_drive_c_only")
+    symlinkedFolderKeys()
     let keys = ["C:\\Program Files\\N\\dxgi", "Z:\\B\\N\\dxgi"]
     let header = "[HKEY_CURRENT_USER\\Software\\Wine\\DllOverrides]"
     let set = ["\"C:\\\\Program Files\\\\N\\\\dxgi\"=\"native,builtin\"", "\"Z:\\\\B\\\\N\\\\dxgi\"=\"native,builtin\""]
@@ -69,6 +87,14 @@ func runVSyncHelperTests() {
     check(change.lines == nil && change.record == keys, "dxgi_registry_not_rewritten")
     change = VSyncHelper.registryChange(wanted: keys, others: [], userReg: written.replacingOccurrences(of: "\\\\N\\\\", with: "\\\\n\\\\"))
     check(change.lines == nil, "dxgi_registry_check_ignores_case")
+    let elsewhere = "[Software\\\\Wine\\\\AppDefaults\\\\n.exe\\\\DllOverrides] 1765300000\n" + set.joined(separator: "\n") + "\n\n"
+    let empty = "[Software\\\\Wine\\\\DllOverrides] 1765300000\n#time=1dc6a2b\n\"a\"=\"b\"\n\n"
+    for reg in [elsewhere, elsewhere + empty, empty + elsewhere] {
+        check(VSyncHelper.registryChange(wanted: keys, others: [], userReg: reg).lines == [header] + set + [""]
+              && VSyncHelper.registryChange(wanted: [], others: keys, userReg: reg).lines == nil, "dxgi_registry_only_the_overrides_section_counts")
+    }
+    check(VSyncHelper.registryChange(wanted: keys, others: [], userReg: elsewhere + written + "\n" + elsewhere).lines == nil,
+          "dxgi_registry_section_found_between_others")
     change = VSyncHelper.registryChange(wanted: [], others: keys, userReg: written)
     check(change.lines == [header, "\"C:\\\\Program Files\\\\N\\\\dxgi\"=-", "\"Z:\\\\B\\\\N\\\\dxgi\"=-", ""] && change.record == keys,
           "dxgi_registry_taken_away_without_the_helper")
@@ -93,15 +119,33 @@ func runVSyncHelperTests() {
           "wine_lib_on_every_staging_start")
     check(app.contains("g.dxgiRegistryKeys = live.dxgiRegistryKeys") && app.contains("for path in placed where URL(fileURLWithPath: path).deletingLastPathComponent().path != dir.path {"),
           "old_folder_helpers_and_keys_taken_away")
-    check(app.contains("{ return helpersAllowed(g) && vsyncHelperMissing(g) == nil }")
-          && app.contains("if dxgiKeys(g, engine: engine) == nil { return .folderName }")
-          && app.contains("if runtimes.info[engine.runtime] != nil && wineLib(g, engine: engine) == nil { return .wineDXGI }"),
+    check(app.contains("{ return helpersShown(g) && vsyncHelperMissing(g) == nil }")
+          && app.contains("if !VSyncHelper.folderNameWorks(folder, prefix: prefixURL(g.id, engine.runtime)) { return .folderName }")
+          && app.contains("if runtimes.info[engine.runtime] != nil && wineLib(g, engine: engine) == nil {\n            return VSyncHelper.wineLibTooLong(wine: runtimes.wine(for: engine.runtime, arch: g.arch)) ? .enginePath : .wineDXGI\n        }"),
           "frame_limiter_on_wined3d_needs_the_helper")
     if let start = app.range(of: "func vsyncHelperMissing(_ g: Game) -> VSyncHelper.Missing? {"),
        let end = app.range(of: "\n    }\n", range: start.upperBound..<app.endIndex) {
         let body = String(app[start.upperBound..<end.lowerBound])
-        check(body.contains("helpersAllowed(g), !usesUpstreamDXMT(g, engine: engine), !usesVKD3DProton(g, engine: engine) else { return nil }")
-              && body.range(of: "!usesUpstreamDXMT")!.lowerBound < body.range(of: "return .folderName")!.lowerBound,
+        let shown = app.components(separatedBy: "func helpersShown(_ g: Game) -> Bool {").last?.components(separatedBy: "\n    }\n").first ?? ""
+        check(!body.contains("dxgiKeys") && !body.contains("helpersAllowed") && body.contains("URL(fileURLWithPath: g.exePath, isDirectory: false)") && !shown.contains("hasAntiCheat(") && shown.contains("antiCheatSeen[g.exePath]")
+              && app.contains("await Task.detached { Self.antiCheatFound(exePath: exePath) }.value\n        if let found, antiCheatSeen")
+              && repoText("Sources/GameSettingsView.swift").contains(".task(id: draft?.exePath) { if let path = draft?.exePath { model.lookAtGameFolder(path) } }"),
+              "settings_never_wait_for_the_game's_drive")
+        func looksFirst(_ file: String, _ start: String, _ look: String) -> Bool {
+            let body = repoText(file).components(separatedBy: start).last ?? ""
+            guard let a = body.range(of: look), let b = body.range(of: "settingContext(g)") else { return false }
+            return a.lowerBound < b.lowerBound
+        }
+        check(looksFirst("Sources/AssistantRead.swift", "func assistantGameDetails(", "await lookForAntiCheat(")
+              && looksFirst("Sources/AssistantEdit.swift", "func assistantSetSetting(", "await lookForAntiCheat(")
+              && looksFirst("Sources/AppleAssistant.swift", "private func turn(", "await model.lookForAntiCheat("),
+              "the_assistant_looks_for_anti-cheat_first")
+        let report = repoText("Sources/LinuxEngineSetup.swift").components(separatedBy: "func antiCheatReport(").last ?? ""
+        if let gone = report.range(of: "!= nil else { return (found: [], steamID: \"\") }"), let kept = report.range(of: "antiCheatScans[g.exePath] = s") {
+            check(gone.lowerBound < kept.lowerBound, "an_unplugged_drive's_scan_isn't_kept")
+        } else { check(false, "an_unplugged_drive's_scan_isn't_kept") }
+        check(body.contains("helpersShown(g), !wantsUpstreamDXMT(g, engine: engine), !usesVKD3DProton(g, engine: engine) else { return nil }")
+              && body.range(of: "!wantsUpstreamDXMT")!.lowerBound < body.range(of: "return .folderName")!.lowerBound,
               "vsync_not_greyed_where_dxmt_or_vkd3d_bring_their_own")
     } else { check(false, "vsyncHelperMissing_found") }
     check(app.contains("guard frameCap(g) != nil, helpersAllowed(g), !usesUpstreamDXMT(g, engine: engine), !usesVKD3DProton(g, engine: engine) else { return [] }"),
@@ -144,6 +188,28 @@ func runVSyncHelperTests() {
         func has(_ text: String) -> Bool { data.range(of: text.data(using: .utf16LittleEndian)!) != nil }
         check(has("FERRY_WINE_LIB") && has("WINEDATADIR") && has("\\share\\wine") && has("\\\(folder)\\dxgi.dll") && !has(other) && !has("FERRY_REAL_DXGI"), "\(dll)_rebuilt_for_wine_lib")
     }
+}
+
+private func symlinkedFolderKeys() {
+    let fm = FileManager.default
+    let root = URL(fileURLWithPath: realpath(tempDir().path, nil).map { p in defer { free(p) }; return String(cString: p) } ?? "")
+    defer { try? fm.removeItem(at: root) }
+    make(root, ["env/drive_c/Games/G/", "real/G/", "\u{30b2}/G/"])
+    let prefix = root.appendingPathComponent("env")
+    func link(_ name: String, _ to: String) { try! fm.createSymbolicLink(at: root.appendingPathComponent(name), withDestinationURL: root.appendingPathComponent(to)) }
+    link("linkc", "env/drive_c"); link("linkgames", "env/drive_c/Games"); link("linkreal", "real"); link("linkname", "\u{30b2}")
+    link("env/drive_c/inside", "real"); link("linkenv", "env")
+    func z(_ path: String) -> String { "Z:" + root.appendingPathComponent(path).path.replacingOccurrences(of: "/", with: "\\") + "\\dxgi" }
+    func keys(_ path: String, _ prefix: URL) -> Set<String>? {
+        VSyncHelper.overrideKeys(folder: root.appendingPathComponent(path), prefix: prefix).map(Set.init)
+    }
+    check(keys("real/G", prefix) == [z("real/G")], "keys_plain_folder")
+    check(keys("linkreal/G", prefix) == [z("linkreal/G"), z("real/G")], "keys_through_a_link")
+    check(keys("linkc/Games/G", prefix) == ["C:\\Games\\G\\dxgi", z("linkc/Games/G"), z("env/drive_c/Games/G")], "keys_through_a_link_to_drive_c")
+    check(keys("linkgames/G", prefix) == [z("linkgames/G"), "C:\\Games\\G\\dxgi", z("env/drive_c/Games/G")], "keys_through_a_link_into_drive_c")
+    check(keys("env/drive_c/inside/G", prefix) == ["C:\\inside\\G\\dxgi", z("env/drive_c/inside/G"), z("real/G")], "keys_through_a_link_out_of_drive_c")
+    check(keys("env/drive_c/Games/G", root.appendingPathComponent("linkenv"))?.contains("C:\\Games\\G\\dxgi") == true, "keys_environment_through_a_link")
+    check(keys("linkname/G", prefix) == [z("linkname/G")] && keys("\u{30b2}/G", prefix) == nil, "keys_link_around_an_unusual_name")
 }
 
 struct PEFile {
@@ -215,9 +281,13 @@ func runVSyncSettingsTests() {
     check(fine.needs("fpsLimit") == nil && fine.needs("vsync") == nil && fine.applies("fpsLimit"), "nothing_greyed_when_the_helper_can_go")
     check(!none.applies("fpsLimit") && none.needs("vsync") == nil, "no_limiter_elsewhere_unchanged")
     check(!folder.info("fpsLimit").contains("anti-cheat"), "greyed_limit_info_doesnt_blame_the_engine")
+    let long = context(.enginePath)
+    check(long.needs("vsync") == long.shown(SettingsCatalog.vsyncEnginePathNeedsText) && long.needs("fpsLimit") == long.needs("vsync")
+          && long.needs("vsync")?.contains("dxgi.dll") == false, "greyed_with_the_long_engine_path_reason")
     for key in ["fpsLimit", "vsync"] {
-        check(Set(SettingsCatalog.entry(key)!.needsTexts) == [SettingsCatalog.vsyncFolderNeedsText, SettingsCatalog.vsyncWineDXGINeedsText],
-              "\(key)_lists_both_reasons")
+        check(Set(SettingsCatalog.entry(key)!.needsTexts) == [SettingsCatalog.vsyncFolderNeedsText, SettingsCatalog.vsyncWineDXGINeedsText,
+                                                                          SettingsCatalog.vsyncEnginePathNeedsText],
+              "\(key)_lists_every_reason")
     }
     let view = repoText("Sources/GameSettingsView.swift")
     check(view.contains("PickerRow(settingLabel(c.title(\"fpsLimit\"), needs: c.needs(\"fpsLimit\"))) {")

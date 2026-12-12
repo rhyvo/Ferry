@@ -6,7 +6,7 @@ extension AppModel {
                       kind: .change, args: ["game": gameArg, "key": ("string", "The setting's key, from game_details."),
                                             "value": ("string", "The new value: one of the setting's values or their labels from game_details, or on/off."),
                                             "reason": reasonArg],
-                      required: ["game", "key", "value", "reason"]) { m, c in try m.assistantSetSetting(c) },
+                      required: ["game", "key", "value", "reason"]) { m, c in try await m.assistantSetSetting(c) },
         AssistantTool("set_environment", "Replaces a game's environment variables (Settings ▸ Compatibility), passed to Wine and its graphics layers when it starts. Give them all, as NAME=value, one per line; empty clears them. game_details shows the current ones.",
                       kind: .change, args: ["game": gameArg, "value": ("string", "Every variable, as NAME=value, one per line."), "reason": reasonArg],
                       required: ["game", "value", "reason"]) { m, c in try m.assistantSetText(c, environment: true) },
@@ -70,7 +70,8 @@ extension AppModel {
             + (running.contains(g.id) ? " Takes effect next time \(g.name) starts." : "")
     }
 
-    func assistantSetSetting(_ c: AssistantCall) throws -> String {
+    func assistantSetSetting(_ c: AssistantCall) async throws -> String {
+        await lookForAntiCheat(try assistantGame(c).exePath)
         var g = try assistantGame(c)
         guard let key = string(c, "key") else { throw AssistantFailure("Say which setting (key), as game_details gives it.") }
         guard let entry = SettingsCatalog.entry(key) else { throw AssistantFailure("Ferry has no setting \(key). game_details lists them.") }

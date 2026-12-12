@@ -82,6 +82,21 @@ func runTroubleshootFixesTests() {
     let open = TroubleshootFixes.steps(for: .mouseStuck, c).first { $0.action == .open(.desktopAndDock) }
     check(open?.button == "Desktop & Dock", "mouseStuck: desktop and dock")
 
+    func clicks(_ c: FixContext) -> [FixStep] { TroubleshootFixes.steps(for: .clicksTooLow, c) }
+    check(clicks(c).map(\.id) == ["note1", "engine-dxvk"] && clicks(c)[0].detail.hasPrefix("Leave full screen, then go into it again"),
+          "clicksTooLow: leave and re-enter, then another engine")
+    func onFerry(_ version: String?) -> [FixStep] {
+        clicks(fixContext(engine: .ferry) { $0.setting.ferryEngineInstalled = version != nil; $0.setting.ferryEngineVersion = version }).filter { $0.action == .note }
+    }
+    check(onFerry("11.23-ferry2").count == 2 && onFerry("11.23-ferry2").last?.detail.contains("11.23-ferry3") == true, "clicksTooLow: update before 11.23-ferry3")
+    check(onFerry("11.23-ferry3").count == 1 && onFerry("11.24-ferry1").count == 1 && onFerry(nil).count == 1, "clicksTooLow: no update note from 11.23-ferry3")
+    let xbox = clicks(fixContext(engine: .d3dmetal, graphics: .dx12, arch: .x64) { $0.setting.isGDK = true; $0.fallbackOrder = [.d3dmetal, .mullion] })
+    check(xbox.map(\.action) == [.note, .note] && xbox[0].detail.contains("Ferry corrects its size by itself"), "clicksTooLow: Xbox PC games, Ferry's own fix first, no engine switch")
+    let clicksArticle = repoText("Knowledge/known-issues/mouse-pointer-mach9.md") + repoText("Knowledge/how-it-works/microsoft-gdk-games.md")
+    check(clicksArticle.components(separatedBy: "Troubleshoot ▸ \"\(Symptom.clicksTooLow.title)\"").count == 3, "clicksTooLow: both articles name Troubleshoot's page")
+    check(Symptom.clicksTooLow.guide.contains("11.23-ferry3") && Symptom.clicksTooLow.guide.contains("leaving full screen and going into it again"),
+          "clicksTooLow: the guide")
+
     var s = GameSettings()
     TroubleshootFixes.apply([SettingChange(key: "engine", value: "dxvk"), SettingChange(key: "dxmtUpstream", value: "on")], to: &s)
     check(s.engine == .dxvk && s.dxmtUpstream, "apply sets in order")

@@ -129,10 +129,11 @@ extension AppModel {
         fm.exists(upstreamDXMTFolder.appendingPathComponent("x86_64-unix/winemetal.so"))
     }
 
-    func usesUpstreamDXMT(_ g: Game, engine: EngineID) -> Bool {
+    func usesUpstreamDXMT(_ g: Game, engine: EngineID) -> Bool { wantsUpstreamDXMT(g, engine: engine) && dxmtBlockedBy(g) == nil }
+
+    func wantsUpstreamDXMT(_ g: Game, engine: EngineID) -> Bool {
         g.settings.dxmtUpstream && [EngineID.dxvk, .wined3d, .auto].contains(engine.stagingPath(drawing: g.drawsWith))
             && [GraphicsAPI.dx10, .dx11].contains(g.drawsWith) && upstreamDXMTInstalled()
-            && dxmtBlockedBy(g) == nil
     }
 
     static let dxmtFiles = ["d3d11.dll", "dxgi.dll", "d3d10core.dll", "winemetal.dll"]

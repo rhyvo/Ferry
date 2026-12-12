@@ -213,33 +213,80 @@ enum EngineID: String, Codable, CaseIterable, Identifiable {
 
 enum VSyncHelper {
     enum Missing: Equatable {
-        case folderName, wineDXGI
-        var needsText: String { self == .folderName ? SettingsCatalog.vsyncFolderNeedsText : SettingsCatalog.vsyncWineDXGINeedsText }
+        case folderName, wineDXGI, enginePath
+        var needsText: String {
+            switch self {
+            case .folderName: return SettingsCatalog.vsyncFolderNeedsText
+            case .wineDXGI: return SettingsCatalog.vsyncWineDXGINeedsText
+            case .enginePath: return SettingsCatalog.vsyncEnginePathNeedsText
+            }
+        }
     }
 
     static let maxTail = "\\x86_64-windows\\dxgi.dll".utf16.count
 
     static func wineLib(wine: URL?, arch: PEArch, exists: (URL) -> Bool) -> String? {
-        guard let wine else { return nil }
-        let lib = wine.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("lib/wine")
-        let windows = "Z:" + lib.path.replacingOccurrences(of: "/", with: "\\")
-        guard windows.utf16.count + maxTail < 260,
-              exists(lib.appendingPathComponent("\(arch == .x86 ? "i386" : "x86_64")-windows/dxgi.dll")) else { return nil }
-        return windows
+        guard let wine, !wineLibTooLong(wine: wine) else { return nil }
+        let lib = libFolder(wine)
+        return exists(lib.appendingPathComponent("\(arch == .x86 ? "i386" : "x86_64")-windows/dxgi.dll")) ? windowsPath(lib) : nil
     }
 
+    static func wineLibTooLong(wine: URL?) -> Bool {
+        wine.map { windowsPath(libFolder($0)).utf16.count + maxTail >= 260 } ?? false
+    }
+    private static func libFolder(_ wine: URL) -> URL {
+        wine.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("lib/wine")
+    }
+    private static func windowsPath(_ u: URL) -> String { "Z:" + u.path.replacingOccurrences(of: "/", with: "\\") }
+
     static func overrideKeys(folder: URL, prefix: URL) -> [String]? {
-        let dir = folder.standardizedFileURL.path, driveC = prefix.appendingPathComponent("drive_c").standardizedFileURL.path
-        func windows(_ path: String) -> String { path.replacingOccurrences(of: "/", with: "\\") + "\\dxgi" }
-        var keys = ["Z:" + windows(dir)]
-        if dir == driveC || dir.hasPrefix(driveC + "/") { keys.insert("C:" + windows(String(dir.dropFirst(driveC.count))), at: 0) }
-        return dir.unicodeScalars.allSatisfy({ (0x20..<0x7F).contains($0.value) && $0 != "\"" }) ? keys : nil
+        guard folderNameWorks(folder, prefix: prefix) else { return nil }
+        let driveC = prefix.appendingPathComponent("drive_c").path, driveCFile = fileID(driveC)
+        func isDriveC(_ path: String) -> Bool { path == driveC || driveCFile != nil && fileID(path) == driveCFile }
+        func key(_ drive: String, _ path: Substring) -> String? {
+            isPlain(path) ? drive + path.replacingOccurrences(of: "/", with: "\\") + "\\dxgi" : nil
+        }
+        func keys(_ path: String) -> [String?] {
+            var above = path[...]
+            while !above.isEmpty && !isDriveC(String(above)) { above = above[..<(above.lastIndex(of: "/") ?? above.startIndex)] }
+            return (above.isEmpty ? [] : [key("C:", path[above.endIndex...])]) + [key("Z:", path[...])]
+        }
+        var all: [String] = []
+        for case let k? in keys(collapsed(folder.path)) + (realPath(folder.path).map(keys) ?? []) where !all.contains(k) { all.append(k) }
+        return all
+    }
+
+    static func folderNameWorks(_ folder: URL, prefix: URL) -> Bool {
+        let path = collapsed(folder.path), driveC = prefix.appendingPathComponent("drive_c", isDirectory: true).path
+        return isPlain(path == driveC || path.hasPrefix(driveC + "/") ? path.dropFirst(driveC.count) : path[...])
+    }
+    private static func isPlain(_ path: Substring) -> Bool {
+        path.unicodeScalars.allSatisfy { (0x20..<0x7F).contains($0.value) && !"\\*?\"<>|".unicodeScalars.contains($0) }
+    }
+    private static func collapsed(_ path: String) -> String {
+        var parts: [Substring] = []
+        for part in path.split(separator: "/") where part != "." {
+            if part == ".." { _ = parts.popLast() } else { parts.append(part) }
+        }
+        return "/" + parts.joined(separator: "/")
+    }
+
+    private static func fileID(_ path: String) -> [UInt64]? {
+        var s = stat()
+        return stat(path, &s) == 0 ? [UInt64(bitPattern: Int64(s.st_dev)), UInt64(s.st_ino)] : nil
+    }
+    private static func realPath(_ path: String) -> String? {
+        guard let p = realpath(path, nil) else { return nil }
+        defer { free(p) }
+        return String(cString: p)
     }
 
     static func registryChange(wanted: [String], others: [String], userReg: String) -> (lines: [String]?, record: [String]) {
         func escaped(_ key: String) -> String { key.replacingOccurrences(of: "\\", with: "\\\\") }
-        let reg = userReg.lowercased()
-        func present(_ key: String) -> Bool { reg.contains("\"\(escaped(key))\"=\"native,builtin\"".lowercased()) }
+        let section = userReg.lowercased().split(whereSeparator: \.isNewline)
+            .drop { !$0.hasPrefix("[software\\\\wine\\\\dlloverrides]") }.dropFirst().prefix { !$0.hasPrefix("[") }
+        let set = Set(section)
+        func present(_ key: String) -> Bool { set.contains("\"\(escaped(key))\"=\"native,builtin\"".lowercased()[...]) }
         let wantedLower = Set(wanted.map { $0.lowercased() })
         var stale: [String] = []
         for key in others where !wantedLower.contains(key.lowercased()) && present(key)
@@ -518,6 +565,8 @@ extension GameSettings {
     static func hasMacFeatures(_ ferryEngineVersion: String?) -> Bool {
         ferryEngineVersion.map { !EngineReleases.isNewer(macFeaturesVersion, than: $0) } ?? false
     }
+
+    static let fullScreenClicksVersion = "11.23-ferry3"
 
     static let controllerEnvironment = ["SDL_JOYSTICK_HIDAPI_PS4_RUMBLE": "1", "SDL_JOYSTICK_HIDAPI_PS5_RUMBLE": "1"]
 

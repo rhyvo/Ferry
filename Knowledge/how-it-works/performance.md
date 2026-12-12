@@ -14,7 +14,7 @@ GPU: separate small graphs for the parts macOS reports, each 0 to 100%: Overall 
 
 Disk: Active time adds up the time the Mac's internal disk spent on requests each second, so several at once can read 100% while the disk still has room. Transfer rate shows reading as a solid line and writing as a dashed one, on a scale that grows with the speed. Capacity and Available are for the startup volume. A game building its shader cache or loading a level reads and writes a lot; that's normal.
 
-Network: Throughput shows receiving as a solid line and sending as a dashed one, in bits a second (Kbps, Mbps, Gbps). Unlike the percentages, the top of this graph changes with the traffic, so a small download and a large one both fill it. Also shown: the connection's name, its device name (en0) and its IPv4 address.
+Network: Throughput shows receiving as a solid line and sending as a dashed one, in bits a second (Kbps, Mbps, Gbps). Unlike the percentages, the top of this graph changes with the traffic, so a small download and a large one both fill it. Also shown: the connection's name, its device name (en0) and its IPv4 address. After a pause the rows show – until the next reading.
 
 Not shown: temperatures, fan speed, power use (watts) and the processor's live clock speed. macOS only gives those to tools running with administrator rights, and Ferry doesn't ask for them. Apple silicon also changes its clock speed many times a second, so one number would say little.
 

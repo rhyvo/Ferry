@@ -47,11 +47,19 @@ extension AppModel {
         }
     }
 
-    private func ferrySunshinePIDs() -> [Int32] {
-        guard let app = runtimes.sunshineApp(), let exe = Bundle(url: app)?.executableURL,
-              let real = realpath(exe.path, nil) else { return [] }
+    private func ferrySunshinePIDs() -> [Int32] { Self.sunshinePIDs(app: runtimes.sunshineApp()) }
+
+    private nonisolated static func sunshinePIDs(app: URL?) -> [Int32] {
+        guard let app, let exe = Bundle(url: app)?.executableURL, let real = realpath(exe.path, nil) else { return [] }
         defer { free(real) }
-        return Sunshine.ferryProcesses(executable: String(cString: real), among: Self.processPaths())
+        return Sunshine.ferryProcesses(executable: String(cString: real), among: processPaths())
+    }
+
+    func sunshineIsStreaming() async -> Bool {
+        let app = runtimes.sunshineApp()
+        return await Task.detached {
+            Sunshine.isStreaming(pids: Self.sunshinePIDs(app: app), conf: try? String(contentsOf: Sunshine.confFile, encoding: .utf8))
+        }.value
     }
 
     nonisolated static func processPaths() -> [(pid: Int32, path: String)] {

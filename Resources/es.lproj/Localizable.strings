@@ -480,6 +480,8 @@
 
 /* ComponentStatus.swift */
 "finishing the library installs" = "terminando las instalaciones de bibliotecas";
+"Waiting for Ferry's setup to finish." = "Esperando a que termine la configuración de Ferry.";
+"Waiting for the install or update in progress to finish." = "Esperando a que termine la instalación o actualización en curso.";
 "%@ didn't install completely. Details are in Ferry's Logs folder (%@)." = "%1$@ no se instaló por completo. Los detalles están en la carpeta Logs de Ferry (%2$@).";
 "cnc-ddraw couldn't be downloaded. Check your connection and try again." = "No se pudo descargar cnc-ddraw. Comprueba tu conexión e inténtalo de nuevo.";
 "%@ couldn't be downloaded. Check your connection and try again." = "No se pudo descargar %1$@. Comprueba tu conexión e inténtalo de nuevo.";
@@ -1398,8 +1400,9 @@
 "Needs the engine installed. Once it is, Ferry checks whether it has Fast Sync." = "Necesita el motor instalado. Una vez instalado, Ferry comprueba si tiene sincronización rápida.";
 "Needs Ferry's Wine Engine {macFeaturesVersion} or later: update it in Settings ▸ Engines." = "Necesita Ferry's Wine Engine {macFeaturesVersion} o posterior: actualízalo en Ajustes ▸ Motores.";
 "Needs MetalSharp Wine 11.12 or later: update Mullion in Settings ▸ Engines." = "Necesita MetalSharp Wine 11.12 o posterior: actualiza Mullion en Ajustes ▸ Motores.";
-"Needs the {noun}'s folder path in plain English letters, digits and common punctuation on this engine. Move the {noun} to such a folder, or use its own setting." = "Requiere que la ruta de la carpeta del {noun} use solo letras inglesas, cifras y signos de puntuación comunes en este motor. Mueve el {noun} a una carpeta así o usa su propio ajuste.";
+"Needs the {noun}'s folder path in plain English letters, digits and common punctuation, without \\ * ? \" < > |, on this engine. Move the {noun} to such a folder, or use its own setting." = "Requiere que la ruta de la carpeta del {noun} use solo letras inglesas, cifras y signos de puntuación comunes, sin \\ * ? \" < > |, en este motor. Mueve el {noun} a una carpeta así o usa su propio ajuste.";
 "Needs the engine's own dxgi.dll for this {noun}, which is missing from the engine's files. Reinstall the engine, or use the {noun}'s own setting." = "Requiere el dxgi.dll propio del motor para este {noun}, que falta en los archivos del motor. Reinstala el motor o usa el ajuste propio del {noun}.";
+"Needs a shorter path to this engine's files: it's longer than Windows allows for this {noun}. Use the {noun}'s own setting." = "Requiere una ruta más corta a los archivos de este motor: es más larga de lo que Windows permite para este {noun}. Usa el ajuste propio del {noun}.";
 "Set in {owner}'s settings, whose Windows environment this uses." = "Se establece en los ajustes de {owner}, cuyo entorno de Windows usa.";
 "Needs Use DirectX 9 on." = "Necesita Usar DirectX 9 activado.";
 "Needs DirectX 9 via DXVK on." = "Necesita DirectX 9 mediante DXVK activado.";
@@ -1556,6 +1559,8 @@
 "Ready · its engine downloads at the first start" = "Listo · su motor se descarga al iniciarlo por primera vez";
 
 /* Setup.swift */
+"Not enough space to install" = "No hay espacio suficiente para instalar";
+"Install Anyway" = "Instalar de todos modos";
 "Rosetta 2 didn't install. macOS asks for your password to install it; click Try Again and enter it." = "Rosetta 2 no se instaló. macOS pide tu contraseña para instalarlo; haz clic en Reintentar e introdúcela.";
 "GStreamer (video cutscenes)" = "GStreamer (vídeos de escenas)";
 "7-Zip (faster unpacking)" = "7-Zip (descompresión más rápida)";
@@ -1577,6 +1582,11 @@
 "Ferry is already installing something. Try again when it's done." = "Ferry ya está instalando algo. Inténtalo de nuevo cuando termine.";
 "%@ is back to %@. Games and apps pick it up the next time they start." = "%1$@ ha vuelto a %2$@. Los juegos y apps lo usarán la próxima vez que se inicien.";
 "Quit Sunshine first: Settings ▸ Streaming ▸ Quit Sunshine. Then remove it." = "Sal de Sunshine primero: Ajustes ▸ Streaming ▸ Salir de Sunshine. Luego elimínalo.";
+"About %@ to download, %@ on disk" = "Unos %1$@ de descarga, %2$@ en disco";
+"About %@ on disk" = "Unos %@ en disco";
+
+/* SetupSpace.swift */
+"This needs about %@ free while it downloads and sets up, and this Mac has %@. If space runs out partway, it won't finish." = "Esto necesita unos %1$@ libres mientras se descarga y se configura, y este Mac tiene %2$@. Si se acaba el espacio a mitad, no terminará.";
 
 /* SevenZip.swift */
 "Bad download link for 7-Zip." = "Enlace de descarga incorrecto para 7-Zip.";
@@ -1685,9 +1695,12 @@
 "Ferry keeps the list up to date as you add, rename and remove games, next to any apps you added in Sunshine yourself. Sunshine reads it when it starts." = "Ferry mantiene la lista al día cuando añades, renombras y quitas juegos, junto a las apps que hayas añadido tú mismo en Sunshine. Sunshine la lee al iniciarse.";
 "Controllers" = "Mandos";
 "Sunshine on a Mac passes on the other device's touch, keyboard and mouse. A controller held at the other device needs LizardByte's separate, paid virtual controller driver, which Ferry doesn't install. A controller connected to the Mac itself works as usual." = "Sunshine en un Mac transmite el táctil, el teclado y el ratón del otro dispositivo. Un mando que se sostiene en el otro dispositivo necesita el controlador de mando virtual, aparte y de pago, de LizardByte, que Ferry no instala. Un mando conectado al propio Mac funciona como siempre.";
+"End the stream?" = "¿Terminar el streaming?";
+"Quit Sunshine" = "Salir de Sunshine";
+"Restart Sunshine" = "Reiniciar Sunshine";
+"A device is streaming from this Mac. Its stream will end." = "Un dispositivo está en streaming desde este Mac. Su streaming terminará.";
 "Sunshine" = "Sunshine";
 "Sunshine %@" = "Sunshine %1$@";
-"Quit Sunshine" = "Salir de Sunshine";
 "Open Sunshine's Page" = "Abrir la página de Sunshine";
 "Pair a Device…" = "Emparejar un dispositivo…";
 "Ferry couldn't read Sunshine's settings file (sunshine.conf), so it left it as it is and couldn't limit Sunshine's page to this Mac. Make Sunshine's username and password right after opening it, or set Origin Web UI Allowed to PC in Sunshine's settings." = "Ferry no pudo leer el archivo de ajustes de Sunshine (sunshine.conf), así que lo dejó como está y no pudo limitar la página de Sunshine a este Mac. Crea el usuario y la contraseña de Sunshine justo después de abrirlo, o establece Origin Web UI Allowed en PC en los ajustes de Sunshine.";
@@ -1701,7 +1714,6 @@
 "Install Sunshine" = "Instalar Sunshine";
 "Downloads LizardByte's own Sunshine app (about 40 MB). Ferry checks it's signed by LizardByte." = "Descarga la app Sunshine de LizardByte (unos 40 MB). Ferry comprueba que está firmada por LizardByte.";
 "Open Sunshine" = "Abrir Sunshine";
-"Restart Sunshine" = "Reiniciar Sunshine";
 "Quits Sunshine and opens it again, so it uses the permissions you allowed and the newest game list." = "Cierra Sunshine y lo vuelve a abrir, para que use los permisos que concediste y la lista de juegos más reciente.";
 "macOS asks to let Sunshine record the screen and the Mac's sound, and find devices on your network: click Allow." = "macOS pide permitir que Sunshine grabe la pantalla y el sonido del Mac, y que encuentre dispositivos en tu red: haz clic en Permitir.";
 "Allow what Sunshine needs" = "Permite lo que Sunshine necesita";
@@ -1740,9 +1752,7 @@
 "That didn't pair: check the PIN Moonlight shows, or choose this Mac in Moonlight again for a new one, then click Look Again." = "No se emparejó: comprueba el PIN que muestra Moonlight, o elige este Mac en Moonlight de nuevo para obtener uno nuevo y luego haz clic en Buscar de nuevo.";
 
 /* Sunshine.swift */
-"Waiting for Ferry's setup to finish." = "Esperando a que termine la configuración de Ferry.";
 "Needs Ferry set up first: click Install in the main window." = "Necesita que Ferry esté configurado primero: haz clic en Instalar en la ventana principal.";
-"Waiting for the install or update in progress to finish." = "Esperando a que termine la instalación o actualización en curso.";
 "Needs Sunshine: install it above." = "Necesita Sunshine: instálalo arriba.";
 "Needs Sunshine open: click Open Sunshine." = "Necesita Sunshine abierto: haz clic en Abrir Sunshine.";
 "%@ is paired more than once, so Sunshine refuses it." = "%1$@ está emparejado más de una vez, así que Sunshine lo rechaza.";
@@ -1807,6 +1817,7 @@
 "End all programs of %@" = "Finalizar todos los programas de %1$@";
 "CPU use. 100% is one full core. A program that sits at 0% for minutes while you wait is usually stuck." = "Uso de CPU. 100 % es un núcleo completo. Un programa que se queda en 0 % durante minutos mientras esperas suele estar atascado.";
 "GPU use: how much of the time the graphics chip spent on this program's drawing." = "Uso de GPU: cuánto tiempo dedicó el chip gráfico al dibujo de este programa.";
+"End Task" = "Finalizar";
 "Close %@" = "Cerrar %1$@";
 "End %@" = "Finalizar %1$@";
 
@@ -1864,6 +1875,7 @@
 "A launcher's window or login page is blank" = "La ventana o la página de inicio de sesión de un lanzador está en blanco";
 "The mouse is stuck inside the window" = "El ratón se queda atrapado dentro de la ventana";
 "The Mac's mouse pointer shows while I play" = "El puntero del ratón del Mac se ve mientras juego";
+"In full screen, clicks land too low or the picture looks stretched" = "A pantalla completa, los clics caen demasiado abajo o la imagen se ve estirada";
 "Anti-cheat stops it, or it can't play online" = "El anticheat lo detiene, o no puede jugar en línea";
 "My VR headset shows nothing, or the game doesn't see it" = "Mi visor de RV no muestra nada, o el juego no lo ve";
 "An Open or Save dialog looks like Windows, not the Mac's" = "Un cuadro de diálogo Abrir o Guardar parece de Windows, no del Mac";
@@ -1931,6 +1943,9 @@
 "It's on for this %@, which lets it hide the Mac's pointer. If the pointer still shows, try the steps below." = "Está activado para este %1$@, lo que le permite ocultar el puntero del Mac. Si el puntero sigue viéndose, prueba los pasos de abajo.";
 "Mach9 normally shows full-screen programs at a scaled, virtual resolution. In that mode it keeps the mouse in the %@ but can leave the Mac's pointer on screen. Exclusive full-screen lets the %@ hide it; the screen switches resolution when the %@ starts and quits." = "Mach9 normalmente muestra los programas a pantalla completa a una resolución virtual escalada. En ese modo mantiene el ratón dentro del %1$@ pero puede dejar el puntero del Mac en pantalla. La pantalla completa exclusiva deja que el %2$@ lo oculte; la pantalla cambia de resolución cuando el %3$@ se inicia y se cierra.";
 "Click once inside its window so it's the active app: macOS only lets the app in front hide the pointer. If its own menus use the mouse, the pointer comes back while they're open." = "Haz clic una vez dentro de su ventana para que sea la app activa: macOS solo deja ocultar el puntero a la app en primer plano. Si sus propios menús usan el ratón, el puntero vuelve mientras están abiertos.";
+"When an Xbox PC game goes full screen while it starts, Ferry corrects its size by itself about 3 seconds later, and once more after about 10 seconds. If it's still wrong then, do this:" = "Cuando un juego de Xbox para PC pasa a pantalla completa mientras se inicia, Ferry corrige su tamaño por sí solo unos 3 segundos después, y otra vez a los 10 segundos aproximadamente. Si entonces sigue mal, haz esto:";
+"Leave full screen, then go into it again: that gets the size right. Use the full-screen key or setting of the game or app itself, or the green window button if its window has one." = "Sal de la pantalla completa y vuelve a entrar: así el tamaño queda bien. Usa la tecla o el ajuste de pantalla completa del propio juego o programa, o el botón verde de la ventana si lo tiene.";
+"Before version %@ of Ferry's Wine Engine, a program that starts in full screen with a smaller resolution can sit too low, so some clicks land lower than the pointer. Update it in Settings ▸ Engines." = "Antes de la versión %1$@ de Ferry's Wine Engine, un programa que se inicia a pantalla completa con una resolución menor puede quedar demasiado abajo, y algunos clics caen por debajo del puntero. Actualízalo en Ajustes ▸ Motores.";
 "This points it at Ferry's shared copy." = "Esto lo apunta a la copia compartida de Ferry.";
 "Ferry installs it once (about 215 MB) and shares it between games; afterwards, turn on WebView2 for launchers here or in the game's settings." = "Ferry lo instala una vez (unos 215 MB) y lo comparte entre juegos; después, activa WebView2 para lanzadores aquí o en los ajustes del juego.";
 "WebView2 doesn't work for every launcher under Wine. If it stays blank, look for the launcher's offline mode, or add the game's own .exe to Ferry to start it without the launcher." = "WebView2 no funciona con todos los lanzadores en Wine. Si sigue en blanco, busca el modo sin conexión del lanzador, o añade el .exe del propio juego a Ferry para iniciarlo sin el lanzador.";
@@ -2062,9 +2077,10 @@
 
 /* Updates.swift */
 "Finish Ferry's setup first; it installs the newest versions of everything." = "Termina primero la configuración de Ferry; instala las versiones más recientes de todo.";
-"Couldn't reach GitHub to check for updates. Check your internet connection and try again." = "No se pudo conectar con GitHub para buscar actualizaciones. Comprueba tu conexión a internet e inténtalo de nuevo.";
 "Ferry %@ is available. Download it from the banner at the top of Ferry's window (Ferry-%@-Intel.dmg, the Intel Mac version)." = "Ferry %1$@ está disponible. Descárgalo desde el banner de la parte superior de la ventana de Ferry (Ferry-%2$@-Intel.dmg, la versión para Mac con Intel).";
 "Ferry %@ is available. Download it from the banner at the top of Ferry's window." = "Ferry %1$@ está disponible. Descárgalo desde el banner de la parte superior de la ventana de Ferry.";
+"Couldn't reach GitHub to check for updates. Check your internet connection and try again." = "No se pudo conectar con GitHub para buscar actualizaciones. Comprueba tu conexión a internet e inténtalo de nuevo.";
+"No engines are installed yet, so there's nothing to check. Install them with Settings ▸ Components ▸ Run Setup Again." = "Todavía no hay ningún motor instalado, así que no hay nada que buscar. Instálalos con Ajustes ▸ Componentes ▸ Ejecutar configuración de nuevo.";
 "Everything is up to date." = "Todo está al día.";
 "Ferry %@ is installed. Your games and settings are kept." = "Ferry %1$@ está instalado. Tus juegos y ajustes se conservan.";
 "See What's New" = "Ver novedades";
@@ -2173,7 +2189,6 @@
 "Engines come from the free, open-source Wine and DXVK builds on GitHub; Visual C++, DirectX and .NET come from Microsoft. You can keep using your Mac while it installs." = "Los motores vienen de las compilaciones gratuitas y de código abierto de Wine y DXVK en GitHub; Visual C++, DirectX y .NET vienen de Microsoft. Puedes seguir usando tu Mac mientras se instala.";
 "Engines come from the free, open-source Wine, Game Porting Toolkit, DXVK and MetalSharp builds on GitHub; Visual C++, DirectX and .NET come from Microsoft. You can keep using your Mac while it installs." = "Los motores vienen de las compilaciones gratuitas y de código abierto de Wine, Game Porting Toolkit, DXVK y MetalSharp en GitHub; Visual C++, DirectX y .NET vienen de Microsoft. Puedes seguir usando tu Mac mientras se instala.";
 "Try Again" = "Reintentar";
-"Install (about %@)" = "Instalar (unos %1$@)";
 "Not selected" = "No seleccionado";
 "Ferry needs these to run Windows games and programs, so they can't be turned off." = "Ferry los necesita para ejecutar juegos y programas de Windows, así que no se pueden desactivar.";
 "Experimental downloads, not part of setup. Each is installed only when you click its button, and used only where you turn it on." = "Descargas experimentales, que no forman parte de la configuración. Cada una se instala solo cuando haces clic en su botón, y se usa solo donde la activas.";

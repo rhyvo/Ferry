@@ -4,6 +4,7 @@
 
 add_library(xgameruntime-impl STATIC
         main.cpp
+        FullScreenNudge.cpp
         ${IDL_GENERATED_FILES} )
 
 add_dependencies(xgameruntime-impl

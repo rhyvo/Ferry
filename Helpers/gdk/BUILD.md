@@ -25,7 +25,8 @@ cmake --build "$B" -j 4
 cp "$B/bin/xgameruntime.dll" "$B/bin/gdkpickers.dll" Resources/
 ```
 
-Tests (`-DENABLE_TESTS=ON`) also need googletest in `source/external/googletest`.
+Tests (`-DENABLE_TESTS=ON`) also need googletest in `source/external/googletest`. The full-screen nudge has its
+own, which needs only zig and Wine: `Tests/engine/fullscreen-nudge.sh "$WINE"`.
 
 ## Strip
 

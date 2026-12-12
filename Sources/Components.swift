@@ -331,6 +331,15 @@ enum EngineUpdateGate {
     }
 }
 
+enum UpdateCheck: Equatable {
+    case checked, nothingInstalled, unreachable
+
+    static func result(enginesInstalled: Int, enginesReached: Bool, ferryReached: Bool) -> UpdateCheck {
+        if enginesInstalled == 0 { return ferryReached ? .nothingInstalled : .unreachable }
+        return enginesReached ? .checked : .unreachable
+    }
+}
+
 enum StartBlocker {
     static var ferryEngineMissing: String {
         String(localized: "Ferry's Wine Engine (beta) isn't installed. Install it in Settings ▸ Components, or set Translation to another engine.")

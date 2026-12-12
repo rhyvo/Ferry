@@ -178,6 +178,10 @@ enum PerfMath {
         return shown
     }
 
+    static func runs(_ readings: [(x: Double, y: Double?)]) -> [[(x: Double, y: Double)]] {
+        readings.split { $0.y == nil }.map { run in run.compactMap { r in r.y.map { (x: r.x, y: $0) } } }
+    }
+
     static func appending<T>(_ ring: [T], _ sample: T, limit: Int = window) -> [T] {
         Array((ring + [sample]).suffix(limit))
     }
@@ -219,6 +223,19 @@ enum PerfMath {
         return out
     }
 
+    static func growingList(_ read: (UnsafeMutableRawPointer?, inout Int) -> Int32) -> [UInt8]? {
+        for _ in 0..<2 {
+            var length = 0
+            guard read(nil, &length) == 0, length > 0 else { return nil }
+            var buffer = [UInt8](repeating: 0, count: length + length / 2 + 4096)
+            length = buffer.count
+            let error = buffer.withUnsafeMutableBytes { read($0.baseAddress, &length) }
+            if error == 0 { return Array(buffer.prefix(length)) }
+            guard error == ENOMEM else { return nil }
+        }
+        return nil
+    }
+
     static func isLinkLocalIPv4(_ address: String) -> Bool { address.hasPrefix("169.254.") }
 
     static func isDue(last: Date?, now: Date, every: Double) -> Bool { last.map { now.timeIntervalSince($0) >= every } ?? true }
@@ -230,14 +247,54 @@ enum PerfMath {
     }
 }
 
+struct NetworkHistory {
+    typealias Bytes = [String: (sent: UInt64, received: UInt64, address: String?)]
+    private var last: (at: Date, bytes: Bytes)?
+    private(set) var rows: [NetworkReading] = []
+
+    mutating func reading(_ bytes: Bytes?, at: Date, name: (String) -> (name: String, isWiFi: Bool)) -> [NetworkReading] {
+        guard let bytes else { return [] }
+        let before = last
+        last = (at, bytes)
+        guard let before, !PerfMath.isGap(seconds: at.timeIntervalSince(before.at)) else { return [] }
+        let seconds = at.timeIntervalSince(before.at)
+        rows = bytes.sorted { $0.key < $1.key }.map { id, n in
+            let b = before.bytes[id], named = name(id)
+            return NetworkReading(id: id, name: named.name, isWiFi: named.isWiFi,
+                                  send: b.map { PerfMath.rate(previous: $0.sent, current: n.sent, seconds: seconds) } ?? 0,
+                                  receive: b.map { PerfMath.rate(previous: $0.received, current: n.received, seconds: seconds) } ?? 0,
+                                  address: n.address)
+        }
+        return rows
+    }
+
+    mutating func pause() { last = nil }
+}
+
+struct InterfaceNames {
+    private var names: [String: (name: String, isWiFi: Bool)] = [:]
+    private var missed: [String: Date] = [:]
+
+    subscript(id: String) -> (name: String, isWiFi: Bool) { names[id] ?? (id, false) }
+
+    mutating func update(_ ids: [String], now: Date, lookUp: () -> [String: (name: String, isWiFi: Bool)]) {
+        guard ids.contains(where: { names[$0] == nil && PerfMath.isDue(last: missed[$0], now: now, every: 10) }) else { return }
+        names = lookUp()
+        missed = [:]
+        for id in ids where names[id] == nil { missed[id] = now }
+    }
+}
+
 final class PerformanceSampler: ObservableObject {
     @Published private(set) var history: [PerfSample] = []
     @Published private(set) var info: PerfInfo?
+    private(set) var network: [NetworkReading] = []
 
     private let queue = DispatchQueue(label: "app.ferry.performance", qos: .utility)
     private var timer: DispatchSourceTimer?
     private var last: Counters?
-    private var names: [String: (name: String, isWiFi: Bool)] = [:]
+    private var names = InterfaceNames()
+    private var networkHistory = NetworkHistory()
     private var infoRead = false
     private var volume: (free: UInt64?, total: UInt64?, at: Date?) = (nil, nil, nil)
     private let host = mach_host_self()
@@ -246,7 +303,7 @@ final class PerformanceSampler: ObservableObject {
         var at: Date
         var ticks: [[UInt32]]
         var diskRead: UInt64, diskWritten: UInt64, diskBusy: UInt64
-        var network: [String: (sent: UInt64, received: UInt64, address: String?)]
+        var network: NetworkHistory.Bytes?
     }
 
     func start() {
@@ -262,7 +319,10 @@ final class PerformanceSampler: ObservableObject {
     func stop() {
         timer?.cancel()
         timer = nil
-        queue.async { [weak self] in self?.last = nil }
+        queue.async { [weak self] in
+            self?.last = nil
+            self?.networkHistory.pause()
+        }
     }
 
     deinit { timer?.cancel() }
@@ -275,6 +335,8 @@ final class PerformanceSampler: ObservableObject {
         }
         let now = counters()
         defer { last = now }
+        names.update(now.network.map { Array($0.keys) } ?? [], now: now.at, lookUp: interfaceNames)
+        let network = networkHistory.reading(now.network, at: now.at) { names[$0] }, rows = networkHistory.rows
         guard let before = last else { return }
         let seconds = now.at.timeIntervalSince(before.at)
         let cpu = PerfMath.cpuUsage(previous: before.ticks, current: now.ticks)
@@ -291,21 +353,10 @@ final class PerformanceSampler: ObservableObject {
                                write: PerfMath.rate(previous: before.diskWritten, current: now.diskWritten, seconds: seconds),
                                active: min(1, PerfMath.rate(previous: before.diskBusy, current: now.diskBusy, seconds: seconds) / 1e9),
                                volumeFree: volume.free, volumeTotal: volume.total)
-        if now.network.keys.contains(where: { names[$0] == nil }) {
-            names = interfaceNames()
-            for id in now.network.keys where names[id] == nil { names[id] = (id, false) }
-        }
-        let network = now.network.keys.sorted().compactMap { id -> NetworkReading? in
-            guard let n = now.network[id] else { return nil }
-            let b = before.network[id]
-            return NetworkReading(id: id, name: names[id]?.name ?? id, isWiFi: names[id]?.isWiFi ?? false,
-                                  send: b.map { PerfMath.rate(previous: $0.sent, current: n.sent, seconds: seconds) } ?? 0,
-                                  receive: b.map { PerfMath.rate(previous: $0.received, current: n.received, seconds: seconds) } ?? 0,
-                                  address: n.address)
-        }
         let sample = PerfSample(at: now.at, processes: processCount(), cpuTotal: cpu.total, cpuCores: cpu.cores, memory: memory(), gpu: gpu(), disk: disk, network: network)
         DispatchQueue.main.async {
             guard self.timer != nil else { return }
+            self.network = rows
             self.history = PerfMath.appending(self.history, sample, limit: PerfMath.window + 2)
         }
     }
@@ -317,14 +368,10 @@ final class PerformanceSampler: ObservableObject {
         return max(0, Int(proc_listallpids(&pids, Int32(pids.count * MemoryLayout<Int32>.size))))
     }
 
-    private func interfaceBytes() -> [UInt16: (sent: UInt64, received: UInt64)] {
+    private func interfaceBytes() -> [UInt16: (sent: UInt64, received: UInt64)]? {
         var mib: [Int32] = [CTL_NET, PF_ROUTE, 0, 0, NET_RT_IFLIST2, 0]
-        var length = 0
-        guard sysctl(&mib, 6, nil, &length, nil, 0) == 0, length > 0 else { return [:] }
-        var buffer = [UInt8](repeating: 0, count: length + 2048)
-        length = buffer.count
-        guard sysctl(&mib, 6, &buffer, &length, nil, 0) == 0 else { return [:] }
-        return PerfMath.interfaceBytes(Array(buffer.prefix(length)))
+        return PerfMath.growingList { buffer, length in sysctl(&mib, 6, buffer, &length, nil, 0) == 0 ? 0 : errno }
+            .map(PerfMath.interfaceBytes)
     }
 
     private func counters() -> Counters {
@@ -389,11 +436,10 @@ final class PerformanceSampler: ObservableObject {
         return sawInternal ? inside : all
     }
 
-    private func networkCounters() -> [String: (sent: UInt64, received: UInt64, address: String?)] {
+    private func networkCounters() -> NetworkHistory.Bytes? {
         var list: UnsafeMutablePointer<ifaddrs>?
-        guard getifaddrs(&list) == 0, let first = list else { return [:] }
+        guard let counters = interfaceBytes(), getifaddrs(&list) == 0, let first = list else { return nil }
         defer { freeifaddrs(list) }
-        let counters = interfaceBytes()
         var bytes: [String: (sent: UInt64, received: UInt64)] = [:]
         var flags: [String: Int32] = [:]
         var ipv4: [String: String] = [:]

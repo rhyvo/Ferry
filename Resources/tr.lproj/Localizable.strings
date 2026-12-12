@@ -480,6 +480,8 @@
 
 /* ComponentStatus.swift */
 "finishing the library installs" = "kitaplık kurulumları tamamlanıyor";
+"Waiting for Ferry's setup to finish." = "Ferry'nin kurulumunun bitmesi bekleniyor.";
+"Waiting for the install or update in progress to finish." = "Süren yüklemenin veya güncellemenin bitmesi bekleniyor.";
 "%@ didn't install completely. Details are in Ferry's Logs folder (%@)." = "%1$@ tam olarak yüklenmedi. Ayrıntılar Ferry'nin Günlükler klasöründe (%2$@).";
 "cnc-ddraw couldn't be downloaded. Check your connection and try again." = "cnc-ddraw indirilemedi. Bağlantınızı kontrol edip tekrar deneyin.";
 "%@ couldn't be downloaded. Check your connection and try again." = "%1$@ indirilemedi. Bağlantınızı kontrol edip tekrar deneyin.";
@@ -1398,8 +1400,9 @@
 "Needs the engine installed. Once it is, Ferry checks whether it has Fast Sync." = "Motorun yüklü olması gerekir. Yüklenince Ferry, Hızlı Eşzamanlama'sı olup olmadığına bakar.";
 "Needs Ferry's Wine Engine {macFeaturesVersion} or later: update it in Settings ▸ Engines." = "Ferry's Wine Engine {macFeaturesVersion} veya üstü gerekir: Ayarlar ▸ Motorlar'dan güncelleyin.";
 "Needs MetalSharp Wine 11.12 or later: update Mullion in Settings ▸ Engines." = "MetalSharp Wine 11.12 veya üstü gerekir: Mullion'ı Ayarlar ▸ Motorlar'dan güncelleyin.";
-"Needs the {noun}'s folder path in plain English letters, digits and common punctuation on this engine. Move the {noun} to such a folder, or use its own setting." = "Bu motorda {noun} klasörünün yolunda yalnızca düz İngilizce harfler, rakamlar ve yaygın noktalama işaretleri olmalı. {noun} öğesini böyle bir klasöre taşıyın veya kendi ayarını kullanın.";
+"Needs the {noun}'s folder path in plain English letters, digits and common punctuation, without \\ * ? \" < > |, on this engine. Move the {noun} to such a folder, or use its own setting." = "Bu motorda {noun} klasörünün yolunda yalnızca düz İngilizce harfler, rakamlar ve yaygın noktalama işaretleri olmalı; \\ * ? \" < > | olmamalı. {noun} öğesini böyle bir klasöre taşıyın veya kendi ayarını kullanın.";
 "Needs the engine's own dxgi.dll for this {noun}, which is missing from the engine's files. Reinstall the engine, or use the {noun}'s own setting." = "Bu {noun} için motorun kendi dxgi.dll dosyası gerekir ve motorun dosyalarında yok. Motoru yeniden yükleyin veya {noun} öğesinin kendi ayarını kullanın.";
+"Needs a shorter path to this engine's files: it's longer than Windows allows for this {noun}. Use the {noun}'s own setting." = "Bu motorun dosyalarına giden yol daha kısa olmalı: Windows'un bu {noun} için izin verdiğinden uzun. {noun} öğesinin kendi ayarını kullanın.";
 "Set in {owner}'s settings, whose Windows environment this uses." = "Windows ortamını kullandığı {owner} ayarlarında belirlenir.";
 "Needs Use DirectX 9 on." = "“DirectX 9'u Kullan” seçeneğinin açık olması gerekir.";
 "Needs DirectX 9 via DXVK on." = "“DXVK ile DirectX 9” seçeneğinin açık olması gerekir.";
@@ -1556,6 +1559,8 @@
 "Ready · its engine downloads at the first start" = "Hazır · motoru ilk açılışta indirilir";
 
 /* Setup.swift */
+"Not enough space to install" = "Yüklemek için yeterli alan yok";
+"Install Anyway" = "Yine de Yükle";
 "Rosetta 2 didn't install. macOS asks for your password to install it; click Try Again and enter it." = "Rosetta 2 yüklenmedi. macOS yüklemek için parolanızı ister; Tekrar Dene'ye tıklayıp girin.";
 "GStreamer (video cutscenes)" = "GStreamer (video ara sahneleri)";
 "7-Zip (faster unpacking)" = "7-Zip (daha hızlı açma)";
@@ -1577,6 +1582,11 @@
 "Ferry is already installing something. Try again when it's done." = "Ferry zaten bir şey yüklüyor. Bitince tekrar deneyin.";
 "%@ is back to %@. Games and apps pick it up the next time they start." = "%1$@ yeniden %2$@ sürümünde. Oyunlar ve uygulamalar bir sonraki başlatmada onu kullanır.";
 "Quit Sunshine first: Settings ▸ Streaming ▸ Quit Sunshine. Then remove it." = "Önce Sunshine'dan çıkın: Ayarlar ▸ Akış ▸ Sunshine'dan Çık. Sonra kaldırın.";
+"About %@ to download, %@ on disk" = "Yaklaşık %1$@ indirme, diskte %2$@";
+"About %@ on disk" = "Diskte yaklaşık %@";
+
+/* SetupSpace.swift */
+"This needs about %@ free while it downloads and sets up, and this Mac has %@. If space runs out partway, it won't finish." = "İndirirken ve kurarken yaklaşık %1$@ boş alan gerekir ve bu Mac'te %2$@ var. Alan yarıda biterse yükleme tamamlanmaz.";
 
 /* SevenZip.swift */
 "Bad download link for 7-Zip." = "7-Zip için geçersiz indirme bağlantısı.";
@@ -1685,9 +1695,12 @@
 "Ferry keeps the list up to date as you add, rename and remove games, next to any apps you added in Sunshine yourself. Sunshine reads it when it starts." = "Ferry, oyun eklediğinizde, adlarını değiştirdiğinizde ve kaldırdığınızda listeyi güncel tutar; Sunshine'da kendiniz eklediğiniz uygulamaların yanında. Sunshine onu başlarken okur.";
 "Controllers" = "Kontrolcüler";
 "Sunshine on a Mac passes on the other device's touch, keyboard and mouse. A controller held at the other device needs LizardByte's separate, paid virtual controller driver, which Ferry doesn't install. A controller connected to the Mac itself works as usual." = "Mac'teki Sunshine, diğer cihazın dokunma, klavye ve fare girdisini iletir. Diğer cihazda tutulan bir kontrolcü, Ferry'nin yüklemediği LizardByte'ın ayrı, ücretli sanal kontrolcü sürücüsünü gerektirir. Mac'e kendisine bağlı bir kontrolcü her zamanki gibi çalışır.";
+"End the stream?" = "Akış sonlandırılsın mı?";
+"Quit Sunshine" = "Sunshine'dan Çık";
+"Restart Sunshine" = "Sunshine'ı Yeniden Başlat";
+"A device is streaming from this Mac. Its stream will end." = "Bir cihaz bu Mac'ten akış alıyor. Akışı sona erecek.";
 "Sunshine" = "Sunshine";
 "Sunshine %@" = "Sunshine %1$@";
-"Quit Sunshine" = "Sunshine'dan Çık";
 "Open Sunshine's Page" = "Sunshine'ın Sayfasını Aç";
 "Pair a Device…" = "Cihaz Eşle…";
 "Ferry couldn't read Sunshine's settings file (sunshine.conf), so it left it as it is and couldn't limit Sunshine's page to this Mac. Make Sunshine's username and password right after opening it, or set Origin Web UI Allowed to PC in Sunshine's settings." = "Ferry Sunshine'ın ayar dosyasını (sunshine.conf) okuyamadı, bu yüzden olduğu gibi bıraktı ve Sunshine'ın sayfasını bu Mac'le sınırlayamadı. Sunshine'ın kullanıcı adını ve parolasını açtıktan hemen sonra oluşturun ya da Sunshine'ın ayarlarında Origin Web UI Allowed seçeneğini PC yapın.";
@@ -1701,7 +1714,6 @@
 "Install Sunshine" = "Sunshine'ı Yükle";
 "Downloads LizardByte's own Sunshine app (about 40 MB). Ferry checks it's signed by LizardByte." = "LizardByte'ın kendi Sunshine uygulamasını indirir (yaklaşık 40 MB). Ferry LizardByte tarafından imzalandığını kontrol eder.";
 "Open Sunshine" = "Sunshine'ı Aç";
-"Restart Sunshine" = "Sunshine'ı Yeniden Başlat";
 "Quits Sunshine and opens it again, so it uses the permissions you allowed and the newest game list." = "Sunshine'dan çıkar ve yeniden açar; böylece verdiğiniz izinleri ve en yeni oyun listesini kullanır.";
 "macOS asks to let Sunshine record the screen and the Mac's sound, and find devices on your network: click Allow." = "macOS, Sunshine'ın ekranı ve Mac'in sesini kaydetmesine ve ağınızdaki cihazları bulmasına izin vermenizi ister: İzin Ver'e tıklayın.";
 "Allow what Sunshine needs" = "Sunshine'ın ihtiyaç duyduklarına izin verin";
@@ -1740,9 +1752,7 @@
 "That didn't pair: check the PIN Moonlight shows, or choose this Mac in Moonlight again for a new one, then click Look Again." = "Eşlenmedi: Moonlight'ın gösterdiği PIN'i kontrol edin ya da yenisi için Moonlight'ta bu Mac'i yeniden seçin, sonra Yeniden Ara'ya tıklayın.";
 
 /* Sunshine.swift */
-"Waiting for Ferry's setup to finish." = "Ferry'nin kurulumunun bitmesi bekleniyor.";
 "Needs Ferry set up first: click Install in the main window." = "Önce Ferry'nin kurulması gerekir: ana penceredeki Yükle'ye tıklayın.";
-"Waiting for the install or update in progress to finish." = "Süren yüklemenin veya güncellemenin bitmesi bekleniyor.";
 "Needs Sunshine: install it above." = "Sunshine gerekir: yukarıdan yükleyin.";
 "Needs Sunshine open: click Open Sunshine." = "Sunshine'ın açık olması gerekir: Sunshine'ı Aç'a tıklayın.";
 "%@ is paired more than once, so Sunshine refuses it." = "%1$@ birden fazla kez eşlenmiş, bu yüzden Sunshine onu reddediyor.";
@@ -1807,6 +1817,7 @@
 "End all programs of %@" = "%1$@ için tüm programları sonlandır";
 "CPU use. 100% is one full core. A program that sits at 0% for minutes while you wait is usually stuck." = "CPU kullanımı. %100 bir tam çekirdektir. Siz beklerken dakikalarca yüzde 0'da duran bir program genellikle takılmıştır.";
 "GPU use: how much of the time the graphics chip spent on this program's drawing." = "GPU kullanımı: grafik yongasının bu programın çizimine harcadığı zamanın oranı.";
+"End Task" = "Sonlandır";
 "Close %@" = "%1$@ kapat";
 "End %@" = "%1$@ sonlandır";
 
@@ -1864,6 +1875,7 @@
 "A launcher's window or login page is blank" = "Bir başlatıcının penceresi veya oturum açma sayfası boş";
 "The mouse is stuck inside the window" = "Fare pencerenin içinde sıkıştı";
 "The Mac's mouse pointer shows while I play" = "Oynarken Mac'in fare işaretçisi görünüyor";
+"In full screen, clicks land too low or the picture looks stretched" = "Tam ekranda tıklamalar fazla aşağıya denk geliyor veya görüntü gerilmiş görünüyor";
 "Anti-cheat stops it, or it can't play online" = "Hile koruması engelliyor ya da çevrimiçi oynanamıyor";
 "My VR headset shows nothing, or the game doesn't see it" = "VR başlığım hiçbir şey göstermiyor veya oyun onu görmüyor";
 "An Open or Save dialog looks like Windows, not the Mac's" = "Bir Aç veya Kaydet penceresi Mac'inki değil Windows'unki gibi görünüyor";
@@ -1931,6 +1943,9 @@
 "It's on for this %@, which lets it hide the Mac's pointer. If the pointer still shows, try the steps below." = "Bu %1$@ için açık; Mac'in işaretçisini gizlemesine izin verir. İşaretçi hâlâ görünüyorsa aşağıdaki adımları deneyin.";
 "Mach9 normally shows full-screen programs at a scaled, virtual resolution. In that mode it keeps the mouse in the %@ but can leave the Mac's pointer on screen. Exclusive full-screen lets the %@ hide it; the screen switches resolution when the %@ starts and quits." = "Mach9 tam ekran programları normalde ölçeklenmiş, sanal bir çözünürlükte gösterir. Bu modda fareyi %1$@ içinde tutar ama Mac'in işaretçisini ekranda bırakabilir. Özel tam ekran, %2$@ için onu gizlemesine izin verir; %3$@ başlarken ve kapanırken ekran çözünürlük değiştirir.";
 "Click once inside its window so it's the active app: macOS only lets the app in front hide the pointer. If its own menus use the mouse, the pointer comes back while they're open." = "Etkin uygulama olması için penceresinin içine bir kez tıklayın: macOS işaretçiyi yalnızca öndeki uygulamanın gizlemesine izin verir. Kendi menüleri fareyi kullanıyorsa açıkken işaretçi geri gelir.";
+"When an Xbox PC game goes full screen while it starts, Ferry corrects its size by itself about 3 seconds later, and once more after about 10 seconds. If it's still wrong then, do this:" = "Bir Xbox bilgisayar oyunu başlarken tam ekrana geçtiğinde Ferry boyutunu yaklaşık 3 saniye sonra kendiliğinden düzeltir, yaklaşık 10 saniye sonra da bir kez daha. Sonrasında hâlâ yanlışsa şunu yapın:";
+"Leave full screen, then go into it again: that gets the size right. Use the full-screen key or setting of the game or app itself, or the green window button if its window has one." = "Tam ekrandan çıkın, sonra yeniden tam ekrana geçin: böylece boyut düzelir. Oyunun veya uygulamanın kendi tam ekran tuşunu ya da ayarını, penceresinde varsa yeşil pencere düğmesini kullanın.";
+"Before version %@ of Ferry's Wine Engine, a program that starts in full screen with a smaller resolution can sit too low, so some clicks land lower than the pointer. Update it in Settings ▸ Engines." = "Ferry's Wine Engine'in %1$@ sürümünden öncesinde, daha küçük bir çözünürlükle tam ekranda başlayan bir program fazla aşağıda durabilir, bu yüzden bazı tıklamalar işaretçinin altına denk gelir. Ayarlar ▸ Motorlar'dan güncelleyin.";
 "This points it at Ferry's shared copy." = "Bu, onu Ferry'nin paylaşılan kopyasına yönlendirir.";
 "Ferry installs it once (about 215 MB) and shares it between games; afterwards, turn on WebView2 for launchers here or in the game's settings." = "Ferry onu bir kez yükler (yaklaşık 215 MB) ve oyunlar arasında paylaşır; sonra Başlatıcılar için WebView2'yi burada veya oyunun ayarlarında açın.";
 "WebView2 doesn't work for every launcher under Wine. If it stays blank, look for the launcher's offline mode, or add the game's own .exe to Ferry to start it without the launcher." = "WebView2 Wine altında her başlatıcıda çalışmaz. Boş kalırsa başlatıcının çevrimdışı modunu arayın ya da oyunu başlatıcı olmadan başlatmak için oyunun kendi .exe dosyasını Ferry'ye ekleyin.";
@@ -2062,9 +2077,10 @@
 
 /* Updates.swift */
 "Finish Ferry's setup first; it installs the newest versions of everything." = "Önce Ferry'nin kurulumunu bitirin; her şeyin en yeni sürümlerini yükler.";
-"Couldn't reach GitHub to check for updates. Check your internet connection and try again." = "Güncellemeleri denetlemek için GitHub'a ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.";
 "Ferry %@ is available. Download it from the banner at the top of Ferry's window (Ferry-%@-Intel.dmg, the Intel Mac version)." = "Ferry %1$@ var. Ferry penceresinin üstündeki banner'dan indirin (Ferry-%2$@-Intel.dmg, Intel Mac sürümü).";
 "Ferry %@ is available. Download it from the banner at the top of Ferry's window." = "Ferry %1$@ var. Ferry penceresinin üstündeki banner'dan indirin.";
+"Couldn't reach GitHub to check for updates. Check your internet connection and try again." = "Güncellemeleri denetlemek için GitHub'a ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.";
+"No engines are installed yet, so there's nothing to check. Install them with Settings ▸ Components ▸ Run Setup Again." = "Henüz yüklü motor yok, bu yüzden denetlenecek bir şey yok. Ayarlar ▸ Bileşenler ▸ Kurulumu Yeniden Çalıştır ile yükleyin.";
 "Everything is up to date." = "Her şey güncel.";
 "Ferry %@ is installed. Your games and settings are kept." = "Ferry %1$@ yüklü. Oyunlarınız ve ayarlarınız korunur.";
 "See What's New" = "Yenilikleri Gör";
@@ -2173,7 +2189,6 @@
 "Engines come from the free, open-source Wine and DXVK builds on GitHub; Visual C++, DirectX and .NET come from Microsoft. You can keep using your Mac while it installs." = "Motorlar, GitHub'daki ücretsiz, açık kaynaklı Wine ve DXVK derlemelerinden gelir; Visual C++, DirectX ve .NET Microsoft'tan gelir. Yüklenirken Mac'inizi kullanmaya devam edebilirsiniz.";
 "Engines come from the free, open-source Wine, Game Porting Toolkit, DXVK and MetalSharp builds on GitHub; Visual C++, DirectX and .NET come from Microsoft. You can keep using your Mac while it installs." = "Motorlar, GitHub'daki ücretsiz, açık kaynaklı Wine, Game Porting Toolkit, DXVK ve MetalSharp derlemelerinden gelir; Visual C++, DirectX ve .NET Microsoft'tan gelir. Yüklenirken Mac'inizi kullanmaya devam edebilirsiniz.";
 "Try Again" = "Tekrar Dene";
-"Install (about %@)" = "Yükle (yaklaşık %1$@)";
 "Not selected" = "Seçilmedi";
 "Ferry needs these to run Windows games and programs, so they can't be turned off." = "Ferry Windows oyunlarını ve programlarını çalıştırmak için bunlara ihtiyaç duyar, bu yüzden kapatılamazlar.";
 "Experimental downloads, not part of setup. Each is installed only when you click its button, and used only where you turn it on." = "Deneysel indirmeler, kurulumun parçası değil. Her biri yalnızca düğmesine tıkladığınızda yüklenir ve yalnızca açtığınız yerde kullanılır.";

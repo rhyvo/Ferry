@@ -53,8 +53,9 @@ modifier: .help("Ferry's Storage: old Windows environments and leftovers it does
 modifier: .help("Hide this until Ferry next opens")
 modifier: .help("Open this version's release notes on GitHub")
 modifier: .help("Open the new version's page on GitHub")
-modifier: .disabled(model.setupRunning)
-modifier: .task { measured = await model.downloadEstimates() }
+modifier: .disabled(model.installBusy)
+modifier: .disabled(model.installBusy)
+modifier: .task(id: model.setupRunning) { measured = model.setupRunning ? nil : await model.downloadEstimates() }
 modifier: .help("Not selected")
 modifier: .disabled(component.needs != nil || model.installingComponent != nil || model.setupRunning || model.updating || !model.setupComplete)
 modifier: .help("Required")
@@ -100,7 +101,7 @@ modifier: .disabled(!discordPresence || discordFallbackID.isEmpty)
 modifier: .disabled(runtimes.task != nil)
 modifier: .disabled(runtimes.task != nil)
 modifier: .disabled(runtimes.task != nil)
-modifier: .disabled(model.setupRunning)
+modifier: .disabled(model.installBusy)
 binding: isOn: $isOn
 binding: isOn: $autoUpdateCheck
 binding: isOn: $checkOnLaunch
@@ -216,7 +217,7 @@ action: { model.addProgram(toEnvironmentOf: game.id) }
 action: { model.checkForUpdatesNow() }
 action: { model.installUpdates() }
 action: {}
-action: { model.showStorage = true }
+action: { UserDefaults.standard.set("storage", forKey: SettingsView.tabKey) }
 action: { perform(ask.run) }
 action: {}
 action: { withSpaceCheck(kind) { try await model.updateEngine(kind) } }

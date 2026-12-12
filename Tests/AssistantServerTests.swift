@@ -20,18 +20,19 @@ private final class Client {
         var addr = sockaddr_un()
         addr.sun_family = sa_family_t(AF_UNIX)
         withUnsafeMutableBytes(of: &addr.sun_path) { $0.copyBytes(from: Array(path.utf8)) }
+        var on: Int32 = 1
+        check(setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &on, socklen_t(MemoryLayout<Int32>.size)) == 0, "no SIGPIPE in the tests")
         let ok = withUnsafePointer(to: &addr) {
             $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(fd, $0, socklen_t(MemoryLayout<sockaddr_un>.size)) }
         }
         check(ok == 0, "client connects to \(path)")
-        var on: Int32 = 1
-        setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &on, socklen_t(MemoryLayout<Int32>.size))
         _ = fcntl(fd, F_SETFL, O_NONBLOCK)
     }
 
-    func send(_ text: String) {
+    func send(_ text: String, mayBeClosed: Bool = false) {
         let data = Array(text.utf8)
-        check(data.withUnsafeBytes { write(fd, $0.baseAddress, $0.count) } == data.count, "client sends \(text.prefix(40))")
+        let sent = data.withUnsafeBytes { write(fd, $0.baseAddress, $0.count) }
+        check(sent == data.count || mayBeClosed && sent == -1 && errno == EPIPE, "client sends \(text.prefix(40))")
     }
 
     func line() -> [String: Any]? {
@@ -148,6 +149,18 @@ func runAssistantServerTests() {
     check(b.closedByFerry() && pump { seen.ended.contains(chatB) }, "Disconnect closes the connection and ends the chat")
     b.close()
 
+    for _ in 0..<40 {
+        for _ in 0..<5 {
+            let gone = Client(path)
+            gone.send(#"{"op":"tools"}"# + "\n")
+            gone.close()
+        }
+        let here = Client(path)
+        here.send(#"{"op":"tools"}"# + "\n")
+        check(here.line()?["op"] as? String == "tools", "Ferry still answers after apps that left at once")
+        here.close()
+    }
+
     let c = Client(path)
     c.send(#"{"op":"hello","client":"C"}"# + "\n")
     _ = c.line()
@@ -161,7 +174,7 @@ func runAssistantServerTests() {
     let strict = AssistantServer(path: otherPath, handler: handler, uid: getuid() + 1)
     check(strict.start(), "starts for another uid")
     let stranger = Client(otherPath)
-    stranger.send(#"{"op":"hello","client":"x"}"# + "\n")
+    stranger.send(#"{"op":"hello","client":"x"}"# + "\n", mayBeClosed: true)
     check(stranger.closedByFerry() && seen.opened.count == 3, "a peer with another uid is closed without a chat")
     stranger.close()
     strict.stop()

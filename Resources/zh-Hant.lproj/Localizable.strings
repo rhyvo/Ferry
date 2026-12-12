@@ -480,6 +480,8 @@
 
 /* ComponentStatus.swift */
 "finishing the library installs" = "正在完成資源庫的安裝";
+"Waiting for Ferry's setup to finish." = "正在等待 Ferry 的設定完成。";
+"Waiting for the install or update in progress to finish." = "正在等待進行中的安裝或更新完成。";
 "%@ didn't install completely. Details are in Ferry's Logs folder (%@)." = "%1$@ 沒有安裝完整。詳細資訊見 Ferry 的「Logs」檔案夾（%2$@）。";
 "cnc-ddraw couldn't be downloaded. Check your connection and try again." = "無法下載 cnc-ddraw。請檢查網路連線後重試。";
 "%@ couldn't be downloaded. Check your connection and try again." = "無法下載 %1$@。請檢查網路連線後重試。";
@@ -1398,8 +1400,9 @@
 "Needs the engine installed. Once it is, Ferry checks whether it has Fast Sync." = "需要先安裝引擎。安裝後，Ferry 會檢查它是否帶有「快速同步」。";
 "Needs Ferry's Wine Engine {macFeaturesVersion} or later: update it in Settings ▸ Engines." = "需要 Ferry's Wine Engine {macFeaturesVersion} 或以上版本：請在「設定 ▸ 引擎」中更新。";
 "Needs MetalSharp Wine 11.12 or later: update Mullion in Settings ▸ Engines." = "需要 MetalSharp Wine 11.12 或以上版本：請在「設定 ▸ 引擎」中更新 Mullion。";
-"Needs the {noun}'s folder path in plain English letters, digits and common punctuation on this engine. Move the {noun} to such a folder, or use its own setting." = "在此引擎上，{noun}所在資料夾的路徑只能使用一般英文字母、數字和常見標點。請把{noun}移到這樣的資料夾，或使用它自己的設定。";
+"Needs the {noun}'s folder path in plain English letters, digits and common punctuation, without \\ * ? \" < > |, on this engine. Move the {noun} to such a folder, or use its own setting." = "在此引擎上，{noun}所在資料夾的路徑只能使用一般英文字母、數字和常見標點（不含 \\ * ? \" < > |）。請把{noun}移到這樣的資料夾，或使用它自己的設定。";
 "Needs the engine's own dxgi.dll for this {noun}, which is missing from the engine's files. Reinstall the engine, or use the {noun}'s own setting." = "此{noun}需要引擎內建的 dxgi.dll，但引擎檔案中缺少它。請重新安裝引擎，或使用{noun}自己的設定。";
+"Needs a shorter path to this engine's files: it's longer than Windows allows for this {noun}. Use the {noun}'s own setting." = "需要更短的引擎檔案路徑：此引擎的檔案路徑超出了 Windows 對此{noun}允許的長度。請使用{noun}自己的設定。";
 "Set in {owner}'s settings, whose Windows environment this uses." = "請在 {owner} 的設定中設定，它使用該 Windows 環境。";
 "Needs Use DirectX 9 on." = "需要開啟「使用 DirectX 9」。";
 "Needs DirectX 9 via DXVK on." = "需要開啟「透過 DXVK 執行 DirectX 9」。";
@@ -1556,6 +1559,8 @@
 "Ready · its engine downloads at the first start" = "就緒 · 引擎會在首次啟動時下載";
 
 /* Setup.swift */
+"Not enough space to install" = "空間不足，無法安裝";
+"Install Anyway" = "仍要安裝";
 "Rosetta 2 didn't install. macOS asks for your password to install it; click Try Again and enter it." = "Rosetta 2 沒有安裝。安裝它時 macOS 會要求輸入你的密碼；請按一下「重試」並輸入。";
 "GStreamer (video cutscenes)" = "GStreamer（影片過場動畫）";
 "7-Zip (faster unpacking)" = "7-Zip（更快地解壓縮）";
@@ -1577,6 +1582,11 @@
 "Ferry is already installing something. Try again when it's done." = "Ferry 已在安裝其他內容。請在它完成後再試。";
 "%@ is back to %@. Games and apps pick it up the next time they start." = "%1$@ 已還原為 %2$@。遊戲和 App 會在下次啟動時使用它。";
 "Quit Sunshine first: Settings ▸ Streaming ▸ Quit Sunshine. Then remove it." = "請先結束 Sunshine：設定 ▸ 串流 ▸ 結束 Sunshine。然後再移除它。";
+"About %@ to download, %@ on disk" = "下載約 %1$@，佔用磁碟 %2$@";
+"About %@ on disk" = "佔用磁碟約 %@";
+
+/* SetupSpace.swift */
+"This needs about %@ free while it downloads and sets up, and this Mac has %@. If space runs out partway, it won't finish." = "下載和設定期間需要約 %1$@ 的可用空間，而這部 Mac 有 %2$@。如果中途空間用完，將無法完成。";
 
 /* SevenZip.swift */
 "Bad download link for 7-Zip." = "7-Zip 的下載連結有誤。";
@@ -1685,9 +1695,12 @@
 "Ferry keeps the list up to date as you add, rename and remove games, next to any apps you added in Sunshine yourself. Sunshine reads it when it starts." = "在你加入、重新命名和移除遊戲時，Ferry 會讓清單保持最新，它位於你自己在 Sunshine 中加入的任何 App 旁邊。Sunshine 啟動時會讀取它。";
 "Controllers" = "控制器";
 "Sunshine on a Mac passes on the other device's touch, keyboard and mouse. A controller held at the other device needs LizardByte's separate, paid virtual controller driver, which Ferry doesn't install. A controller connected to the Mac itself works as usual." = "Mac 上的 Sunshine 會轉送另一個裝置的觸控、鍵盤和滑鼠。在另一個裝置上握著的控制器需要 LizardByte 單獨提供的付費虛擬控制器驅動程式，Ferry 不會安裝它。直接連接到這部 Mac 的控制器則照常運作。";
+"End the stream?" = "要結束串流嗎？";
+"Quit Sunshine" = "結束 Sunshine";
+"Restart Sunshine" = "重新啟動 Sunshine";
+"A device is streaming from this Mac. Its stream will end." = "有裝置正在從這部 Mac 串流。其串流將會結束。";
 "Sunshine" = "Sunshine";
 "Sunshine %@" = "Sunshine %1$@";
-"Quit Sunshine" = "結束 Sunshine";
 "Open Sunshine's Page" = "打開 Sunshine 的頁面";
 "Pair a Device…" = "配對裝置…";
 "Ferry couldn't read Sunshine's settings file (sunshine.conf), so it left it as it is and couldn't limit Sunshine's page to this Mac. Make Sunshine's username and password right after opening it, or set Origin Web UI Allowed to PC in Sunshine's settings." = "Ferry 無法讀取 Sunshine 的設定檔（sunshine.conf），所以維持原樣，也無法把 Sunshine 的頁面限制在這部 Mac 上。請在打開 Sunshine 後立即建立使用者名稱和密碼，或在 Sunshine 的設定中把 Origin Web UI Allowed 設為 PC。";
@@ -1701,7 +1714,6 @@
 "Install Sunshine" = "安裝 Sunshine";
 "Downloads LizardByte's own Sunshine app (about 40 MB). Ferry checks it's signed by LizardByte." = "下載 LizardByte 的 Sunshine App（約 40 MB）。Ferry 會檢查它是否由 LizardByte 簽署。";
 "Open Sunshine" = "打開 Sunshine";
-"Restart Sunshine" = "重新啟動 Sunshine";
 "Quits Sunshine and opens it again, so it uses the permissions you allowed and the newest game list." = "結束 Sunshine 並重新打開，讓它使用你允許的權限和最新的遊戲列表。";
 "macOS asks to let Sunshine record the screen and the Mac's sound, and find devices on your network: click Allow." = "macOS 會詢問是否允許 Sunshine 錄製螢幕和 Mac 的聲音，並尋找你網路中的裝置：請按一下「允許」。";
 "Allow what Sunshine needs" = "允許 Sunshine 所需的權限";
@@ -1740,9 +1752,7 @@
 "That didn't pair: check the PIN Moonlight shows, or choose this Mac in Moonlight again for a new one, then click Look Again." = "配對未成功：請檢查 Moonlight 顯示的 PIN，或在 Moonlight 中再次選擇這部 Mac 以取得新的 PIN，然後按一下「重新尋找」。";
 
 /* Sunshine.swift */
-"Waiting for Ferry's setup to finish." = "正在等待 Ferry 的設定完成。";
 "Needs Ferry set up first: click Install in the main window." = "需要先設定好 Ferry：請在主視窗中按一下「安裝」。";
-"Waiting for the install or update in progress to finish." = "正在等待進行中的安裝或更新完成。";
 "Needs Sunshine: install it above." = "需要 Sunshine：請在上方安裝它。";
 "Needs Sunshine open: click Open Sunshine." = "需要打開 Sunshine：請按一下「打開 Sunshine」。";
 "%@ is paired more than once, so Sunshine refuses it." = "%1$@ 被配對了不止一次，因此 Sunshine 拒絕了它。";
@@ -1807,6 +1817,7 @@
 "End all programs of %@" = "結束 %1$@ 的所有程式";
 "CPU use. 100% is one full core. A program that sits at 0% for minutes while you wait is usually stuck." = "CPU 使用率。100% 相當於一個完整的核心。如果程式在你等待時一連幾分鐘停在 0%，通常是卡住了。";
 "GPU use: how much of the time the graphics chip spent on this program's drawing." = "GPU 使用率：繪圖晶片花在這個程式繪製上的時間比例。";
+"End Task" = "結束";
 "Close %@" = "關閉 %1$@";
 "End %@" = "結束 %1$@";
 
@@ -1864,6 +1875,7 @@
 "A launcher's window or login page is blank" = "啟動器的視窗或登入頁面是空白的";
 "The mouse is stuck inside the window" = "滑鼠被困在視窗裡";
 "The Mac's mouse pointer shows while I play" = "遊玩時顯示著 Mac 的滑鼠指標";
+"In full screen, clicks land too low or the picture looks stretched" = "全螢幕時按下的位置偏低，或畫面看起來被拉伸";
 "Anti-cheat stops it, or it can't play online" = "防作弊阻止了它，或它無法連線遊玩";
 "My VR headset shows nothing, or the game doesn't see it" = "我的 VR 頭戴式裝置什麼也不顯示，或者遊戲看不到它";
 "An Open or Save dialog looks like Windows, not the Mac's" = "「打開」或「儲存」對話框看起來像 Windows 的，而不是 Mac 的";
@@ -1931,6 +1943,9 @@
 "It's on for this %@, which lets it hide the Mac's pointer. If the pointer still shows, try the steps below." = "它在這個%1$@上是開啟的，這讓它可以隱藏 Mac 的指標。如果指標仍然顯示，請試試下面的步驟。";
 "Mach9 normally shows full-screen programs at a scaled, virtual resolution. In that mode it keeps the mouse in the %@ but can leave the Mac's pointer on screen. Exclusive full-screen lets the %@ hide it; the screen switches resolution when the %@ starts and quits." = "Mach9 通常以縮放後的虛擬解析度顯示全螢幕程式。在該模式下，它會把滑鼠留在這個%1$@內，但可能讓 Mac 的指標留在螢幕上。獨占全螢幕讓這個%2$@可以隱藏它；這個%3$@啟動和結束時，螢幕會切換解析度。";
 "Click once inside its window so it's the active app: macOS only lets the app in front hide the pointer. If its own menus use the mouse, the pointer comes back while they're open." = "在它的視窗內按一下，讓它成為使用中的 App：macOS 只允許最前面的 App 隱藏指標。如果它自己的選單要用滑鼠，選單打開期間指標會回來。";
+"When an Xbox PC game goes full screen while it starts, Ferry corrects its size by itself about 3 seconds later, and once more after about 10 seconds. If it's still wrong then, do this:" = "當 Xbox PC 遊戲在啟動過程中進入全螢幕時，Ferry 會在約 3 秒後自動修正它的大小，並在約 10 秒後再修正一次。如果之後仍然不對，請這樣做：";
+"Leave full screen, then go into it again: that gets the size right. Use the full-screen key or setting of the game or app itself, or the green window button if its window has one." = "離開全螢幕，然後重新進入：這樣大小就正確了。請使用遊戲或 App 自己的全螢幕按鍵或設定；如果視窗上有綠色按鈕，也可以用它。";
+"Before version %@ of Ferry's Wine Engine, a program that starts in full screen with a smaller resolution can sit too low, so some clicks land lower than the pointer. Update it in Settings ▸ Engines." = "在 %1$@ 版之前的 Ferry's Wine Engine 中，以較小解析度全螢幕啟動的程式可能會顯示得過低，因此有時按下的位置會落在指標下方。請在「設定 ▸ 引擎」中更新它。";
 "This points it at Ferry's shared copy." = "這會讓它指向 Ferry 的共用副本。";
 "Ferry installs it once (about 215 MB) and shares it between games; afterwards, turn on WebView2 for launchers here or in the game's settings." = "Ferry 會安裝一次（約 215 MB）並在遊戲之間共用；之後，請在這裡或遊戲的設定中開啟「啟動器的 WebView2」。";
 "WebView2 doesn't work for every launcher under Wine. If it stays blank, look for the launcher's offline mode, or add the game's own .exe to Ferry to start it without the launcher." = "在 Wine 下，WebView2 不是對每個啟動器都有效。如果仍然空白，請找找啟動器的離線模式，或把遊戲自己的 .exe 加入 Ferry，不經啟動器直接啟動它。";
@@ -2062,9 +2077,10 @@
 
 /* Updates.swift */
 "Finish Ferry's setup first; it installs the newest versions of everything." = "請先完成 Ferry 的設定；它會安裝所有內容的最新版本。";
-"Couldn't reach GitHub to check for updates. Check your internet connection and try again." = "無法連線到 GitHub 來檢查更新。請檢查網際網路連線後重試。";
 "Ferry %@ is available. Download it from the banner at the top of Ferry's window (Ferry-%@-Intel.dmg, the Intel Mac version)." = "Ferry %1$@ 可用。請從 Ferry 視窗頂部的橫幅下載它（Ferry-%2$@-Intel.dmg，Intel Mac 版本）。";
 "Ferry %@ is available. Download it from the banner at the top of Ferry's window." = "Ferry %1$@ 可用。請從 Ferry 視窗頂部的橫幅下載它。";
+"Couldn't reach GitHub to check for updates. Check your internet connection and try again." = "無法連線到 GitHub 來檢查更新。請檢查網際網路連線後重試。";
+"No engines are installed yet, so there's nothing to check. Install them with Settings ▸ Components ▸ Run Setup Again." = "尚未安裝任何引擎，因此沒有可檢查的內容。請使用「設定 ▸ 元件 ▸ 重新執行設定」安裝。";
 "Everything is up to date." = "一切都是最新的。";
 "Ferry %@ is installed. Your games and settings are kept." = "已安裝 Ferry %1$@。你的遊戲和設定都會保留。";
 "See What's New" = "查看新增功能";
@@ -2173,7 +2189,6 @@
 "Engines come from the free, open-source Wine and DXVK builds on GitHub; Visual C++, DirectX and .NET come from Microsoft. You can keep using your Mac while it installs." = "引擎來自 GitHub 上免費、開放原始碼的 Wine 和 DXVK 建構版本；Visual C++、DirectX 和 .NET 來自 Microsoft。安裝期間你可以繼續使用 Mac。";
 "Engines come from the free, open-source Wine, Game Porting Toolkit, DXVK and MetalSharp builds on GitHub; Visual C++, DirectX and .NET come from Microsoft. You can keep using your Mac while it installs." = "引擎來自 GitHub 上免費、開放原始碼的 Wine、Game Porting Toolkit、DXVK 和 MetalSharp 建構版本；Visual C++、DirectX 和 .NET 來自 Microsoft。安裝期間你可以繼續使用 Mac。";
 "Try Again" = "重試";
-"Install (about %@)" = "安裝（約 %1$@）";
 "Not selected" = "未選取";
 "Ferry needs these to run Windows games and programs, so they can't be turned off." = "Ferry 需要這些才能執行 Windows 遊戲和程式，所以無法關閉。";
 "Experimental downloads, not part of setup. Each is installed only when you click its button, and used only where you turn it on." = "實驗性下載，不屬於設定的一部分。每一項只在你按一下其按鈕時才安裝，且只用於你開啟它的地方。";

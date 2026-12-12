@@ -4,7 +4,7 @@ func runDevSwitchesTests() {
     let repo = ProcessInfo.processInfo.environment["FERRY_REPO"] ?? "."
     let files = ((try? FileManager.default.contentsOfDirectory(atPath: repo + "/Sources")) ?? []).filter { $0.hasSuffix(".swift") }
     check(files.count > 50, "read Sources")
-    let names = try! NSRegularExpression(pattern: #"FERRY_DEV_|\.dev(Xbox|ModConfirm|OpenWindow|Troubleshoot|GameSheet|ScrollAnchor)\("#)
+    let names = try! NSRegularExpression(pattern: #"FERRY_DEV_|devPressFreeUpSpace|\.dev(Xbox|ModConfirm|OpenWindow|Troubleshoot|GameSheet|ScrollAnchor)\("#)
     var outside: [String] = []
     for file in files.sorted() {
         var stack: [String] = []

@@ -23,6 +23,53 @@ enum Sunshine {
         NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first { !$0.isTerminated }
     }
 
+    struct Snapshot: Equatable {
+        var findings: [LogFinding] = []
+        var logRead = false
+        var accountMade: Bool?
+        var devices: [PairedDevice] = []
+        var confUnreadable = false
+        var games = 0
+        var listChanged: Date?
+    }
+
+    static func snapshot(folder: URL = configFolder) -> Snapshot {
+        let log = LogDoctor.read(folder.appendingPathComponent(logFile.lastPathComponent))
+        let state = try? Data(contentsOf: folder.appendingPathComponent(stateFile.lastPathComponent))
+        let apps = folder.appendingPathComponent(appsFile.lastPathComponent)
+        return Snapshot(findings: LogDoctor.sunshine(log), logRead: !log.isEmpty, accountMade: accountMade(log: log, state: state),
+                        devices: pairedDevices(state: state),
+                        confUnreadable: webUILimitUnknown(confFile: folder.appendingPathComponent(confFile.lastPathComponent)),
+                        games: ferryGames(in: try? Data(contentsOf: apps)).count,
+                        listChanged: (try? apps.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate)
+    }
+
+    static func videoPort(conf: String?) -> UInt16 {
+        let base = confValue("port", in: conf).flatMap { UInt16($0) } ?? 47989
+        return base &+ 9
+    }
+
+    static func isStreaming(pids: [Int32], conf: String?) -> Bool {
+        let port = videoPort(conf: conf)
+        return pids.contains { udpPorts(of: $0).contains(port) }
+    }
+
+    static func udpPorts(of pid: Int32) -> Set<UInt16> {
+        let size = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, nil, 0)
+        guard size > 0 else { return [] }
+        var files = [proc_fdinfo](repeating: proc_fdinfo(), count: Int(size) / MemoryLayout<proc_fdinfo>.stride + 16)
+        let got = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, &files, Int32(files.count * MemoryLayout<proc_fdinfo>.stride))
+        var ports: Set<UInt16> = []
+        for file in files.prefix(max(0, Int(got)) / MemoryLayout<proc_fdinfo>.stride) where file.proc_fdtype == UInt32(PROX_FDTYPE_SOCKET) {
+            var info = socket_fdinfo()
+            let length = Int32(MemoryLayout<socket_fdinfo>.size)
+            guard proc_pidfdinfo(pid, file.proc_fd, PROC_PIDFDSOCKETINFO, &info, length) == length,
+                  info.psi.soi_kind == Int32(SOCKINFO_IN), info.psi.soi_protocol == IPPROTO_UDP else { continue }
+            ports.insert(UInt16(truncatingIfNeeded: info.psi.soi_proto.pri_in.insi_lport).byteSwapped)
+        }
+        return ports
+    }
+
     static let launchCommand = "/usr/bin/open ferry://launch/"
 
     private static func isFerrys(_ app: [String: Any]) -> Bool {

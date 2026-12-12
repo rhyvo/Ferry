@@ -1,6 +1,6 @@
 ---
 title: Games made with Microsoft's GDK
-tags: microsoft gdk, xbox, microsoft store, xbox app, sign in, microsoftgame.config, protected exe, zip, import, export
+tags: microsoft gdk, xbox, microsoft store, xbox app, sign in, microsoftgame.config, protected exe, zip, import, export, full screen, clicks too low, stretched picture
 ---
 Ferry recognises games made with Microsoft's GDK, such as games from the Xbox app or Microsoft Store on PC. They are a folder, or a .zip of one, with a file called MicrosoftGame.config next to the game's .exe. They show as "Microsoft GDK" games. Ferry only runs a copy you made from your own PC. It doesn't download or decrypt games.
 
@@ -30,6 +30,11 @@ Signing in to Xbox:
 - Ferry keeps the sign-in in a private file on your Mac that only your user account can open, so the Mac never asks for your password for it. It is put into the game's environment only while the game runs.
 - The game's settings ▸ Tools & Saves ▸ Xbox ▸ Sign Out removes it. It's greyed out while a GDK game is running.
 - Online play works (online servers and friends), and so does offline play with no network.
+
+Full screen:
+- When such a game went full screen while starting, it could go on drawing at its window's size. The picture was slightly stretched, and clicks landed lower than the pointer, more so further down the screen.
+- From Ferry 1.6.1, Ferry corrects this by itself at start, on every engine these games run on: about 3 seconds after the game goes full screen, and once more after about 10 seconds. It was tried on one Mac, with one game on D3DMetal, and cured it there.
+- If it still happens, leave full screen and go into it again, with the game's own full-screen key or setting. That gets the size right. Troubleshoot ▸ "In full screen, clicks land too low or the picture looks stretched" says the same.
 
 Importing and exporting:
 When a game imports or exports a file (a save, a world, a mod), it opens Wine's own Explorer-style file dialog, starting in your Mac's Downloads folder. With Explorer file dialogs off in the game's Compatibility settings, they open Wine's plainer one instead.

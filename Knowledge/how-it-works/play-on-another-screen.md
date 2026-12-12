@@ -24,7 +24,7 @@ Permissions (System Settings ▸ Privacy & Security)
 macOS applies a change only when Sunshine starts again: click Restart Sunshine in Settings ▸ Streaming. Sunshine's own Restart keeps its first process, so it isn't enough. Ferry names a permission Sunshine's log says was refused.
 
 Restart and quit
-Settings ▸ Streaming has Restart Sunshine and Quit Sunshine. By hand: Control-click Sunshine's icon in the menu bar ▸ Quit (a plain click opens its page).
+Settings ▸ Streaming has both; either ends a stream, so Ferry asks first if a device is streaming. By hand: Control-click Sunshine's icon in the menu bar ▸ Quit (a plain click opens its page).
 
 The game list
 Each game is one app in Sunshine's list, next to your own (left alone). Choosing it opens a ferry://launch link, which only starts a game in your library. Sunshine reads the list when it starts: after adding or removing games, Restart Sunshine (the page says when).

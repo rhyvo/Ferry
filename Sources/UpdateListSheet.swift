@@ -4,6 +4,7 @@ struct UpdateListSheet: View {
     let title: String
     let items: [ReleaseNotes.Item]
     var note: String? = nil
+    var symbol = "arrow.triangle.2.circlepath"
     let primary: String
     let secondary: String?
     let action: () -> Void
@@ -12,7 +13,7 @@ struct UpdateListSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: FerryUI.headerSpacing) {
-                IconTile(symbol: "arrow.triangle.2.circlepath")
+                IconTile(symbol: symbol)
                 Text(title).font(.headline)
             }
             Card {
@@ -69,6 +70,7 @@ struct UpdatePrompts: ViewModifier {
             .sheet(isPresented: finished) {
                 UpdateListSheet(title: String(localized: "Updated"), items: model.finishedUpdate,
                                 note: String(localized: "Games and apps pick up the new versions the next time they start."),
+                                symbol: "checkmark.circle",
                                 primary: String(localized: "OK"), secondary: nil) {}
             }
     }
