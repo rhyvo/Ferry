@@ -196,8 +196,7 @@ struct ContentView: View {
             ModsView(gameID: target.id)
                 .environmentObject(model)
         }
-        .modifier(ErrorAlert())
-        .modifier(LowDiskAlert())
+        .background { MainWindowAlerts() }
         // Customizable: right-click the toolbar for Icon and Text, or to add, remove and arrange its buttons.
         .toolbar(id: "library") {
             ToolbarItem(id: "add") {
@@ -233,6 +232,10 @@ struct ContentView: View {
             ToolbarItem(id: "controller") {
                 Button { openWindow(id: "controller") } label: { Label("Controller", systemImage: "gamecontroller") }
                     .help("Remap controller buttons for every game and app, and save keybinds")
+            }
+            ToolbarItem(id: "tvMode") {
+                Button { TVModeController.shared.open() } label: { Label("Controller Mode", systemImage: "tv") }
+                    .help("Browse, install and play full screen with a controller")
             }
             ToolbarItem(id: "storage") {
                 settingsShortcut("Storage", "internaldrive", tab: "storage", help: "See what Ferry keeps on disk and free up space")
@@ -1246,6 +1249,7 @@ struct SettingsView: View {
             DefaultSettings().tabItem { Label("General", systemImage: "gearshape") }.tag("general")
             NewGameSettings().tabItem { Label("New Games", systemImage: "plus.app") }.tag("newGames")
             SystemSettings().tabItem { Label("System", systemImage: "lock.shield") }.tag("system")
+            TVModeSettings().tabItem { Label("Controller Mode", systemImage: "gamecontroller") }.tag("tvMode")
             StreamingSettings().tabItem { Label("Streaming", systemImage: "tv") }.tag("streaming")
             StorageView(showsDone: false).tabItem { Label("Storage", systemImage: "internaldrive") }.tag("storage")
             AISettingsView().tabItem { Label("AI", systemImage: "sparkles") }.tag("ai")
@@ -1630,7 +1634,7 @@ struct DefaultSettings: View {
                         .info(String(localized: "When Ferry can't tell from a program's files which graphics it uses (DirectX 9, 11, Vulkan…), it looks the game up on PCGamingWiki, a community database of PC games, and checks it for anti-cheat. Each game is looked up once, and Ferry ignores a page unless its title matches the game."))
                 }
             }
-            Text("Only the game's name is sent, to PCGamingWiki.").cardFooter()
+            Text("Only the game's name is sent, to PCGamingWiki. Controller Mode also downloads game artwork from Steam.").cardFooter()
 
             SectionHeading(String(localized: "Discord"))
             Card {
