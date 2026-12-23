@@ -242,6 +242,8 @@
 "Finish setting up Ferry first: click Install in the main window. After that you can drop in games and apps." = "Rond eerst de configuratie van Ferry af: klik in het hoofdvenster op 'Installeer'. Daarna kun je games en apps erin slepen.";
 "Ferry runs Windows .exe, .msi and .bat files. For a folder or a .zip, .rar or .7z, use Check Compatibility (⌘K), which finds the program inside." = "Ferry draait Windows-bestanden van het type .exe, .msi en .bat. Gebruik voor een map of een .zip-, .rar- of .7z-archief 'Controleer compatibiliteit' (⌘K), dat het programma erin vindt.";
 "%@ can't run in Ferry. %@" = "%1$@ kan niet draaien in Ferry. %2$@";
+"%@ is running in the Windows environment %@ shares with other games. Quit it first, then remove %@." = "%1$@ draait in de Windows-omgeving die %2$@ met andere games deelt. Stop het eerst en verwijder daarna %3$@.";
+"Ferry couldn't hand %@'s Windows environment over to %@, so nothing was removed." = "Ferry kon de Windows-omgeving van %1$@ niet overdragen aan %2$@, dus er is niets verwijderd.";
 "Choose a Windows game, app or installer" = "Kies een Windows-game, -app of -installatieprogramma";
 "Choose the .exe Ferry should start for %@" = "Kies de .exe die Ferry voor %1$@ moet starten";
 "%@ on the Linux engine" = "%1$@ op de Linux-engine";
@@ -791,6 +793,7 @@
 "Remove and Delete Its Environment and Saves" = "Verwijder en wis de omgeving en bewaarde games";
 "The assistant asked to remove %@." = "De assistent vroeg om %1$@ te verwijderen.";
 "Only the Ferry entry goes away. %@'s Windows environment, and the %@ inside it, stay." = "Alleen het onderdeel in Ferry verdwijnt. De Windows-omgeving van %1$@ en de %2$@ erin blijven bestaan.";
+"Only the Ferry entry goes away. Its Windows environment and saves are shared with other games on the same engine, so they stay, and %@ looks after them from now on." = "Alleen de vermelding in Ferry verdwijnt. De Windows-omgeving en bewaarde spellen worden gedeeld met andere games op dezelfde engine, dus die blijven, en %1$@ beheert ze voortaan.";
 "The %@'s own files on your Mac are never touched." = "De eigen bestanden van de %1$@ op je Mac worden nooit aangeraakt.";
 "Icon" = "Symbool";
 "Where its icon comes from, in the library and in Mac shortcuts." = "Waar het symbool vandaan komt, in de bibliotheek en in snelkoppelingen op de Mac.";
@@ -865,6 +868,9 @@
 "Wine's own game controller panel, to check that Windows sees the controller" = "Het eigen gamecontrollerpaneel van Wine, om te controleren of Windows de controller ziet";
 "Add Program to This Environment…" = "Voeg programma toe aan deze omgeving…";
 "Add a game or app this launcher installed, so it can start straight from Ferry" = "Voeg een game of app toe die deze launcher heeft geïnstalleerd, zodat hij rechtstreeks vanuit Ferry kan starten";
+"Use a Separate Environment" = "Gebruik een eigen omgeving";
+"Shares %@'s Windows environment" = "Deelt de Windows-omgeving van %1$@";
+"Games on the same engine share one environment: its Windows version and installed libraries. A separate one is created the next time this starts. The shared one isn't changed." = "Games op dezelfde engine delen één omgeving: de Windows-versie en de geïnstalleerde bibliotheken. Bij de volgende start wordt een eigen omgeving gemaakt. De gedeelde omgeving verandert niet.";
 "Xbox" = "Xbox";
 "Signed in to Xbox." = "Aangemeld bij Xbox.";
 "Sign Out" = "Meld af";
@@ -1619,13 +1625,14 @@
 "New %@ games and apps are copied from it, so they start right away. If deleted, Ferry rebuilds it (a few minutes) the next time a new one needs %@." = "Nieuwe games en apps voor %1$@ worden ervan gekopieerd, zodat ze meteen starten. Als hij wordt verwijderd, bouwt Ferry hem opnieuw op (een paar minuten) de volgende keer dat een nieuwe %2$@ nodig heeft.";
 "No program has WebView2 for launchers turned on. If one does later, Ferry installs it again." = "Bij geen enkel programma staat WebView2 voor launchers aan. Als dat later bij een programma gebeurt, installeert Ferry het opnieuw.";
 "Used by %@. If deleted, Ferry installs it again the next time one starts." = "Gebruikt door %1$@. Als het wordt verwijderd, installeert Ferry het opnieuw de volgende keer dat er een start.";
+"Saves" = "Bewaarde games";
+"Saves and settings of your games and apps, kept in your Mac's Documents folder so they don't depend on any Windows environment." = "Bewaarde spellen en instellingen van je games en apps, in de map Documenten van je Mac, zodat ze niet van een Windows-omgeving afhangen.";
 "Downloaded library installers" = "Gedownloade bibliotheekinstallatieprogramma's";
 "Kept so Ferry can reinstall Windows libraries without downloading them again." = "Bewaard zodat Ferry Windows-bibliotheken opnieuw kan installeren zonder ze opnieuw te downloaden.";
 "Game Porting Toolkit (D3DMetal %@, imported)" = "Game Porting Toolkit (D3DMetal %1$@, geïmporteerd)";
 "Bundled D3DMetal %@ (backup)" = "Meegeleverde D3DMetal %1$@ (reservekopie)";
 "Bundled D3DMetal (backup)" = "Meegeleverde D3DMetal (reservekopie)";
 "Kept because you imported another D3DMetal, so Settings ▸ Engines ▸ Restore Bundled Version can put this one back. It shares most of its files with the engine." = "Bewaard omdat je een andere D3DMetal hebt geïmporteerd, zodat 'Zet meegeleverde versie terug' in Instellingen ▸ Engines deze kan terugzetten. Het deelt de meeste bestanden met de engine.";
-"Saves" = "Bewaarde games";
 "The %@'s saves and settings, kept apart from its environments so switching engines or deleting an environment never loses them." = "De bewaarde games en instellingen van %1$@, apart van de omgevingen bewaard zodat wisselen van engine of het verwijderen van een omgeving ze nooit kwijtraakt.";
 "Shader cache" = "Shadercache";
 "Graphics already prepared for this %@, so it doesn't stutter preparing them again. If deleted, it's rebuilt as you play, with some stutter at first." = "Al voorbereide graphics voor %1$@, zodat het niet hapert als ze opnieuw worden voorbereid. Als hij wordt verwijderd, wordt hij tijdens het spelen opnieuw opgebouwd, eerst met wat haperingen.";
@@ -2281,6 +2288,9 @@
 "Use This Folder" = "Gebruik deze map";
 "Choose where games from archives are unpacked" = "Kies waar games uit archieven worden uitgepakt";
 "Defaults for New Games and Apps" = "Standaardwaarden voor nieuwe games en apps";
+"Keep games on the same engine in one Windows environment" = "Houd games op dezelfde engine in één Windows-omgeving";
+"A new game joins the Windows environment of a game already running on the same engine, instead of getting a copy of its own. Saves disk space. Games in one environment share its Windows version, display and keyboard settings and installed libraries. Installers, Xbox PC games and launchers such as Steam keep their own." = "Een nieuwe game gebruikt de Windows-omgeving van een game die al op dezelfde engine draait, in plaats van een eigen kopie te krijgen. Bespaart schijfruimte. Games in één omgeving delen de Windows-versie, beeld- en toetsenbordinstellingen en geïnstalleerde bibliotheken. Installatieprogramma’s, Xbox-pc-games en launchers zoals Steam houden hun eigen omgeving.";
+"Games already in your library stay where they are. Sort the library by Engine (View menu) to see them grouped." = "Games die al in je bibliotheek staan, blijven waar ze zijn. Sorteer de bibliotheek op Engine (menu Weergave) om ze gegroepeerd te zien.";
 "Install Windows libraries for games and apps outside the ready-made environments" = "Installeer Windows-bibliotheken voor games en apps buiten de kant-en-klare omgevingen";
 "Installs Visual C++, DirectX, .NET and other libraries the first time a game or app runs, if it didn't get a copy of a ready-made environment." = "Installeert Visual C++, DirectX, .NET en andere bibliotheken de eerste keer dat een game of app draait, als hij geen kopie van een kant-en-klare omgeving kreeg.";
 "New games and apps normally start from a ready-made environment that already has these." = "Nieuwe games en apps starten normaal uit een kant-en-klare omgeving die deze al heeft.";

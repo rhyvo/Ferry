@@ -64,6 +64,7 @@ binding: text: $row.value
 binding: text: field(row.id, \.key)
 binding: text: field(row.id, \.value)
 binding: Binding($draft)
+binding: Binding($draft)
 binding: Binding( get: { rows.first { $0.id == id }?[keyPath: part] ?? "" }, set: { value in guard let i = rows.firstIndex(where: { $0.id == id }) else { return } rows[i][keyPath: part] = value commit() })
 action: { if model.chooseCustomIcon(for: gameID) { game.wrappedValue.iconMode = .custom } }
 action: { let current = game.wrappedValue Task { draft = await model.retarget(current, to: program.url) } }

@@ -54,7 +54,8 @@ struct ContentView: View {
         let query = search.trimmingCharacters(in: .whitespaces)
         if !query.isEmpty { list = list.filter { $0.name.localizedCaseInsensitiveContains(query) } }
         switch sort {
-        case .added, .engine: break
+        case .added: break
+        case .engine: break
         case .name: list.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         case .recent: list.sort { ($0.lastPlayed ?? .distantPast) > ($1.lastPlayed ?? .distantPast) }
         }

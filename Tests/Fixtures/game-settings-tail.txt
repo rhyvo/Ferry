@@ -46,7 +46,7 @@
         }
         .onDisappear { removeHandoff?.finish("closed") }
         .confirmationDialog("Remove \(draft?.name ?? String(localized: "this program")) from Ferry?", isPresented: $confirmRemove) {
-            if draft?.sharedWith != nil {
+            if draft?.sharedWith != nil || model.environmentHeir(of: gameID) != nil {
                 Button("Remove") {
                     model.remove(gameID, deleteWindowsFiles: false)
                     dismiss()
@@ -73,6 +73,10 @@
         let asked = removeHandoff != nil ? String(localized: "The assistant asked to remove \(g.name).") : ""
         if g.sharedWith != nil {
             return sentences(asked, String(localized: "Only the Ferry entry goes away. \(model.environmentOwner(of: g).name)'s Windows environment, and the \(g.shownNoun) inside it, stay."))
+        }
+        if let heir = model.environmentHeir(of: g.id) {
+            return sentences(asked, String(localized: "Only the Ferry entry goes away. Its Windows environment and saves are shared with other games on the same engine, so they stay, and \(heir.name) looks after them from now on."),
+                             String(localized: "The \(g.shownNoun)'s own files on your Mac are never touched."))
         }
         let sharing = model.sharers(of: g.id).count
         let sharers = sharing == 0 ? "" : String(localized: "The \(sharing) programs added to its environment will be removed from Ferry too.")

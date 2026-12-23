@@ -242,6 +242,8 @@
 "Finish setting up Ferry first: click Install in the main window. After that you can drop in games and apps." = "Hãy hoàn tất thiết lập Ferry trước: nhấp Cài đặt trong cửa sổ chính. Sau đó bạn có thể thả trò chơi và ứng dụng vào.";
 "Ferry runs Windows .exe, .msi and .bat files. For a folder or a .zip, .rar or .7z, use Check Compatibility (⌘K), which finds the program inside." = "Ferry chạy các tệp Windows .exe, .msi và .bat. Với thư mục hoặc tệp .zip, .rar, .7z, hãy dùng Kiểm tra tương thích (⌘K), nó sẽ tìm chương trình bên trong.";
 "%@ can't run in Ferry. %@" = "%1$@ không chạy được trong Ferry. %2$@";
+"%@ is running in the Windows environment %@ shares with other games. Quit it first, then remove %@." = "%1$@ đang chạy trong môi trường Windows mà %2$@ dùng chung với các trò chơi khác. Hãy thoát nó trước, rồi xóa %3$@.";
+"Ferry couldn't hand %@'s Windows environment over to %@, so nothing was removed." = "Ferry không thể chuyển môi trường Windows của %1$@ sang %2$@, nên không có gì bị xóa.";
 "Choose a Windows game, app or installer" = "Chọn trò chơi, ứng dụng hoặc trình cài đặt Windows";
 "Choose the .exe Ferry should start for %@" = "Chọn tệp .exe mà Ferry nên khởi động cho %1$@";
 "%@ on the Linux engine" = "%1$@ trên engine Linux";
@@ -791,6 +793,7 @@
 "Remove and Delete Its Environment and Saves" = "Gỡ và xóa môi trường cùng tệp lưu của nó";
 "The assistant asked to remove %@." = "Trợ lý đã yêu cầu gỡ %1$@.";
 "Only the Ferry entry goes away. %@'s Windows environment, and the %@ inside it, stay." = "Chỉ mục của Ferry bị gỡ. Môi trường Windows của %1$@, và %2$@ bên trong nó, vẫn còn.";
+"Only the Ferry entry goes away. Its Windows environment and saves are shared with other games on the same engine, so they stay, and %@ looks after them from now on." = "Chỉ mục trong Ferry biến mất. Môi trường Windows và các bản lưu được dùng chung với các trò chơi khác trên cùng engine nên vẫn được giữ lại, và từ giờ %1$@ sẽ quản lý chúng.";
 "The %@'s own files on your Mac are never touched." = "Các tệp riêng của %1$@ trên máy Mac của bạn không bao giờ bị đụng đến.";
 "Icon" = "Biểu tượng";
 "Where its icon comes from, in the library and in Mac shortcuts." = "Biểu tượng của nó đến từ đâu, trong thư viện và trong lối tắt Mac.";
@@ -865,6 +868,9 @@
 "Wine's own game controller panel, to check that Windows sees the controller" = "Bảng điều khiển tay cầm của chính Wine, để kiểm tra Windows có thấy tay cầm không";
 "Add Program to This Environment…" = "Thêm chương trình vào môi trường này…";
 "Add a game or app this launcher installed, so it can start straight from Ferry" = "Thêm một trò chơi hoặc ứng dụng mà trình khởi chạy này đã cài, để nó khởi động thẳng từ Ferry";
+"Use a Separate Environment" = "Dùng môi trường riêng";
+"Shares %@'s Windows environment" = "Dùng chung môi trường Windows của %1$@";
+"Games on the same engine share one environment: its Windows version and installed libraries. A separate one is created the next time this starts. The shared one isn't changed." = "Các trò chơi trên cùng engine dùng chung một môi trường: phiên bản Windows và các thư viện đã cài. Một môi trường riêng sẽ được tạo ở lần khởi động tiếp theo. Môi trường dùng chung không thay đổi.";
 "Xbox" = "Xbox";
 "Signed in to Xbox." = "Đã đăng nhập Xbox.";
 "Sign Out" = "Đăng xuất";
@@ -1619,13 +1625,14 @@
 "New %@ games and apps are copied from it, so they start right away. If deleted, Ferry rebuilds it (a few minutes) the next time a new one needs %@." = "Trò chơi và ứng dụng %1$@ mới được sao chép từ nó, nên khởi động ngay. Nếu xóa, Ferry dựng lại (vài phút) vào lần tới một mục mới cần %2$@.";
 "No program has WebView2 for launchers turned on. If one does later, Ferry installs it again." = "Không chương trình nào bật WebView2 cho trình khởi chạy. Nếu sau này có, Ferry sẽ cài lại.";
 "Used by %@. If deleted, Ferry installs it again the next time one starts." = "Được %1$@ dùng. Nếu xóa, Ferry cài lại vào lần tới một mục khởi động.";
+"Saves" = "Tệp lưu";
+"Saves and settings of your games and apps, kept in your Mac's Documents folder so they don't depend on any Windows environment." = "Bản lưu và cài đặt của các trò chơi và ứng dụng, được giữ trong thư mục Tài liệu trên máy Mac để không phụ thuộc vào môi trường Windows nào.";
 "Downloaded library installers" = "Trình cài đặt thư viện đã tải";
 "Kept so Ferry can reinstall Windows libraries without downloading them again." = "Được giữ để Ferry cài lại thư viện Windows mà không phải tải lại.";
 "Game Porting Toolkit (D3DMetal %@, imported)" = "Game Porting Toolkit (D3DMetal %1$@, đã nhập)";
 "Bundled D3DMetal %@ (backup)" = "D3DMetal %1$@ đi kèm (sao lưu)";
 "Bundled D3DMetal (backup)" = "D3DMetal đi kèm (sao lưu)";
 "Kept because you imported another D3DMetal, so Settings ▸ Engines ▸ Restore Bundled Version can put this one back. It shares most of its files with the engine." = "Được giữ vì bạn đã nhập một D3DMetal khác, để Cài đặt ▸ Engine ▸ Khôi phục bản đi kèm có thể đặt lại bản này. Nó dùng chung phần lớn tệp với engine.";
-"Saves" = "Tệp lưu";
 "The %@'s saves and settings, kept apart from its environments so switching engines or deleting an environment never loses them." = "Tệp lưu và cài đặt của %1$@, được giữ tách khỏi các môi trường của nó để việc đổi engine hay xóa môi trường không bao giờ làm mất chúng.";
 "Shader cache" = "Bộ nhớ đệm shader";
 "Graphics already prepared for this %@, so it doesn't stutter preparing them again. If deleted, it's rebuilt as you play, with some stutter at first." = "Đồ họa đã được chuẩn bị sẵn cho %1$@ này, để nó không bị giật khi chuẩn bị lại. Nếu xóa, nó được dựng lại khi bạn chơi, ban đầu hơi giật.";
@@ -2281,6 +2288,9 @@
 "Use This Folder" = "Dùng thư mục này";
 "Choose where games from archives are unpacked" = "Chọn nơi giải nén trò chơi từ kho lưu trữ";
 "Defaults for New Games and Apps" = "Mặc định cho trò chơi và ứng dụng mới";
+"Keep games on the same engine in one Windows environment" = "Giữ các trò chơi cùng engine trong một môi trường Windows";
+"A new game joins the Windows environment of a game already running on the same engine, instead of getting a copy of its own. Saves disk space. Games in one environment share its Windows version, display and keyboard settings and installed libraries. Installers, Xbox PC games and launchers such as Steam keep their own." = "Trò chơi mới dùng môi trường Windows của một trò chơi đang chạy trên cùng engine, thay vì nhận một bản sao riêng. Tiết kiệm dung lượng ổ đĩa. Các trò chơi trong một môi trường dùng chung phiên bản Windows, cài đặt màn hình và bàn phím cùng các thư viện đã cài. Trình cài đặt, trò chơi Xbox PC và trình khởi chạy như Steam giữ môi trường riêng.";
+"Games already in your library stay where they are. Sort the library by Engine (View menu) to see them grouped." = "Các trò chơi đã có trong thư viện vẫn ở nguyên chỗ cũ. Sắp xếp thư viện theo Engine (menu Xem) để thấy chúng theo nhóm.";
 "Install Windows libraries for games and apps outside the ready-made environments" = "Cài thư viện Windows cho trò chơi và ứng dụng ngoài các môi trường dựng sẵn";
 "Installs Visual C++, DirectX, .NET and other libraries the first time a game or app runs, if it didn't get a copy of a ready-made environment." = "Cài Visual C++, DirectX, .NET và các thư viện khác vào lần đầu một trò chơi hoặc ứng dụng chạy, nếu nó không nhận được bản sao của môi trường dựng sẵn.";
 "New games and apps normally start from a ready-made environment that already has these." = "Trò chơi và ứng dụng mới thường bắt đầu từ một môi trường dựng sẵn đã có sẵn những thứ này.";

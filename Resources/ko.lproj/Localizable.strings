@@ -242,6 +242,8 @@
 "Finish setting up Ferry first: click Install in the main window. After that you can drop in games and apps." = "먼저 Ferry 설정을 마치세요. 메인 창에서 설치를 누르세요. 그런 다음 게임과 앱을 끌어다 놓을 수 있습니다.";
 "Ferry runs Windows .exe, .msi and .bat files. For a folder or a .zip, .rar or .7z, use Check Compatibility (⌘K), which finds the program inside." = "Ferry는 Windows .exe, .msi, .bat 파일을 실행합니다. 폴더나 .zip, .rar, .7z는 안에서 프로그램을 찾아 주는 호환성 검사(⌘K)를 사용하세요.";
 "%@ can't run in Ferry. %@" = "%1$@은(는) Ferry에서 실행할 수 없습니다. %2$@";
+"%@ is running in the Windows environment %@ shares with other games. Quit it first, then remove %@." = "%1$@이(가) %2$@이(가) 다른 게임과 공유하는 Windows 환경에서 실행 중입니다. 먼저 종료한 다음 %3$@을(를) 제거하십시오.";
+"Ferry couldn't hand %@'s Windows environment over to %@, so nothing was removed." = "Ferry가 %1$@의 Windows 환경을 %2$@에 넘기지 못해 아무것도 제거하지 않았습니다.";
 "Choose a Windows game, app or installer" = "Windows 게임, 앱 또는 설치 프로그램 선택";
 "Choose the .exe Ferry should start for %@" = "%1$@에서 Ferry가 시작할 .exe 선택";
 "%@ on the Linux engine" = "Linux 엔진의 %1$@";
@@ -791,6 +793,7 @@
 "Remove and Delete Its Environment and Saves" = "제거하고 환경과 저장 파일도 삭제";
 "The assistant asked to remove %@." = "어시스턴트가 %1$@ 제거를 요청했습니다.";
 "Only the Ferry entry goes away. %@'s Windows environment, and the %@ inside it, stay." = "Ferry 항목만 사라집니다. %1$@의 Windows 환경과 그 안의 %2$@은(는) 남습니다.";
+"Only the Ferry entry goes away. Its Windows environment and saves are shared with other games on the same engine, so they stay, and %@ looks after them from now on." = "Ferry의 항목만 사라집니다. Windows 환경과 저장 데이터는 같은 엔진의 다른 게임과 공유되므로 그대로 남고, 이제부터 %1$@이(가) 관리합니다.";
 "The %@'s own files on your Mac are never touched." = "Mac에 있는 %1$@의 자체 파일은 절대 건드리지 않습니다.";
 "Icon" = "아이콘";
 "Where its icon comes from, in the library and in Mac shortcuts." = "라이브러리와 Mac 단축키에서 아이콘을 가져오는 곳입니다.";
@@ -865,6 +868,9 @@
 "Wine's own game controller panel, to check that Windows sees the controller" = "Windows가 컨트롤러를 인식하는지 확인하는 Wine 자체 게임 컨트롤러 패널";
 "Add Program to This Environment…" = "이 환경에 프로그램 추가…";
 "Add a game or app this launcher installed, so it can start straight from Ferry" = "이 런처가 설치한 게임이나 앱을 추가해 Ferry에서 바로 시작할 수 있게 합니다";
+"Use a Separate Environment" = "별도 환경 사용";
+"Shares %@'s Windows environment" = "%1$@의 Windows 환경을 공유 중";
+"Games on the same engine share one environment: its Windows version and installed libraries. A separate one is created the next time this starts. The shared one isn't changed." = "같은 엔진의 게임은 하나의 환경(Windows 버전과 설치된 라이브러리)을 공유합니다. 다음에 시작할 때 별도 환경이 만들어집니다. 공유 환경은 바뀌지 않습니다.";
 "Xbox" = "Xbox";
 "Signed in to Xbox." = "Xbox에 로그인되어 있습니다.";
 "Sign Out" = "로그아웃";
@@ -1619,13 +1625,14 @@
 "New %@ games and apps are copied from it, so they start right away. If deleted, Ferry rebuilds it (a few minutes) the next time a new one needs %@." = "새 %1$@ 게임과 앱이 여기서 복사되어 바로 시작됩니다. 삭제하면 새 항목이 %2$@을(를) 필요로 할 때 Ferry가 다시 만듭니다(몇 분).";
 "No program has WebView2 for launchers turned on. If one does later, Ferry installs it again." = "런처용 WebView2를 켠 프로그램이 없습니다. 나중에 켜는 프로그램이 있으면 Ferry가 다시 설치합니다.";
 "Used by %@. If deleted, Ferry installs it again the next time one starts." = "%1$@에서 사용합니다. 삭제하면 다음에 시작할 때 Ferry가 다시 설치합니다.";
+"Saves" = "저장 파일";
+"Saves and settings of your games and apps, kept in your Mac's Documents folder so they don't depend on any Windows environment." = "게임과 앱의 저장 데이터와 설정입니다. 어떤 Windows 환경에도 의존하지 않도록 Mac의 문서 폴더에 보관됩니다.";
 "Downloaded library installers" = "다운로드한 라이브러리 설치 프로그램";
 "Kept so Ferry can reinstall Windows libraries without downloading them again." = "Ferry가 Windows 라이브러리를 다시 다운로드하지 않고 재설치할 수 있도록 보관합니다.";
 "Game Porting Toolkit (D3DMetal %@, imported)" = "Game Porting Toolkit (D3DMetal %1$@, 가져옴)";
 "Bundled D3DMetal %@ (backup)" = "기본 제공 D3DMetal %1$@ (백업)";
 "Bundled D3DMetal (backup)" = "기본 제공 D3DMetal (백업)";
 "Kept because you imported another D3DMetal, so Settings ▸ Engines ▸ Restore Bundled Version can put this one back. It shares most of its files with the engine." = "다른 D3DMetal을 가져왔기 때문에 보관 중이며, 설정 ▸ 엔진 ▸ 기본 제공 버전 복원으로 되돌릴 수 있습니다. 파일 대부분을 엔진과 공유합니다.";
-"Saves" = "저장 파일";
 "The %@'s saves and settings, kept apart from its environments so switching engines or deleting an environment never loses them." = "%1$@의 저장 파일과 설정으로, 환경과 따로 보관되므로 엔진을 바꾸거나 환경을 삭제해도 사라지지 않습니다.";
 "Shader cache" = "셰이더 캐시";
 "Graphics already prepared for this %@, so it doesn't stutter preparing them again. If deleted, it's rebuilt as you play, with some stutter at first." = "이 %1$@에 대해 이미 준비된 그래픽으로, 다시 준비하느라 끊기지 않게 합니다. 삭제하면 플레이하면서 다시 만들어지며 처음에는 조금 끊깁니다.";
@@ -2281,6 +2288,9 @@
 "Use This Folder" = "이 폴더 사용";
 "Choose where games from archives are unpacked" = "압축 파일의 게임을 풀 위치를 선택하세요";
 "Defaults for New Games and Apps" = "새 게임과 앱의 기본값";
+"Keep games on the same engine in one Windows environment" = "같은 엔진의 게임을 하나의 Windows 환경에 유지";
+"A new game joins the Windows environment of a game already running on the same engine, instead of getting a copy of its own. Saves disk space. Games in one environment share its Windows version, display and keyboard settings and installed libraries. Installers, Xbox PC games and launchers such as Steam keep their own." = "새 게임은 자체 복사본을 받는 대신 같은 엔진에서 이미 실행 중인 게임의 Windows 환경에 들어갑니다. 디스크 공간을 절약합니다. 한 환경의 게임은 Windows 버전, 디스플레이 및 키보드 설정, 설치된 라이브러리를 공유합니다. 설치 프로그램, Xbox PC 게임, Steam 같은 런처는 자체 환경을 유지합니다.";
+"Games already in your library stay where they are. Sort the library by Engine (View menu) to see them grouped." = "이미 보관함에 있는 게임은 그대로 유지됩니다. 보관함을 엔진순으로 정렬하면(보기 메뉴) 그룹별로 볼 수 있습니다.";
 "Install Windows libraries for games and apps outside the ready-made environments" = "미리 만들어진 환경 밖의 게임과 앱용 Windows 라이브러리 설치";
 "Installs Visual C++, DirectX, .NET and other libraries the first time a game or app runs, if it didn't get a copy of a ready-made environment." = "게임이나 앱이 미리 만들어진 환경의 사본을 받지 못한 경우 처음 실행할 때 Visual C++, DirectX, .NET 등의 라이브러리를 설치합니다.";
 "New games and apps normally start from a ready-made environment that already has these." = "새 게임과 앱은 보통 이미 이런 것이 들어 있는 미리 만들어진 환경에서 시작합니다.";

@@ -242,6 +242,8 @@
 "Finish setting up Ferry first: click Install in the main window. After that you can drop in games and apps." = "Önce Ferry'nin kurulumunu bitirin: ana penceredeki Yükle'ye tıklayın. Sonra oyun ve uygulamaları içine bırakabilirsiniz.";
 "Ferry runs Windows .exe, .msi and .bat files. For a folder or a .zip, .rar or .7z, use Check Compatibility (⌘K), which finds the program inside." = "Ferry, Windows .exe, .msi ve .bat dosyalarını çalıştırır. Bir klasör veya .zip, .rar ya da .7z için içindeki programı bulan Uyumluluğu Kontrol Et'i (⌘K) kullanın.";
 "%@ can't run in Ferry. %@" = "%1$@ Ferry'de çalışamaz. %2$@";
+"%@ is running in the Windows environment %@ shares with other games. Quit it first, then remove %@." = "%1$@, %2$@ uygulamasının diğer oyunlarla paylaştığı Windows ortamında çalışıyor. Önce onu kapatın, sonra %3$@ uygulamasını kaldırın.";
+"Ferry couldn't hand %@'s Windows environment over to %@, so nothing was removed." = "Ferry, %1$@ uygulamasının Windows ortamını %2$@ uygulamasına devredemedi, bu yüzden hiçbir şey kaldırılmadı.";
 "Choose a Windows game, app or installer" = "Bir Windows oyunu, uygulaması veya yükleyicisi seçin";
 "Choose the .exe Ferry should start for %@" = "Ferry'nin %1$@ için başlatacağı .exe dosyasını seçin";
 "%@ on the Linux engine" = "Linux motorunda %1$@";
@@ -791,6 +793,7 @@
 "Remove and Delete Its Environment and Saves" = "Kaldır ve Ortamını ile Kayıtlarını Sil";
 "The assistant asked to remove %@." = "Asistan %1$@ kaldırılmasını istedi.";
 "Only the Ferry entry goes away. %@'s Windows environment, and the %@ inside it, stay." = "Yalnızca Ferry girişi kaybolur. %1$@ Windows ortamı ve içindeki %2$@ kalır.";
+"Only the Ferry entry goes away. Its Windows environment and saves are shared with other games on the same engine, so they stay, and %@ looks after them from now on." = "Yalnızca Ferry’deki kayıt kaldırılır. Windows ortamı ve kayıtlı oyunlar aynı motordaki diğer oyunlarla paylaşıldığı için yerinde kalır ve bundan sonra onlarla %1$@ ilgilenir.";
 "The %@'s own files on your Mac are never touched." = "%1$@ için Mac'inizdeki kendi dosyalara asla dokunulmaz.";
 "Icon" = "Simge";
 "Where its icon comes from, in the library and in Mac shortcuts." = "Simgesinin kitaplıkta ve Mac kısayollarında nereden geldiği.";
@@ -865,6 +868,9 @@
 "Wine's own game controller panel, to check that Windows sees the controller" = "Windows'un kontrolcüyü görüp görmediğini denetlemek için Wine'ın kendi oyun kontrolcüsü paneli";
 "Add Program to This Environment…" = "Bu Ortama Program Ekle…";
 "Add a game or app this launcher installed, so it can start straight from Ferry" = "Bu başlatıcının yüklediği bir oyunu veya uygulamayı, doğrudan Ferry'den başlayabilsin diye ekleyin";
+"Use a Separate Environment" = "Ayrı Bir Ortam Kullan";
+"Shares %@'s Windows environment" = "%1$@ uygulamasının Windows ortamını paylaşıyor";
+"Games on the same engine share one environment: its Windows version and installed libraries. A separate one is created the next time this starts. The shared one isn't changed." = "Aynı motordaki oyunlar tek bir ortamı paylaşır: Windows sürümü ve yüklü kitaplıklar. Bir sonraki başlatmada ayrı bir ortam oluşturulur. Paylaşılan ortam değişmez.";
 "Xbox" = "Xbox";
 "Signed in to Xbox." = "Xbox'ta oturum açıldı.";
 "Sign Out" = "Oturumu Kapat";
@@ -1619,13 +1625,14 @@
 "New %@ games and apps are copied from it, so they start right away. If deleted, Ferry rebuilds it (a few minutes) the next time a new one needs %@." = "Yeni %1$@ oyunları ve uygulamaları ondan kopyalanır, böylece hemen başlarlar. Silinirse Ferry, yeni bir %2$@ gerektirdiğinde onu yeniden oluşturur (birkaç dakika).";
 "No program has WebView2 for launchers turned on. If one does later, Ferry installs it again." = "Hiçbir programda Başlatıcılar için WebView2 açık değil. Sonradan biri açarsa Ferry onu yeniden yükler.";
 "Used by %@. If deleted, Ferry installs it again the next time one starts." = "%1$@ tarafından kullanılıyor. Silinirse Ferry, biri başladığında onu yeniden yükler.";
+"Saves" = "Kayıtlar";
+"Saves and settings of your games and apps, kept in your Mac's Documents folder so they don't depend on any Windows environment." = "Oyunlarınızın ve uygulamalarınızın kayıtları ve ayarları; hiçbir Windows ortamına bağlı olmamaları için Mac’inizin Belgeler klasöründe tutulur.";
 "Downloaded library installers" = "İndirilen kitaplık yükleyicileri";
 "Kept so Ferry can reinstall Windows libraries without downloading them again." = "Ferry'nin Windows kitaplıklarını yeniden indirmeden yeniden yükleyebilmesi için saklanır.";
 "Game Porting Toolkit (D3DMetal %@, imported)" = "Game Porting Toolkit (D3DMetal %1$@, içe aktarılmış)";
 "Bundled D3DMetal %@ (backup)" = "Birlikte gelen D3DMetal %1$@ (yedek)";
 "Bundled D3DMetal (backup)" = "Birlikte gelen D3DMetal (yedek)";
 "Kept because you imported another D3DMetal, so Settings ▸ Engines ▸ Restore Bundled Version can put this one back. It shares most of its files with the engine." = "Başka bir D3DMetal içe aktardığınız için saklanır; böylece Ayarlar ▸ Motorlar ▸ Birlikte Gelen Sürümü Geri Yükle bunu geri koyabilir. Dosyalarının çoğunu motorla paylaşır.";
-"Saves" = "Kayıtlar";
 "The %@'s saves and settings, kept apart from its environments so switching engines or deleting an environment never loses them." = "%1$@ kayıtları ve ayarları, ortamlarından ayrı tutulur; böylece motor değiştirmek veya bir ortamı silmek onları asla kaybettirmez.";
 "Shader cache" = "Gölgelendirici önbelleği";
 "Graphics already prepared for this %@, so it doesn't stutter preparing them again. If deleted, it's rebuilt as you play, with some stutter at first." = "%1$@ için önceden hazırlanmış grafikler; böylece onları yeniden hazırlarken takılmaz. Silinirse oynarken yeniden oluşturulur, başta biraz takılmayla.";
@@ -2281,6 +2288,9 @@
 "Use This Folder" = "Bu Klasörü Kullan";
 "Choose where games from archives are unpacked" = "Arşivlerden oyunların nereye açılacağını seçin";
 "Defaults for New Games and Apps" = "Yeni Oyunlar ve Uygulamalar İçin Varsayılanlar";
+"Keep games on the same engine in one Windows environment" = "Aynı motordaki oyunları tek bir Windows ortamında tut";
+"A new game joins the Windows environment of a game already running on the same engine, instead of getting a copy of its own. Saves disk space. Games in one environment share its Windows version, display and keyboard settings and installed libraries. Installers, Xbox PC games and launchers such as Steam keep their own." = "Yeni bir oyun, kendi kopyasını almak yerine aynı motorda çalışan bir oyunun Windows ortamına katılır. Disk alanından tasarruf sağlar. Bir ortamdaki oyunlar Windows sürümünü, ekran ve klavye ayarlarını ve yüklü kitaplıkları paylaşır. Yükleyiciler, Xbox PC oyunları ve Steam gibi başlatıcılar kendi ortamlarını korur.";
+"Games already in your library stay where they are. Sort the library by Engine (View menu) to see them grouped." = "Arşivinizde zaten bulunan oyunlar oldukları yerde kalır. Onları gruplanmış görmek için arşivi Motora göre sıralayın (Görüntü menüsü).";
 "Install Windows libraries for games and apps outside the ready-made environments" = "Hazır ortamların dışındaki oyunlar ve uygulamalar için Windows kitaplıklarını yükle";
 "Installs Visual C++, DirectX, .NET and other libraries the first time a game or app runs, if it didn't get a copy of a ready-made environment." = "Bir oyun veya uygulama hazır bir ortamın kopyasını almadıysa ilk çalıştığında Visual C++, DirectX, .NET ve diğer kitaplıkları yükler.";
 "New games and apps normally start from a ready-made environment that already has these." = "Yeni oyunlar ve uygulamalar normalde bunlara zaten sahip hazır bir ortamdan başlar.";
