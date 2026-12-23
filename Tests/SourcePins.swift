@@ -1,8 +1,33 @@
 import Foundation
 
-func repoText(_ path: String) -> String {
+/// A file of the repository. Swift files come as `codeOnly` unless `raw`: the published copy of Sources/ has no comments.
+func repoText(_ path: String, raw: Bool = false) -> String {
     let repo = ProcessInfo.processInfo.environment["FERRY_REPO"] ?? "."
-    return (try? String(contentsOfFile: repo + "/" + path, encoding: .utf8)) ?? ""
+    let text = (try? String(contentsOfFile: repo + "/" + path, encoding: .utf8)) ?? ""
+    return path.hasSuffix(".swift") && !raw ? codeOnly(text) : text
+}
+
+/// Swift code without its comments and empty lines, so a comparison holds with and without them.
+func codeOnly(_ text: String) -> String {
+    var inBlock = false   // inside a """ string, where // is text
+    return text.components(separatedBy: "\n").map { line in
+        guard line.contains("//") || line.contains("\"\"\"") else { return line }
+        let chars = Array(line)
+        var i = 0, inString = false
+        while i < chars.count {
+            if chars[i...].starts(with: "\"\"\"") { inBlock.toggle(); i += 3; continue }
+            if !inBlock {
+                if inString, chars[i] == "\\" { i += 2; continue }
+                if chars[i] == "\"" { inString.toggle() }
+                if !inString, chars[i...].starts(with: "//") {
+                    return String(String(chars[..<i]).reversed().drop { $0 == " " }.reversed())
+                }
+            }
+            i += 1
+        }
+        return line
+    }
+    .filter { !$0.allSatisfy(\.isWhitespace) }.joined(separator: "\n")
 }
 
 func pinFixture(_ path: String) -> [(String, String)] {
@@ -34,8 +59,9 @@ func checkLookOnlyPins(_ file: String, fixture name: String) {
     let blocks = repoText("Tests/Fixtures/\(name)-verbatim.txt").components(separatedBy: "\n#----\n").dropFirst()
     check(blocks.count > 3, "read Tests/Fixtures/\(name)-verbatim.txt")
     let code = unindented(source)
-    for block in blocks where !unindented(block).isEmpty {
-        check(code.contains(unindented(block)), "\(file) keeps verbatim: \(block.trimmingCharacters(in: .whitespacesAndNewlines).prefix(160))")
+    for block in blocks {
+        let pinned = unindented(codeOnly(block))
+        check(pinned.isEmpty || code.contains(pinned), "\(file) keeps verbatim: \(block.trimmingCharacters(in: .whitespacesAndNewlines).prefix(160))")
     }
 }
 
@@ -147,7 +173,7 @@ func checkCountedPins(_ file: String, fixture name: String) {
     for block in blocks {
         var lines = block.components(separatedBy: "\n")
         guard let want = Int(lines.removeFirst()) else { check(false, "\(name)-counted.txt: each block starts with its count"); continue }
-        let text = unindented(lines.joined(separator: "\n"))
+        let text = unindented(codeOnly(lines.joined(separator: "\n")))
         let found = code.components(separatedBy: text).count - 1
         check(!text.isEmpty && found >= want, "\(file) keeps \(want)× (has \(found)×): \(text.prefix(160))")
     }
@@ -158,8 +184,8 @@ func checkExactPins(_ file: String, fixture name: String) {
     let blocks = repoText("Tests/Fixtures/\(name)-exact.txt").components(separatedBy: "\n#----\n").dropFirst()
     check(!blocks.isEmpty, "read Tests/Fixtures/\(name)-exact.txt")
     for block in blocks {
-        let text = block.hasSuffix("\n") ? String(block.dropLast()) : block
-        check(source.contains(text), "\(file) keeps byte for byte: \(text.prefix(160))")
+        let text = codeOnly(block)
+        check(!text.isEmpty && source.contains(text), "\(file) keeps exactly: \(text.prefix(160))")
     }
 }
 

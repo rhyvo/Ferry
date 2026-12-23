@@ -155,7 +155,7 @@ func runVSyncHelperTests() {
     check(unindented(app).contains(unindented(VSyncHelperPins.registry)) && app.contains("applyUpstreamDXMT(p)\n            await applyDXGIHelperOverride(p)"),
           "dxgi_registry_written_after_placement")
     check(!app.contains("nativeFirst(\"dxgi\"") && !app.contains("for name in vsync + padHelpers"), "dxgi_never_native_first_by_base_name")
-    check(app.contains("case .wined3d, .auto, .ferry:   // never .ferry here: its path is .dxvk or .wined3d\n            overrides = \"dxgi,d3d9,d3d10core,d3d11,d3d12=b\""),
+    check(app.contains("case .wined3d, .auto, .ferry:\n            overrides = \"dxgi,d3d9,d3d10core,d3d11,d3d12=b\""),
           "wined3d_path_dxgi_builtin")
 
     let c = repoText("Helpers/dxgi-vsync.c")

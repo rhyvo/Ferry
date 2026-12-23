@@ -8,7 +8,7 @@ func runDevSwitchesTests() {
     var outside: [String] = []
     for file in files.sorted() {
         var stack: [String] = []
-        for (n, raw) in repoText("Sources/" + file).components(separatedBy: "\n").enumerated() {
+        for (n, raw) in repoText("Sources/" + file, raw: true).components(separatedBy: "\n").enumerated() {
             let line = raw.trimmingCharacters(in: .whitespaces)
             if line.hasPrefix("#if") {
                 stack.append(line == "#if !FERRY_RELEASE" ? "dev" : line == "#if FERRY_RELEASE" ? "release" : "other")

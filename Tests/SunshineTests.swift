@@ -298,7 +298,7 @@ private func streamingPageTests(log: String, findings: [LogFinding]) {
     check(!Sunshine.isStreaming(pids: [me], conf: portConf), "streaming: over once the port is closed")
 
     let page = repoText("Sources/StreamingView.swift")
-    let settings = page.components(separatedBy: "/// Remove Extra Pairings, with the sign-in").first ?? ""
+    let settings = page.components(separatedBy: "struct SunshineRemoveExtraSheet").first ?? ""
     check(page.contains("queue.async {\n            let read = Sunshine.snapshot()\n            DispatchQueue.main.async { if self.snapshot != read { self.snapshot = read } }")
           && page.components(separatedBy: "Sunshine.snapshot()").count == 2 && !settings.contains("contentsOf:"), "streaming page: files read off the main thread")
     check(page.contains(".background(WindowVisibility { windowVisible = $0 })\n        .task(id: windowVisible) {\n            while windowVisible && !Task.isCancelled {"),

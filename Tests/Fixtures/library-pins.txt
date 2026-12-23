@@ -165,7 +165,7 @@ action: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.troubles
 action: {}
 action: { model.showStorage = true }
 action: {}
-action: { model.lowPowerAcknowledged = true // After this alert closes: play() may need to show the low-space one. DispatchQueue.main.async { model.play(id) } }
+action: { model.lowPowerAcknowledged = true DispatchQueue.main.async { model.play(id) } }
 action: { if let url = URL(string: "x-apple.systempreferences:com.apple.Battery-Settings.extension") { NSWorkspace.shared.open(url) } }
 action: {}
 action: { if var g = model.game(id) { g.settings.hideROV = true; model.update(g) } }
