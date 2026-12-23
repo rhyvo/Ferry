@@ -741,6 +741,7 @@
 "Add Windows Program…" = "Add Windows Program…";
 "Check Compatibility…" = "Check Compatibility…";
 "Sort Library By" = "Sort Library By";
+"Controller Mode" = "Controller Mode";
 "Play" = "Play";
 "Settings…" = "Settings…";
 "Troubleshoot…" = "Troubleshoot…";
@@ -1352,6 +1353,9 @@
 "Memory pressure is how hard macOS is working to find room: green is fine; orange or red means games will stutter as memory is compressed or moved to disk." = "Memory pressure is how hard macOS is working to find room: green is fine; orange or red means games will stutter as memory is compressed or moved to disk.";
 "%@ %@" = "%1$@ %2$@";
 
+/* PlayStationPadsSetup.swift */
+"%@ is running in the same Windows environment, so PlayStation controllers stay as they are until you quit it and start %@ again." = "%1$@ is running in the same Windows environment, so PlayStation controllers stay as they are until you quit it and start %2$@ again.";
+
 /* ProgramChoice.swift */
 "Single-player" = "Single-player";
 "Multiplayer" = "Multiplayer";
@@ -1506,6 +1510,8 @@
 "The Windows version the {noun} sees. Some older programs refuse to start, or behave differently, on newer versions." = "The Windows version the {noun} sees. Some older programs refuse to start, or behave differently, on newer versions.";
 "Windows language" = "Windows language";
 "The language and region Windows tells the {noun} it has. Many games made for Japan, China, Korea or Russia show garbled text, crash or won't start unless Windows is set to their language, because they write text in that language's old character set. This changes only what the {noun} sees, not the {noun}'s own language setting." = "The language and region Windows tells the {noun} it has. Many games made for Japan, China, Korea or Russia show garbled text, crash or won't start unless Windows is set to their language, because they write text in that language's old character set. This changes only what the {noun} sees, not the {noun}'s own language setting.";
+"PlayStation controllers" = "PlayStation controllers";
+"How the {noun} sees a DualSense or DualShock 4. As an Xbox controller it works almost everywhere. As a PlayStation controller, games that support it show its icons; others can mix up the buttons. Automatic uses PlayStation only when PCGamingWiki lists support for both these controllers and their icons, unless you remapped buttons." = "How the {noun} sees a DualSense or DualShock 4. As an Xbox controller it works almost everywhere. As a PlayStation controller, games that support it show its icons; others can mix up the buttons. Automatic uses PlayStation only when PCGamingWiki lists support for both these controllers and their icons, unless you remapped buttons.";
 "⌘ Command as Ctrl" = "⌘ Command as Ctrl";
 "Command works as Ctrl in the {noun}, so ⌘C and ⌘S act as Ctrl+C and Ctrl+S." = "Command works as Ctrl in the {noun}, so ⌘C and ⌘S act as Ctrl+C and Ctrl+S.";
 "⌥ Option as Alt" = "⌥ Option as Alt";
@@ -1785,6 +1791,60 @@
 "GitHub sent an answer Ferry couldn't read for %@." = "GitHub sent an answer Ferry couldn't read for %1$@.";
 "Bad release address for %@." = "Bad release address for %1$@.";
 
+/* TVModeView.swift */
+"Games and programs you add show up here." = "Games and programs you add show up here.";
+"Install a game or app" = "Install a game or app";
+"In an installer, the left stick moves the pointer and the bottom button clicks." = "In an installer, the left stick moves the pointer and the bottom button clicks.";
+"No Windows programs here (.exe, .msi or .bat)." = "No Windows programs here (.exe, .msi or .bat).";
+"Install Steam" = "Install Steam";
+"Close Controller Mode" = "Close Controller Mode";
+"Resume" = "Resume";
+"Back" = "Back";
+"Menu" = "Menu";
+"Game artwork comes from Steam. Turn off Look up games online when needed in General to use none." = "Game artwork comes from Steam. Turn off Look up games online when needed in General to use none.";
+"Your library on a TV" = "Your library on a TV";
+"Open with the PS or Xbox button" = "Open with the PS or Xbox button";
+"Works while Ferry is open, even behind other apps, and brings Controller Mode back from a game you started in it." = "Works while Ferry is open, even behind other apps, and brings Controller Mode back from a game you started in it.";
+"Open when a controller connects" = "Open when a controller connects";
+"Works while Ferry is open and no game is running." = "Works while Ferry is open and no game is running.";
+"Display" = "Display";
+"Not connected" = "Not connected";
+"Automatic uses the first external display. Games open on the main display, so this one is the main display while Controller Mode or a game started from it is open." = "Automatic uses the first external display. Games open on the main display, so this one is the main display while Controller Mode or a game started from it is open.";
+"Show on" = "Show on";
+
+/* TVPrompts.swift */
+"Not Now" = "Not Now";
+"This game" = "This game";
+"Something went wrong" = "Something went wrong";
+"Low Power Mode is on" = "Low Power Mode is on";
+"macOS slows the processor and graphics in Low Power Mode, so games run noticeably slower and their sound can crackle. Turn it off in System Settings ▸ Battery, or Control Center, for the best performance." = "macOS slows the processor and graphics in Low Power Mode, so games run noticeably slower and their sound can crackle. Turn it off in System Settings ▸ Battery, or Control Center, for the best performance.";
+"Play Anyway" = "Play Anyway";
+"Your Mac is almost out of space" = "Your Mac is almost out of space";
+"Only %@ is free. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress, and Ferry may not get a log to say why. Free up a few GB first." = "Only %1$@ is free. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress, and Ferry may not get a log to say why. Free up a few GB first.";
+"If it closed on its own, or you closed it because it wasn't working (a black screen, an error, a freeze), %@ probably can't run it." = "If it closed on its own, or you closed it because it wasn't working (a black screen, an error, a freeze), %1$@ probably can't run it.";
+"There's no other engine left to try automatically." = "There's no other engine left to try automatically.";
+"Try %@: it becomes its engine if it works." = "Try %1$@: it becomes its engine if it works.";
+"Try %@" = "Try %1$@";
+"%@ closed right after starting" = "%1$@ closed right after starting";
+"If you closed it yourself, you can ignore this." = "If you closed it yourself, you can ignore this.";
+"I Closed It" = "I Closed It";
+"Turn on Anti-cheat (Linux engine) for %@?" = "Turn on Anti-cheat (Linux engine) for %1$@?";
+"%@ uses Easy Anti-Cheat. Its online play can only work on MetalSharp Wine's Linux engine, a beta, and only if the game allows Linux players (as on Steam Deck). Turn On sets its engine to Mullion with Anti-cheat (Linux engine) on, in a Windows environment of its own. You can change this in its settings." = "%1$@ uses Easy Anti-Cheat. Its online play can only work on MetalSharp Wine's Linux engine, a beta, and only if the game allows Linux players (as on Steam Deck). Turn On sets its engine to Mullion with Anti-cheat (Linux engine) on, in a Windows environment of its own. You can change this in its settings.";
+"Turn On" = "Turn On";
+"%@ installed %@" = "%1$@ installed %2$@";
+"Play still runs the installer. Choose the program this entry should start instead; it keeps the engine the installer used. You can also choose later with Change Executable." = "Play still runs the installer. Choose the program this entry should start instead; it keeps the engine the installer used. You can also choose later with Change Executable.";
+"Use %@" = "Use %1$@";
+"Also add %@?" = "Also add %1$@?";
+"the other program" = "the other program";
+"%@ has a separate %@ program, %@. Ferry can add it as its own entry, sharing this game's Windows environment and saves, so you can start either one directly instead of switching inside the game." = "%1$@ has a separate %2$@ program, %3$@. Ferry can add it as its own entry, sharing this game's Windows environment and saves, so you can start either one directly instead of switching inside the game.";
+"Add %@" = "Add %1$@";
+"%@ draws with ROV" = "%1$@ draws with ROV";
+"Ferry noticed it uses rasterizer-ordered views (ROV), a drawing method D3DMetal says it supports but can show as a black screen or black objects. Hide ROV support makes the game use its ordinary method. If the game already looks right, you can leave it off." = "Ferry noticed it uses rasterizer-ordered views (ROV), a drawing method D3DMetal says it supports but can show as a black screen or black objects. Hide ROV support makes the game use its ordinary method. If the game already looks right, you can leave it off.";
+"Turn On Hide ROV Support" = "Turn On Hide ROV Support";
+"%@ got stuck waiting" = "%1$@ got stuck waiting";
+"Part of it waited more than a minute for another part. With Fast Sync on, that can leave textures blurry, loading screens stuck or sounds missing. Turning Fast Sync off for this game usually fixes it; you can turn it back on in its settings, and Troubleshoot keeps this suggestion." = "Part of it waited more than a minute for another part. With Fast Sync on, that can leave textures blurry, loading screens stuck or sounds missing. Turning Fast Sync off for this game usually fixes it; you can turn it back on in its settings, and Troubleshoot keeps this suggestion.";
+"Turn Off Fast Sync" = "Turn Off Fast Sync";
+
 /* TaskManagerView.swift */
 "Programs" = "Programs";
 "Performance" = "Performance";
@@ -1836,7 +1896,6 @@
 /* Troubleshoot.swift */
 "What's happening with %@?" = "What's happening with %1$@?";
 "%@ · %@ on the Linux engine" = "%1$@ · %2$@ on the Linux engine";
-"Back" = "Back";
 "Ask the assistant" = "Ask the assistant";
 "Opens the assistant at the bottom of Ferry's window about this %@: it can read the log and settings, and suggest or make changes" = "Opens the assistant at the bottom of Ferry's window about this %1$@: it can read the log and settings, and suggest or make changes";
 "Report a Bug…" = "Report a Bug…";
@@ -1846,14 +1905,11 @@
 "Already on" = "Already on";
 "Found in the log" = "Found in the log";
 "Switched" = "Switched";
-"Try %@" = "Try %1$@";
-"Turn On" = "Turn On";
 "Install WebView2" = "Install WebView2";
 "Turned On" = "Turned On";
 "Turn On Fallback" = "Turn On Fallback";
 "Turn On Linux Engine" = "Turn On Linux Engine";
 "Sets the engine to Mullion and turns on Anti-cheat (Linux engine, beta). Turn it off again in the game's settings." = "Sets the engine to Mullion and turns on Anti-cheat (Linux engine, beta). Turn it off again in the game's settings.";
-"Turn Off Fast Sync" = "Turn Off Fast Sync";
 "Turned Off" = "Turned Off";
 "Storage Settings" = "Storage Settings";
 "macOS ▸ System Settings ▸ General ▸ Storage: what takes room on your Mac, and the Trash" = "macOS ▸ System Settings ▸ General ▸ Storage: what takes room on your Mac, and the Trash";
@@ -2095,8 +2151,6 @@
 /* Views.swift */
 "Search games and apps" = "Search games and apps";
 "Clear search" = "Clear search";
-"Games and programs you add show up here." = "Games and programs you add show up here.";
-"Install Steam" = "Install Steam";
 "No games or apps match “%@”." = "No games or apps match “%1$@”.";
 "Add Xbox PC Game…" = "Add Xbox PC Game…";
 "Add a Windows game or program (⌘O), an Xbox PC game, or install Steam" = "Add a Windows game or program (⌘O), an Xbox PC game, or install Steam";
@@ -2104,6 +2158,7 @@
 "Check a program, folder or archive before adding it (⌘K)" = "Check a program, folder or archive before adding it (⌘K)";
 "See every Windows program Ferry is running, and end stuck ones" = "See every Windows program Ferry is running, and end stuck ones";
 "Remap controller buttons for every game and app, and save keybinds" = "Remap controller buttons for every game and app, and save keybinds";
+"Browse, install and play full screen with a controller" = "Browse, install and play full screen with a controller";
 "See what Ferry keeps on disk and free up space" = "See what Ferry keeps on disk and free up space";
 "Engines, defaults and system setup" = "Engines, defaults and system setup";
 "Settings ▸ Engines: update, reinstall or remove engines" = "Settings ▸ Engines: update, reinstall or remove engines";
@@ -2121,55 +2176,27 @@
 "Open a bug report on Ferry's GitHub" = "Open a bug report on Ferry's GitHub";
 "Date Added" = "Date Added";
 "Recently Played" = "Recently Played";
-"Something went wrong" = "Something went wrong";
-"%@ closed right after starting" = "%1$@ closed right after starting";
 "The program" = "The program";
 "Report Everything and Retry" = "Report Everything and Retry";
 "Report MULTIPLYADD and Retry" = "Report MULTIPLYADD and Retry";
-"I Closed It" = "I Closed It";
 "Free up %@?" = "Free up %1$@?";
 "Review" = "Review";
-"Not Now" = "Not Now";
 "Some programs have Windows environments from engines they no longer use, or there are leftovers from removed programs. They aren't needed and can be deleted without losing saves." = "Some programs have Windows environments from engines they no longer use, or there are leftovers from removed programs. They aren't needed and can be deleted without losing saves.";
-"Low Power Mode is on" = "Low Power Mode is on";
-"Play Anyway" = "Play Anyway";
 "Open Battery Settings" = "Open Battery Settings";
-"macOS slows the processor and graphics in Low Power Mode, so games run noticeably slower and their sound can crackle. Turn it off in System Settings ▸ Battery, or Control Center, for the best performance." = "macOS slows the processor and graphics in Low Power Mode, so games run noticeably slower and their sound can crackle. Turn it off in System Settings ▸ Battery, or Control Center, for the best performance.";
-"%@ draws with ROV" = "%1$@ draws with ROV";
-"This game" = "This game";
-"Turn On Hide ROV Support" = "Turn On Hide ROV Support";
-"Ferry noticed it uses rasterizer-ordered views (ROV), a drawing method D3DMetal says it supports but can show as a black screen or black objects. Hide ROV support makes the game use its ordinary method. If the game already looks right, you can leave it off." = "Ferry noticed it uses rasterizer-ordered views (ROV), a drawing method D3DMetal says it supports but can show as a black screen or black objects. Hide ROV support makes the game use its ordinary method. If the game already looks right, you can leave it off.";
-"%@ got stuck waiting" = "%1$@ got stuck waiting";
-"Part of it waited more than a minute for another part. With Fast Sync on, that can leave textures blurry, loading screens stuck or sounds missing. Turning Fast Sync off for this game usually fixes it; you can turn it back on in its settings, and Troubleshoot keeps this suggestion." = "Part of it waited more than a minute for another part. With Fast Sync on, that can leave textures blurry, loading screens stuck or sounds missing. Turning Fast Sync off for this game usually fixes it; you can turn it back on in its settings, and Troubleshoot keeps this suggestion.";
-"Turn on Anti-cheat (Linux engine) for %@?" = "Turn on Anti-cheat (Linux engine) for %1$@?";
-"%@ uses Easy Anti-Cheat. Its online play can only work on MetalSharp Wine's Linux engine, a beta, and only if the game allows Linux players (as on Steam Deck). Turn On sets its engine to Mullion with Anti-cheat (Linux engine) on, in a Windows environment of its own. You can change this in its settings." = "%1$@ uses Easy Anti-Cheat. Its online play can only work on MetalSharp Wine's Linux engine, a beta, and only if the game allows Linux players (as on Steam Deck). Turn On sets its engine to Mullion with Anti-cheat (Linux engine) on, in a Windows environment of its own. You can change this in its settings.";
-"Also add %@?" = "Also add %1$@?";
-"the other program" = "the other program";
-"Add %@" = "Add %1$@";
-"%@ has a separate %@ program, %@. Ferry can add it as its own entry, sharing this game's Windows environment and saves, so you can start either one directly instead of switching inside the game." = "%1$@ has a separate %2$@ program, %3$@. Ferry can add it as its own entry, sharing this game's Windows environment and saves, so you can start either one directly instead of switching inside the game.";
-"%@ installed %@" = "%1$@ installed %2$@";
 "The installer" = "The installer";
 "a program" = "a program";
 "Use %@ for This Entry" = "Use %1$@ for This Entry";
 "Play still runs the installer. Ferry can start %@ instead, with the engine the installer used. You can also choose a program later with Change Executable." = "Play still runs the installer. Ferry can start %1$@ instead, with the engine the installer used. You can also choose a program later with Change Executable.";
-"Use %@" = "Use %1$@";
-"Play still runs the installer. Choose the program this entry should start instead; it keeps the engine the installer used. You can also choose later with Change Executable." = "Play still runs the installer. Choose the program this entry should start instead; it keeps the engine the installer used. You can also choose later with Change Executable.";
-"If you closed it yourself, you can ignore this." = "If you closed it yourself, you can ignore this.";
 "It closed by itself again right after its DirectX 9 graphics started, even with MULTIPLYADD reported, so it's checking for something else Mach9 leaves out. As a fallback, Report Everything tells it the graphics can do everything DirectX 9 offers and starts it again on %@; parts of it may then look wrong, since Mach9 can't draw all of that." = "It closed by itself again right after its DirectX 9 graphics started, even with MULTIPLYADD reported, so it's checking for something else Mach9 leaves out. As a fallback, Report Everything tells it the graphics can do everything DirectX 9 offers and starts it again on %1$@; parts of it may then look wrong, since Mach9 can't draw all of that.";
 "If it still closes or looks wrong, try %@, which is slower but reports features like a Windows graphics card." = "If it still closes or looks wrong, try %1$@, which is slower but reports features like a Windows graphics card.";
 "If it still closes or looks wrong, set Mach9 renderer to WineD3D in its settings (slower)." = "If it still closes or looks wrong, set Mach9 renderer to WineD3D in its settings (slower).";
 "You can turn the fallback off again in its settings, under Advanced." = "You can turn the fallback off again in its settings, under Advanced.";
 "It closed by itself a few seconds after its DirectX 9 graphics started, without an error. RenderWare games do that when the graphics don't list the MULTIPLYADD texture blend, which Mach9 can't draw yet. Report MULTIPLYADD lists it and starts it again on %@; wherever the game uses that blend, it gets a simpler one. You can turn it off again in its settings, under Advanced." = "It closed by itself a few seconds after its DirectX 9 graphics started, without an error. RenderWare games do that when the graphics don't list the MULTIPLYADD texture blend, which Mach9 can't draw yet. Report MULTIPLYADD lists it and starts it again on %1$@; wherever the game uses that blend, it gets a simpler one. You can turn it off again in its settings, under Advanced.";
-"If it closed on its own, or you closed it because it wasn't working (a black screen, an error, a freeze), %@ probably can't run it." = "If it closed on its own, or you closed it because it wasn't working (a black screen, an error, a freeze), %1$@ probably can't run it.";
-"There's no other engine left to try automatically." = "There's no other engine left to try automatically.";
-"Try %@: it becomes its engine if it works." = "Try %1$@: it becomes its engine if it works.";
 "Ferry read the log and found a likely cause: %@. Troubleshoot shows it and the fix." = "Ferry read the log and found a likely cause: %1$@. Troubleshoot shows it and the fix.";
 "Troubleshoot walks you through fixes for what you saw, including the log." = "Troubleshoot walks you through fixes for what you saw, including the log.";
 "End of the log:" = "End of the log:";
 "Update Anyway" = "Update Anyway";
-"Your Mac is almost out of space" = "Your Mac is almost out of space";
 "Not enough space to update" = "Not enough space to update";
-"Only %@ is free. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress, and Ferry may not get a log to say why. Free up a few GB first." = "Only %1$@ is free. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress, and Ferry may not get a log to say why. Free up a few GB first.";
 "Your Mac is running low on space" = "Your Mac is running low on space";
 "%@ free. Games write saves, logs and settings as they run; without room they can crash, fail to start or lose progress." = "%1$@ free. Games write saves, logs and settings as they run; without room they can crash, fail to start or lose progress.";
 "Hide this until Ferry next opens, or until space gets lower" = "Hide this until Ferry next opens, or until space gets lower";
@@ -2265,7 +2292,7 @@
 ".zip, .rar and .7z games and apps are unpacked straight into this folder." = ".zip, .rar and .7z games and apps are unpacked straight into this folder.";
 "Look up games online when needed" = "Look up games online when needed";
 "When Ferry can't tell from a program's files which graphics it uses (DirectX 9, 11, Vulkan…), it looks the game up on PCGamingWiki, a community database of PC games, and checks it for anti-cheat. Each game is looked up once, and Ferry ignores a page unless its title matches the game." = "When Ferry can't tell from a program's files which graphics it uses (DirectX 9, 11, Vulkan…), it looks the game up on PCGamingWiki, a community database of PC games, and checks it for anti-cheat. Each game is looked up once, and Ferry ignores a page unless its title matches the game.";
-"Only the game's name is sent, to PCGamingWiki." = "Only the game's name is sent, to PCGamingWiki.";
+"Only the game's name is sent, to PCGamingWiki. Controller Mode also downloads game artwork from Steam." = "Only the game's name is sent, to PCGamingWiki. Controller Mode also downloads game artwork from Steam.";
 "Discord" = "Discord";
 "Show the current game on Discord" = "Show the current game on Discord";
 "Sets your Discord status to the game you're playing, through the Discord app on this Mac. Games Discord recognizes, like Call of Duty: Black Ops II, show with their real name and icon, plus \"Playing through Ferry on Mac\". Each game's settings can hide it from Discord." = "Sets your Discord status to the game you're playing, through the Discord app on this Mac. Games Discord recognizes, like Call of Duty: Black Ops II, show with their real name and icon, plus \"Playing through Ferry on Mac\". Each game's settings can hide it from Discord.";

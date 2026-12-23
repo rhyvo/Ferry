@@ -75,6 +75,9 @@ enum GameWiki {
         var page: String
         var graphics: GraphicsAPI?
         var antiCheat: String?
+        /// The game supports PlayStation controllers and shows their icons. nil in lookups saved before Ferry asked.
+        var playStation: Bool? = nil
+        var steamAppID: String? = nil
 
         var url: String {
             let title = page.replacingOccurrences(of: " ", with: "_")
@@ -140,8 +143,9 @@ enum GameWiki {
         guard let key = candidates.first.map(comparable), !key.isEmpty else { return nil }
 
         var cache = loadCache()
-        if let hit = cache[key] {
-            if hit.info != nil || Date().timeIntervalSince(hit.date) < 14 * 86_400 { return hit.info }
+        let hit = cache[key]
+        if let hit {
+            if hit.info?.playStation != nil || (hit.info == nil && Date().timeIntervalSince(hit.date) < 14 * 86_400) { return hit.info }
         }
         var found: Info? = nil
         for name in candidates {
@@ -150,6 +154,8 @@ enum GameWiki {
                 break
             }
         }
+        if Task.isCancelled { return found ?? hit?.info }   // cut short: not an answer to remember
+        if found == nil, let old = hit?.info { return old }
         cache[key] = Entry(info: found, date: Date())
         saveCache(cache)
         return found
@@ -186,7 +192,8 @@ enum GameWiki {
 
     private static func facts(page: String) async -> Info? {
         guard let found = await pageText(page) else { return nil }
-        return Info(page: found.page, graphics: graphics(from: found.text), antiCheat: antiCheat(from: found.text))
+        return Info(page: found.page, graphics: graphics(from: found.text), antiCheat: antiCheat(from: found.text),
+                    playStation: playStation(from: found.text), steamAppID: steamAppID(from: found.text))
     }
 
     @MainActor private static var pages: [String: (page: String, text: String)] = [:]
@@ -243,6 +250,16 @@ enum GameWiki {
     static func antiCheat(from text: String) -> String? {
         let value = fields(of: "Middleware", in: text)["anticheat"]
         return listed(value) ? value : nil
+    }
+
+    static func playStation(from text: String) -> Bool {
+        let input = fields(of: "Input", in: text)
+        func yes(_ keys: String...) -> Bool { keys.contains { ["true", "limited", "always on"].contains(input[$0]?.lowercased() ?? "") } }
+        return yes("playstation controllers", "dualshock 4") && yes("playstation prompts", "dualshock prompts")
+    }
+
+    static func steamAppID(from text: String) -> String? {
+        GameArtwork.validID(fields(of: "Infobox game", in: text)["steam appid"])
     }
 
     private static func loadCache() -> [String: Entry] {

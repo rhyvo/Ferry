@@ -276,7 +276,7 @@ final class AppModel: ObservableObject {
         syncSunshineApps()
     }
 
-    static let acceptedExtensions = ["exe", "msi", "bat"]
+    nonisolated static let acceptedExtensions = ["exe", "msi", "bat"]
 
     @discardableResult
     func add(_ url: URL, launch: Bool = true, settings: GameSettings? = nil, name: String? = nil) -> Task<UUID?, Never> {
@@ -955,6 +955,7 @@ final class AppModel: ObservableObject {
             if vkd3d { vkd3dNotes = applyVKD3DProton(p) }
             applyUpstreamDXMT(p)
             await applyDXGIHelperOverride(p)
+            await applyPlayStationPads(p)
             await applyDXVKD3D9(p)
             syncD3DMetal(p)
             applyDrawCopies(p)
@@ -1494,7 +1495,9 @@ final class AppModel: ObservableObject {
             watchLinuxEngineWindow(id, env: p.env)
         }
         if p.game.settings.macFullScreenButton && !p.linuxEngine { startWindowButtonsHelper(p) }
-        if PadKeys.isOn && !hasAntiCheat(p.game) && !p.linuxEngine { startPadKeysHelper(p) }
+        if TVModeController.shared.isOpen && InstalledPrograms.looksLikeInstaller(exe) && !p.linuxEngine {
+            startPadKeysHelper(p, keys: TVMode.installerKeys, folder: "")   // no folder: wizards run from Windows' Temp folder
+        } else if PadKeys.isOn && !hasAntiCheat(p.game) && !p.linuxEngine { startPadKeysHelper(p) }
         discordGameStarted(p.game)
 
         if var g = game(p.game.id) {
@@ -1562,13 +1565,13 @@ final class AppModel: ObservableObject {
         if (try? helperProcess.run()) != nil { helpers[p.game.id] = helperProcess }
     }
 
-    private func startPadKeysHelper(_ p: PreparedGame) {
+    private func startPadKeysHelper(_ p: PreparedGame, keys: String = PadKeys.current, folder: String? = nil) {
         guard let helper = Bundle.main.url(forResource: "ferry-padkeys", withExtension: "exe") else { return }
         let helperProcess = Process()
         helperProcess.executableURL = p.wine
-        helperProcess.arguments = [helper.path, Self.windowsFolder(of: p.game)]
+        helperProcess.arguments = [helper.path, folder ?? Self.windowsFolder(of: p.game)]
         var env = p.env
-        env["FERRY_PAD_KEYS"] = PadKeys.current
+        env["FERRY_PAD_KEYS"] = keys
         helperProcess.environment = env
         helperProcess.standardOutput = FileHandle.nullDevice
         helperProcess.standardError = FileHandle.nullDevice

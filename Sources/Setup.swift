@@ -604,6 +604,7 @@ extension AppModel {
             librariesOutdated = true
         case "assistant": devAssistant()
         case "prompt": devPrompt()
+        case "tv", "tv-install", "tv-menu", "tv-prompt": TVModeController.shared.devShow(what)
         default: break
         }
     }

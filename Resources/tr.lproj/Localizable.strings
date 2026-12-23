@@ -741,6 +741,7 @@
 "Add Windows Program…" = "Windows Programı Ekle…";
 "Check Compatibility…" = "Uyumluluğu Kontrol Et…";
 "Sort Library By" = "Kitaplığı Şuna Göre Sırala";
+"Controller Mode" = "Kontrolcü Modu";
 "Play" = "Oyna";
 "Settings…" = "Ayarlar…";
 "Troubleshoot…" = "Sorun Giderme…";
@@ -1352,6 +1353,9 @@
 "Memory pressure is how hard macOS is working to find room: green is fine; orange or red means games will stutter as memory is compressed or moved to disk." = "Bellek baskısı, macOS'in yer bulmak için ne kadar zorlandığıdır: yeşil sorun yok demektir; turuncu ya da kırmızı, bellek sıkıştırıldığı veya diske taşındığı için oyunların takılacağı anlamına gelir.";
 "%@ %@" = "%1$@ %2$@";
 
+/* PlayStationPadsSetup.swift */
+"%@ is running in the same Windows environment, so PlayStation controllers stay as they are until you quit it and start %@ again." = "%1$@ aynı Windows ortamında çalışıyor; onu kapatıp %2$@ öğesini yeniden başlatana kadar PlayStation kontrolcüleri olduğu gibi kalır.";
+
 /* ProgramChoice.swift */
 "Single-player" = "Tek oyunculu";
 "Multiplayer" = "Çok oyunculu";
@@ -1506,6 +1510,8 @@
 "The Windows version the {noun} sees. Some older programs refuse to start, or behave differently, on newer versions." = "{noun} için görülen Windows sürümü. Bazı eski programlar yeni sürümlerde başlamayı reddeder ya da farklı davranır.";
 "Windows language" = "Windows dili";
 "The language and region Windows tells the {noun} it has. Many games made for Japan, China, Korea or Russia show garbled text, crash or won't start unless Windows is set to their language, because they write text in that language's old character set. This changes only what the {noun} sees, not the {noun}'s own language setting." = "Windows'un {noun} için sahip olduğunu söylediği dil ve bölge. Japonya, Çin, Kore veya Rusya için yapılmış birçok oyun, Windows kendi diline ayarlı olmadıkça bozuk metin gösterir, çöker veya başlamaz; çünkü metni o dilin eski karakter takımında yazarlar. Bu yalnızca {noun} için görülen şeyi değiştirir; {noun} için kendi dil ayarını değiştirmez.";
+"PlayStation controllers" = "PlayStation kontrolcüleri";
+"How the {noun} sees a DualSense or DualShock 4. As an Xbox controller it works almost everywhere. As a PlayStation controller, games that support it show its icons; others can mix up the buttons. Automatic uses PlayStation only when PCGamingWiki lists support for both these controllers and their icons, unless you remapped buttons." = "{noun} için DualSense veya DualShock 4'ün nasıl göründüğü. Xbox kontrolcüsü olarak neredeyse her yerde çalışır. PlayStation kontrolcüsü olarak, destekleyen oyunlar simgelerini gösterir; diğerleri düğmeleri karıştırabilir. Otomatik, yalnızca PCGamingWiki hem bu kontrolcülerin hem de simgelerinin desteklendiğini belirtiyorsa ve düğmeleri yeniden atamadıysanız PlayStation'ı kullanır.";
 "⌘ Command as Ctrl" = "⌘ Command, Ctrl olarak";
 "Command works as Ctrl in the {noun}, so ⌘C and ⌘S act as Ctrl+C and Ctrl+S." = "Command bu {noun} içinde Ctrl gibi çalışır; böylece ⌘C ve ⌘S, Ctrl+C ve Ctrl+S gibi işler.";
 "⌥ Option as Alt" = "⌥ Option, Alt olarak";
@@ -1785,6 +1791,60 @@
 "GitHub sent an answer Ferry couldn't read for %@." = "GitHub, %1$@ için Ferry'nin okuyamadığı bir yanıt gönderdi.";
 "Bad release address for %@." = "%1$@ için geçersiz sürüm adresi.";
 
+/* TVModeView.swift */
+"Games and programs you add show up here." = "Eklediğiniz oyunlar ve programlar burada görünür.";
+"Install a game or app" = "Oyun veya uygulama yükle";
+"In an installer, the left stick moves the pointer and the bottom button clicks." = "Yükleyicilerde sol çubuk imleci hareket ettirir, alttaki düğme tıklar.";
+"No Windows programs here (.exe, .msi or .bat)." = "Burada Windows programı yok (.exe, .msi veya .bat).";
+"Install Steam" = "Steam'i Yükle";
+"Close Controller Mode" = "Kontrolcü Modu'nu Kapat";
+"Resume" = "Sürdür";
+"Back" = "Geri";
+"Menu" = "Menü";
+"Game artwork comes from Steam. Turn off Look up games online when needed in General to use none." = "Oyun görselleri Steam'den gelir. Kullanmamak için Genel'de “Gerektiğinde oyunları çevrimiçi ara” seçeneğini kapatın.";
+"Your library on a TV" = "Kitaplığınız televizyonda";
+"Open with the PS or Xbox button" = "PS veya Xbox düğmesiyle aç";
+"Works while Ferry is open, even behind other apps, and brings Controller Mode back from a game you started in it." = "Ferry açıkken, başka uygulamaların arkasında bile çalışır ve Kontrolcü Modu'nda başlattığınız oyundan geri döndürür.";
+"Open when a controller connects" = "Kontrolcü bağlanınca aç";
+"Works while Ferry is open and no game is running." = "Ferry açıkken ve hiçbir oyun çalışmıyorken işe yarar.";
+"Display" = "Ekran";
+"Not connected" = "Bağlı değil";
+"Automatic uses the first external display. Games open on the main display, so this one is the main display while Controller Mode or a game started from it is open." = "Otomatik, ilk harici ekranı kullanır. Oyunlar ana ekranda açılır; bu nedenle Kontrolcü Modu veya oradan başlatılan bir oyun açıkken ana ekran bu olur.";
+"Show on" = "Şurada göster";
+
+/* TVPrompts.swift */
+"Not Now" = "Şimdi Değil";
+"This game" = "Bu oyun";
+"Something went wrong" = "Bir şeyler ters gitti";
+"Low Power Mode is on" = "Düşük Güç Modu açık";
+"macOS slows the processor and graphics in Low Power Mode, so games run noticeably slower and their sound can crackle. Turn it off in System Settings ▸ Battery, or Control Center, for the best performance." = "macOS, Düşük Güç Modu'nda işlemciyi ve grafikleri yavaşlatır; bu yüzden oyunlar belirgin biçimde yavaş çalışır ve sesleri cızırdayabilir. En iyi performans için Sistem Ayarları ▸ Pil'den ya da Denetim Merkezi'nden kapatın.";
+"Play Anyway" = "Yine de Oyna";
+"Your Mac is almost out of space" = "Mac'inizin alanı neredeyse bitti";
+"Only %@ is free. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress, and Ferry may not get a log to say why. Free up a few GB first." = "Yalnızca %1$@ boş. Oyunlar çalışırken kayıtlar, günlükler ve ayarlar yazar: bu kadar az alanla çökebilir, başlamayabilir veya ilerlemeyi kaybedebilirler ve Ferry nedenini söyleyen bir günlük alamayabilir. Önce birkaç GB yer açın.";
+"If it closed on its own, or you closed it because it wasn't working (a black screen, an error, a freeze), %@ probably can't run it." = "Kendiliğinden kapandıysa veya çalışmadığı için (siyah ekran, bir hata, bir donma) siz kapattıysanız %1$@ muhtemelen onu çalıştıramıyordur.";
+"There's no other engine left to try automatically." = "Otomatik denenecek başka motor kalmadı.";
+"Try %@: it becomes its engine if it works." = "%1$@ motorunu deneyin: çalışırsa onun motoru olur.";
+"Try %@" = "%1$@ dene";
+"%@ closed right after starting" = "%1$@ başladıktan hemen sonra kapandı";
+"If you closed it yourself, you can ignore this." = "Kendiniz kapattıysanız bunu yok sayabilirsiniz.";
+"I Closed It" = "Ben Kapattım";
+"Turn on Anti-cheat (Linux engine) for %@?" = "%1$@ için Hile koruması (Linux motoru) açılsın mı?";
+"%@ uses Easy Anti-Cheat. Its online play can only work on MetalSharp Wine's Linux engine, a beta, and only if the game allows Linux players (as on Steam Deck). Turn On sets its engine to Mullion with Anti-cheat (Linux engine) on, in a Windows environment of its own. You can change this in its settings." = "%1$@ Easy Anti-Cheat kullanıyor. Çevrimiçi oynaması yalnızca MetalSharp Wine'ın Linux motorunda, bir betada ve yalnızca oyun Linux oyuncularına izin veriyorsa (Steam Deck'teki gibi) çalışabilir. Aç, motorunu Mullion yapar ve Hile koruması'nı (Linux motoru) kendi Windows ortamında açar. Bunu ayarlarından değiştirebilirsiniz.";
+"Turn On" = "Aç";
+"%@ installed %@" = "%1$@ şunu yükledi: %2$@";
+"Play still runs the installer. Choose the program this entry should start instead; it keeps the engine the installer used. You can also choose later with Change Executable." = "Oyna hâlâ yükleyiciyi çalıştırır. Bu girişin bunun yerine başlatacağı programı seçin; yükleyicinin kullandığı motoru korur. Daha sonra Çalıştırılabilir Dosyayı Değiştir ile de seçebilirsiniz.";
+"Use %@" = "%1$@ Kullan";
+"Also add %@?" = "%1$@ da eklensin mi?";
+"the other program" = "diğer program";
+"%@ has a separate %@ program, %@. Ferry can add it as its own entry, sharing this game's Windows environment and saves, so you can start either one directly instead of switching inside the game." = "%1$@ için ayrı bir %2$@ programı var: %3$@. Ferry onu bu oyunun Windows ortamını ve kayıtlarını paylaşan kendi girişi olarak ekleyebilir; böylece oyunun içinde geçiş yapmak yerine ikisinden birini doğrudan başlatabilirsiniz.";
+"Add %@" = "%1$@ ekle";
+"%@ draws with ROV" = "%1$@ ROV ile çiziyor";
+"Ferry noticed it uses rasterizer-ordered views (ROV), a drawing method D3DMetal says it supports but can show as a black screen or black objects. Hide ROV support makes the game use its ordinary method. If the game already looks right, you can leave it off." = "Ferry, D3DMetal'in desteklediğini söylediği ama siyah ekran veya siyah nesneler olarak görünebilen bir çizim yöntemi olan rasterizer-ordered view (ROV) kullandığını fark etti. ROV desteğini gizle, oyunun olağan yöntemini kullanmasını sağlar. Oyun zaten doğru görünüyorsa kapalı bırakabilirsiniz.";
+"Turn On Hide ROV Support" = "ROV Desteğini Gizle'yi Aç";
+"%@ got stuck waiting" = "%1$@ beklerken takıldı";
+"Part of it waited more than a minute for another part. With Fast Sync on, that can leave textures blurry, loading screens stuck or sounds missing. Turning Fast Sync off for this game usually fixes it; you can turn it back on in its settings, and Troubleshoot keeps this suggestion." = "Bir parçası başka bir parçayı bir dakikadan uzun süre bekledi. Hızlı Eşzamanlama açıkken bu, dokuların bulanık kalmasına, yükleme ekranlarının takılmasına veya seslerin kaybolmasına yol açabilir. Bu oyun için Hızlı Eşzamanlama'yı kapatmak genellikle çözer; ayarlarından yeniden açabilirsiniz ve Sorun Giderme bu öneriyi tutar.";
+"Turn Off Fast Sync" = "Hızlı Eşzamanlamayı Kapat";
+
 /* TaskManagerView.swift */
 "Programs" = "Programlar";
 "Performance" = "Performans";
@@ -1836,7 +1896,6 @@
 /* Troubleshoot.swift */
 "What's happening with %@?" = "%1$@ ile ilgili ne oluyor?";
 "%@ · %@ on the Linux engine" = "%1$@ · Linux motorunda %2$@";
-"Back" = "Geri";
 "Ask the assistant" = "Asistana sor";
 "Opens the assistant at the bottom of Ferry's window about this %@: it can read the log and settings, and suggest or make changes" = "Ferry penceresinin altındaki asistanı bu %1$@ hakkında açar: günlüğü ve ayarları okuyabilir, değişiklik önerebilir veya yapabilir";
 "Report a Bug…" = "Hata Bildir…";
@@ -1846,14 +1905,11 @@
 "Already on" = "Zaten açık";
 "Found in the log" = "Günlükte bulundu";
 "Switched" = "Değiştirildi";
-"Try %@" = "%1$@ dene";
-"Turn On" = "Aç";
 "Install WebView2" = "WebView2'yi Yükle";
 "Turned On" = "Açıldı";
 "Turn On Fallback" = "Yedeği Aç";
 "Turn On Linux Engine" = "Linux Motorunu Aç";
 "Sets the engine to Mullion and turns on Anti-cheat (Linux engine, beta). Turn it off again in the game's settings." = "Motoru Mullion yapar ve Hile koruması'nı (Linux motoru, beta) açar. Oyunun ayarlarından yeniden kapatın.";
-"Turn Off Fast Sync" = "Hızlı Eşzamanlamayı Kapat";
 "Turned Off" = "Kapatıldı";
 "Storage Settings" = "Depolama Ayarları";
 "macOS ▸ System Settings ▸ General ▸ Storage: what takes room on your Mac, and the Trash" = "macOS ▸ Sistem Ayarları ▸ Genel ▸ Depolama: Mac'inizde neyin yer kapladığı ve Çöp Sepeti";
@@ -2095,8 +2151,6 @@
 /* Views.swift */
 "Search games and apps" = "Oyunlarda ve uygulamalarda ara";
 "Clear search" = "Aramayı temizle";
-"Games and programs you add show up here." = "Eklediğiniz oyunlar ve programlar burada görünür.";
-"Install Steam" = "Steam'i Yükle";
 "No games or apps match “%@”." = "“%1$@” ile eşleşen oyun veya uygulama yok.";
 "Add Xbox PC Game…" = "Xbox Bilgisayar Oyunu Ekle…";
 "Add a Windows game or program (⌘O), an Xbox PC game, or install Steam" = "Bir Windows oyunu veya programı (⌘O) ya da bir Xbox bilgisayar oyunu ekleyin veya Steam'i yükleyin";
@@ -2104,6 +2158,7 @@
 "Check a program, folder or archive before adding it (⌘K)" = "Eklemeden önce bir programı, klasörü veya arşivi kontrol edin (⌘K)";
 "See every Windows program Ferry is running, and end stuck ones" = "Ferry'nin çalıştırdığı her Windows programını görün ve takılanları sonlandırın";
 "Remap controller buttons for every game and app, and save keybinds" = "Her oyun ve uygulama için kontrolcü düğmelerini yeniden atayın ve tuş atamalarını kaydedin";
+"Browse, install and play full screen with a controller" = "Kontrolcüyle tam ekranda göz atın, yükleyin ve oynayın";
 "See what Ferry keeps on disk and free up space" = "Ferry'nin diskte neyi sakladığını görün ve yer açın";
 "Engines, defaults and system setup" = "Motorlar, varsayılanlar ve sistem kurulumu";
 "Settings ▸ Engines: update, reinstall or remove engines" = "Ayarlar ▸ Motorlar: motorları güncelleyin, yeniden yükleyin veya kaldırın";
@@ -2121,55 +2176,27 @@
 "Open a bug report on Ferry's GitHub" = "Ferry'nin GitHub'ında bir hata raporu aç";
 "Date Added" = "Eklenme Tarihi";
 "Recently Played" = "Son Oynananlar";
-"Something went wrong" = "Bir şeyler ters gitti";
-"%@ closed right after starting" = "%1$@ başladıktan hemen sonra kapandı";
 "The program" = "Program";
 "Report Everything and Retry" = "Her Şeyi Bildir ve Yeniden Dene";
 "Report MULTIPLYADD and Retry" = "MULTIPLYADD Bildir ve Yeniden Dene";
-"I Closed It" = "Ben Kapattım";
 "Free up %@?" = "%1$@ yer açılsın mı?";
 "Review" = "İncele";
-"Not Now" = "Şimdi Değil";
 "Some programs have Windows environments from engines they no longer use, or there are leftovers from removed programs. They aren't needed and can be deleted without losing saves." = "Bazı programların artık kullanmadıkları motorlardan Windows ortamları var ya da kaldırılan programlardan artıklar var. Bunlara gerek yok ve kayıtlar kaybolmadan silinebilir.";
-"Low Power Mode is on" = "Düşük Güç Modu açık";
-"Play Anyway" = "Yine de Oyna";
 "Open Battery Settings" = "Pil Ayarlarını Aç";
-"macOS slows the processor and graphics in Low Power Mode, so games run noticeably slower and their sound can crackle. Turn it off in System Settings ▸ Battery, or Control Center, for the best performance." = "macOS, Düşük Güç Modu'nda işlemciyi ve grafikleri yavaşlatır; bu yüzden oyunlar belirgin biçimde yavaş çalışır ve sesleri cızırdayabilir. En iyi performans için Sistem Ayarları ▸ Pil'den ya da Denetim Merkezi'nden kapatın.";
-"%@ draws with ROV" = "%1$@ ROV ile çiziyor";
-"This game" = "Bu oyun";
-"Turn On Hide ROV Support" = "ROV Desteğini Gizle'yi Aç";
-"Ferry noticed it uses rasterizer-ordered views (ROV), a drawing method D3DMetal says it supports but can show as a black screen or black objects. Hide ROV support makes the game use its ordinary method. If the game already looks right, you can leave it off." = "Ferry, D3DMetal'in desteklediğini söylediği ama siyah ekran veya siyah nesneler olarak görünebilen bir çizim yöntemi olan rasterizer-ordered view (ROV) kullandığını fark etti. ROV desteğini gizle, oyunun olağan yöntemini kullanmasını sağlar. Oyun zaten doğru görünüyorsa kapalı bırakabilirsiniz.";
-"%@ got stuck waiting" = "%1$@ beklerken takıldı";
-"Part of it waited more than a minute for another part. With Fast Sync on, that can leave textures blurry, loading screens stuck or sounds missing. Turning Fast Sync off for this game usually fixes it; you can turn it back on in its settings, and Troubleshoot keeps this suggestion." = "Bir parçası başka bir parçayı bir dakikadan uzun süre bekledi. Hızlı Eşzamanlama açıkken bu, dokuların bulanık kalmasına, yükleme ekranlarının takılmasına veya seslerin kaybolmasına yol açabilir. Bu oyun için Hızlı Eşzamanlama'yı kapatmak genellikle çözer; ayarlarından yeniden açabilirsiniz ve Sorun Giderme bu öneriyi tutar.";
-"Turn on Anti-cheat (Linux engine) for %@?" = "%1$@ için Hile koruması (Linux motoru) açılsın mı?";
-"%@ uses Easy Anti-Cheat. Its online play can only work on MetalSharp Wine's Linux engine, a beta, and only if the game allows Linux players (as on Steam Deck). Turn On sets its engine to Mullion with Anti-cheat (Linux engine) on, in a Windows environment of its own. You can change this in its settings." = "%1$@ Easy Anti-Cheat kullanıyor. Çevrimiçi oynaması yalnızca MetalSharp Wine'ın Linux motorunda, bir betada ve yalnızca oyun Linux oyuncularına izin veriyorsa (Steam Deck'teki gibi) çalışabilir. Aç, motorunu Mullion yapar ve Hile koruması'nı (Linux motoru) kendi Windows ortamında açar. Bunu ayarlarından değiştirebilirsiniz.";
-"Also add %@?" = "%1$@ da eklensin mi?";
-"the other program" = "diğer program";
-"Add %@" = "%1$@ ekle";
-"%@ has a separate %@ program, %@. Ferry can add it as its own entry, sharing this game's Windows environment and saves, so you can start either one directly instead of switching inside the game." = "%1$@ için ayrı bir %2$@ programı var: %3$@. Ferry onu bu oyunun Windows ortamını ve kayıtlarını paylaşan kendi girişi olarak ekleyebilir; böylece oyunun içinde geçiş yapmak yerine ikisinden birini doğrudan başlatabilirsiniz.";
-"%@ installed %@" = "%1$@ şunu yükledi: %2$@";
 "The installer" = "Yükleyici";
 "a program" = "bir program";
 "Use %@ for This Entry" = "Bu Giriş İçin %1$@ Kullan";
 "Play still runs the installer. Ferry can start %@ instead, with the engine the installer used. You can also choose a program later with Change Executable." = "Oyna hâlâ yükleyiciyi çalıştırır. Ferry bunun yerine %1$@ programını, yükleyicinin kullandığı motorla başlatabilir. Daha sonra Çalıştırılabilir Dosyayı Değiştir ile de bir program seçebilirsiniz.";
-"Use %@" = "%1$@ Kullan";
-"Play still runs the installer. Choose the program this entry should start instead; it keeps the engine the installer used. You can also choose later with Change Executable." = "Oyna hâlâ yükleyiciyi çalıştırır. Bu girişin bunun yerine başlatacağı programı seçin; yükleyicinin kullandığı motoru korur. Daha sonra Çalıştırılabilir Dosyayı Değiştir ile de seçebilirsiniz.";
-"If you closed it yourself, you can ignore this." = "Kendiniz kapattıysanız bunu yok sayabilirsiniz.";
 "It closed by itself again right after its DirectX 9 graphics started, even with MULTIPLYADD reported, so it's checking for something else Mach9 leaves out. As a fallback, Report Everything tells it the graphics can do everything DirectX 9 offers and starts it again on %@; parts of it may then look wrong, since Mach9 can't draw all of that." = "DirectX 9 grafikleri başladıktan hemen sonra MULTIPLYADD bildirilmesine rağmen yine kendiliğinden kapandı; yani Mach9'un dışarıda bıraktığı başka bir şeyi kontrol ediyor. Yedek olarak Her Şeyi Bildir, grafiklerin DirectX 9'un sunduğu her şeyi yapabildiğini söyler ve onu %1$@ üzerinde yeniden başlatır; Mach9 hepsini çizemediği için bazı bölümler yanlış görünebilir.";
 "If it still closes or looks wrong, try %@, which is slower but reports features like a Windows graphics card." = "Hâlâ kapanıyorsa veya yanlış görünüyorsa daha yavaş olan ama özellikleri bir Windows ekran kartı gibi bildiren %1$@ seçeneğini deneyin.";
 "If it still closes or looks wrong, set Mach9 renderer to WineD3D in its settings (slower)." = "Hâlâ kapanıyorsa veya yanlış görünüyorsa ayarlarında Mach9 oluşturucusunu WineD3D yapın (daha yavaş).";
 "You can turn the fallback off again in its settings, under Advanced." = "Yedeği ayarlarında Gelişmiş altından yeniden kapatabilirsiniz.";
 "It closed by itself a few seconds after its DirectX 9 graphics started, without an error. RenderWare games do that when the graphics don't list the MULTIPLYADD texture blend, which Mach9 can't draw yet. Report MULTIPLYADD lists it and starts it again on %@; wherever the game uses that blend, it gets a simpler one. You can turn it off again in its settings, under Advanced." = "DirectX 9 grafikleri başladıktan birkaç saniye sonra hata vermeden kendiliğinden kapandı. RenderWare oyunları, grafikler Mach9'un henüz çizemediği MULTIPLYADD doku harmanlamasını listelemediğinde bunu yapar. MULTIPLYADD Bildir onu listeler ve %1$@ üzerinde yeniden başlatır; oyun bu harmanlamayı kullandığı yerde daha basit bir tane alır. Ayarlarında Gelişmiş altından yeniden kapatabilirsiniz.";
-"If it closed on its own, or you closed it because it wasn't working (a black screen, an error, a freeze), %@ probably can't run it." = "Kendiliğinden kapandıysa veya çalışmadığı için (siyah ekran, bir hata, bir donma) siz kapattıysanız %1$@ muhtemelen onu çalıştıramıyordur.";
-"There's no other engine left to try automatically." = "Otomatik denenecek başka motor kalmadı.";
-"Try %@: it becomes its engine if it works." = "%1$@ motorunu deneyin: çalışırsa onun motoru olur.";
 "Ferry read the log and found a likely cause: %@. Troubleshoot shows it and the fix." = "Ferry günlüğü okudu ve olası bir neden buldu: %1$@. Sorun Giderme bunu ve çözümü gösterir.";
 "Troubleshoot walks you through fixes for what you saw, including the log." = "Sorun Giderme, gördüklerinizin düzeltmeleri boyunca, günlük dahil, size yol gösterir.";
 "End of the log:" = "Günlüğün sonu:";
 "Update Anyway" = "Yine de Güncelle";
-"Your Mac is almost out of space" = "Mac'inizin alanı neredeyse bitti";
 "Not enough space to update" = "Güncellemek için yeterli alan yok";
-"Only %@ is free. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress, and Ferry may not get a log to say why. Free up a few GB first." = "Yalnızca %1$@ boş. Oyunlar çalışırken kayıtlar, günlükler ve ayarlar yazar: bu kadar az alanla çökebilir, başlamayabilir veya ilerlemeyi kaybedebilirler ve Ferry nedenini söyleyen bir günlük alamayabilir. Önce birkaç GB yer açın.";
 "Your Mac is running low on space" = "Mac'inizin alanı azalıyor";
 "%@ free. Games write saves, logs and settings as they run; without room they can crash, fail to start or lose progress." = "%1$@ boş. Oyunlar çalışırken kayıtlar, günlükler ve ayarlar yazar; yer olmadan çökebilir, başlamayabilir veya ilerlemeyi kaybedebilirler.";
 "Hide this until Ferry next opens, or until space gets lower" = "Bunu Ferry bir sonraki açılana veya alan daha da azalana kadar gizle";
@@ -2265,7 +2292,7 @@
 ".zip, .rar and .7z games and apps are unpacked straight into this folder." = ".zip, .rar ve .7z oyunları ve uygulamaları doğrudan bu klasöre açılır.";
 "Look up games online when needed" = "Gerektiğinde oyunları çevrimiçi ara";
 "When Ferry can't tell from a program's files which graphics it uses (DirectX 9, 11, Vulkan…), it looks the game up on PCGamingWiki, a community database of PC games, and checks it for anti-cheat. Each game is looked up once, and Ferry ignores a page unless its title matches the game." = "Ferry bir programın dosyalarından hangi grafikleri kullandığını (DirectX 9, 11, Vulkan…) anlayamadığında oyunu bilgisayar oyunlarının topluluk veritabanı olan PCGamingWiki'de arar ve hile koruması için kontrol eder. Her oyun bir kez aranır ve Ferry, başlığı oyunla eşleşmedikçe bir sayfayı yok sayar.";
-"Only the game's name is sent, to PCGamingWiki." = "PCGamingWiki'ye yalnızca oyunun adı gönderilir.";
+"Only the game's name is sent, to PCGamingWiki. Controller Mode also downloads game artwork from Steam." = "PCGamingWiki'ye yalnızca oyunun adı gönderilir. Kontrolcü Modu ayrıca Steam'den oyun görselleri indirir.";
 "Discord" = "Discord";
 "Show the current game on Discord" = "Geçerli oyunu Discord'da göster";
 "Sets your Discord status to the game you're playing, through the Discord app on this Mac. Games Discord recognizes, like Call of Duty: Black Ops II, show with their real name and icon, plus \"Playing through Ferry on Mac\". Each game's settings can hide it from Discord." = "Bu Mac'teki Discord uygulaması aracılığıyla Discord durumunuzu oynadığınız oyuna ayarlar. Call of Duty: Black Ops II gibi Discord'un tanıdığı oyunlar gerçek adları ve simgeleriyle, ayrıca “Playing through Ferry on Mac” ile görünür. Her oyunun ayarları onu Discord'dan gizleyebilir.";

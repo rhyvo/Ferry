@@ -145,6 +145,7 @@ await runMetalVulkanTests()
 runVSyncHelperTests()
 runTestTempTests()
 runVSyncSettingsTests()
+runTVModeTests()
 
 if testTempOwned { try? FileManager.default.removeItem(at: testTempRoot) }
 if failures == 0 { print("ALL PASSED") } else { print("\(failures) FAILED"); exit(1) }
