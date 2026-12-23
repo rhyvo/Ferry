@@ -301,7 +301,7 @@ struct ErrorAlert: ViewModifier {
     @EnvironmentObject var model: AppModel
 
     func body(content: Content) -> some View {
-        content
+        let first = content
             .alert("Something went wrong", isPresented: Binding(
                 get: { model.errorMessage != nil },
                 set: { if !$0 { model.errorMessage = nil } }
@@ -379,6 +379,7 @@ struct ErrorAlert: ViewModifier {
             } message: { _ in
                 Text("Ferry noticed it uses rasterizer-ordered views (ROV), a drawing method D3DMetal says it supports but can show as a black screen or black objects. Hide ROV support makes the game use its ordinary method. If the game already looks right, you can leave it off.")
             }
+        first
             .alert("\(model.stallPrompt.flatMap { model.game($0)?.name } ?? String(localized: "This game")) got stuck waiting", isPresented: Binding(
                 get: { model.stallPrompt != nil },
                 set: { if !$0 { model.stallPrompt = nil } }

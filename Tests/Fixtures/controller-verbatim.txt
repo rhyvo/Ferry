@@ -382,16 +382,18 @@ struct ControllerView: View {
             Button {
                 waiting ? stopListening() : listen(id)
             } label: {
+                let color: Color = waiting ? .white : text == nil ? .secondary : .primary
+                let edge: Color = waiting ? .accentColor : !clash.isEmpty ? .orange : .primary.opacity(0.15)
                 Text(waiting ? String(localized: "Press…") : text ?? String(localized: "Not set"))
                     .font(.callout)
-                    .foregroundStyle(waiting ? Color.white : text == nil ? Color.secondary : Color.primary)
+                    .foregroundStyle(color)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 3)
                     .background(RoundedRectangle(cornerRadius: 5)
                         .fill(waiting ? Color.accentColor : Color.primary.opacity(0.08)))
                     .overlay(RoundedRectangle(cornerRadius: 5)
-                        .stroke(waiting ? Color.accentColor : !clash.isEmpty ? Color.orange : Color.primary.opacity(0.15)))
+                        .stroke(edge))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
