@@ -242,6 +242,8 @@
 "Finish setting up Ferry first: click Install in the main window. After that you can drop in games and apps." = "أكمل إعداد Ferry أولًا: انقر على «تثبيت» في النافذة الرئيسية. بعد ذلك يمكنك إفلات الألعاب والتطبيقات.";
 "Ferry runs Windows .exe, .msi and .bat files. For a folder or a .zip, .rar or .7z, use Check Compatibility (⌘K), which finds the program inside." = "تشغّل Ferry ملفات Windows بامتداد ‎.exe و.msi و.bat. أما المجلد أو ملف ‎.zip أو ‎.rar أو ‎.7z فاستخدم «فحص التوافق» (⌘K) الذي يجد البرنامج داخله.";
 "%@ can't run in Ferry. %@" = "لا يمكن تشغيل %1$@ في Ferry. %2$@";
+"%@ is running in the Windows environment %@ shares with other games. Quit it first, then remove %@." = "‏%1$@ يعمل في بيئة Windows التي يشاركها %2$@ مع ألعاب أخرى. أنهِه أولاً ثم أزل %3$@.";
+"Ferry couldn't hand %@'s Windows environment over to %@, so nothing was removed." = "تعذّر على Ferry نقل بيئة Windows الخاصة بـ %1$@ إلى %2$@، لذا لم تتم إزالة أي شيء.";
 "Choose a Windows game, app or installer" = "اختر لعبة أو تطبيق أو برنامج تثبيت لـ Windows";
 "Choose the .exe Ferry should start for %@" = "اختر ملف ‎.exe الذي يجب أن تشغّله Ferry لـ %1$@";
 "%@ on the Linux engine" = "%1$@ على محرّك Linux";
@@ -791,6 +793,7 @@
 "Remove and Delete Its Environment and Saves" = "إزالة مع حذف بيئته وملفات حفظه";
 "The assistant asked to remove %@." = "طلب المساعد إزالة %1$@.";
 "Only the Ferry entry goes away. %@'s Windows environment, and the %@ inside it, stay." = "يُزال إدخال Ferry فقط. وتبقى بيئة Windows الخاصة بـ %1$@، و%2$@ بداخلها.";
+"Only the Ferry entry goes away. Its Windows environment and saves are shared with other games on the same engine, so they stay, and %@ looks after them from now on." = "يختفي إدخال Ferry فقط. بيئة Windows والألعاب المحفوظة مشتركة مع ألعاب أخرى على المحرك نفسه، لذا تبقى، ويتولى %1$@ أمرها من الآن.";
 "The %@'s own files on your Mac are never touched." = "ملفات ال%1$@ نفسه على الـ Mac لا تُمسّ أبدًا.";
 "Icon" = "الأيقونة";
 "Where its icon comes from, in the library and in Mac shortcuts." = "من أين تأتي أيقونته، في المكتبة وفي اختصارات Mac.";
@@ -865,6 +868,9 @@
 "Wine's own game controller panel, to check that Windows sees the controller" = "لوحة وحدة التحكم الخاصة بـ Wine، للتأكد من أن Windows يرى وحدة التحكم";
 "Add Program to This Environment…" = "إضافة برنامج إلى هذه البيئة…";
 "Add a game or app this launcher installed, so it can start straight from Ferry" = "أضف لعبة أو تطبيقًا ثبّته هذا المشغّل، ليبدأ مباشرةً من Ferry";
+"Use a Separate Environment" = "استخدام بيئة منفصلة";
+"Shares %@'s Windows environment" = "يشارك بيئة Windows الخاصة بـ %1$@";
+"Games on the same engine share one environment: its Windows version and installed libraries. A separate one is created the next time this starts. The shared one isn't changed." = "الألعاب على المحرك نفسه تتشارك بيئة واحدة: إصدار Windows والمكتبات المثبتة. ستُنشأ بيئة منفصلة عند التشغيل التالي. البيئة المشتركة لا تتغير.";
 "Xbox" = "Xbox";
 "Signed in to Xbox." = "تم تسجيل الدخول إلى Xbox.";
 "Sign Out" = "تسجيل الخروج";
@@ -1619,13 +1625,14 @@
 "New %@ games and apps are copied from it, so they start right away. If deleted, Ferry rebuilds it (a few minutes) the next time a new one needs %@." = "تُنسخ منها ألعاب وتطبيقات %1$@ الجديدة فتبدأ فورًا. وإذا حُذفت، تعيد Ferry بناءها (بضع دقائق) في المرة التالية التي يحتاج فيها جديد إلى %2$@.";
 "No program has WebView2 for launchers turned on. If one does later, Ferry installs it again." = "لم يُفعَّل WebView2 للمشغّلات في أي برنامج. وإذا فُعّل لاحقًا، تثبّته Ferry مرة أخرى.";
 "Used by %@. If deleted, Ferry installs it again the next time one starts." = "يستخدمه %1$@. وإذا حُذف، تثبّته Ferry مرة أخرى في المرة التالية التي يبدأ فيها أحدها.";
+"Saves" = "ملفات الحفظ";
+"Saves and settings of your games and apps, kept in your Mac's Documents folder so they don't depend on any Windows environment." = "الألعاب المحفوظة وإعدادات ألعابك وتطبيقاتك، محفوظة في مجلد المستندات على Mac حتى لا تعتمد على أي بيئة Windows.";
 "Downloaded library installers" = "مثبّتات المكتبات المنزَّلة";
 "Kept so Ferry can reinstall Windows libraries without downloading them again." = "تُحفَظ لتتمكن Ferry من إعادة تثبيت مكتبات Windows دون تنزيلها مرة أخرى.";
 "Game Porting Toolkit (D3DMetal %@, imported)" = "‏Game Porting Toolkit (D3DMetal %1$@، مستورد)";
 "Bundled D3DMetal %@ (backup)" = "‏D3DMetal %1$@ المضمّن (نسخة احتياطية)";
 "Bundled D3DMetal (backup)" = "‏D3DMetal المضمّن (نسخة احتياطية)";
 "Kept because you imported another D3DMetal, so Settings ▸ Engines ▸ Restore Bundled Version can put this one back. It shares most of its files with the engine." = "محفوظ لأنك استوردت D3DMetal آخر، فيستطيع «الإعدادات ◂ المحرّكات ◂ استعادة الإصدار المضمّن» إعادة هذا. يشارك معظم ملفاته مع المحرّك.";
-"Saves" = "ملفات الحفظ";
 "The %@'s saves and settings, kept apart from its environments so switching engines or deleting an environment never loses them." = "ملفات حفظ وإعدادات ال%1$@، محفوظة بعيدًا عن بيئاتها كي لا تضيع أبدًا عند تبديل المحرّكات أو حذف بيئة.";
 "Shader cache" = "ذاكرة المظلّلات المؤقتة";
 "Graphics already prepared for this %@, so it doesn't stutter preparing them again. If deleted, it's rebuilt as you play, with some stutter at first." = "رسومات جُهّزت بالفعل لهذا ال%1$@، فلا يتقطع أثناء تجهيزها مرة أخرى. وإذا حُذفت، تُعاد بناءً أثناء اللعب مع بعض التقطع في البداية.";
@@ -2281,6 +2288,9 @@
 "Use This Folder" = "استخدام هذا المجلد";
 "Choose where games from archives are unpacked" = "اختر أين تُفك ضغوط الألعاب من الأرشيفات";
 "Defaults for New Games and Apps" = "الإعدادات الافتراضية للألعاب والتطبيقات الجديدة";
+"Keep games on the same engine in one Windows environment" = "إبقاء الألعاب على المحرك نفسه في بيئة Windows واحدة";
+"A new game joins the Windows environment of a game already running on the same engine, instead of getting a copy of its own. Saves disk space. Games in one environment share its Windows version, display and keyboard settings and installed libraries. Installers, Xbox PC games and launchers such as Steam keep their own." = "تنضم اللعبة الجديدة إلى بيئة Windows الخاصة بلعبة تعمل بالفعل على المحرك نفسه، بدلاً من الحصول على نسخة خاصة بها. يوفّر مساحة القرص. الألعاب في بيئة واحدة تتشارك إصدار Windows وإعدادات الشاشة ولوحة المفاتيح والمكتبات المثبتة. برامج التثبيت وألعاب Xbox للكمبيوتر والمشغّلات مثل Steam تحتفظ ببيئتها الخاصة.";
+"Games already in your library stay where they are. Sort the library by Engine (View menu) to see them grouped." = "الألعاب الموجودة بالفعل في مكتبتك تبقى في مكانها. رتّب المكتبة حسب المحرك (قائمة العرض) لرؤيتها في مجموعات.";
 "Install Windows libraries for games and apps outside the ready-made environments" = "تثبيت مكتبات Windows للألعاب والتطبيقات خارج البيئات الجاهزة";
 "Installs Visual C++, DirectX, .NET and other libraries the first time a game or app runs, if it didn't get a copy of a ready-made environment." = "يثبّت Visual C++ وDirectX و.NET ومكتبات أخرى أول مرة تعمل فيها لعبة أو تطبيق، إذا لم يحصل على نسخة من بيئة جاهزة.";
 "New games and apps normally start from a ready-made environment that already has these." = "تبدأ الألعاب والتطبيقات الجديدة عادةً من بيئة جاهزة فيها هذه بالفعل.";

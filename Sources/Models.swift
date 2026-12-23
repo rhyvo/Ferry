@@ -472,6 +472,7 @@ struct Game: Codable, Identifiable, Equatable {
     var createdAt: Date = Date()
     var lastPlayed: Date? = nil
     var sharedWith: UUID? = nil
+    var groupedByRuntime: Bool = false
     var cncDdrawPlaced: String? = nil
     var dxvkD3D9Placed: String? = nil
     var hideROVPlaced: String? = nil
@@ -503,6 +504,7 @@ extension Game {
         createdAt = (try? c.decodeIfPresent(Date.self, forKey: .createdAt)) ?? Date()
         lastPlayed = try? c.decodeIfPresent(Date.self, forKey: .lastPlayed)
         sharedWith = try? c.decodeIfPresent(UUID.self, forKey: .sharedWith)
+        groupedByRuntime = (try? c.decodeIfPresent(Bool.self, forKey: .groupedByRuntime)) ?? false
         cncDdrawPlaced = try? c.decodeIfPresent(String.self, forKey: .cncDdrawPlaced)
         dxvkD3D9Placed = try? c.decodeIfPresent(String.self, forKey: .dxvkD3D9Placed)
         hideROVPlaced = try? c.decodeIfPresent(String.self, forKey: .hideROVPlaced)

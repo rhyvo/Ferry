@@ -242,6 +242,8 @@
 "Finish setting up Ferry first: click Install in the main window. After that you can drop in games and apps." = "Terminez d'abord la configuration de Ferry : cliquez sur Installer dans la fenêtre principale. Ensuite, vous pourrez déposer des jeux et des apps.";
 "Ferry runs Windows .exe, .msi and .bat files. For a folder or a .zip, .rar or .7z, use Check Compatibility (⌘K), which finds the program inside." = "Ferry exécute les fichiers Windows .exe, .msi et .bat. Pour un dossier ou un .zip, .rar ou .7z, utilisez Vérifier la compatibilité (⌘K), qui trouve le programme à l'intérieur.";
 "%@ can't run in Ferry. %@" = "%1$@ ne peut pas fonctionner dans Ferry. %2$@";
+"%@ is running in the Windows environment %@ shares with other games. Quit it first, then remove %@." = "%1$@ est en cours d’exécution dans l’environnement Windows que %2$@ partage avec d’autres jeux. Quittez-le d’abord, puis supprimez %3$@.";
+"Ferry couldn't hand %@'s Windows environment over to %@, so nothing was removed." = "Ferry n’a pas pu transmettre l’environnement Windows de %1$@ à %2$@ ; rien n’a donc été supprimé.";
 "Choose a Windows game, app or installer" = "Choisissez un jeu, une app ou un installateur Windows";
 "Choose the .exe Ferry should start for %@" = "Choisissez le .exe que Ferry doit démarrer pour %1$@";
 "%@ on the Linux engine" = "%1$@ sur le moteur Linux";
@@ -791,6 +793,7 @@
 "Remove and Delete Its Environment and Saves" = "Retirer et supprimer son environnement et ses sauvegardes";
 "The assistant asked to remove %@." = "L'assistant a demandé de retirer %1$@.";
 "Only the Ferry entry goes away. %@'s Windows environment, and the %@ inside it, stay." = "Seule l'entrée de Ferry disparaît. L'environnement Windows de %1$@, et le %2$@ qu'il contient, restent.";
+"Only the Ferry entry goes away. Its Windows environment and saves are shared with other games on the same engine, so they stay, and %@ looks after them from now on." = "Seule l’entrée dans Ferry disparaît. Son environnement Windows et ses sauvegardes sont partagés avec d’autres jeux utilisant le même moteur ; ils sont donc conservés, et %1$@ s’en occupe désormais.";
 "The %@'s own files on your Mac are never touched." = "Les fichiers du %1$@ lui-même sur votre Mac ne sont jamais touchés.";
 "Icon" = "Icône";
 "Where its icon comes from, in the library and in Mac shortcuts." = "D'où vient son icône, dans la bibliothèque et dans les raccourcis Mac.";
@@ -865,6 +868,9 @@
 "Wine's own game controller panel, to check that Windows sees the controller" = "Le panneau de manettes propre à Wine, pour vérifier que Windows voit la manette";
 "Add Program to This Environment…" = "Ajouter un programme à cet environnement…";
 "Add a game or app this launcher installed, so it can start straight from Ferry" = "Ajoutez un jeu ou une app que ce lanceur a installé, pour pouvoir le démarrer directement depuis Ferry";
+"Use a Separate Environment" = "Utiliser un environnement séparé";
+"Shares %@'s Windows environment" = "Partage l’environnement Windows de %1$@";
+"Games on the same engine share one environment: its Windows version and installed libraries. A separate one is created the next time this starts. The shared one isn't changed." = "Les jeux utilisant le même moteur partagent un environnement : sa version de Windows et ses bibliothèques installées. Un environnement séparé sera créé au prochain lancement. L’environnement partagé n’est pas modifié.";
 "Xbox" = "Xbox";
 "Signed in to Xbox." = "Connecté à Xbox.";
 "Sign Out" = "Se déconnecter";
@@ -1619,13 +1625,14 @@
 "New %@ games and apps are copied from it, so they start right away. If deleted, Ferry rebuilds it (a few minutes) the next time a new one needs %@." = "Les nouveaux jeux et apps %1$@ sont copiés à partir de lui, et démarrent donc tout de suite. S'il est supprimé, Ferry le reconstruit (quelques minutes) la prochaine fois qu'un nouveau a besoin de %2$@.";
 "No program has WebView2 for launchers turned on. If one does later, Ferry installs it again." = "Aucun programme n'a WebView2 pour les lanceurs activé. Si l'un l'active plus tard, Ferry l'installe à nouveau.";
 "Used by %@. If deleted, Ferry installs it again the next time one starts." = "Utilisé par %1$@. S'il est supprimé, Ferry l'installe à nouveau au prochain démarrage de l'un d'eux.";
+"Saves" = "Sauvegardes";
+"Saves and settings of your games and apps, kept in your Mac's Documents folder so they don't depend on any Windows environment." = "Sauvegardes et réglages de vos jeux et apps, conservés dans le dossier Documents de votre Mac pour ne dépendre d’aucun environnement Windows.";
 "Downloaded library installers" = "Installateurs de bibliothèques téléchargés";
 "Kept so Ferry can reinstall Windows libraries without downloading them again." = "Conservés pour que Ferry puisse réinstaller les bibliothèques Windows sans les télécharger à nouveau.";
 "Game Porting Toolkit (D3DMetal %@, imported)" = "Game Porting Toolkit (D3DMetal %1$@, importé)";
 "Bundled D3DMetal %@ (backup)" = "D3DMetal %1$@ fourni (sauvegarde)";
 "Bundled D3DMetal (backup)" = "D3DMetal fourni (sauvegarde)";
 "Kept because you imported another D3DMetal, so Settings ▸ Engines ▸ Restore Bundled Version can put this one back. It shares most of its files with the engine." = "Conservé parce que vous avez importé un autre D3DMetal, afin que Réglages ▸ Moteurs ▸ Restaurer la version fournie puisse remettre celui-ci. Il partage la plupart de ses fichiers avec le moteur.";
-"Saves" = "Sauvegardes";
 "The %@'s saves and settings, kept apart from its environments so switching engines or deleting an environment never loses them." = "Les sauvegardes et réglages de ce %1$@, conservés à part de ses environnements pour que changer de moteur ou supprimer un environnement ne les perde jamais.";
 "Shader cache" = "Cache de shaders";
 "Graphics already prepared for this %@, so it doesn't stutter preparing them again. If deleted, it's rebuilt as you play, with some stutter at first." = "Graphismes déjà préparés pour ce %1$@, pour qu'il ne saccade pas en les préparant à nouveau. S'il est supprimé, il est reconstruit pendant que vous jouez, avec quelques saccades au début.";
@@ -2281,6 +2288,9 @@
 "Use This Folder" = "Utiliser ce dossier";
 "Choose where games from archives are unpacked" = "Choisissez où les jeux issus d'archives sont décompressés";
 "Defaults for New Games and Apps" = "Valeurs par défaut pour les nouveaux jeux et apps";
+"Keep games on the same engine in one Windows environment" = "Garder les jeux du même moteur dans un seul environnement Windows";
+"A new game joins the Windows environment of a game already running on the same engine, instead of getting a copy of its own. Saves disk space. Games in one environment share its Windows version, display and keyboard settings and installed libraries. Installers, Xbox PC games and launchers such as Steam keep their own." = "Un nouveau jeu rejoint l’environnement Windows d’un jeu qui utilise déjà le même moteur, au lieu d’en recevoir une copie. Économise de l’espace disque. Les jeux d’un même environnement partagent sa version de Windows, ses réglages d’affichage et de clavier et ses bibliothèques installées. Les programmes d’installation, les jeux Xbox pour PC et les lanceurs comme Steam gardent le leur.";
+"Games already in your library stay where they are. Sort the library by Engine (View menu) to see them grouped." = "Les jeux déjà présents dans votre bibliothèque restent où ils sont. Triez la bibliothèque par Moteur (menu Présentation) pour les voir regroupés.";
 "Install Windows libraries for games and apps outside the ready-made environments" = "Installer les bibliothèques Windows pour les jeux et apps en dehors des environnements tout prêts";
 "Installs Visual C++, DirectX, .NET and other libraries the first time a game or app runs, if it didn't get a copy of a ready-made environment." = "Installe Visual C++, DirectX, .NET et d'autres bibliothèques la première fois qu'un jeu ou une app s'exécute, s'il n'a pas reçu de copie d'un environnement tout prêt.";
 "New games and apps normally start from a ready-made environment that already has these." = "Les nouveaux jeux et apps démarrent normalement à partir d'un environnement tout prêt qui les a déjà.";

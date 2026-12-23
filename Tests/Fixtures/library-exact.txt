@@ -2,8 +2,18 @@
 # separated by lines of #----.
 #----
                         List(selection: $selection) {
-                            ForEach(shownGames) { game in
-                                GameRow(game: game).tag(game.id)
+                            if sort == .engine {
+                                ForEach(BottleChoice.sections(shownGames, kind: model.runtimeKind), id: \.kind) { group in
+                                    Section(group.kind.engineName) {
+                                        ForEach(group.items) { game in
+                                            GameRow(game: game).tag(game.id)
+                                        }
+                                    }
+                                }
+                            } else {
+                                ForEach(shownGames) { game in
+                                    GameRow(game: game).tag(game.id)
+                                }
                             }
                         }
                         .listStyle(.inset)

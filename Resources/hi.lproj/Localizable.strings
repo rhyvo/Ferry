@@ -242,6 +242,8 @@
 "Finish setting up Ferry first: click Install in the main window. After that you can drop in games and apps." = "पहले Ferry का सेटअप पूरा करें: मुख्य विंडो में इंस्टॉल पर क्लिक करें। उसके बाद आप गेम और ऐप छोड़ सकते हैं।";
 "Ferry runs Windows .exe, .msi and .bat files. For a folder or a .zip, .rar or .7z, use Check Compatibility (⌘K), which finds the program inside." = "Ferry Windows की .exe, .msi और .bat फ़ाइलें चलाता है। किसी फ़ोल्डर या .zip, .rar या .7z के लिए “संगतता जाँचें” (⌘K) इस्तेमाल करें, जो उसके अंदर प्रोग्राम ढूँढ लेता है।";
 "%@ can't run in Ferry. %@" = "%1$@ Ferry में नहीं चल सकता। %2$@";
+"%@ is running in the Windows environment %@ shares with other games. Quit it first, then remove %@." = "%1$@ उस Windows एनवायरनमेंट में चल रहा है जिसे %2$@ दूसरे गेम के साथ साझा करता है। पहले उसे बंद करें, फिर %3$@ हटाएँ।";
+"Ferry couldn't hand %@'s Windows environment over to %@, so nothing was removed." = "Ferry %1$@ का Windows एनवायरनमेंट %2$@ को नहीं सौंप सका, इसलिए कुछ भी नहीं हटाया गया।";
 "Choose a Windows game, app or installer" = "कोई Windows गेम, ऐप या इंस्टॉलर चुनें";
 "Choose the .exe Ferry should start for %@" = "चुनें कि %1$@ के लिए Ferry कौन सी .exe शुरू करे";
 "%@ on the Linux engine" = "Linux इंजन पर %1$@";
@@ -791,6 +793,7 @@
 "Remove and Delete Its Environment and Saves" = "हटाएँ और इसका एनवायरनमेंट व सेव भी मिटाएँ";
 "The assistant asked to remove %@." = "असिस्टेंट ने %1$@ हटाने को कहा।";
 "Only the Ferry entry goes away. %@'s Windows environment, and the %@ inside it, stay." = "केवल Ferry की एंट्री हटती है। %1$@ का Windows एनवायरनमेंट, और उसके अंदर का %2$@, बने रहते हैं।";
+"Only the Ferry entry goes away. Its Windows environment and saves are shared with other games on the same engine, so they stay, and %@ looks after them from now on." = "केवल Ferry की एंट्री हटती है। इसका Windows एनवायरनमेंट और सेव उसी इंजन के दूसरे गेम के साथ साझा हैं, इसलिए वे बने रहते हैं, और अब से %1$@ उनकी देखरेख करेगा।";
 "The %@'s own files on your Mac are never touched." = "आपके Mac पर %1$@ की अपनी फ़ाइलों को कभी नहीं छुआ जाता।";
 "Icon" = "आइकन";
 "Where its icon comes from, in the library and in Mac shortcuts." = "इसका आइकन कहाँ से आता है, लाइब्रेरी में और Mac शॉर्टकट में।";
@@ -865,6 +868,9 @@
 "Wine's own game controller panel, to check that Windows sees the controller" = "Wine का अपना गेम कंट्रोलर पैनल, यह जाँचने के लिए कि Windows कंट्रोलर देखता है";
 "Add Program to This Environment…" = "इस एनवायरनमेंट में प्रोग्राम जोड़ें…";
 "Add a game or app this launcher installed, so it can start straight from Ferry" = "इस लॉन्चर से इंस्टॉल हुआ गेम या ऐप जोड़ें, ताकि वह सीधे Ferry से शुरू हो सके";
+"Use a Separate Environment" = "अलग एनवायरनमेंट इस्तेमाल करें";
+"Shares %@'s Windows environment" = "%1$@ का Windows एनवायरनमेंट साझा करता है";
+"Games on the same engine share one environment: its Windows version and installed libraries. A separate one is created the next time this starts. The shared one isn't changed." = "एक ही इंजन के गेम एक एनवायरनमेंट साझा करते हैं: उसका Windows संस्करण और इंस्टॉल की गई लाइब्रेरी। अगली बार शुरू होने पर एक अलग एनवायरनमेंट बनाया जाएगा। साझा एनवायरनमेंट नहीं बदलता।";
 "Xbox" = "Xbox";
 "Signed in to Xbox." = "Xbox में साइन इन है।";
 "Sign Out" = "साइन आउट";
@@ -1619,13 +1625,14 @@
 "New %@ games and apps are copied from it, so they start right away. If deleted, Ferry rebuilds it (a few minutes) the next time a new one needs %@." = "नए %1$@ गेम और ऐप इसी से कॉपी होते हैं, इसलिए तुरंत शुरू होते हैं। हटाने पर, अगली बार जब किसी नए को %2$@ की ज़रूरत होगी तो Ferry इसे फिर बनाता है (कुछ मिनट)।";
 "No program has WebView2 for launchers turned on. If one does later, Ferry installs it again." = "किसी प्रोग्राम में लॉन्चर के लिए WebView2 चालू नहीं है। अगर बाद में कोई करे, तो Ferry इसे फिर इंस्टॉल करता है।";
 "Used by %@. If deleted, Ferry installs it again the next time one starts." = "%1$@ इस्तेमाल करता है। हटाने पर, अगली बार कोई शुरू होने पर Ferry इसे फिर इंस्टॉल करता है।";
+"Saves" = "सेव";
+"Saves and settings of your games and apps, kept in your Mac's Documents folder so they don't depend on any Windows environment." = "आपके गेम और ऐप के सेव और सेटिंग, आपके Mac के दस्तावेज़ फ़ोल्डर में रखे जाते हैं ताकि वे किसी Windows एनवायरनमेंट पर निर्भर न रहें।";
 "Downloaded library installers" = "डाउनलोड किए लाइब्रेरी इंस्टॉलर";
 "Kept so Ferry can reinstall Windows libraries without downloading them again." = "रखे जाते हैं ताकि Ferry Windows लाइब्रेरी को बिना दोबारा डाउनलोड किए फिर इंस्टॉल कर सके।";
 "Game Porting Toolkit (D3DMetal %@, imported)" = "Game Porting Toolkit (D3DMetal %1$@, इम्पोर्ट किया हुआ)";
 "Bundled D3DMetal %@ (backup)" = "साथ आने वाला D3DMetal %1$@ (बैकअप)";
 "Bundled D3DMetal (backup)" = "साथ आने वाला D3DMetal (बैकअप)";
 "Kept because you imported another D3DMetal, so Settings ▸ Engines ▸ Restore Bundled Version can put this one back. It shares most of its files with the engine." = "इसलिए रखा गया क्योंकि आपने दूसरा D3DMetal इम्पोर्ट किया है, ताकि सेटिंग ▸ इंजन ▸ साथ आने वाला वर्शन वापस लाएँ इसे वापस रख सके। यह अपनी ज़्यादातर फ़ाइलें इंजन के साथ साझा करता है।";
-"Saves" = "सेव";
 "The %@'s saves and settings, kept apart from its environments so switching engines or deleting an environment never loses them." = "%1$@ के सेव और सेटिंग, उसके एनवायरनमेंट से अलग रखे जाते हैं ताकि इंजन बदलने या एनवायरनमेंट हटाने पर वे कभी न खोएँ।";
 "Shader cache" = "शेडर कैश";
 "Graphics already prepared for this %@, so it doesn't stutter preparing them again. If deleted, it's rebuilt as you play, with some stutter at first." = "इस %1$@ के लिए पहले से तैयार ग्राफ़िक्स, ताकि उन्हें फिर तैयार करते समय यह अटके नहीं। हटाने पर, खेलते समय यह फिर बनता है, शुरू में कुछ अटकने के साथ।";
@@ -2281,6 +2288,9 @@
 "Use This Folder" = "यह फ़ोल्डर इस्तेमाल करें";
 "Choose where games from archives are unpacked" = "चुनें कि आर्काइव के गेम कहाँ अनपैक हों";
 "Defaults for New Games and Apps" = "नए गेम और ऐप के डिफ़ॉल्ट";
+"Keep games on the same engine in one Windows environment" = "एक ही इंजन के गेम को एक Windows एनवायरनमेंट में रखें";
+"A new game joins the Windows environment of a game already running on the same engine, instead of getting a copy of its own. Saves disk space. Games in one environment share its Windows version, display and keyboard settings and installed libraries. Installers, Xbox PC games and launchers such as Steam keep their own." = "नया गेम अपनी अलग कॉपी पाने के बजाय उसी इंजन पर पहले से चल रहे गेम के Windows एनवायरनमेंट में जुड़ जाता है। डिस्क की जगह बचती है। एक एनवायरनमेंट के गेम उसका Windows संस्करण, डिस्प्ले और कीबोर्ड सेटिंग और इंस्टॉल की गई लाइब्रेरी साझा करते हैं। इंस्टॉलर, Xbox PC गेम और Steam जैसे लॉन्चर अपना अलग एनवायरनमेंट रखते हैं।";
+"Games already in your library stay where they are. Sort the library by Engine (View menu) to see them grouped." = "जो गेम पहले से आपकी लाइब्रेरी में हैं, वे जहाँ हैं वहीं रहते हैं। उन्हें समूह में देखने के लिए लाइब्रेरी को इंजन के अनुसार क्रमबद्ध करें (दृश्य मेनू)।";
 "Install Windows libraries for games and apps outside the ready-made environments" = "तैयार एनवायरनमेंट के बाहर के गेम और ऐप के लिए Windows लाइब्रेरी इंस्टॉल करें";
 "Installs Visual C++, DirectX, .NET and other libraries the first time a game or app runs, if it didn't get a copy of a ready-made environment." = "अगर किसी गेम या ऐप को तैयार एनवायरनमेंट की कॉपी नहीं मिली, तो पहली बार चलने पर Visual C++, DirectX, .NET और दूसरी लाइब्रेरी इंस्टॉल करता है।";
 "New games and apps normally start from a ready-made environment that already has these." = "नए गेम और ऐप आमतौर पर ऐसे तैयार एनवायरनमेंट से शुरू होते हैं जिसमें ये पहले से हैं।";

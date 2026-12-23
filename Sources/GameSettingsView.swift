@@ -229,7 +229,7 @@ struct GameSettingsView: View {
         }
         .onDisappear { removeHandoff?.finish("closed") }
         .confirmationDialog("Remove \(draft?.name ?? String(localized: "this program")) from Ferry?", isPresented: $confirmRemove) {
-            if draft?.sharedWith != nil {
+            if draft?.sharedWith != nil || model.environmentHeir(of: gameID) != nil {
                 Button("Remove") {
                     model.remove(gameID, deleteWindowsFiles: false)
                     dismiss()
@@ -255,6 +255,10 @@ struct GameSettingsView: View {
         let asked = removeHandoff != nil ? String(localized: "The assistant asked to remove \(g.name).") : ""
         if g.sharedWith != nil {
             return sentences(asked, String(localized: "Only the Ferry entry goes away. \(model.environmentOwner(of: g).name)'s Windows environment, and the \(g.shownNoun) inside it, stay."))
+        }
+        if let heir = model.environmentHeir(of: g.id) {
+            return sentences(asked, String(localized: "Only the Ferry entry goes away. Its Windows environment and saves are shared with other games on the same engine, so they stay, and \(heir.name) looks after them from now on."),
+                             String(localized: "The \(g.shownNoun)'s own files on your Mac are never touched."))
         }
         let sharing = model.sharers(of: g.id).count
         let sharers = sharing == 0 ? "" : String(localized: "The \(sharing) programs added to its environment will be removed from Ferry too.")
@@ -398,7 +402,7 @@ extension GameSettingsView {
                 let recommended = model.recommendedEngine(game.wrappedValue)
                 let autoNeeds: String? = engine == .auto ? String(localized: "Already on Automatic, which uses it.")
                     : engine == recommended ? String(localized: "Already using it.")
-                    : game.wrappedValue.sharedWith != nil && !c.onLinuxEngine ? String(localized: "Set in \(model.environmentOwner(of: game.wrappedValue).name)'s settings, whose Windows environment this uses.")
+                    : game.wrappedValue.sharedWith != nil && !game.wrappedValue.groupedByRuntime && !c.onLinuxEngine ? String(localized: "Set in \(model.environmentOwner(of: game.wrappedValue).name)'s settings, whose Windows environment this uses.")
                     : nil
                 CardRowDivider()
                 CardRow {
@@ -874,6 +878,18 @@ extension GameSettingsView {
                     if !c.onLinuxEngine {
                         Button { model.addProgram(toEnvironmentOf: gameID) } label: { Label("Add Program to This Environment…", systemImage: "plus.app") }
                             .help("Add a game or app this launcher installed, so it can start straight from Ferry")
+                    }
+                }
+            }
+            if let game = Binding($draft), game.wrappedValue.groupedByRuntime, game.wrappedValue.sharedWith != nil {
+                CardRowDivider()
+                CardRow(symbol: "square.stack.3d.up") {
+                    LabeledContent {
+                        Button("Use a Separate Environment") { game.wrappedValue = model.giveOwnEnvironment(game.wrappedValue) }
+                            .disabled(model.running.contains(gameID) || model.preparing.contains(gameID))
+                    } label: {
+                        Text("Shares \(model.environmentOwner(of: game.wrappedValue).name)'s Windows environment")
+                        Text("Games on the same engine share one environment: its Windows version and installed libraries. A separate one is created the next time this starts. The shared one isn't changed.")
                     }
                 }
             }

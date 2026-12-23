@@ -242,6 +242,8 @@
 "Finish setting up Ferry first: click Install in the main window. After that you can drop in games and apps." = "请先完成 Ferry 的设置：在主窗口中点按“安装”。之后就可以拖入游戏和 App 了。";
 "Ferry runs Windows .exe, .msi and .bat files. For a folder or a .zip, .rar or .7z, use Check Compatibility (⌘K), which finds the program inside." = "Ferry 可运行 Windows 的 .exe、.msi 和 .bat 文件。对于文件夹或 .zip、.rar、.7z，请使用“检查兼容性”（⌘K），它会找出其中的程序。";
 "%@ can't run in Ferry. %@" = "%1$@ 无法在 Ferry 中运行。%2$@";
+"%@ is running in the Windows environment %@ shares with other games. Quit it first, then remove %@." = "%1$@ 正在 %2$@ 与其他游戏共用的 Windows 环境中运行。请先退出它,再移除 %3$@。";
+"Ferry couldn't hand %@'s Windows environment over to %@, so nothing was removed." = "Ferry 无法将 %1$@ 的 Windows 环境移交给 %2$@,因此未移除任何内容。";
 "Choose a Windows game, app or installer" = "选取 Windows 游戏、App 或安装程序";
 "Choose the .exe Ferry should start for %@" = "选取 Ferry 应为 %1$@ 启动的 .exe";
 "%@ on the Linux engine" = "%1$@（Linux 引擎）";
@@ -791,6 +793,7 @@
 "Remove and Delete Its Environment and Saves" = "移除，并删除它的环境和存档";
 "The assistant asked to remove %@." = "助手请求移除 %1$@。";
 "Only the Ferry entry goes away. %@'s Windows environment, and the %@ inside it, stay." = "只会移除 Ferry 中的这一项。%1$@ 的 Windows 环境以及其中的%2$@会保留。";
+"Only the Ferry entry goes away. Its Windows environment and saves are shared with other games on the same engine, so they stay, and %@ looks after them from now on." = "只有 Ferry 中的条目会消失。它的 Windows 环境和存档与使用同一引擎的其他游戏共用,因此会保留,今后由 %1$@ 负责管理。";
 "The %@'s own files on your Mac are never touched." = "你 Mac 上这个%1$@自己的文件绝不会被动到。";
 "Icon" = "图标";
 "Where its icon comes from, in the library and in Mac shortcuts." = "它的图标在资源库和 Mac 快捷方式中从哪里获取。";
@@ -865,6 +868,9 @@
 "Wine's own game controller panel, to check that Windows sees the controller" = "Wine 自己的游戏手柄面板，用来检查 Windows 是否识别到手柄";
 "Add Program to This Environment…" = "向此环境添加程序…";
 "Add a game or app this launcher installed, so it can start straight from Ferry" = "添加由这个启动器安装的游戏或 App，让它可以直接从 Ferry 启动";
+"Use a Separate Environment" = "使用单独的环境";
+"Shares %@'s Windows environment" = "共用 %1$@ 的 Windows 环境";
+"Games on the same engine share one environment: its Windows version and installed libraries. A separate one is created the next time this starts. The shared one isn't changed." = "使用同一引擎的游戏共用一个环境:其 Windows 版本和已安装的库。下次启动时会创建单独的环境。共用的环境不会更改。";
 "Xbox" = "Xbox";
 "Signed in to Xbox." = "已登录 Xbox。";
 "Sign Out" = "退出登录";
@@ -1619,13 +1625,14 @@
 "New %@ games and apps are copied from it, so they start right away. If deleted, Ferry rebuilds it (a few minutes) the next time a new one needs %@." = "新的 %1$@ 游戏和 App 会从它拷贝，所以能立即启动。如果删除，下次有新项目需要 %2$@ 时，Ferry 会重新构建它（几分钟）。";
 "No program has WebView2 for launchers turned on. If one does later, Ferry installs it again." = "没有程序打开了“启动器的 WebView2”。以后如有程序打开，Ferry 会再次安装它。";
 "Used by %@. If deleted, Ferry installs it again the next time one starts." = "由 %1$@ 使用。如果删除，下次有程序启动时 Ferry 会再次安装它。";
+"Saves" = "存档";
+"Saves and settings of your games and apps, kept in your Mac's Documents folder so they don't depend on any Windows environment." = "游戏和 App 的存档与设置,保存在 Mac 的“文稿”文件夹中,因此不依赖任何 Windows 环境。";
 "Downloaded library installers" = "已下载的库安装程序";
 "Kept so Ferry can reinstall Windows libraries without downloading them again." = "保留它们，是为了让 Ferry 无需再次下载就能重新安装 Windows 库。";
 "Game Porting Toolkit (D3DMetal %@, imported)" = "Game Porting Toolkit（D3DMetal %1$@，已导入）";
 "Bundled D3DMetal %@ (backup)" = "内置的 D3DMetal %1$@（备份）";
 "Bundled D3DMetal (backup)" = "内置的 D3DMetal（备份）";
 "Kept because you imported another D3DMetal, so Settings ▸ Engines ▸ Restore Bundled Version can put this one back. It shares most of its files with the engine." = "因为你导入了另一个 D3DMetal 而保留，这样“设置 ▸ 引擎 ▸ 恢复内置版本”可以把它换回来。它与引擎共用大部分文件。";
-"Saves" = "存档";
 "The %@'s saves and settings, kept apart from its environments so switching engines or deleting an environment never loses them." = "这个%1$@的存档和设置，与它的环境分开保存，所以切换引擎或删除环境都不会丢失它们。";
 "Shader cache" = "着色器缓存";
 "Graphics already prepared for this %@, so it doesn't stutter preparing them again. If deleted, it's rebuilt as you play, with some stutter at first." = "已为这个%1$@准备好的图形内容，这样它就不会因再次准备而卡顿。如果删除，它会在你游玩时重建，一开始会有些卡顿。";
@@ -2281,6 +2288,9 @@
 "Use This Folder" = "使用此文件夹";
 "Choose where games from archives are unpacked" = "选取压缩包中的游戏要解压到哪里";
 "Defaults for New Games and Apps" = "新游戏和 App 的默认设置";
+"Keep games on the same engine in one Windows environment" = "让使用同一引擎的游戏共用一个 Windows 环境";
+"A new game joins the Windows environment of a game already running on the same engine, instead of getting a copy of its own. Saves disk space. Games in one environment share its Windows version, display and keyboard settings and installed libraries. Installers, Xbox PC games and launchers such as Steam keep their own." = "新游戏会加入已在同一引擎上运行的游戏的 Windows 环境,而不是获得自己的副本。节省磁盘空间。同一环境中的游戏共用其 Windows 版本、显示和键盘设置以及已安装的库。安装程序、Xbox PC 游戏和 Steam 等启动器保留各自的环境。";
+"Games already in your library stay where they are. Sort the library by Engine (View menu) to see them grouped." = "资料库中已有的游戏保持不变。按引擎对资料库排序(“显示”菜单)即可分组查看。";
 "Install Windows libraries for games and apps outside the ready-made environments" = "为现成环境之外的游戏和 App 安装 Windows 库";
 "Installs Visual C++, DirectX, .NET and other libraries the first time a game or app runs, if it didn't get a copy of a ready-made environment." = "如果游戏或 App 没有获得现成环境的副本，就在它第一次运行时安装 Visual C++、DirectX、.NET 和其他库。";
 "New games and apps normally start from a ready-made environment that already has these." = "新游戏和 App 通常从已含有这些内容的现成环境启动。";

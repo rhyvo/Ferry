@@ -242,6 +242,8 @@
 "Finish setting up Ferry first: click Install in the main window. After that you can drop in games and apps." = "まずFerryのセットアップを完了してください：メインウインドウで「インストール」をクリックします。そのあと、ゲームやアプリをドロップできるようになります。";
 "Ferry runs Windows .exe, .msi and .bat files. For a folder or a .zip, .rar or .7z, use Check Compatibility (⌘K), which finds the program inside." = "FerryはWindowsの.exe、.msi、.batファイルを実行します。フォルダや.zip・.rar・.7zの場合は、中のプログラムを見つける「互換性をチェック」（⌘K）を使ってください。";
 "%@ can't run in Ferry. %@" = "%1$@はFerryでは実行できません。%2$@";
+"%@ is running in the Windows environment %@ shares with other games. Quit it first, then remove %@." = "%1$@は、%2$@がほかのゲームと共有しているWindows環境で実行中です。先に終了してから、%3$@を削除してください。";
+"Ferry couldn't hand %@'s Windows environment over to %@, so nothing was removed." = "Ferryは%1$@のWindows環境を%2$@に引き継げなかったため、何も削除されませんでした。";
 "Choose a Windows game, app or installer" = "Windowsのゲーム、アプリ、またはインストーラを選択";
 "Choose the .exe Ferry should start for %@" = "Ferryが%1$@で起動する.exeを選択";
 "%@ on the Linux engine" = "Linuxエンジン上の%1$@";
@@ -791,6 +793,7 @@
 "Remove and Delete Its Environment and Saves" = "削除して環境とセーブも消去";
 "The assistant asked to remove %@." = "アシスタントが%1$@の削除を求めました。";
 "Only the Ferry entry goes away. %@'s Windows environment, and the %@ inside it, stay." = "Ferryの項目だけが削除されます。%1$@のWindows環境と、その中の%2$@は残ります。";
+"Only the Ferry entry goes away. Its Windows environment and saves are shared with other games on the same engine, so they stay, and %@ looks after them from now on." = "Ferryの項目だけがなくなります。Windows環境とセーブデータは同じエンジンのほかのゲームと共有されているため残り、今後は%1$@が管理します。";
 "The %@'s own files on your Mac are never touched." = "Mac上の%1$@自身のファイルには、一切触れません。";
 "Icon" = "アイコン";
 "Where its icon comes from, in the library and in Mac shortcuts." = "ライブラリとMacショートカットでのアイコンの取得元です。";
@@ -865,6 +868,9 @@
 "Wine's own game controller panel, to check that Windows sees the controller" = "Wine独自のゲームコントローラパネルで、Windowsがコントローラを認識しているか確認できます";
 "Add Program to This Environment…" = "この環境にプログラムを追加…";
 "Add a game or app this launcher installed, so it can start straight from Ferry" = "このランチャーがインストールしたゲームやアプリを追加し、Ferryから直接起動できるようにします";
+"Use a Separate Environment" = "別の環境を使う";
+"Shares %@'s Windows environment" = "%1$@のWindows環境を共有中";
+"Games on the same engine share one environment: its Windows version and installed libraries. A separate one is created the next time this starts. The shared one isn't changed." = "同じエンジンのゲームは1つの環境(Windowsのバージョンとインストール済みライブラリ)を共有します。次回の起動時に別の環境が作成されます。共有環境は変更されません。";
 "Xbox" = "Xbox";
 "Signed in to Xbox." = "Xboxにサインインしています。";
 "Sign Out" = "サインアウト";
@@ -1619,13 +1625,14 @@
 "New %@ games and apps are copied from it, so they start right away. If deleted, Ferry rebuilds it (a few minutes) the next time a new one needs %@." = "新しい%1$@のゲームとアプリはここからコピーされるため、すぐに起動します。削除した場合、次に新しいものが%2$@を必要としたときにFerryが再作成します（数分）。";
 "No program has WebView2 for launchers turned on. If one does later, Ferry installs it again." = "「ランチャー用のWebView2」をオンにしているプログラムはありません。あとでオンにするものがあれば、Ferryがもう一度インストールします。";
 "Used by %@. If deleted, Ferry installs it again the next time one starts." = "使用中：%1$@。削除した場合、次にそれらが起動したときにFerryがもう一度インストールします。";
+"Saves" = "セーブ";
+"Saves and settings of your games and apps, kept in your Mac's Documents folder so they don't depend on any Windows environment." = "ゲームとアプリのセーブデータと設定です。どのWindows環境にも依存しないよう、Macの「書類」フォルダに保存されます。";
 "Downloaded library installers" = "ダウンロード済みのライブラリのインストーラ";
 "Kept so Ferry can reinstall Windows libraries without downloading them again." = "Ferryがもう一度ダウンロードせずにWindowsライブラリを再インストールできるように保存しています。";
 "Game Porting Toolkit (D3DMetal %@, imported)" = "Game Porting Toolkit（D3DMetal %1$@、読み込み済み）";
 "Bundled D3DMetal %@ (backup)" = "同梱のD3DMetal %1$@（バックアップ）";
 "Bundled D3DMetal (backup)" = "同梱のD3DMetal（バックアップ）";
 "Kept because you imported another D3DMetal, so Settings ▸ Engines ▸ Restore Bundled Version can put this one back. It shares most of its files with the engine." = "別のD3DMetalを読み込んだため、設定 ▸ エンジン ▸ 同梱のバージョンに戻す でこれを戻せるように保存しています。ほとんどのファイルはエンジンと共有しています。";
-"Saves" = "セーブ";
 "The %@'s saves and settings, kept apart from its environments so switching engines or deleting an environment never loses them." = "%1$@のセーブと設定です。環境とは別に保存しているので、エンジンを切り替えたり環境を削除したりしても失われません。";
 "Shader cache" = "シェーダキャッシュ";
 "Graphics already prepared for this %@, so it doesn't stutter preparing them again. If deleted, it's rebuilt as you play, with some stutter at first." = "この%1$@用に準備済みのグラフィックで、再準備によるカクつきを防ぎます。削除した場合はプレイ中に再構築され、最初は少しカクつきます。";
@@ -2281,6 +2288,9 @@
 "Use This Folder" = "このフォルダを使用";
 "Choose where games from archives are unpacked" = "アーカイブのゲームを展開する場所を選択";
 "Defaults for New Games and Apps" = "新しいゲームとアプリのデフォルト";
+"Keep games on the same engine in one Windows environment" = "同じエンジンのゲームを1つのWindows環境にまとめる";
+"A new game joins the Windows environment of a game already running on the same engine, instead of getting a copy of its own. Saves disk space. Games in one environment share its Windows version, display and keyboard settings and installed libraries. Installers, Xbox PC games and launchers such as Steam keep their own." = "新しいゲームは専用のコピーを作らず、同じエンジンですでに動いているゲームのWindows環境に入ります。ディスク容量を節約できます。同じ環境のゲームは、Windowsのバージョン、ディスプレイとキーボードの設定、インストール済みライブラリを共有します。インストーラ、Xbox PCゲーム、Steamなどのランチャーは専用の環境のままです。";
+"Games already in your library stay where they are. Sort the library by Engine (View menu) to see them grouped." = "すでにライブラリにあるゲームはそのままです。ライブラリをエンジン順に並べ替えると(「表示」メニュー)、グループごとに表示されます。";
 "Install Windows libraries for games and apps outside the ready-made environments" = "作成済みの環境以外のゲームとアプリにWindowsライブラリをインストール";
 "Installs Visual C++, DirectX, .NET and other libraries the first time a game or app runs, if it didn't get a copy of a ready-made environment." = "作成済みの環境のコピーを受け取らなかったゲームやアプリの初回実行時に、Visual C++、DirectX、.NETなどのライブラリをインストールします。";
 "New games and apps normally start from a ready-made environment that already has these." = "新しいゲームとアプリは通常、これらがすでに入っている作成済みの環境から始まります。";

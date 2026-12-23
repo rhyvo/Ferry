@@ -71,3 +71,4 @@ GameSettingsView.swift: .help("Remove this variable")
 GameSettingsView.swift: .help(translated(SettingsCatalog.entry("extraEnv")!.info))
 GameSettingsView.swift: .onAppear { load(text) }
 AssistantChangesView.swift: .alert("Some changes weren't undone", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
+GameSettingsView.swift: .disabled(model.running.contains(gameID) || model.preparing.contains(gameID))

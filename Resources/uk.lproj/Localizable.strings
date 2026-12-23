@@ -242,6 +242,8 @@
 "Finish setting up Ferry first: click Install in the main window. After that you can drop in games and apps." = "Спершу завершіть налаштування Ferry: натисніть «Встановити» в головному вікні. Після цього можна перетягувати ігри та програми.";
 "Ferry runs Windows .exe, .msi and .bat files. For a folder or a .zip, .rar or .7z, use Check Compatibility (⌘K), which finds the program inside." = "Ferry запускає файли Windows .exe, .msi і .bat. Для папки чи файлу .zip, .rar або .7z скористайтеся «Перевірити сумісність» (⌘K), яка знайде програму всередині.";
 "%@ can't run in Ferry. %@" = "%1$@ не може працювати у Ferry. %2$@";
+"%@ is running in the Windows environment %@ shares with other games. Quit it first, then remove %@." = "%1$@ працює в середовищі Windows, яке %2$@ ділить з іншими іграми. Спершу завершіть цю програму, а потім вилучіть %3$@.";
+"Ferry couldn't hand %@'s Windows environment over to %@, so nothing was removed." = "Ferry не вдалося передати середовище Windows програми %1$@ програмі %2$@, тому нічого не вилучено.";
 "Choose a Windows game, app or installer" = "Виберіть гру, програму або інсталятор Windows";
 "Choose the .exe Ferry should start for %@" = "Виберіть .exe, який Ferry має запускати для %1$@";
 "%@ on the Linux engine" = "%1$@ на Linux-рушії";
@@ -791,6 +793,7 @@
 "Remove and Delete Its Environment and Saves" = "Вилучити разом із середовищем і збереженнями";
 "The assistant asked to remove %@." = "Асистент попросив вилучити: %1$@.";
 "Only the Ferry entry goes away. %@'s Windows environment, and the %@ inside it, stay." = "Зникає лише запис у Ferry. Середовище Windows (%1$@) і %2$@ у ньому залишаються.";
+"Only the Ferry entry goes away. Its Windows environment and saves are shared with other games on the same engine, so they stay, and %@ looks after them from now on." = "Зникне лише запис у Ferry. Середовище Windows і збереження використовують інші ігри на тому самому рушії, тому вони залишаються, і відтепер про них дбає %1$@.";
 "The %@'s own files on your Mac are never touched." = "Власні файли цього елемента (%1$@) на вашому Mac ніколи не зачіпаються.";
 "Icon" = "Значок";
 "Where its icon comes from, in the library and in Mac shortcuts." = "Звідки береться її значок, у бібліотеці та в ярликах Mac.";
@@ -865,6 +868,9 @@
 "Wine's own game controller panel, to check that Windows sees the controller" = "Власна панель ігрових контролерів Wine, щоб перевірити, чи бачить Windows контролер";
 "Add Program to This Environment…" = "Додати програму до цього середовища…";
 "Add a game or app this launcher installed, so it can start straight from Ferry" = "Додайте гру чи програму, встановлену цим лаунчером, щоб її можна було запускати просто з Ferry";
+"Use a Separate Environment" = "Використовувати окреме середовище";
+"Shares %@'s Windows environment" = "Використовує середовище Windows програми %1$@";
+"Games on the same engine share one environment: its Windows version and installed libraries. A separate one is created the next time this starts. The shared one isn't changed." = "Ігри на одному рушії ділять одне середовище: версію Windows і встановлені бібліотеки. Окреме середовище буде створено під час наступного запуску. Спільне не змінюється.";
 "Xbox" = "Xbox";
 "Signed in to Xbox." = "Виконано вхід у Xbox.";
 "Sign Out" = "Вийти";
@@ -1619,13 +1625,14 @@
 "New %@ games and apps are copied from it, so they start right away. If deleted, Ferry rebuilds it (a few minutes) the next time a new one needs %@." = "Нові ігри й програми %1$@ копіюються з нього, тому запускаються одразу. Якщо видалити, Ferry перебудує його (кілька хвилин) наступного разу, коли новому елементу знадобиться: %2$@.";
 "No program has WebView2 for launchers turned on. If one does later, Ferry installs it again." = "Жодна програма не має ввімкненого WebView2 для лаунчерів. Якщо пізніше в якоїсь його ввімкнуть, Ferry встановить його знову.";
 "Used by %@. If deleted, Ferry installs it again the next time one starts." = "Використовується: %1$@. Якщо видалити, Ferry встановить його знову під час наступного запуску однієї з них.";
+"Saves" = "Збереження";
+"Saves and settings of your games and apps, kept in your Mac's Documents folder so they don't depend on any Windows environment." = "Збереження й параметри ваших ігор і програм у папці «Документи» на Mac, щоб вони не залежали від жодного середовища Windows.";
 "Downloaded library installers" = "Завантажені інсталятори бібліотек";
 "Kept so Ferry can reinstall Windows libraries without downloading them again." = "Зберігаються, щоб Ferry міг перевстановити бібліотеки Windows без повторного завантаження.";
 "Game Porting Toolkit (D3DMetal %@, imported)" = "Game Porting Toolkit (D3DMetal %1$@, імпортовано)";
 "Bundled D3DMetal %@ (backup)" = "Вбудований D3DMetal %1$@ (резервна копія)";
 "Bundled D3DMetal (backup)" = "Вбудований D3DMetal (резервна копія)";
 "Kept because you imported another D3DMetal, so Settings ▸ Engines ▸ Restore Bundled Version can put this one back. It shares most of its files with the engine." = "Збережено, бо ви імпортували інший D3DMetal, щоб «Відновити вбудовану версію» в Налаштування ▸ Рушії могла повернути цей. Більшість файлів у нього спільні з рушієм.";
-"Saves" = "Збереження";
 "The %@'s saves and settings, kept apart from its environments so switching engines or deleting an environment never loses them." = "Збереження й налаштування елемента (%1$@) зберігаються окремо від його середовищ, щоб зміна рушія чи видалення середовища ніколи не призводили до їх втрати.";
 "Shader cache" = "Кеш шейдерів";
 "Graphics already prepared for this %@, so it doesn't stutter preparing them again. If deleted, it's rebuilt as you play, with some stutter at first." = "Уже підготовлена графіка для елемента (%1$@), щоб він не гальмував, готуючи її знову. Якщо видалити, вона перебудовується під час гри, спершу з невеликими підгальмовуваннями.";
@@ -2281,6 +2288,9 @@
 "Use This Folder" = "Використати цю папку";
 "Choose where games from archives are unpacked" = "Виберіть, куди розпаковуються ігри з архівів";
 "Defaults for New Games and Apps" = "Типові значення для нових ігор і програм";
+"Keep games on the same engine in one Windows environment" = "Тримати ігри на одному рушії в одному середовищі Windows";
+"A new game joins the Windows environment of a game already running on the same engine, instead of getting a copy of its own. Saves disk space. Games in one environment share its Windows version, display and keyboard settings and installed libraries. Installers, Xbox PC games and launchers such as Steam keep their own." = "Нова гра використовує середовище Windows гри, яка вже працює на тому самому рушії, а не отримує власну копію. Заощаджує місце на диску. Ігри в одному середовищі ділять версію Windows, параметри екрана й клавіатури та встановлені бібліотеки. Інсталятори, ігри Xbox для ПК і лаунчери на кшталт Steam зберігають власне.";
+"Games already in your library stay where they are. Sort the library by Engine (View menu) to see them grouped." = "Ігри, які вже є у вашій бібліотеці, залишаються на місці. Відсортуйте бібліотеку за рушієм (меню «Перегляд»), щоб побачити їх за групами.";
 "Install Windows libraries for games and apps outside the ready-made environments" = "Встановлювати бібліотеки Windows для ігор і програм поза готовими середовищами";
 "Installs Visual C++, DirectX, .NET and other libraries the first time a game or app runs, if it didn't get a copy of a ready-made environment." = "Встановлює Visual C++, DirectX, .NET та інші бібліотеки під час першого запуску гри чи програми, якщо вона не отримала копію готового середовища.";
 "New games and apps normally start from a ready-made environment that already has these." = "Нові ігри й програми зазвичай запускаються з готового середовища, у якому все це вже є.";

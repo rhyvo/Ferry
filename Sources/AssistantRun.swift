@@ -340,14 +340,18 @@ extension AppModel {
             throw AssistantFailure("Ferry has \(open) open. The person needs to close it first; the Remove confirmation shows in the game's settings.")
         }
         let hadEnvironment = g.sharedWith == nil && fm.exists(bottleURL(g.id))
-        let sharers = sharers(of: g.id).map(\.name)
+        let inside = sharers(of: g.id)
+        let heir = environmentHeir(of: g.id)
         let wasOpen = settingsGame == g.id
         _ = try await handOff(AssistantHandoff(game: g.id, ask: .removeGame), open: { settingsGame = g.id },
                               giveUp: { if !wasOpen, settingsGame == g.id { settingsGame = nil } })
         try? await Task.sleep(nanoseconds: 500_000_000)
         guard game(g.id) == nil else { return "The person kept \(g.name) in Ferry." }
         var out = "Removed \(g.name) from Ferry. Its own files on the Mac weren't touched."
-        if hadEnvironment {
+        let sharers = inside.filter { game($0.id) == nil }.map(\.name)
+        if let heir, game(heir.id) != nil {
+            out += " Its Windows environment and saves are shared with other games, so they were kept; \(heir.name) looks after them now."
+        } else if hadEnvironment {
             out += fm.exists(bottleURL(g.id)) ? " Its Windows environment and saves were kept (Settings ▸ Storage can delete them later)."
                 : " Its Windows environment and saves were deleted, as the person chose."
         }

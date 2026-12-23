@@ -242,6 +242,8 @@
 "Finish setting up Ferry first: click Install in the main window. After that you can drop in games and apps." = "Finish setting up Ferry first: click Install in the main window. After that you can drop in games and apps.";
 "Ferry runs Windows .exe, .msi and .bat files. For a folder or a .zip, .rar or .7z, use Check Compatibility (⌘K), which finds the program inside." = "Ferry runs Windows .exe, .msi and .bat files. For a folder or a .zip, .rar or .7z, use Check Compatibility (⌘K), which finds the program inside.";
 "%@ can't run in Ferry. %@" = "%1$@ can't run in Ferry. %2$@";
+"%@ is running in the Windows environment %@ shares with other games. Quit it first, then remove %@." = "%1$@ is running in the Windows environment %2$@ shares with other games. Quit it first, then remove %3$@.";
+"Ferry couldn't hand %@'s Windows environment over to %@, so nothing was removed." = "Ferry couldn't hand %1$@'s Windows environment over to %2$@, so nothing was removed.";
 "Choose a Windows game, app or installer" = "Choose a Windows game, app or installer";
 "Choose the .exe Ferry should start for %@" = "Choose the .exe Ferry should start for %1$@";
 "%@ on the Linux engine" = "%1$@ on the Linux engine";
@@ -791,6 +793,7 @@
 "Remove and Delete Its Environment and Saves" = "Remove and Delete Its Environment and Saves";
 "The assistant asked to remove %@." = "The assistant asked to remove %1$@.";
 "Only the Ferry entry goes away. %@'s Windows environment, and the %@ inside it, stay." = "Only the Ferry entry goes away. %1$@'s Windows environment, and the %2$@ inside it, stay.";
+"Only the Ferry entry goes away. Its Windows environment and saves are shared with other games on the same engine, so they stay, and %@ looks after them from now on." = "Only the Ferry entry goes away. Its Windows environment and saves are shared with other games on the same engine, so they stay, and %1$@ looks after them from now on.";
 "The %@'s own files on your Mac are never touched." = "The %1$@'s own files on your Mac are never touched.";
 "Icon" = "Icon";
 "Where its icon comes from, in the library and in Mac shortcuts." = "Where its icon comes from, in the library and in Mac shortcuts.";
@@ -865,6 +868,9 @@
 "Wine's own game controller panel, to check that Windows sees the controller" = "Wine's own game controller panel, to check that Windows sees the controller";
 "Add Program to This Environment…" = "Add Program to This Environment…";
 "Add a game or app this launcher installed, so it can start straight from Ferry" = "Add a game or app this launcher installed, so it can start straight from Ferry";
+"Use a Separate Environment" = "Use a Separate Environment";
+"Shares %@'s Windows environment" = "Shares %1$@'s Windows environment";
+"Games on the same engine share one environment: its Windows version and installed libraries. A separate one is created the next time this starts. The shared one isn't changed." = "Games on the same engine share one environment: its Windows version and installed libraries. A separate one is created the next time this starts. The shared one isn't changed.";
 "Xbox" = "Xbox";
 "Signed in to Xbox." = "Signed in to Xbox.";
 "Sign Out" = "Sign Out";
@@ -1619,13 +1625,14 @@
 "New %@ games and apps are copied from it, so they start right away. If deleted, Ferry rebuilds it (a few minutes) the next time a new one needs %@." = "New %1$@ games and apps are copied from it, so they start right away. If deleted, Ferry rebuilds it (a few minutes) the next time a new one needs %2$@.";
 "No program has WebView2 for launchers turned on. If one does later, Ferry installs it again." = "No program has WebView2 for launchers turned on. If one does later, Ferry installs it again.";
 "Used by %@. If deleted, Ferry installs it again the next time one starts." = "Used by %1$@. If deleted, Ferry installs it again the next time one starts.";
+"Saves" = "Saves";
+"Saves and settings of your games and apps, kept in your Mac's Documents folder so they don't depend on any Windows environment." = "Saves and settings of your games and apps, kept in your Mac's Documents folder so they don't depend on any Windows environment.";
 "Downloaded library installers" = "Downloaded library installers";
 "Kept so Ferry can reinstall Windows libraries without downloading them again." = "Kept so Ferry can reinstall Windows libraries without downloading them again.";
 "Game Porting Toolkit (D3DMetal %@, imported)" = "Game Porting Toolkit (D3DMetal %1$@, imported)";
 "Bundled D3DMetal %@ (backup)" = "Bundled D3DMetal %1$@ (backup)";
 "Bundled D3DMetal (backup)" = "Bundled D3DMetal (backup)";
 "Kept because you imported another D3DMetal, so Settings ▸ Engines ▸ Restore Bundled Version can put this one back. It shares most of its files with the engine." = "Kept because you imported another D3DMetal, so Settings ▸ Engines ▸ Restore Bundled Version can put this one back. It shares most of its files with the engine.";
-"Saves" = "Saves";
 "The %@'s saves and settings, kept apart from its environments so switching engines or deleting an environment never loses them." = "The %1$@'s saves and settings, kept apart from its environments so switching engines or deleting an environment never loses them.";
 "Shader cache" = "Shader cache";
 "Graphics already prepared for this %@, so it doesn't stutter preparing them again. If deleted, it's rebuilt as you play, with some stutter at first." = "Graphics already prepared for this %1$@, so it doesn't stutter preparing them again. If deleted, it's rebuilt as you play, with some stutter at first.";
@@ -2281,6 +2288,9 @@
 "Use This Folder" = "Use This Folder";
 "Choose where games from archives are unpacked" = "Choose where games from archives are unpacked";
 "Defaults for New Games and Apps" = "Defaults for New Games and Apps";
+"Keep games on the same engine in one Windows environment" = "Keep games on the same engine in one Windows environment";
+"A new game joins the Windows environment of a game already running on the same engine, instead of getting a copy of its own. Saves disk space. Games in one environment share its Windows version, display and keyboard settings and installed libraries. Installers, Xbox PC games and launchers such as Steam keep their own." = "A new game joins the Windows environment of a game already running on the same engine, instead of getting a copy of its own. Saves disk space. Games in one environment share its Windows version, display and keyboard settings and installed libraries. Installers, Xbox PC games and launchers such as Steam keep their own.";
+"Games already in your library stay where they are. Sort the library by Engine (View menu) to see them grouped." = "Games already in your library stay where they are. Sort the library by Engine (View menu) to see them grouped.";
 "Install Windows libraries for games and apps outside the ready-made environments" = "Install Windows libraries for games and apps outside the ready-made environments";
 "Installs Visual C++, DirectX, .NET and other libraries the first time a game or app runs, if it didn't get a copy of a ready-made environment." = "Installs Visual C++, DirectX, .NET and other libraries the first time a game or app runs, if it didn't get a copy of a ready-made environment.";
 "New games and apps normally start from a ready-made environment that already has these." = "New games and apps normally start from a ready-made environment that already has these.";

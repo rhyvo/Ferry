@@ -110,6 +110,7 @@ binding: isOn: $onlineLookup
 binding: isOn: $discordPresence
 binding: isOn: $discordShowFerry
 binding: isOn: $autoRuntimes
+binding: isOn: $shareEnvironment
 binding: isOn: $fastSync
 binding: isOn: $avx
 binding: isOn: $retina

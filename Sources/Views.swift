@@ -55,6 +55,7 @@ struct ContentView: View {
         if !query.isEmpty { list = list.filter { $0.name.localizedCaseInsensitiveContains(query) } }
         switch sort {
         case .added: break
+        case .engine: break
         case .name: list.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         case .recent: list.sort { ($0.lastPlayed ?? .distantPast) > ($1.lastPlayed ?? .distantPast) }
         }
@@ -107,8 +108,18 @@ struct ContentView: View {
                         Spacer()
                     } else {
                         List(selection: $selection) {
-                            ForEach(shownGames) { game in
-                                GameRow(game: game).tag(game.id)
+                            if sort == .engine {
+                                ForEach(BottleChoice.sections(shownGames, kind: model.runtimeKind), id: \.kind) { group in
+                                    Section(group.kind.engineName) {
+                                        ForEach(group.items) { game in
+                                            GameRow(game: game).tag(game.id)
+                                        }
+                                    }
+                                }
+                            } else {
+                                ForEach(shownGames) { game in
+                                    GameRow(game: game).tag(game.id)
+                                }
                             }
                         }
                         .listStyle(.inset)
@@ -276,7 +287,7 @@ extension ContentView {
 }
 
 enum LibrarySort: String, CaseIterable, Identifiable {
-    case added, name, recent
+    case added, name, recent, engine
     static let key = "librarySort"
     var id: String { rawValue }
     var title: String {
@@ -284,6 +295,7 @@ enum LibrarySort: String, CaseIterable, Identifiable {
         case .added: return String(localized: "Date Added")
         case .name: return String(localized: "Name")
         case .recent: return String(localized: "Recently Played")
+        case .engine: return String(localized: "Engine")
         }
     }
 }
@@ -1609,6 +1621,7 @@ struct DefaultSettings: View {
 
 struct NewGameSettings: View {
     @AppStorage("autoRuntimes") private var autoRuntimes = true
+    @AppStorage(BottleChoice.defaultsKey) private var shareEnvironment = true
     @AppStorage("defaultFastSync") private var fastSync = true
     @AppStorage("defaultAVX") private var avx = true
     @AppStorage("defaultRetina") private var retina = false
@@ -1620,6 +1633,15 @@ struct NewGameSettings: View {
         CardPage {
             SectionHeading(String(localized: "Defaults for New Games and Apps"))
             Card {
+                CardRow(symbol: "square.stack.3d.up") {
+                    VStack(alignment: .leading, spacing: FerryUI.textGap) {
+                        Toggle("Keep games on the same engine in one Windows environment", isOn: $shareEnvironment)
+                            .info(String(localized: "A new game joins the Windows environment of a game already running on the same engine, instead of getting a copy of its own. Saves disk space. Games in one environment share its Windows version, display and keyboard settings and installed libraries. Installers, Xbox PC games and launchers such as Steam keep their own."))
+                        Text("Games already in your library stay where they are. Sort the library by Engine (View menu) to see them grouped.")
+                            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                CardDivider()
                 CardRow(symbol: "shippingbox") {
                     VStack(alignment: .leading, spacing: FerryUI.textGap) {
                         Toggle("Install Windows libraries for games and apps outside the ready-made environments", isOn: $autoRuntimes)

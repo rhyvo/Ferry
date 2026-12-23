@@ -242,6 +242,8 @@
 "Finish setting up Ferry first: click Install in the main window. After that you can drop in games and apps." = "Selesaikan dulu penyiapan Ferry: klik Pasang di jendela utama. Setelah itu Anda dapat menaruh game dan app.";
 "Ferry runs Windows .exe, .msi and .bat files. For a folder or a .zip, .rar or .7z, use Check Compatibility (⌘K), which finds the program inside." = "Ferry menjalankan file Windows .exe, .msi, dan .bat. Untuk folder atau .zip, .rar, atau .7z, gunakan Periksa Kompatibilitas (⌘K), yang menemukan programnya di dalam.";
 "%@ can't run in Ferry. %@" = "%1$@ tidak dapat berjalan di Ferry. %2$@";
+"%@ is running in the Windows environment %@ shares with other games. Quit it first, then remove %@." = "%1$@ sedang berjalan di lingkungan Windows yang dibagi %2$@ dengan game lain. Tutup dulu, lalu hapus %3$@.";
+"Ferry couldn't hand %@'s Windows environment over to %@, so nothing was removed." = "Ferry tidak dapat menyerahkan lingkungan Windows %1$@ ke %2$@, jadi tidak ada yang dihapus.";
 "Choose a Windows game, app or installer" = "Pilih game, app, atau penginstal Windows";
 "Choose the .exe Ferry should start for %@" = "Pilih .exe yang harus dijalankan Ferry untuk %1$@";
 "%@ on the Linux engine" = "%1$@ di mesin Linux";
@@ -791,6 +793,7 @@
 "Remove and Delete Its Environment and Saves" = "Hapus dan Hapus Lingkungan serta Simpanannya";
 "The assistant asked to remove %@." = "Asisten meminta untuk menghapus %1$@.";
 "Only the Ferry entry goes away. %@'s Windows environment, and the %@ inside it, stay." = "Hanya entri Ferry yang hilang. Lingkungan Windows %1$@, dan %2$@ di dalamnya, tetap ada.";
+"Only the Ferry entry goes away. Its Windows environment and saves are shared with other games on the same engine, so they stay, and %@ looks after them from now on." = "Hanya entri di Ferry yang hilang. Lingkungan Windows dan simpanannya dibagi dengan game lain pada mesin yang sama, jadi tetap ada, dan mulai sekarang %1$@ yang mengurusnya.";
 "The %@'s own files on your Mac are never touched." = "File %1$@ itu sendiri di Mac Anda tidak pernah disentuh.";
 "Icon" = "Ikon";
 "Where its icon comes from, in the library and in Mac shortcuts." = "Dari mana ikonnya berasal, di pustaka dan di pintasan Mac.";
@@ -865,6 +868,9 @@
 "Wine's own game controller panel, to check that Windows sees the controller" = "Panel kontroler game milik Wine sendiri, untuk memeriksa apakah Windows melihat kontrolernya";
 "Add Program to This Environment…" = "Tambah Program ke Lingkungan Ini…";
 "Add a game or app this launcher installed, so it can start straight from Ferry" = "Tambahkan game atau app yang dipasang launcher ini, agar dapat langsung dijalankan dari Ferry";
+"Use a Separate Environment" = "Gunakan Lingkungan Terpisah";
+"Shares %@'s Windows environment" = "Berbagi lingkungan Windows %1$@";
+"Games on the same engine share one environment: its Windows version and installed libraries. A separate one is created the next time this starts. The shared one isn't changed." = "Game pada mesin yang sama berbagi satu lingkungan: versi Windows dan pustaka yang terinstal. Lingkungan terpisah dibuat saat berikutnya dijalankan. Lingkungan bersama tidak diubah.";
 "Xbox" = "Xbox";
 "Signed in to Xbox." = "Sudah masuk ke Xbox.";
 "Sign Out" = "Keluar";
@@ -1619,13 +1625,14 @@
 "New %@ games and apps are copied from it, so they start right away. If deleted, Ferry rebuilds it (a few minutes) the next time a new one needs %@." = "Game dan app %1$@ baru disalin darinya, jadi langsung dimulai. Jika dihapus, Ferry membuatnya lagi (beberapa menit) saat yang baru memerlukan %2$@.";
 "No program has WebView2 for launchers turned on. If one does later, Ferry installs it again." = "Tidak ada program yang mengaktifkan WebView2 untuk launcher. Jika nanti ada, Ferry memasangnya lagi.";
 "Used by %@. If deleted, Ferry installs it again the next time one starts." = "Dipakai oleh %1$@. Jika dihapus, Ferry memasangnya lagi saat ada yang dimulai berikutnya.";
+"Saves" = "Simpanan";
+"Saves and settings of your games and apps, kept in your Mac's Documents folder so they don't depend on any Windows environment." = "Simpanan dan pengaturan game dan app Anda, disimpan di folder Dokumen Mac agar tidak bergantung pada lingkungan Windows mana pun.";
 "Downloaded library installers" = "Penginstal pustaka yang diunduh";
 "Kept so Ferry can reinstall Windows libraries without downloading them again." = "Disimpan agar Ferry dapat memasang ulang pustaka Windows tanpa mengunduhnya lagi.";
 "Game Porting Toolkit (D3DMetal %@, imported)" = "Game Porting Toolkit (D3DMetal %1$@, diimpor)";
 "Bundled D3DMetal %@ (backup)" = "D3DMetal %1$@ bawaan (cadangan)";
 "Bundled D3DMetal (backup)" = "D3DMetal bawaan (cadangan)";
 "Kept because you imported another D3DMetal, so Settings ▸ Engines ▸ Restore Bundled Version can put this one back. It shares most of its files with the engine." = "Disimpan karena Anda mengimpor D3DMetal lain, agar Pengaturan ▸ Mesin ▸ Pulihkan Versi Bawaan dapat mengembalikan yang ini. Sebagian besar filenya dipakai bersama dengan mesin.";
-"Saves" = "Simpanan";
 "The %@'s saves and settings, kept apart from its environments so switching engines or deleting an environment never loses them." = "Simpanan dan pengaturan %1$@, disimpan terpisah dari lingkungannya agar berganti mesin atau menghapus lingkungan tidak pernah menghilangkannya.";
 "Shader cache" = "Cache shader";
 "Graphics already prepared for this %@, so it doesn't stutter preparing them again. If deleted, it's rebuilt as you play, with some stutter at first." = "Grafis yang sudah disiapkan untuk %1$@ ini, agar tidak tersendat menyiapkannya lagi. Jika dihapus, dibuat ulang saat Anda bermain, dengan sedikit tersendat di awal.";
@@ -2281,6 +2288,9 @@
 "Use This Folder" = "Pakai Folder Ini";
 "Choose where games from archives are unpacked" = "Pilih tempat game dari arsip diekstrak";
 "Defaults for New Games and Apps" = "Default untuk Game dan App Baru";
+"Keep games on the same engine in one Windows environment" = "Simpan game pada mesin yang sama dalam satu lingkungan Windows";
+"A new game joins the Windows environment of a game already running on the same engine, instead of getting a copy of its own. Saves disk space. Games in one environment share its Windows version, display and keyboard settings and installed libraries. Installers, Xbox PC games and launchers such as Steam keep their own." = "Game baru bergabung dengan lingkungan Windows milik game yang sudah berjalan pada mesin yang sama, bukan mendapat salinan sendiri. Menghemat ruang disk. Game dalam satu lingkungan berbagi versi Windows, pengaturan layar dan papan ketik, serta pustaka yang terinstal. Penginstal, game Xbox PC, dan peluncur seperti Steam tetap memakai miliknya sendiri.";
+"Games already in your library stay where they are. Sort the library by Engine (View menu) to see them grouped." = "Game yang sudah ada di perpustakaan Anda tetap di tempatnya. Urutkan perpustakaan menurut Mesin (menu Lihat) untuk melihatnya berkelompok.";
 "Install Windows libraries for games and apps outside the ready-made environments" = "Pasang pustaka Windows untuk game dan app di luar lingkungan siap pakai";
 "Installs Visual C++, DirectX, .NET and other libraries the first time a game or app runs, if it didn't get a copy of a ready-made environment." = "Memasang Visual C++, DirectX, .NET, dan pustaka lain saat game atau app pertama kali berjalan, jika tidak mendapat salinan dari lingkungan siap pakai.";
 "New games and apps normally start from a ready-made environment that already has these." = "Game dan app baru biasanya dimulai dari lingkungan siap pakai yang sudah memilikinya.";

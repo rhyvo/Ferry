@@ -308,6 +308,14 @@ final class AppModel: ObservableObject {
             var g = Game(name: name ?? Self.friendlyName(for: url), exePath: url.path, arch: report.arch, graphics: report.graphics,
                          settings: settings ?? report.settings)
             g.framework = report.framework ?? ""
+            let joins = BottleChoice.canJoin(
+                enabled: UserDefaults.standard.object(forKey: BottleChoice.defaultsKey) as? Bool ?? true,
+                fileExtension: url.pathExtension, isInstaller: InstalledPrograms.looksLikeInstaller(url),
+                isXbox: g.framework == GDKGame.framework)
+            if joins, let owner = sharedEnvironmentOwner(for: runtimeKind(g)) {
+                g.sharedWith = owner
+                g.groupedByRuntime = true
+            }
             games.insert(g, at: 0)
             save()
             refreshAutoIcon(g)
@@ -333,7 +341,84 @@ final class AppModel: ObservableObject {
         return g
     }
 
+    func sharedEnvironmentOwner(for kind: RuntimeKind, excluding: UUID? = nil) -> UUID? {
+        let owners = games.filter { $0.sharedWith == nil && $0.id != excluding }.map { g -> BottleChoice.Owner in
+            let inside = sharers(of: g.id)
+            return BottleChoice.Owner(
+                id: g.id, kind: runtimeKind(g),
+                ready: fm.exists(prefixURL(g.id, kind).appendingPathComponent("system.reg")),
+                members: 1 + inside.count, created: g.createdAt,
+                eligible: g.framework != GDKGame.framework && g.name != "Steam" && inside.allSatisfy(\.groupedByRuntime))
+        }
+        return BottleChoice.owner(for: kind, among: owners)
+    }
+
+    func environmentHeir(of id: UUID) -> Game? {
+        guard game(id)?.sharedWith == nil else { return nil }
+        return BottleChoice.heir(among: sharers(of: id).map { ($0.id, $0.groupedByRuntime) }).flatMap(game)
+    }
+
+    func giveOwnEnvironment(_ g: Game) -> Game {
+        var g = g
+        g.sharedWith = nil
+        g.groupedByRuntime = false
+        g.applied = [:]
+        g.runtimesInstalled = []
+        return g
+    }
+
+    private func handOverEnvironment(of owner: Game, to heir: Game) -> Bool {
+        let from = bottleURL(owner.id), to = bottleURL(heir.id)
+        let names = ((try? fm.contentsOfDirectory(atPath: from.path)) ?? []).filter(BottleChoice.movesWithEnvironment)
+        try? fm.createDirectory(at: to, withIntermediateDirectories: true)
+        guard !names.contains(where: { fm.exists(to.appendingPathComponent($0)) }) else { return false }
+        var done: [String] = []
+        for name in names {
+            do {
+                try fm.moveItem(at: from.appendingPathComponent(name), to: to.appendingPathComponent(name))
+                done.append(name)
+            } catch {
+                for name in done { try? fm.moveItem(at: to.appendingPathComponent(name), to: from.appendingPathComponent(name)) }
+                return false
+            }
+        }
+        let oldSaves = from.appendingPathComponent("saves").path, newSaves = to.appendingPathComponent("saves").path
+        for name in names where name.hasPrefix("windows-") {
+            relinkSaves(prefix: to.appendingPathComponent(name), from: oldSaves, to: newSaves)
+        }
+        for i in games.indices where games[i].id != owner.id {
+            var g = BottleChoice.repointed(games[i], from: from.path, to: to.path)
+            if g.id == heir.id {
+                g = giveOwnEnvironment(g)
+                g.applied = owner.applied
+                g.runtimesInstalled = owner.runtimesInstalled
+                g.settings = BottleChoice.heirSettings(g.settings, keeping: owner.settings)
+            } else if g.sharedWith == owner.id {
+                g.sharedWith = heir.id
+            }
+            games[i] = g
+        }
+        return true
+    }
+
     func remove(_ id: UUID, deleteWindowsFiles: Bool) {
+        if let owner = game(id), let heir = environmentHeir(of: id) {
+            let users = [owner] + sharers(of: id)
+            if let busy = users.first(where: { running.contains($0.id) || preparing.contains($0.id) }) {
+                errorMessage = String(localized: "\(busy.name) is running in the Windows environment \(owner.name) shares with other games. Quit it first, then remove \(owner.name).")
+                return
+            }
+            guard handOverEnvironment(of: owner, to: heir) else {
+                errorMessage = String(localized: "Ferry couldn't hand \(owner.name)'s Windows environment over to \(heir.name), so nothing was removed.")
+                return
+            }
+            installWatches[id] = nil
+            games.removeAll { $0.id == id }
+            save()
+            if !fm.exists(bottleURL(id).appendingPathComponent("mod-backups")) { fm.removeIfPresent(bottleURL(id)) }
+            removeIcons(id)
+            return
+        }
         let ids = [id] + sharers(of: id).map(\.id)
         for gone in ids { stop(gone); installWatches[gone] = nil }
         games.removeAll { ids.contains($0.id) }
@@ -403,14 +488,14 @@ final class AppModel: ObservableObject {
     func engineHasFastSync(_ g: Game) -> Bool { runtimes.info[runtimeKind(g)]?.hasFastSync == true }
 
     func mullionOnRosetta(_ g: Game) -> Bool {
-        environmentOwner(of: g).settings.mullionRosetta && runtimes.info[.x64] != nil && runtimes.rosetta
+        (g.groupedByRuntime ? g : environmentOwner(of: g)).settings.mullionRosetta && runtimes.info[.x64] != nil && runtimes.rosetta
     }
 
     func resolvedEngine(_ g: Game) -> EngineID {
         let own = ownEngine(g)
         if usesLinuxEngine(g) { return own }
         let owner = environmentOwner(of: g)
-        if owner.id != g.id {
+        if owner.id != g.id && !g.groupedByRuntime {
             let ownerEngine = ownEngine(owner)
             if own.runtime != ownerEngine.runtime { return ownerEngine }
         }
@@ -744,6 +829,14 @@ final class AppModel: ObservableObject {
         if usesLinuxEngine(g) { return try await prepareLinuxEngine(g, forLaunch: forLaunch) }
         let engine = resolvedEngine(g)
         let kind = runtimeKind(g)
+        if g.groupedByRuntime, !fm.exists(prefixURL(id, kind).appendingPathComponent("system.reg")) {
+            if let owner = sharedEnvironmentOwner(for: kind, excluding: id) {
+                g.sharedWith = owner
+            } else {
+                g = giveOwnEnvironment(g)
+            }
+            update(g)
+        }
         if kind.needsRosetta && !runtimes.rosetta { await runtimes.checkRosetta() }
         if let refusal = startBlocker(g) { throw FerryError(refusal) }
         try await runtimes.ensure(kind)
@@ -1695,12 +1788,16 @@ final class AppModel: ObservableObject {
     func stop(_ id: UUID) {
         guard let g = game(id) else { return }
         if running.contains(id) { stopping.insert(id) }
-        if g.sharedWith != nil || linuxSessions.contains(id) {
+        let kind = runtimeKind(g)
+        let stopPrefix = prefixURL(id, kind)
+        let othersPlaying = games.contains {
+            $0.id != id && running.contains($0.id) && ($0.groupedByRuntime || g.groupedByRuntime) && prefixURL($0.id, runtimeKind($0)) == stopPrefix
+        }
+        if g.sharedWith != nil || othersPlaying || linuxSessions.contains(id) {
             processes[id]?.terminate()
             for pid in handoffPIDs[id] ?? [] { kill(pid, SIGTERM) }
             return
         }
-        let kind = runtimeKind(g)
         if let server = runtimes.wineserver(for: kind) {
             var env = ProcessInfo.processInfo.environment
             env["WINEPREFIX"] = prefixURL(id, kind).path
