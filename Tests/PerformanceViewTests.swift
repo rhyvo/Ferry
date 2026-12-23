@@ -6,7 +6,7 @@ func runPerformanceViewTests() {
     let sampler = repoText("Sources/PerformanceSampler.swift")
     check(!view.isEmpty && !sampler.isEmpty, "read PerformanceView.swift and PerformanceSampler.swift")
 
-    let sidebar = view.components(separatedBy: "private func sidebar(").dropFirst().first?.components(separatedBy: "// MARK: Detail").first ?? ""
+    let sidebar = view.components(separatedBy: "private func sidebar(").dropFirst().first?.components(separatedBy: "private func header(").first ?? ""
     check(!sidebar.isEmpty && !["Chart", "PerfGraph", "points", "Path", "Canvas", "Shape", "history", "sampler."].contains { sidebar.contains($0) }
           && unindented(sidebar).contains("IconTile(symbol: r.symbol, tint: r.color, size: 28)")
           && unindented(sidebar).contains("Text(r.title).font(.headline).lineLimit(1)\nText(r.value)"),

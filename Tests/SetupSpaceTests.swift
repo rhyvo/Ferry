@@ -46,10 +46,10 @@ func runSetupSpaceTests() {
     check(views.contains(".task(id: model.setupRunning) { measured = model.setupRunning ? nil : await model.downloadEstimates() }"), "measured again after a run")
 
     let setup = repoText("Sources/Setup.swift"), status = repoText("Sources/ComponentStatus.swift")
-    check(setup.contains("guard spaceChecked || hasRoom(for: setupPeak()), !installBusy else { return }   // again: one can start while the question is open\n        setupRunning = true"), "setup checks the room before it starts, then again that nothing else is installing")
+    check(setup.contains("guard spaceChecked || hasRoom(for: setupPeak()), !installBusy else { return }\n        setupRunning = true"), "setup checks the room before it starts, then again that nothing else is installing")
     check(setup.contains("env[\"FERRY_DEV_SETUP\"] == \"1\" && !setupComplete { runSetup(spaceChecked: true) }"), "an unattended test setup isn't asked")
     check(setup.contains("missingFrom: environments(for: c).filter { !libraryInstalled(c, in: $0) }.count, cached: isCached(c))"), "Install Now counts what it will really add")
-    check(status.contains("guard spaceChecked || hasRoom(for: peak(of: c)), !installBusy else { return }   // again: one can start while the question is open\n        installingComponent = c"), "Install Now checks the room before it starts, then again that nothing else is installing")
+    check(status.contains("guard spaceChecked || hasRoom(for: peak(of: c)), !installBusy else { return }\n        installingComponent = c"), "Install Now checks the room before it starts, then again that nothing else is installing")
     let run = repoText("Sources/AssistantRun.swift")
     check(run.contains("installComponentNow(comp, spaceChecked: true)") && run.contains("or use Install Now in Settings ▸ Components"),
           "the assistant's install asks about space once, and its refusal says the way on")

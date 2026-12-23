@@ -61,7 +61,7 @@ func runTimeLimitTests() async {
 
     let repo = ProcessInfo.processInfo.environment["FERRY_REPO"] ?? "."
     let compat = (try? String(contentsOfFile: repo + "/Sources/Compatibility.swift", encoding: .utf8)) ?? ""
-    if let start = compat.range(of: "func applyWindowsSettings("), let end = compat.range(of: "// MARK: Fonts", range: start.upperBound..<compat.endIndex) {
+    if let start = compat.range(of: "func applyWindowsSettings("), let end = compat.range(of: "\n    }\n", range: start.upperBound..<compat.endIndex) {
         let body = compat[start.lowerBound..<end.lowerBound]
         check(body.contains("try await runLimited(wine.path, [\"winecfg\"") && !body.contains("Shell.run("),
               "apply_settings_winecfg_has_a_time_limit")

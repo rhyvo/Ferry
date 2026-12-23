@@ -144,6 +144,7 @@ runCatchUpTests()
 await runMetalVulkanTests()
 runVSyncHelperTests()
 runTestTempTests()
+runSourcePinsTests()
 runVSyncSettingsTests()
 
 if testTempOwned { try? FileManager.default.removeItem(at: testTempRoot) }

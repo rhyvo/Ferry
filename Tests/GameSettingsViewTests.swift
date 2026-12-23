@@ -1,7 +1,7 @@
 import Foundation
 
 func runGameSettingsViewTests() {
-    let read = repoText, fixture = pinFixture, compare = comparePins
+    let read = { repoText($0) }, fixture = pinFixture, compare = comparePins
     let sheet = read("Sources/GameSettingsView.swift")
     check(!sheet.isEmpty, "read Sources/GameSettingsView.swift")
 
@@ -30,7 +30,7 @@ func runGameSettingsViewTests() {
     check(wasGated.contains("fpsLimit") && sheet.contains(#"if c.applies("fpsLimit") {"#), "FrameLimitPicker keeps its check")
     check(Set(rows).isSuperset(of: alwaysDrawn), "the five rows that always showed are SettingRows")
 
-    let tail = read("Tests/Fixtures/game-settings-tail.txt")
+    let tail = codeOnly(repoText("Tests/Fixtures/game-settings-tail.txt"))
     check(!tail.isEmpty && sheet.contains(tail), "the sheet's bottom bar, handlers and Remove dialog are verbatim")
 
     for (key, add) in [("arguments", "Add Argument"), ("extraEnv", "Add Variable")] {

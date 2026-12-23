@@ -77,7 +77,7 @@ action: { model.runTool(gameID, ["winecfg"]) }
 action: { model.runTool(gameID, ["control", "joy.cpl"]) }
 action: { model.addProgram(toEnvironmentOf: gameID) }
 action: { let g = game.wrappedValue Task { xboxSignOutFailed = !(await model.signOutXbox(g)) xboxSignedIn = model.xboxSignedIn(gameID) } }
-action: { // Save what's been changed here, then open the troubleshooter over the library. if let draft { model.saveSettings(draft, openedAs: opened) } dismiss() DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.troubleshootGame = gameID } }
+action: { if let draft { model.saveSettings(draft, openedAs: opened) } dismiss() DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.troubleshootGame = gameID } }
 action: { model.reinstallLibraries(gameID) }
 action: { model.showLog(gameID, "game") }
 action: { model.showLog(gameID, "setup") }
