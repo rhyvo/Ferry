@@ -1806,6 +1806,7 @@
 "Open with the PS or Xbox button" = "Mit der PS- oder Xbox-Taste öffnen";
 "Works while Ferry is open, even behind other apps, and brings Controller Mode back from a game you started in it." = "Funktioniert, solange Ferry geöffnet ist, auch hinter anderen Apps, und holt den Controller-Modus aus einem darin gestarteten Spiel zurück.";
 "Open when a controller connects" = "Öffnen, wenn ein Controller verbunden wird";
+"Sound effects" = "Soundeffekte";
 "Works while Ferry is open and no game is running." = "Funktioniert, solange Ferry geöffnet ist und kein Spiel läuft.";
 "Display" = "Bildschirm";
 "Not connected" = "Nicht verbunden";

@@ -8,6 +8,7 @@ enum TVMode {
     static let connectKey = "tvModeOnConnect"
     static let displayKey = "tvModeDisplay"
     static let scaleKey = "tvModeScale"
+    static let soundsKey = "tvModeSounds"
     static let scales = [80, 100, 125, 150]
 
     enum Command: Equatable { case up, down, left, right, select, back, stop, menu, previousTab, nextTab }

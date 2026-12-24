@@ -1806,6 +1806,7 @@
 "Open with the PS or Xbox button" = "الفتح بزر PS أو Xbox";
 "Works while Ferry is open, even behind other apps, and brings Controller Mode back from a game you started in it." = "يعمل ما دام Ferry مفتوحًا، حتى خلف التطبيقات الأخرى، ويعيد وضع وحدة التحكم من لعبة بدأتها فيه.";
 "Open when a controller connects" = "الفتح عند توصيل وحدة تحكم";
+"Sound effects" = "المؤثرات الصوتية";
 "Works while Ferry is open and no game is running." = "يعمل عندما يكون Ferry مفتوحًا ولا توجد لعبة قيد التشغيل.";
 "Display" = "الشاشة";
 "Not connected" = "غير متصلة";

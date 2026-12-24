@@ -1806,6 +1806,7 @@
 "Open with the PS or Xbox button" = "PS या Xbox बटन से खोलें";
 "Works while Ferry is open, even behind other apps, and brings Controller Mode back from a game you started in it." = "जब तक Ferry खुला है काम करता है, दूसरे ऐप के पीछे होने पर भी, और कंट्रोलर मोड से शुरू किए गेम से वापस उसी में लाता है।";
 "Open when a controller connects" = "कंट्रोलर कनेक्ट होने पर खोलें";
+"Sound effects" = "ध्वनि प्रभाव";
 "Works while Ferry is open and no game is running." = "तब काम करता है जब Ferry खुला हो और कोई गेम न चल रहा हो।";
 "Display" = "डिस्प्ले";
 "Not connected" = "कनेक्ट नहीं है";

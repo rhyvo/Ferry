@@ -29,6 +29,7 @@ final class TVModeController: ObservableObject {
     private var model: AppModel { .shared }
     private var window: TVWindow?
     private let displays = TVDisplays()
+    private let sounds = TVSoundPlayer()
     private var observers: [NSObjectProtocol] = []
     private var watching: AnyCancellable?
     private var timer: Timer?
@@ -41,7 +42,7 @@ final class TVModeController: ObservableObject {
     func start() {
         guard observers.isEmpty else { return }
         started = Date()
-        UserDefaults.standard.register(defaults: [TVMode.homeKey: true, TVMode.scaleKey: 100])
+        UserDefaults.standard.register(defaults: [TVMode.homeKey: true, TVMode.scaleKey: 100, TVMode.soundsKey: true])
         func on(_ name: Notification.Name, _ run: @escaping @MainActor () -> Void) {
             observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
                 MainActor.assumeIsolated { run() }
@@ -100,6 +101,7 @@ final class TVModeController: ObservableObject {
         }
         if !isOpen {
             isOpen = true
+            sounds.play(.open)
             section = .library
             menuFocus = nil
             folders = []
@@ -117,6 +119,7 @@ final class TVModeController: ObservableObject {
     func close() {
         guard isOpen else { return }
         isOpen = false
+        sounds.play(.close)
         startedHere = []
         listen(false)
         window?.orderOut(nil)
@@ -221,7 +224,25 @@ final class TVModeController: ObservableObject {
         return element?.sfSymbolsName ?? key
     }
 
+    /// What a command can change on screen, compared before and after to tell whether it did anything.
+    private struct State: Equatable {
+        let section: Section, game: UUID?, row: Int, folders: Int, menu: Int?, prompt: String?, choice: Int, scale: Int
+    }
+
+    private var state: State {
+        let prompt = model.tvPrompt
+        return State(section: section, game: focusedGame, row: focusedRow, folders: folders.count, menu: menuFocus, prompt: prompt?.id,
+                     choice: prompt.map(focus(in:)) ?? 0, scale: UserDefaults.standard.integer(forKey: TVMode.scaleKey))
+    }
+
     func handle(_ command: TVMode.Command) {
+        let before = state, starting = model.preparing
+        perform(command)
+        guard isOpen else { return }   // closing has its own sound
+        if let sound = TVSound.after(command, changed: state != before, launched: !model.preparing.isSubset(of: starting)) { sounds.play(sound) }
+    }
+
+    private func perform(_ command: TVMode.Command) {
         if let prompt = model.tvPrompt { return handle(command, prompt) }
         if let row = menuFocus { return handleMenu(command, row) }
         switch command {
@@ -268,7 +289,10 @@ final class TVModeController: ObservableObject {
         guard list.indices.contains(index) else { if command == .select { show(.install) }; return }
         switch command {
         case .select: play(list[index].id)
-        case .stop: if model.running.contains(list[index].id) { model.stop(list[index].id) }
+        case .stop:
+            guard model.running.contains(list[index].id) else { return }
+            model.stop(list[index].id)
+            sounds.play(.back)
         default: if let next = TVMode.move(index, command, count: list.count, columns: Self.columns) { focus(list[next].id) }
         }
     }

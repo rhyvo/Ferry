@@ -1806,6 +1806,7 @@
 "Open with the PS or Xbox button" = "用 PS 或 Xbox 按钮打开";
 "Works while Ferry is open, even behind other apps, and brings Controller Mode back from a game you started in it." = "只要 Ferry 打开即可使用，即使在其他 App 后面；也可以从手柄模式中启动的游戏返回手柄模式。";
 "Open when a controller connects" = "连接手柄时打开";
+"Sound effects" = "音效";
 "Works while Ferry is open and no game is running." = "在 Ferry 打开且没有游戏运行时有效。";
 "Display" = "显示器";
 "Not connected" = "未连接";

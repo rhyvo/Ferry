@@ -66,4 +66,17 @@ func runTVModeTests() {
     let back = try? JSONDecoder().decode(GameSettings.self, from: JSONEncoder().encode(old))
     check(back?.playStationPads == "xbox", "the setting is saved")
     check((try? JSONDecoder().decode(GameSettings.self, from: Data("{}".utf8)))?.playStationPads == "", "settings saved before it existed load as Automatic")
+
+    check(TVSound.after(.right, changed: true, launched: false) == .move && TVSound.after(.right, changed: false, launched: false) == nil,
+          "sounds: a move sounds, the edge of the grid is silent")
+    check(TVSound.after(.select, changed: false, launched: true) == .launch && TVSound.after(.select, changed: true, launched: false) == .select,
+          "sounds: starting a game has its own")
+    check(TVSound.after(.back, changed: true, launched: false) == .back && TVSound.after(.nextTab, changed: true, launched: false) == .tab
+          && TVSound.after(.stop, changed: false, launched: false) == nil, "sounds: back, tabs, and Stop with nothing to stop")
+    for sound in TVSound.allCases {
+        let s = sound.samples(), peak = s.map(abs).max() ?? 0
+        check(peak > 0.05 && peak < 0.6, "sounds: \(sound) is audible and never distorts (\(peak))")
+        check(abs(s[0]) < 0.001 && abs(s[s.count - 1]) < 0.001, "sounds: \(sound) starts and ends at silence")
+        check(sound.wav().count == 44 + s.count * 2, "sounds: \(sound) is a whole WAV file")
+    }
 }

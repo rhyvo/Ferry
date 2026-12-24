@@ -267,6 +267,7 @@ struct TVModeView: View {
 struct TVModeSettings: View {
     @AppStorage(TVMode.homeKey) private var home = true
     @AppStorage(TVMode.connectKey) private var connect = false
+    @AppStorage(TVMode.soundsKey) private var sounds = true
     @AppStorage(TVMode.displayKey) private var display = ""
     @AppStorage(TVMode.scaleKey) private var percent = 100
     @State private var screens: [(id: String, name: String)] = []
@@ -291,6 +292,10 @@ struct TVModeSettings: View {
                 CardRow(symbol: "dot.radiowaves.left.and.right") {
                     Toggle("Open when a controller connects", isOn: $connect)
                         .info(String(localized: "Works while Ferry is open and no game is running."))
+                }
+                CardDivider()
+                CardRow(symbol: "speaker.wave.2") {
+                    Toggle("Sound effects", isOn: $sounds)
                 }
             }
             SectionHeading(String(localized: "Display"))
