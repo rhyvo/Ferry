@@ -741,6 +741,7 @@
 "Add Windows Program…" = "添加 Windows 程序…";
 "Check Compatibility…" = "检查兼容性…";
 "Sort Library By" = "资源库排序方式";
+"Controller Mode" = "手柄模式";
 "Play" = "游玩";
 "Settings…" = "设置…";
 "Troubleshoot…" = "疑难解答…";
@@ -1352,6 +1353,9 @@
 "Memory pressure is how hard macOS is working to find room: green is fine; orange or red means games will stutter as memory is compressed or moved to disk." = "内存压力表示 macOS 腾出空间有多吃力：绿色表示正常；橙色或红色表示内存正被压缩或移到磁盘，游戏会卡顿。";
 "%@ %@" = "%1$@ %2$@";
 
+/* PlayStationPadsSetup.swift */
+"%@ is running in the same Windows environment, so PlayStation controllers stay as they are until you quit it and start %@ again." = "%1$@正在同一个 Windows 环境中运行，因此在您退出它并重新启动%2$@之前，PlayStation 手柄保持不变。";
+
 /* ProgramChoice.swift */
 "Single-player" = "单人模式";
 "Multiplayer" = "多人模式";
@@ -1506,6 +1510,8 @@
 "The Windows version the {noun} sees. Some older programs refuse to start, or behave differently, on newer versions." = "这个{noun}看到的 Windows 版本。有些较旧的程序在较新的版本上无法启动，或行为不同。";
 "Windows language" = "Windows 语言";
 "The language and region Windows tells the {noun} it has. Many games made for Japan, China, Korea or Russia show garbled text, crash or won't start unless Windows is set to their language, because they write text in that language's old character set. This changes only what the {noun} sees, not the {noun}'s own language setting." = "Windows 告诉这个{noun}的语言和地区。许多为日本、中国、韩国或俄罗斯制作的游戏，除非 Windows 设为它们的语言，否则会显示乱码、崩溃或无法启动，因为它们用该语言的旧字符集写入文字。这只会改变这个{noun}所看到的内容，不会改变这个{noun}自己的语言设置。";
+"PlayStation controllers" = "PlayStation 手柄";
+"How the {noun} sees a DualSense or DualShock 4. As an Xbox controller it works almost everywhere. As a PlayStation controller, games that support it show its icons; others can mix up the buttons. Automatic uses PlayStation only when PCGamingWiki lists support for both these controllers and their icons, unless you remapped buttons." = "{noun}如何识别 DualSense 或 DualShock 4。作为 Xbox 手柄，几乎在任何地方都能用。作为 PlayStation 手柄，支持它的游戏会显示其图标，其他游戏可能会弄错按钮。只有当 PCGamingWiki 标明同时支持这类手柄及其图标，且您没有重新映射按钮时，“自动”才会使用 PlayStation。";
 "⌘ Command as Ctrl" = "⌘ Command 当作 Ctrl";
 "Command works as Ctrl in the {noun}, so ⌘C and ⌘S act as Ctrl+C and Ctrl+S." = "在这个{noun}中，Command 键相当于 Ctrl，所以 ⌘C 和 ⌘S 会作为 Ctrl+C 和 Ctrl+S 使用。";
 "⌥ Option as Alt" = "⌥ Option 当作 Alt";
@@ -1785,6 +1791,61 @@
 "GitHub sent an answer Ferry couldn't read for %@." = "GitHub 为 %1$@ 发回了 Ferry 无法读取的回答。";
 "Bad release address for %@." = "%1$@ 的发布地址有误。";
 
+/* TVModeView.swift */
+"Games and programs you add show up here." = "你添加的游戏和程序会显示在这里。";
+"Install a game or app" = "安装游戏或 App";
+"In an installer, the left stick moves the pointer and the bottom button clicks." = "在安装程序中，左摇杆移动指针，下方按钮点按。";
+"No Windows programs here (.exe, .msi or .bat)." = "这里没有 Windows 程序（.exe、.msi 或 .bat）。";
+"Install Steam" = "安装 Steam";
+"Close Controller Mode" = "关闭手柄模式";
+"Resume" = "继续";
+"Back" = "返回";
+"Menu" = "菜单";
+"Game artwork comes from Steam. Turn off Look up games online when needed in General to use none." = "游戏图片来自 Steam。如果不想使用，请在“通用”中关闭“需要时在网上查询游戏”。";
+"Your library on a TV" = "在电视上浏览资源库";
+"Open with the PS or Xbox button" = "用 PS 或 Xbox 按钮打开";
+"Works while Ferry is open, even behind other apps, and brings Controller Mode back from a game you started in it." = "只要 Ferry 打开即可使用，即使在其他 App 后面；也可以从手柄模式中启动的游戏返回手柄模式。";
+"Open when a controller connects" = "连接手柄时打开";
+"Sound effects" = "音效";
+"Works while Ferry is open and no game is running." = "在 Ferry 打开且没有游戏运行时有效。";
+"Display" = "显示器";
+"Not connected" = "未连接";
+"Automatic uses the first external display. Games open on the main display, so this one is the main display while Controller Mode or a game started from it is open." = "“自动”使用第一台外接显示器。游戏会在主显示器上打开，因此在手柄模式或从中启动的游戏打开期间，这台显示器会成为主显示器。";
+"Show on" = "显示在";
+
+/* TVPrompts.swift */
+"Not Now" = "暂不";
+"This game" = "这个游戏";
+"Something went wrong" = "出了点问题";
+"Low Power Mode is on" = "低电量模式已打开";
+"macOS slows the processor and graphics in Low Power Mode, so games run noticeably slower and their sound can crackle. Turn it off in System Settings ▸ Battery, or Control Center, for the best performance." = "在低电量模式下，macOS 会降低处理器和图形性能，所以游戏会明显变慢，声音也可能出现爆音。为获得最佳性能，请在“系统设置 ▸ 电池”或控制中心中将其关闭。";
+"Play Anyway" = "仍要游玩";
+"Your Mac is almost out of space" = "你的 Mac 空间几乎用完了";
+"Only %@ is free. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress, and Ferry may not get a log to say why. Free up a few GB first." = "只剩 %1$@ 可用。游戏运行时会写入存档、日志和设置：空间这么少，它们可能崩溃、无法启动或丢失进度，Ferry 也可能无法生成说明原因的日志。请先腾出几 GB。";
+"If it closed on its own, or you closed it because it wasn't working (a black screen, an error, a freeze), %@ probably can't run it." = "如果它自己关闭了，或者因为无法使用（黑屏、出错、卡死）而被你关闭，那么 %1$@ 多半无法运行它。";
+"There's no other engine left to try automatically." = "没有其他引擎可以自动尝试了。";
+"Try %@: it becomes its engine if it works." = "试试 %1$@：如果可行，它就会成为这个项目的引擎。";
+"Try %@" = "试试 %1$@";
+"%@ closed right after starting" = "%1$@ 在启动后随即关闭了";
+"If you closed it yourself, you can ignore this." = "如果是你自己关闭的，可以忽略这条消息。";
+"I Closed It" = "是我关闭的";
+"Turn on Anti-cheat (Linux engine) for %@?" = "要为 %1$@ 打开“反作弊（Linux 引擎）”吗？";
+"%@ uses Easy Anti-Cheat. Its online play can only work on MetalSharp Wine's Linux engine, a beta, and only if the game allows Linux players (as on Steam Deck). Turn On sets its engine to Mullion with Anti-cheat (Linux engine) on, in a Windows environment of its own. You can change this in its settings." = "%1$@ 使用 Easy Anti-Cheat。它的联机游玩只能在 MetalSharp Wine 的 Linux 引擎（测试版）上进行，而且只有游戏允许 Linux 玩家（如 Steam Deck 上）时才行。“打开”会把它的引擎设为 Mullion，并在它自己的 Windows 环境中打开“反作弊（Linux 引擎）”。你可以在它的设置中更改。";
+"Turn On" = "打开";
+"%@ installed %@" = "%1$@ 安装了 %2$@";
+"Play still runs the installer. Choose the program this entry should start instead; it keeps the engine the installer used. You can also choose later with Change Executable." = "“游玩”仍会运行安装程序。请选取这个项目应改为启动的程序；它会沿用安装程序所用的引擎。你也可以稍后用“更改可执行文件”选取。";
+"Use %@" = "使用 %1$@";
+"Also add %@?" = "也要添加 %1$@ 吗？";
+"the other program" = "另一个程序";
+"%@ has a separate %@ program, %@. Ferry can add it as its own entry, sharing this game's Windows environment and saves, so you can start either one directly instead of switching inside the game." = "%1$@ 还有单独的 %2$@ 程序 %3$@。Ferry 可以把它作为单独的项目添加，与这个游戏共用 Windows 环境和存档，这样你可以直接启动其中任何一个，而不用在游戏里切换。";
+"Add %@" = "添加 %1$@";
+"%@ draws with ROV" = "%1$@ 使用 ROV 绘制";
+"Ferry noticed it uses rasterizer-ordered views (ROV), a drawing method D3DMetal says it supports but can show as a black screen or black objects. Hide ROV support makes the game use its ordinary method. If the game already looks right, you can leave it off." = "Ferry 发现它使用光栅化有序视图（ROV），这是 D3DMetal 声称支持、但可能显示为黑屏或黑色物体的绘制方法。“隐藏 ROV 支持”会让游戏使用常规方法。如果游戏已经显示正常，可以保持关闭。";
+"Turn On Hide ROV Support" = "打开“隐藏 ROV 支持”";
+"%@ got stuck waiting" = "%1$@ 卡在等待中";
+"Part of it waited more than a minute for another part. With Fast Sync on, that can leave textures blurry, loading screens stuck or sounds missing. Turning Fast Sync off for this game usually fixes it; you can turn it back on in its settings, and Troubleshoot keeps this suggestion." = "其中一部分等待另一部分超过了一分钟。开启“快速同步”后，这可能导致纹理模糊、载入画面卡住或声音丢失。为这个游戏关闭“快速同步”通常能解决；你可以在它的设置中再把它打开，“疑难解答”会保留这条建议。";
+"Turn Off Fast Sync" = "关闭快速同步";
+
 /* TaskManagerView.swift */
 "Programs" = "程序";
 "Performance" = "性能";
@@ -1836,7 +1897,6 @@
 /* Troubleshoot.swift */
 "What's happening with %@?" = "%1$@ 出了什么问题？";
 "%@ · %@ on the Linux engine" = "%1$@ · Linux 引擎上的 %2$@";
-"Back" = "返回";
 "Ask the assistant" = "询问助手";
 "Opens the assistant at the bottom of Ferry's window about this %@: it can read the log and settings, and suggest or make changes" = "就这个%1$@，在 Ferry 窗口底部打开助手：它可以读取日志和设置，并建议或进行更改";
 "Report a Bug…" = "报告错误…";
@@ -1846,14 +1906,11 @@
 "Already on" = "已是打开状态";
 "Found in the log" = "在日志中发现";
 "Switched" = "已切换";
-"Try %@" = "试试 %1$@";
-"Turn On" = "打开";
 "Install WebView2" = "安装 WebView2";
 "Turned On" = "已打开";
 "Turn On Fallback" = "打开后备方案";
 "Turn On Linux Engine" = "打开 Linux 引擎";
 "Sets the engine to Mullion and turns on Anti-cheat (Linux engine, beta). Turn it off again in the game's settings." = "把引擎设为 Mullion 并打开“反作弊（Linux 引擎，测试版）”。可在游戏的设置中再次关闭。";
-"Turn Off Fast Sync" = "关闭快速同步";
 "Turned Off" = "已关闭";
 "Storage Settings" = "存储空间设置";
 "macOS ▸ System Settings ▸ General ▸ Storage: what takes room on your Mac, and the Trash" = "macOS ▸ 系统设置 ▸ 通用 ▸ 储存空间：查看什么占用了你 Mac 的空间，以及废纸篓";
@@ -2095,8 +2152,6 @@
 /* Views.swift */
 "Search games and apps" = "搜索游戏和 App";
 "Clear search" = "清除搜索";
-"Games and programs you add show up here." = "你添加的游戏和程序会显示在这里。";
-"Install Steam" = "安装 Steam";
 "No games or apps match “%@”." = "没有与“%1$@”匹配的游戏或 App。";
 "Add Xbox PC Game…" = "添加 Xbox PC 游戏…";
 "Add a Windows game or program (⌘O), an Xbox PC game, or install Steam" = "添加 Windows 游戏或程序（⌘O）、Xbox PC 游戏，或安装 Steam";
@@ -2104,6 +2159,7 @@
 "Check a program, folder or archive before adding it (⌘K)" = "在添加之前检查程序、文件夹或压缩包（⌘K）";
 "See every Windows program Ferry is running, and end stuck ones" = "查看 Ferry 正在运行的每个 Windows 程序，并结束卡住的程序";
 "Remap controller buttons for every game and app, and save keybinds" = "为每个游戏和 App 重新映射手柄按键，并存储按键映射";
+"Browse, install and play full screen with a controller" = "用手柄全屏浏览、安装和游玩";
 "See what Ferry keeps on disk and free up space" = "查看 Ferry 在磁盘上保留的内容并腾出空间";
 "Engines, defaults and system setup" = "引擎、默认设置和系统设置";
 "Settings ▸ Engines: update, reinstall or remove engines" = "设置 ▸ 引擎：更新、重新安装或移除引擎";
@@ -2121,55 +2177,27 @@
 "Open a bug report on Ferry's GitHub" = "在 Ferry 的 GitHub 上打开一份错误报告";
 "Date Added" = "添加日期";
 "Recently Played" = "最近游玩";
-"Something went wrong" = "出了点问题";
-"%@ closed right after starting" = "%1$@ 在启动后随即关闭了";
 "The program" = "该程序";
 "Report Everything and Retry" = "全部上报并重试";
 "Report MULTIPLYADD and Retry" = "上报 MULTIPLYADD 并重试";
-"I Closed It" = "是我关闭的";
 "Free up %@?" = "要腾出 %1$@ 吗？";
 "Review" = "检查";
-"Not Now" = "暂不";
 "Some programs have Windows environments from engines they no longer use, or there are leftovers from removed programs. They aren't needed and can be deleted without losing saves." = "有些程序带有它们不再使用的引擎所留下的 Windows 环境，或有已移除程序的遗留内容。它们不再需要，可以删除而不会丢失存档。";
-"Low Power Mode is on" = "低电量模式已打开";
-"Play Anyway" = "仍要游玩";
 "Open Battery Settings" = "打开电池设置";
-"macOS slows the processor and graphics in Low Power Mode, so games run noticeably slower and their sound can crackle. Turn it off in System Settings ▸ Battery, or Control Center, for the best performance." = "在低电量模式下，macOS 会降低处理器和图形性能，所以游戏会明显变慢，声音也可能出现爆音。为获得最佳性能，请在“系统设置 ▸ 电池”或控制中心中将其关闭。";
-"%@ draws with ROV" = "%1$@ 使用 ROV 绘制";
-"This game" = "这个游戏";
-"Turn On Hide ROV Support" = "打开“隐藏 ROV 支持”";
-"Ferry noticed it uses rasterizer-ordered views (ROV), a drawing method D3DMetal says it supports but can show as a black screen or black objects. Hide ROV support makes the game use its ordinary method. If the game already looks right, you can leave it off." = "Ferry 发现它使用光栅化有序视图（ROV），这是 D3DMetal 声称支持、但可能显示为黑屏或黑色物体的绘制方法。“隐藏 ROV 支持”会让游戏使用常规方法。如果游戏已经显示正常，可以保持关闭。";
-"%@ got stuck waiting" = "%1$@ 卡在等待中";
-"Part of it waited more than a minute for another part. With Fast Sync on, that can leave textures blurry, loading screens stuck or sounds missing. Turning Fast Sync off for this game usually fixes it; you can turn it back on in its settings, and Troubleshoot keeps this suggestion." = "其中一部分等待另一部分超过了一分钟。开启“快速同步”后，这可能导致纹理模糊、载入画面卡住或声音丢失。为这个游戏关闭“快速同步”通常能解决；你可以在它的设置中再把它打开，“疑难解答”会保留这条建议。";
-"Turn on Anti-cheat (Linux engine) for %@?" = "要为 %1$@ 打开“反作弊（Linux 引擎）”吗？";
-"%@ uses Easy Anti-Cheat. Its online play can only work on MetalSharp Wine's Linux engine, a beta, and only if the game allows Linux players (as on Steam Deck). Turn On sets its engine to Mullion with Anti-cheat (Linux engine) on, in a Windows environment of its own. You can change this in its settings." = "%1$@ 使用 Easy Anti-Cheat。它的联机游玩只能在 MetalSharp Wine 的 Linux 引擎（测试版）上进行，而且只有游戏允许 Linux 玩家（如 Steam Deck 上）时才行。“打开”会把它的引擎设为 Mullion，并在它自己的 Windows 环境中打开“反作弊（Linux 引擎）”。你可以在它的设置中更改。";
-"Also add %@?" = "也要添加 %1$@ 吗？";
-"the other program" = "另一个程序";
-"Add %@" = "添加 %1$@";
-"%@ has a separate %@ program, %@. Ferry can add it as its own entry, sharing this game's Windows environment and saves, so you can start either one directly instead of switching inside the game." = "%1$@ 还有单独的 %2$@ 程序 %3$@。Ferry 可以把它作为单独的项目添加，与这个游戏共用 Windows 环境和存档，这样你可以直接启动其中任何一个，而不用在游戏里切换。";
-"%@ installed %@" = "%1$@ 安装了 %2$@";
 "The installer" = "安装程序";
 "a program" = "一个程序";
 "Use %@ for This Entry" = "为这个项目使用 %1$@";
 "Play still runs the installer. Ferry can start %@ instead, with the engine the installer used. You can also choose a program later with Change Executable." = "“游玩”仍会运行安装程序。Ferry 可以改为用安装程序所用的引擎启动 %1$@。你也可以稍后用“更改可执行文件”选取程序。";
-"Use %@" = "使用 %1$@";
-"Play still runs the installer. Choose the program this entry should start instead; it keeps the engine the installer used. You can also choose later with Change Executable." = "“游玩”仍会运行安装程序。请选取这个项目应改为启动的程序；它会沿用安装程序所用的引擎。你也可以稍后用“更改可执行文件”选取。";
-"If you closed it yourself, you can ignore this." = "如果是你自己关闭的，可以忽略这条消息。";
 "It closed by itself again right after its DirectX 9 graphics started, even with MULTIPLYADD reported, so it's checking for something else Mach9 leaves out. As a fallback, Report Everything tells it the graphics can do everything DirectX 9 offers and starts it again on %@; parts of it may then look wrong, since Mach9 can't draw all of that." = "即使已上报 MULTIPLYADD，它在 DirectX 9 图形启动后随即又自己关闭了，所以它在检查 Mach9 缺少的其他内容。作为后备方案，“全部上报”会告诉它图形能做 DirectX 9 提供的一切，并在 %1$@ 上重新启动它；由于 Mach9 无法绘制所有这些内容，部分画面可能显示不正确。";
 "If it still closes or looks wrong, try %@, which is slower but reports features like a Windows graphics card." = "如果仍然关闭或显示不正确，请试试 %1$@，它较慢，但会像 Windows 显卡一样上报功能。";
 "If it still closes or looks wrong, set Mach9 renderer to WineD3D in its settings (slower)." = "如果仍然关闭或显示不正确，请在它的设置中把“Mach9 渲染器”设为 WineD3D（较慢）。";
 "You can turn the fallback off again in its settings, under Advanced." = "你可以在它的设置的“高级”中再次关闭这个后备方案。";
 "It closed by itself a few seconds after its DirectX 9 graphics started, without an error. RenderWare games do that when the graphics don't list the MULTIPLYADD texture blend, which Mach9 can't draw yet. Report MULTIPLYADD lists it and starts it again on %@; wherever the game uses that blend, it gets a simpler one. You can turn it off again in its settings, under Advanced." = "它在 DirectX 9 图形启动几秒后自己关闭了，没有任何错误。当图形没有列出 MULTIPLYADD 纹理混合时，RenderWare 游戏就会这样，而 Mach9 目前还无法绘制它。“上报 MULTIPLYADD”会把它列出来，并在 %1$@ 上重新启动它；凡是游戏用到这种混合的地方，都会改用更简单的混合。你可以在它的设置的“高级”中再次关闭。";
-"If it closed on its own, or you closed it because it wasn't working (a black screen, an error, a freeze), %@ probably can't run it." = "如果它自己关闭了，或者因为无法使用（黑屏、出错、卡死）而被你关闭，那么 %1$@ 多半无法运行它。";
-"There's no other engine left to try automatically." = "没有其他引擎可以自动尝试了。";
-"Try %@: it becomes its engine if it works." = "试试 %1$@：如果可行，它就会成为这个项目的引擎。";
 "Ferry read the log and found a likely cause: %@. Troubleshoot shows it and the fix." = "Ferry 读取了日志，并找到一个可能的原因：%1$@。“疑难解答”会显示它和解决办法。";
 "Troubleshoot walks you through fixes for what you saw, including the log." = "“疑难解答”会带你逐步解决你所看到的问题，包括查看日志。";
 "End of the log:" = "日志末尾：";
 "Update Anyway" = "仍要更新";
-"Your Mac is almost out of space" = "你的 Mac 空间几乎用完了";
 "Not enough space to update" = "空间不足，无法更新";
-"Only %@ is free. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress, and Ferry may not get a log to say why. Free up a few GB first." = "只剩 %1$@ 可用。游戏运行时会写入存档、日志和设置：空间这么少，它们可能崩溃、无法启动或丢失进度，Ferry 也可能无法生成说明原因的日志。请先腾出几 GB。";
 "Your Mac is running low on space" = "你的 Mac 空间不多了";
 "%@ free. Games write saves, logs and settings as they run; without room they can crash, fail to start or lose progress." = "%1$@ 可用。游戏运行时会写入存档、日志和设置；没有空间的话，它们可能崩溃、无法启动或丢失进度。";
 "Hide this until Ferry next opens, or until space gets lower" = "隐藏此消息，直到 Ferry 下次打开或空间变得更少";
@@ -2265,7 +2293,7 @@
 ".zip, .rar and .7z games and apps are unpacked straight into this folder." = ".zip、.rar 和 .7z 游戏及 App 会直接解压到这个文件夹中。";
 "Look up games online when needed" = "需要时在网上查询游戏";
 "When Ferry can't tell from a program's files which graphics it uses (DirectX 9, 11, Vulkan…), it looks the game up on PCGamingWiki, a community database of PC games, and checks it for anti-cheat. Each game is looked up once, and Ferry ignores a page unless its title matches the game." = "当 Ferry 无法从程序文件判断它使用哪种图形接口（DirectX 9、11、Vulkan…）时，它会在 PCGamingWiki（一个由社区维护的 PC 游戏数据库）上查询这个游戏，并检查它是否有反作弊。每个游戏只查询一次，并且除非页面标题与游戏相符，否则 Ferry 会忽略该页面。";
-"Only the game's name is sent, to PCGamingWiki." = "只会把游戏的名称发送给 PCGamingWiki。";
+"Only the game's name is sent, to PCGamingWiki. Controller Mode also downloads game artwork from Steam." = "只会把游戏的名称发送给 PCGamingWiki。手柄模式还会从 Steam 下载游戏图片。";
 "Discord" = "Discord";
 "Show the current game on Discord" = "在 Discord 上显示当前游戏";
 "Sets your Discord status to the game you're playing, through the Discord app on this Mac. Games Discord recognizes, like Call of Duty: Black Ops II, show with their real name and icon, plus \"Playing through Ferry on Mac\". Each game's settings can hide it from Discord." = "通过这台 Mac 上的 Discord App，把你的 Discord 状态设为你正在玩的游戏。Discord 认识的游戏（如 Call of Duty: Black Ops II）会以真实名称和图标显示，并附上“Playing through Ferry on Mac”。每个游戏的设置中都可以对 Discord 隐藏它。";

@@ -354,6 +354,7 @@ struct GameSettings: Codable, Equatable {
     var nativeDirectMusic: Bool = false
     var nativeDirectPlay: Bool = false
     var windowsLanguage: String = ""
+    var playStationPads: String = ""
     static let windowsLanguages: [(code: String, name: String)] = [
         ("ja_JP", english("Japanese")), ("zh_CN", english("Chinese (Simplified)")), ("zh_TW", english("Chinese (Traditional)")),
         ("ko_KR", english("Korean")), ("ru_RU", english("Russian")), ("pl_PL", english("Polish")), ("en_US", english("English (US)")),
@@ -433,6 +434,7 @@ extension GameSettings {
         nativeDirectMusic = (try? c.decodeIfPresent(Bool.self, forKey: .nativeDirectMusic)) ?? d.nativeDirectMusic
         nativeDirectPlay = (try? c.decodeIfPresent(Bool.self, forKey: .nativeDirectPlay)) ?? d.nativeDirectPlay
         windowsLanguage = (try? c.decodeIfPresent(String.self, forKey: .windowsLanguage)) ?? d.windowsLanguage
+        playStationPads = (try? c.decodeIfPresent(String.self, forKey: .playStationPads)) ?? d.playStationPads
         showOnDiscord = (try? c.decodeIfPresent(Bool.self, forKey: .showOnDiscord)) ?? d.showOnDiscord
         explorerFileDialogs = (try? c.decodeIfPresent(Bool.self, forKey: .explorerFileDialogs)) ?? d.explorerFileDialogs
         macFilePanels = (try? c.decodeIfPresent(Bool.self, forKey: .macFilePanels)) ?? d.macFilePanels

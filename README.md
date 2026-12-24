@@ -77,7 +77,7 @@ More on the [Rhyvo YouTube channel](https://www.youtube.com/@rhyvo_ferry).
 - 📺 **Play on another screen:** stream a game to a TV, phone or tablet with Sunshine and Moonlight, set up from **Settings ▸ Streaming** with a checklist that ticks itself.
 - ✨ **DLSS through MetalFX on Mullion**, **DirectX 8 through Metal on Mach9**, **VR (beta)** through MetalVR, and **DirectX 12 and newer Vulkan on Intel Macs** with AMD graphics, through the optional MetalVulkan download.
 - 🌍 **20 languages:** Ferry follows your Mac's language (machine-translated, not yet reviewed; Arabic is right to left).
-- 🕹️ **Controllers** for Xbox and PlayStation work automatically, and **Discord** shows what you're playing.
+- 🕹️ **Controllers** for Xbox and PlayStation work automatically, **Controller Mode** puts your library full screen on a TV, and **Discord** shows what you're playing.
 - 🎨 **Native and polished:** made for macOS, redesigned in 1.6.0 with cards, status lines and settings that say what they need when they can't be used, plus Mac shortcuts for your games and a theme color you can pick.
 
 ## Install

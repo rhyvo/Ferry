@@ -763,6 +763,15 @@ extension GameSettingsView {
                         }
                     }
                 }
+                SettingRow("playStationPads", context: c) { label in
+                    PickerRow(label) {
+                        Picker(c.title("playStationPads"), selection: game.settings.playStationPads) {
+                            Text("Automatic").tag("")
+                            Text("Xbox controller").tag(PlayStationPads.xbox)
+                            Text("PlayStation controller").tag(PlayStationPads.native)
+                        }
+                    }
+                }
                 SettingRow("commandIsCtrl", context: c) { label in
                     Toggle(isOn: game.settings.commandIsCtrl) { label }
                         .disabled(c.needs("commandIsCtrl") != nil)

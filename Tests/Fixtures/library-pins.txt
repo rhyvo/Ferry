@@ -1,5 +1,6 @@
 # the library window, first-run setup and the Settings views in Views.swift before its redesign (8741dd9), as SourcePins extracts it: every behaviour modifier (with
 # dropDestination, accessibilityLabel, contextMenu, onTapGesture), every binding and every button's action, whitespace collapsed.
+modifier: .help("Browse, install and play full screen with a controller")
 modifier: .onSubmit { searchFocused = false; listFocused = true }
 modifier: .accessibilityLabel("Clear search")
 modifier: .keyboardShortcut("f").hidden()
@@ -217,6 +218,7 @@ action: { model.addProgram(toEnvironmentOf: game.id) }
 action: { model.checkForUpdatesNow() }
 action: { model.installUpdates() }
 action: {}
+action: { TVModeController.shared.open() }
 action: { UserDefaults.standard.set("storage", forKey: SettingsView.tabKey) }
 action: { perform(ask.run) }
 action: {}

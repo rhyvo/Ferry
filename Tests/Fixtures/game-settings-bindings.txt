@@ -24,6 +24,7 @@ binding: isOn: Binding( get: { game.wrappedValue.settings.dgVoodoo }, set: { gam
 binding: isOn: game.settings.dxmtUpstream
 binding: isOn: game.settings.wined3dSingleThread
 binding: isOn: game.settings.openGLBackingStore
+binding: selection: game.settings.playStationPads
 binding: isOn: game.settings.commandIsCtrl
 binding: isOn: game.settings.optionIsAlt
 binding: isOn: game.settings.captureFullscreen
@@ -134,6 +135,7 @@ applies: wined3dVulkan
 applies: wined3dSingleThread
 applies: openGLBackingStore
 applies: windowsVersion
+applies: playStationPads
 applies: commandIsCtrl
 applies: optionIsAlt
 applies: captureFullscreen

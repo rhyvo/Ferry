@@ -741,6 +741,7 @@
 "Add Windows Program…" = "Windows-Programm hinzufügen …";
 "Check Compatibility…" = "Kompatibilität prüfen …";
 "Sort Library By" = "Bibliothek sortieren nach";
+"Controller Mode" = "Controller-Modus";
 "Play" = "Spielen";
 "Settings…" = "Einstellungen …";
 "Troubleshoot…" = "Fehlerbehebung …";
@@ -1352,6 +1353,9 @@
 "Memory pressure is how hard macOS is working to find room: green is fine; orange or red means games will stutter as memory is compressed or moved to disk." = "Der Speicherdruck zeigt, wie sehr macOS sich anstrengen muss, Platz zu finden: Grün ist in Ordnung; Orange oder Rot heißt, dass Spiele ruckeln, weil Speicher komprimiert oder auf die Festplatte ausgelagert wird.";
 "%@ %@" = "%1$@ %2$@";
 
+/* PlayStationPadsSetup.swift */
+"%@ is running in the same Windows environment, so PlayStation controllers stay as they are until you quit it and start %@ again." = "%1$@ läuft in derselben Windows-Umgebung. PlayStation-Controller bleiben daher, wie sie sind, bis du es beendest und %2$@ neu startest.";
+
 /* ProgramChoice.swift */
 "Single-player" = "Einzelspieler";
 "Multiplayer" = "Mehrspieler";
@@ -1506,6 +1510,8 @@
 "The Windows version the {noun} sees. Some older programs refuse to start, or behave differently, on newer versions." = "Die Windows-Version, die dieses {noun} sieht. Manche ältere Programme starten auf neueren Versionen nicht oder verhalten sich anders.";
 "Windows language" = "Windows-Sprache";
 "The language and region Windows tells the {noun} it has. Many games made for Japan, China, Korea or Russia show garbled text, crash or won't start unless Windows is set to their language, because they write text in that language's old character set. This changes only what the {noun} sees, not the {noun}'s own language setting." = "Die Sprache und Region, die Windows dem {noun} meldet. Viele Spiele aus Japan, China, Korea oder Russland zeigen zerhackten Text, stürzen ab oder starten nicht, wenn Windows nicht auf ihre Sprache eingestellt ist, da sie Text im alten Zeichensatz dieser Sprache schreiben. Das ändert nur, was das {noun} sieht, nicht die eigene Spracheinstellung des {noun}.";
+"PlayStation controllers" = "PlayStation-Controller";
+"How the {noun} sees a DualSense or DualShock 4. As an Xbox controller it works almost everywhere. As a PlayStation controller, games that support it show its icons; others can mix up the buttons. Automatic uses PlayStation only when PCGamingWiki lists support for both these controllers and their icons, unless you remapped buttons." = "Wie {noun} einen DualSense oder DualShock 4 sieht. Als Xbox-Controller funktioniert er fast überall. Als PlayStation-Controller zeigen Spiele, die ihn unterstützen, seine Symbole; andere können die Tasten vertauschen. „Automatisch“ wählt PlayStation nur, wenn PCGamingWiki sowohl diese Controller als auch ihre Symbole als unterstützt nennt und du keine Tasten neu belegt hast.";
 "⌘ Command as Ctrl" = "⌘ Befehl als Strg";
 "Command works as Ctrl in the {noun}, so ⌘C and ⌘S act as Ctrl+C and Ctrl+S." = "Befehl funktioniert in diesem {noun} wie Strg, sodass ⌘C und ⌘S als Strg+C und Strg+S wirken.";
 "⌥ Option as Alt" = "⌥ Wahl als Alt";
@@ -1785,6 +1791,61 @@
 "GitHub sent an answer Ferry couldn't read for %@." = "GitHub hat für %1$@ eine Antwort gesendet, die Ferry nicht lesen konnte.";
 "Bad release address for %@." = "Ungültige Release-Adresse für %1$@.";
 
+/* TVModeView.swift */
+"Games and programs you add show up here." = "Spiele und Programme, die du hinzufügst, erscheinen hier.";
+"Install a game or app" = "Spiel oder App installieren";
+"In an installer, the left stick moves the pointer and the bottom button clicks." = "In Installationsprogrammen bewegt der linke Stick den Zeiger und die untere Taste klickt.";
+"No Windows programs here (.exe, .msi or .bat)." = "Keine Windows-Programme hier (.exe, .msi oder .bat).";
+"Install Steam" = "Steam installieren";
+"Close Controller Mode" = "Controller-Modus schließen";
+"Resume" = "Fortsetzen";
+"Back" = "Zurück";
+"Menu" = "Menü";
+"Game artwork comes from Steam. Turn off Look up games online when needed in General to use none." = "Spielbilder kommen von Steam. Schalte „Spiele bei Bedarf online nachschlagen“ unter „Allgemein“ aus, um keine zu verwenden.";
+"Your library on a TV" = "Deine Bibliothek auf dem Fernseher";
+"Open with the PS or Xbox button" = "Mit der PS- oder Xbox-Taste öffnen";
+"Works while Ferry is open, even behind other apps, and brings Controller Mode back from a game you started in it." = "Funktioniert, solange Ferry geöffnet ist, auch hinter anderen Apps, und holt den Controller-Modus aus einem darin gestarteten Spiel zurück.";
+"Open when a controller connects" = "Öffnen, wenn ein Controller verbunden wird";
+"Sound effects" = "Soundeffekte";
+"Works while Ferry is open and no game is running." = "Funktioniert, solange Ferry geöffnet ist und kein Spiel läuft.";
+"Display" = "Bildschirm";
+"Not connected" = "Nicht verbunden";
+"Automatic uses the first external display. Games open on the main display, so this one is the main display while Controller Mode or a game started from it is open." = "„Automatisch“ nutzt den ersten externen Bildschirm. Spiele öffnen sich auf dem Hauptbildschirm, daher ist dieser der Hauptbildschirm, solange der Controller-Modus oder ein Spiel daraus geöffnet ist.";
+"Show on" = "Anzeigen auf";
+
+/* TVPrompts.swift */
+"Not Now" = "Jetzt nicht";
+"This game" = "Dieses Spiel";
+"Something went wrong" = "Etwas ist schiefgelaufen";
+"Low Power Mode is on" = "Der Energiesparmodus ist aktiviert";
+"macOS slows the processor and graphics in Low Power Mode, so games run noticeably slower and their sound can crackle. Turn it off in System Settings ▸ Battery, or Control Center, for the best performance." = "macOS drosselt im Energiesparmodus Prozessor und Grafik, daher laufen Spiele spürbar langsamer und ihr Ton kann knistern. Deaktiviere ihn in Systemeinstellungen ▸ Batterie oder im Kontrollzentrum für die beste Leistung.";
+"Play Anyway" = "Trotzdem spielen";
+"Your Mac is almost out of space" = "Auf deinem Mac ist fast kein Speicherplatz mehr";
+"Only %@ is free. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress, and Ferry may not get a log to say why. Free up a few GB first." = "Nur noch %1$@ sind frei. Spiele schreiben beim Laufen Spielstände, Logs und Einstellungen: Bei so wenig Platz können sie abstürzen, nicht starten oder Fortschritt verlieren, und Ferry bekommt vielleicht kein Log, das den Grund nennt. Schaffe zuerst ein paar GB Platz.";
+"If it closed on its own, or you closed it because it wasn't working (a black screen, an error, a freeze), %@ probably can't run it." = "Wenn es sich von selbst beendet hat oder du es geschlossen hast, weil es nicht funktionierte (schwarzer Bildschirm, ein Fehler, ein Einfrieren), kann %1$@ es wahrscheinlich nicht ausführen.";
+"There's no other engine left to try automatically." = "Es ist keine andere Engine mehr zum automatischen Probieren übrig.";
+"Try %@: it becomes its engine if it works." = "Probiere %1$@: Es wird seine Engine, wenn es funktioniert.";
+"Try %@" = "%1$@ probieren";
+"%@ closed right after starting" = "%1$@ wurde gleich nach dem Start beendet";
+"If you closed it yourself, you can ignore this." = "Wenn du es selbst geschlossen hast, kannst du das ignorieren.";
+"I Closed It" = "Ich habe es geschlossen";
+"Turn on Anti-cheat (Linux engine) for %@?" = "„Anti-Cheat (Linux-Engine)“ für %1$@ aktivieren?";
+"%@ uses Easy Anti-Cheat. Its online play can only work on MetalSharp Wine's Linux engine, a beta, and only if the game allows Linux players (as on Steam Deck). Turn On sets its engine to Mullion with Anti-cheat (Linux engine) on, in a Windows environment of its own. You can change this in its settings." = "%1$@ verwendet Easy Anti-Cheat. Sein Online-Spielen kann nur auf der Linux-Engine von MetalSharp Wine funktionieren, einer Beta, und nur wenn das Spiel Linux-Spieler zulässt (wie auf dem Steam Deck). „Aktivieren“ stellt seine Engine auf Mullion mit aktiviertem „Anti-Cheat (Linux-Engine)“, in einer eigenen Windows-Umgebung. Du kannst das in seinen Einstellungen ändern.";
+"Turn On" = "Aktivieren";
+"%@ installed %@" = "%1$@ hat %2$@ installiert";
+"Play still runs the installer. Choose the program this entry should start instead; it keeps the engine the installer used. You can also choose later with Change Executable." = "„Spielen“ führt weiterhin das Installationsprogramm aus. Wähle das Programm, das dieser Eintrag stattdessen starten soll; er behält die Engine, die das Installationsprogramm verwendet hat. Du kannst auch später mit „Programmdatei ändern“ wählen.";
+"Use %@" = "%1$@ verwenden";
+"Also add %@?" = "Auch %1$@ hinzufügen?";
+"the other program" = "das andere Programm";
+"%@ has a separate %@ program, %@. Ferry can add it as its own entry, sharing this game's Windows environment and saves, so you can start either one directly instead of switching inside the game." = "%1$@ hat ein separates %2$@-Programm, %3$@. Ferry kann es als eigenen Eintrag hinzufügen, der die Windows-Umgebung und die Spielstände dieses Spiels teilt, damit du beide direkt starten kannst, statt im Spiel umzuschalten.";
+"Add %@" = "%1$@ hinzufügen";
+"%@ draws with ROV" = "%1$@ zeichnet mit ROV";
+"Ferry noticed it uses rasterizer-ordered views (ROV), a drawing method D3DMetal says it supports but can show as a black screen or black objects. Hide ROV support makes the game use its ordinary method. If the game already looks right, you can leave it off." = "Ferry hat bemerkt, dass es Rasterizer-Ordered-Views (ROV) verwendet, eine Zeichenmethode, die D3DMetal zu unterstützen angibt, die aber als schwarzer Bildschirm oder schwarze Objekte erscheinen kann. „ROV-Unterstützung ausblenden“ lässt das Spiel seine gewöhnliche Methode verwenden. Sieht das Spiel schon richtig aus, kannst du es deaktiviert lassen.";
+"Turn On Hide ROV Support" = "„ROV-Unterstützung ausblenden“ aktivieren";
+"%@ got stuck waiting" = "%1$@ hing beim Warten fest";
+"Part of it waited more than a minute for another part. With Fast Sync on, that can leave textures blurry, loading screens stuck or sounds missing. Turning Fast Sync off for this game usually fixes it; you can turn it back on in its settings, and Troubleshoot keeps this suggestion." = "Ein Teil hat mehr als eine Minute auf einen anderen Teil gewartet. Bei aktivierter schneller Synchronisierung kann das Texturen unscharf lassen, Ladebildschirme hängen lassen oder Töne fehlen lassen. Die schnelle Synchronisierung für dieses Spiel zu deaktivieren behebt das meist; du kannst sie in seinen Einstellungen wieder aktivieren, und die Fehlerbehebung behält diesen Vorschlag.";
+"Turn Off Fast Sync" = "Schnelle Synchronisierung deaktivieren";
+
 /* TaskManagerView.swift */
 "Programs" = "Programme";
 "Performance" = "Leistung";
@@ -1836,7 +1897,6 @@
 /* Troubleshoot.swift */
 "What's happening with %@?" = "Was ist mit %1$@ los?";
 "%@ · %@ on the Linux engine" = "%1$@ · %2$@ auf der Linux-Engine";
-"Back" = "Zurück";
 "Ask the assistant" = "Den Assistenten fragen";
 "Opens the assistant at the bottom of Ferry's window about this %@: it can read the log and settings, and suggest or make changes" = "Öffnet den Assistenten unten in Ferrys Fenster zu diesem %1$@: Er kann das Log und die Einstellungen lesen und Änderungen vorschlagen oder vornehmen";
 "Report a Bug…" = "Fehler melden …";
@@ -1846,14 +1906,11 @@
 "Already on" = "Bereits an";
 "Found in the log" = "Im Log gefunden";
 "Switched" = "Gewechselt";
-"Try %@" = "%1$@ probieren";
-"Turn On" = "Aktivieren";
 "Install WebView2" = "WebView2 installieren";
 "Turned On" = "Aktiviert";
 "Turn On Fallback" = "Ausweichlösung aktivieren";
 "Turn On Linux Engine" = "Linux-Engine aktivieren";
 "Sets the engine to Mullion and turns on Anti-cheat (Linux engine, beta). Turn it off again in the game's settings." = "Stellt die Engine auf Mullion und aktiviert „Anti-Cheat (Linux-Engine, Beta)“. Deaktiviere es in den Einstellungen des Spiels wieder.";
-"Turn Off Fast Sync" = "Schnelle Synchronisierung deaktivieren";
 "Turned Off" = "Deaktiviert";
 "Storage Settings" = "Speichereinstellungen";
 "macOS ▸ System Settings ▸ General ▸ Storage: what takes room on your Mac, and the Trash" = "macOS ▸ Systemeinstellungen ▸ Allgemein ▸ Speicher: Was auf deinem Mac Platz braucht, und der Papierkorb";
@@ -2095,8 +2152,6 @@
 /* Views.swift */
 "Search games and apps" = "Spiele und Apps durchsuchen";
 "Clear search" = "Suche löschen";
-"Games and programs you add show up here." = "Spiele und Programme, die du hinzufügst, erscheinen hier.";
-"Install Steam" = "Steam installieren";
 "No games or apps match “%@”." = "Keine Spiele oder Apps passen zu „%1$@“.";
 "Add Xbox PC Game…" = "Xbox-PC-Spiel hinzufügen …";
 "Add a Windows game or program (⌘O), an Xbox PC game, or install Steam" = "Ein Windows-Spiel oder -Programm (⌘O), ein Xbox-PC-Spiel hinzufügen oder Steam installieren";
@@ -2104,6 +2159,7 @@
 "Check a program, folder or archive before adding it (⌘K)" = "Ein Programm, einen Ordner oder ein Archiv vor dem Hinzufügen prüfen (⌘K)";
 "See every Windows program Ferry is running, and end stuck ones" = "Alle Windows-Programme sehen, die Ferry ausführt, und hängende beenden";
 "Remap controller buttons for every game and app, and save keybinds" = "Controller-Tasten für jedes Spiel und jede App neu belegen und Tastenbelegungen sichern";
+"Browse, install and play full screen with a controller" = "Mit einem Controller im Vollbild stöbern, installieren und spielen";
 "See what Ferry keeps on disk and free up space" = "Sehen, was Ferry auf dem Volume aufbewahrt, und Platz freigeben";
 "Engines, defaults and system setup" = "Engines, Standardwerte und Systemeinrichtung";
 "Settings ▸ Engines: update, reinstall or remove engines" = "Einstellungen ▸ Engines: Engines aktualisieren, neu installieren oder entfernen";
@@ -2121,55 +2177,27 @@
 "Open a bug report on Ferry's GitHub" = "Einen Fehlerbericht auf Ferrys GitHub öffnen";
 "Date Added" = "Hinzugefügt am";
 "Recently Played" = "Zuletzt gespielt";
-"Something went wrong" = "Etwas ist schiefgelaufen";
-"%@ closed right after starting" = "%1$@ wurde gleich nach dem Start beendet";
 "The program" = "Das Programm";
 "Report Everything and Retry" = "Alles melden und erneut versuchen";
 "Report MULTIPLYADD and Retry" = "MULTIPLYADD melden und erneut versuchen";
-"I Closed It" = "Ich habe es geschlossen";
 "Free up %@?" = "%1$@ freigeben?";
 "Review" = "Prüfen";
-"Not Now" = "Jetzt nicht";
 "Some programs have Windows environments from engines they no longer use, or there are leftovers from removed programs. They aren't needed and can be deleted without losing saves." = "Manche Programme haben Windows-Umgebungen von Engines, die sie nicht mehr verwenden, oder es gibt Übriggebliebenes von entfernten Programmen. Sie werden nicht gebraucht und können gelöscht werden, ohne Spielstände zu verlieren.";
-"Low Power Mode is on" = "Der Energiesparmodus ist aktiviert";
-"Play Anyway" = "Trotzdem spielen";
 "Open Battery Settings" = "Batterieeinstellungen öffnen";
-"macOS slows the processor and graphics in Low Power Mode, so games run noticeably slower and their sound can crackle. Turn it off in System Settings ▸ Battery, or Control Center, for the best performance." = "macOS drosselt im Energiesparmodus Prozessor und Grafik, daher laufen Spiele spürbar langsamer und ihr Ton kann knistern. Deaktiviere ihn in Systemeinstellungen ▸ Batterie oder im Kontrollzentrum für die beste Leistung.";
-"%@ draws with ROV" = "%1$@ zeichnet mit ROV";
-"This game" = "Dieses Spiel";
-"Turn On Hide ROV Support" = "„ROV-Unterstützung ausblenden“ aktivieren";
-"Ferry noticed it uses rasterizer-ordered views (ROV), a drawing method D3DMetal says it supports but can show as a black screen or black objects. Hide ROV support makes the game use its ordinary method. If the game already looks right, you can leave it off." = "Ferry hat bemerkt, dass es Rasterizer-Ordered-Views (ROV) verwendet, eine Zeichenmethode, die D3DMetal zu unterstützen angibt, die aber als schwarzer Bildschirm oder schwarze Objekte erscheinen kann. „ROV-Unterstützung ausblenden“ lässt das Spiel seine gewöhnliche Methode verwenden. Sieht das Spiel schon richtig aus, kannst du es deaktiviert lassen.";
-"%@ got stuck waiting" = "%1$@ hing beim Warten fest";
-"Part of it waited more than a minute for another part. With Fast Sync on, that can leave textures blurry, loading screens stuck or sounds missing. Turning Fast Sync off for this game usually fixes it; you can turn it back on in its settings, and Troubleshoot keeps this suggestion." = "Ein Teil hat mehr als eine Minute auf einen anderen Teil gewartet. Bei aktivierter schneller Synchronisierung kann das Texturen unscharf lassen, Ladebildschirme hängen lassen oder Töne fehlen lassen. Die schnelle Synchronisierung für dieses Spiel zu deaktivieren behebt das meist; du kannst sie in seinen Einstellungen wieder aktivieren, und die Fehlerbehebung behält diesen Vorschlag.";
-"Turn on Anti-cheat (Linux engine) for %@?" = "„Anti-Cheat (Linux-Engine)“ für %1$@ aktivieren?";
-"%@ uses Easy Anti-Cheat. Its online play can only work on MetalSharp Wine's Linux engine, a beta, and only if the game allows Linux players (as on Steam Deck). Turn On sets its engine to Mullion with Anti-cheat (Linux engine) on, in a Windows environment of its own. You can change this in its settings." = "%1$@ verwendet Easy Anti-Cheat. Sein Online-Spielen kann nur auf der Linux-Engine von MetalSharp Wine funktionieren, einer Beta, und nur wenn das Spiel Linux-Spieler zulässt (wie auf dem Steam Deck). „Aktivieren“ stellt seine Engine auf Mullion mit aktiviertem „Anti-Cheat (Linux-Engine)“, in einer eigenen Windows-Umgebung. Du kannst das in seinen Einstellungen ändern.";
-"Also add %@?" = "Auch %1$@ hinzufügen?";
-"the other program" = "das andere Programm";
-"Add %@" = "%1$@ hinzufügen";
-"%@ has a separate %@ program, %@. Ferry can add it as its own entry, sharing this game's Windows environment and saves, so you can start either one directly instead of switching inside the game." = "%1$@ hat ein separates %2$@-Programm, %3$@. Ferry kann es als eigenen Eintrag hinzufügen, der die Windows-Umgebung und die Spielstände dieses Spiels teilt, damit du beide direkt starten kannst, statt im Spiel umzuschalten.";
-"%@ installed %@" = "%1$@ hat %2$@ installiert";
 "The installer" = "Das Installationsprogramm";
 "a program" = "ein Programm";
 "Use %@ for This Entry" = "%1$@ für diesen Eintrag verwenden";
 "Play still runs the installer. Ferry can start %@ instead, with the engine the installer used. You can also choose a program later with Change Executable." = "„Spielen“ führt weiterhin das Installationsprogramm aus. Ferry kann stattdessen %1$@ starten, mit der Engine, die das Installationsprogramm verwendet hat. Du kannst auch später mit „Programmdatei ändern“ ein Programm wählen.";
-"Use %@" = "%1$@ verwenden";
-"Play still runs the installer. Choose the program this entry should start instead; it keeps the engine the installer used. You can also choose later with Change Executable." = "„Spielen“ führt weiterhin das Installationsprogramm aus. Wähle das Programm, das dieser Eintrag stattdessen starten soll; er behält die Engine, die das Installationsprogramm verwendet hat. Du kannst auch später mit „Programmdatei ändern“ wählen.";
-"If you closed it yourself, you can ignore this." = "Wenn du es selbst geschlossen hast, kannst du das ignorieren.";
 "It closed by itself again right after its DirectX 9 graphics started, even with MULTIPLYADD reported, so it's checking for something else Mach9 leaves out. As a fallback, Report Everything tells it the graphics can do everything DirectX 9 offers and starts it again on %@; parts of it may then look wrong, since Mach9 can't draw all of that." = "Es hat sich gleich nach dem Start seiner DirectX-9-Grafik erneut von selbst beendet, auch bei gemeldetem MULTIPLYADD, daher prüft es auf etwas anderes, das Mach9 auslässt. Als Ausweichlösung sagt „Alles melden“ ihm, dass die Grafik alles kann, was DirectX 9 bietet, und startet es erneut auf %1$@; Teile davon sehen dann eventuell falsch aus, da Mach9 nicht alles zeichnen kann.";
 "If it still closes or looks wrong, try %@, which is slower but reports features like a Windows graphics card." = "Beendet es sich weiterhin oder sieht falsch aus, probiere %1$@, das langsamer ist, aber Features wie eine Windows-Grafikkarte meldet.";
 "If it still closes or looks wrong, set Mach9 renderer to WineD3D in its settings (slower)." = "Beendet es sich weiterhin oder sieht falsch aus, stelle in seinen Einstellungen „Mach9-Renderer“ auf WineD3D (langsamer).";
 "You can turn the fallback off again in its settings, under Advanced." = "Du kannst die Ausweichlösung in seinen Einstellungen unter „Erweitert“ wieder deaktivieren.";
 "It closed by itself a few seconds after its DirectX 9 graphics started, without an error. RenderWare games do that when the graphics don't list the MULTIPLYADD texture blend, which Mach9 can't draw yet. Report MULTIPLYADD lists it and starts it again on %@; wherever the game uses that blend, it gets a simpler one. You can turn it off again in its settings, under Advanced." = "Es hat sich ein paar Sekunden nach dem Start seiner DirectX-9-Grafik ohne Fehler von selbst beendet. RenderWare-Spiele tun das, wenn die Grafik die Texturüberblendung MULTIPLYADD nicht auflistet, die Mach9 noch nicht zeichnen kann. „MULTIPLYADD melden“ listet sie auf und startet es erneut auf %1$@; wo das Spiel diese Überblendung verwendet, bekommt es eine einfachere. Du kannst es in seinen Einstellungen unter „Erweitert“ wieder deaktivieren.";
-"If it closed on its own, or you closed it because it wasn't working (a black screen, an error, a freeze), %@ probably can't run it." = "Wenn es sich von selbst beendet hat oder du es geschlossen hast, weil es nicht funktionierte (schwarzer Bildschirm, ein Fehler, ein Einfrieren), kann %1$@ es wahrscheinlich nicht ausführen.";
-"There's no other engine left to try automatically." = "Es ist keine andere Engine mehr zum automatischen Probieren übrig.";
-"Try %@: it becomes its engine if it works." = "Probiere %1$@: Es wird seine Engine, wenn es funktioniert.";
 "Ferry read the log and found a likely cause: %@. Troubleshoot shows it and the fix." = "Ferry hat das Log gelesen und eine wahrscheinliche Ursache gefunden: %1$@. Die Fehlerbehebung zeigt sie und die Lösung.";
 "Troubleshoot walks you through fixes for what you saw, including the log." = "Die Fehlerbehebung führt dich durch Lösungen für das, was du gesehen hast, einschließlich des Logs.";
 "End of the log:" = "Ende des Logs:";
 "Update Anyway" = "Trotzdem aktualisieren";
-"Your Mac is almost out of space" = "Auf deinem Mac ist fast kein Speicherplatz mehr";
 "Not enough space to update" = "Nicht genug Platz für das Update";
-"Only %@ is free. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress, and Ferry may not get a log to say why. Free up a few GB first." = "Nur noch %1$@ sind frei. Spiele schreiben beim Laufen Spielstände, Logs und Einstellungen: Bei so wenig Platz können sie abstürzen, nicht starten oder Fortschritt verlieren, und Ferry bekommt vielleicht kein Log, das den Grund nennt. Schaffe zuerst ein paar GB Platz.";
 "Your Mac is running low on space" = "Auf deinem Mac wird der Speicherplatz knapp";
 "%@ free. Games write saves, logs and settings as they run; without room they can crash, fail to start or lose progress." = "%1$@ frei. Spiele schreiben beim Laufen Spielstände, Logs und Einstellungen; ohne Platz können sie abstürzen, nicht starten oder Fortschritt verlieren.";
 "Hide this until Ferry next opens, or until space gets lower" = "Bis zum nächsten Öffnen von Ferry ausblenden oder bis der Platz weiter sinkt";
@@ -2265,7 +2293,7 @@
 ".zip, .rar and .7z games and apps are unpacked straight into this folder." = ".zip-, .rar- und .7z-Spiele und -Apps werden direkt in diesen Ordner entpackt.";
 "Look up games online when needed" = "Spiele bei Bedarf online nachschlagen";
 "When Ferry can't tell from a program's files which graphics it uses (DirectX 9, 11, Vulkan…), it looks the game up on PCGamingWiki, a community database of PC games, and checks it for anti-cheat. Each game is looked up once, and Ferry ignores a page unless its title matches the game." = "Wenn Ferry an den Dateien eines Programms nicht erkennen kann, welche Grafik es verwendet (DirectX 9, 11, Vulkan …), schlägt es das Spiel bei PCGamingWiki nach, einer Community-Datenbank für PC-Spiele, und prüft es auf Anti-Cheat. Jedes Spiel wird einmal nachgeschlagen, und Ferry ignoriert eine Seite, außer ihr Titel passt zum Spiel.";
-"Only the game's name is sent, to PCGamingWiki." = "Nur der Name des Spiels wird an PCGamingWiki gesendet.";
+"Only the game's name is sent, to PCGamingWiki. Controller Mode also downloads game artwork from Steam." = "Nur der Name des Spiels wird an PCGamingWiki gesendet. Der Controller-Modus lädt außerdem Spielbilder von Steam.";
 "Discord" = "Discord";
 "Show the current game on Discord" = "Aktuelles Spiel auf Discord zeigen";
 "Sets your Discord status to the game you're playing, through the Discord app on this Mac. Games Discord recognizes, like Call of Duty: Black Ops II, show with their real name and icon, plus \"Playing through Ferry on Mac\". Each game's settings can hide it from Discord." = "Setzt deinen Discord-Status auf das Spiel, das du spielst, über die Discord-App auf diesem Mac. Spiele, die Discord erkennt, wie Call of Duty: Black Ops II, erscheinen mit ihrem echten Namen und Symbol sowie „Playing through Ferry on Mac“. Die Einstellungen jedes Spiels können es vor Discord verbergen.";

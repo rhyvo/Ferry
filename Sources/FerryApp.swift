@@ -98,6 +98,8 @@ struct FerryCommands: Commands {
                 ForEach(LibrarySort.allCases) { Text($0.title).tag($0) }
             }
             Divider()
+            Button("Controller Mode") { TVModeController.shared.open() }
+            Divider()
         }
         CommandMenu("Game") {
             let id = selected
@@ -131,7 +133,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         registerURLHandler()
     }
 
-    func applicationDidFinishLaunching(_ notification: Notification) { registerURLHandler() }
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        registerURLHandler()
+        MainActor.assumeIsolated { TVModeController.shared.start() }
+    }
 
     func applicationDidBecomeActive(_ notification: Notification) {
         MainActor.assumeIsolated { AppModel.shared.runtimes.recheckMissingRosetta() }

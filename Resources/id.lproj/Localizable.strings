@@ -741,6 +741,7 @@
 "Add Windows Program…" = "Tambah Program Windows…";
 "Check Compatibility…" = "Periksa Kompatibilitas…";
 "Sort Library By" = "Urutkan Pustaka Menurut";
+"Controller Mode" = "Mode Kontroler";
 "Play" = "Mainkan";
 "Settings…" = "Pengaturan…";
 "Troubleshoot…" = "Atasi Masalah…";
@@ -1352,6 +1353,9 @@
 "Memory pressure is how hard macOS is working to find room: green is fine; orange or red means games will stutter as memory is compressed or moved to disk." = "Tekanan memori adalah seberapa keras macOS berusaha mencari ruang: hijau berarti baik; oranye atau merah berarti game akan tersendat karena memori dikompresi atau dipindah ke disk.";
 "%@ %@" = "%1$@ %2$@";
 
+/* PlayStationPadsSetup.swift */
+"%@ is running in the same Windows environment, so PlayStation controllers stay as they are until you quit it and start %@ again." = "%1$@ sedang berjalan di lingkungan Windows yang sama, jadi kontroler PlayStation tetap seperti sekarang sampai Anda menutupnya dan memulai %2$@ lagi.";
+
 /* ProgramChoice.swift */
 "Single-player" = "Single-player";
 "Multiplayer" = "Multiplayer";
@@ -1506,6 +1510,8 @@
 "The Windows version the {noun} sees. Some older programs refuse to start, or behave differently, on newer versions." = "Versi Windows yang dilihat {noun}. Beberapa program lama menolak dimulai, atau berperilaku berbeda, di versi yang lebih baru.";
 "Windows language" = "Bahasa Windows";
 "The language and region Windows tells the {noun} it has. Many games made for Japan, China, Korea or Russia show garbled text, crash or won't start unless Windows is set to their language, because they write text in that language's old character set. This changes only what the {noun} sees, not the {noun}'s own language setting." = "Bahasa dan wilayah yang dikatakan Windows dimiliki {noun}. Banyak game buatan Jepang, Tiongkok, Korea, atau Rusia menampilkan teks acak, crash, atau tidak mau dimulai kecuali Windows diatur ke bahasa mereka, karena mereka menulis teks dalam set karakter lama bahasa itu. Ini hanya mengubah apa yang dilihat {noun}, bukan pengaturan bahasa {noun} itu sendiri.";
+"PlayStation controllers" = "Kontroler PlayStation";
+"How the {noun} sees a DualSense or DualShock 4. As an Xbox controller it works almost everywhere. As a PlayStation controller, games that support it show its icons; others can mix up the buttons. Automatic uses PlayStation only when PCGamingWiki lists support for both these controllers and their icons, unless you remapped buttons." = "Cara {noun} melihat DualSense atau DualShock 4. Sebagai kontroler Xbox, ia berfungsi hampir di mana saja. Sebagai kontroler PlayStation, game yang mendukungnya menampilkan ikonnya; yang lain bisa mengacaukan tombol. Otomatis memilih PlayStation hanya jika PCGamingWiki menyebut dukungan untuk kontroler ini dan ikonnya, kecuali Anda mengubah pemetaan tombol.";
 "⌘ Command as Ctrl" = "⌘ Command sebagai Ctrl";
 "Command works as Ctrl in the {noun}, so ⌘C and ⌘S act as Ctrl+C and Ctrl+S." = "Command berfungsi sebagai Ctrl di {noun}, jadi ⌘C dan ⌘S bekerja seperti Ctrl+C dan Ctrl+S.";
 "⌥ Option as Alt" = "⌥ Option sebagai Alt";
@@ -1785,6 +1791,61 @@
 "GitHub sent an answer Ferry couldn't read for %@." = "GitHub mengirim jawaban yang tidak dapat dibaca Ferry untuk %1$@.";
 "Bad release address for %@." = "Alamat rilis %1$@ tidak valid.";
 
+/* TVModeView.swift */
+"Games and programs you add show up here." = "Game dan program yang Anda tambahkan tampil di sini.";
+"Install a game or app" = "Pasang game atau app";
+"In an installer, the left stick moves the pointer and the bottom button clicks." = "Di penginstal, stik kiri menggerakkan penunjuk dan tombol bawah mengeklik.";
+"No Windows programs here (.exe, .msi or .bat)." = "Tidak ada program Windows di sini (.exe, .msi, atau .bat).";
+"Install Steam" = "Pasang Steam";
+"Close Controller Mode" = "Tutup Mode Kontroler";
+"Resume" = "Lanjutkan";
+"Back" = "Kembali";
+"Menu" = "Menu";
+"Game artwork comes from Steam. Turn off Look up games online when needed in General to use none." = "Gambar game berasal dari Steam. Matikan “Cari game online bila perlu” di Umum agar tidak digunakan.";
+"Your library on a TV" = "Pustaka Anda di TV";
+"Open with the PS or Xbox button" = "Buka dengan tombol PS atau Xbox";
+"Works while Ferry is open, even behind other apps, and brings Controller Mode back from a game you started in it." = "Berfungsi selama Ferry terbuka, bahkan di belakang app lain, dan kembali ke Mode Kontroler dari game yang dimulai di sana.";
+"Open when a controller connects" = "Buka saat kontroler terhubung";
+"Sound effects" = "Efek suara";
+"Works while Ferry is open and no game is running." = "Berfungsi selama Ferry terbuka dan tidak ada game yang berjalan.";
+"Display" = "Layar";
+"Not connected" = "Tidak terhubung";
+"Automatic uses the first external display. Games open on the main display, so this one is the main display while Controller Mode or a game started from it is open." = "Otomatis memakai layar eksternal pertama. Game terbuka di layar utama, jadi layar ini menjadi layar utama selama Mode Kontroler atau game yang dimulai darinya terbuka.";
+"Show on" = "Tampilkan di";
+
+/* TVPrompts.swift */
+"Not Now" = "Jangan Sekarang";
+"This game" = "Game ini";
+"Something went wrong" = "Terjadi kesalahan";
+"Low Power Mode is on" = "Mode Daya Rendah aktif";
+"macOS slows the processor and graphics in Low Power Mode, so games run noticeably slower and their sound can crackle. Turn it off in System Settings ▸ Battery, or Control Center, for the best performance." = "macOS memperlambat prosesor dan grafis dalam Mode Daya Rendah, sehingga game berjalan jauh lebih lambat dan suaranya bisa pecah. Matikan di Pengaturan Sistem ▸ Baterai, atau Pusat Kontrol, untuk performa terbaik.";
+"Play Anyway" = "Tetap Mainkan";
+"Your Mac is almost out of space" = "Ruang Mac Anda hampir habis";
+"Only %@ is free. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress, and Ferry may not get a log to say why. Free up a few GB first." = "Hanya %1$@ yang kosong. Game menulis simpanan, log, dan pengaturan saat berjalan: dengan ruang sesedikit ini, game bisa crash, gagal dimulai, atau kehilangan progres, dan Ferry mungkin tidak mendapatkan log untuk menjelaskan alasannya. Kosongkan beberapa GB dulu.";
+"If it closed on its own, or you closed it because it wasn't working (a black screen, an error, a freeze), %@ probably can't run it." = "Jika menutup sendiri, atau Anda menutupnya karena tidak berfungsi (layar hitam, error, macet), %1$@ kemungkinan tidak dapat menjalankannya.";
+"There's no other engine left to try automatically." = "Tidak ada mesin lain yang tersisa untuk dicoba secara otomatis.";
+"Try %@: it becomes its engine if it works." = "Coba %1$@: ia menjadi mesinnya jika berhasil.";
+"Try %@" = "Coba %1$@";
+"%@ closed right after starting" = "%1$@ menutup tepat setelah dimulai";
+"If you closed it yourself, you can ignore this." = "Jika Anda sendiri yang menutupnya, abaikan saja ini.";
+"I Closed It" = "Saya yang Menutupnya";
+"Turn on Anti-cheat (Linux engine) for %@?" = "Aktifkan Anti-cheat (mesin Linux) untuk %1$@?";
+"%@ uses Easy Anti-Cheat. Its online play can only work on MetalSharp Wine's Linux engine, a beta, and only if the game allows Linux players (as on Steam Deck). Turn On sets its engine to Mullion with Anti-cheat (Linux engine) on, in a Windows environment of its own. You can change this in its settings." = "%1$@ memakai Easy Anti-Cheat. Bermain online-nya hanya dapat berfungsi di mesin Linux MetalSharp Wine, sebuah beta, dan hanya jika game mengizinkan pemain Linux (seperti di Steam Deck). Aktifkan mengatur mesinnya ke Mullion dengan Anti-cheat (mesin Linux) aktif, di lingkungan Windows sendiri. Anda dapat mengubahnya di pengaturannya.";
+"Turn On" = "Aktifkan";
+"%@ installed %@" = "%1$@ memasang %2$@";
+"Play still runs the installer. Choose the program this entry should start instead; it keeps the engine the installer used. You can also choose later with Change Executable." = "Mainkan tetap menjalankan penginstal. Pilih program yang harus dijalankan entri ini sebagai gantinya; ia mempertahankan mesin yang dipakai penginstal. Anda juga dapat memilih nanti dengan Ubah Executable.";
+"Use %@" = "Gunakan %1$@";
+"Also add %@?" = "Tambahkan juga %1$@?";
+"the other program" = "program lainnya";
+"%@ has a separate %@ program, %@. Ferry can add it as its own entry, sharing this game's Windows environment and saves, so you can start either one directly instead of switching inside the game." = "%1$@ memiliki program %2$@ terpisah, %3$@. Ferry dapat menambahkannya sebagai entri tersendiri, berbagi lingkungan Windows dan simpanan game ini, sehingga Anda dapat memulai salah satunya langsung tanpa berpindah di dalam game.";
+"Add %@" = "Tambah %1$@";
+"%@ draws with ROV" = "%1$@ menggambar dengan ROV";
+"Ferry noticed it uses rasterizer-ordered views (ROV), a drawing method D3DMetal says it supports but can show as a black screen or black objects. Hide ROV support makes the game use its ordinary method. If the game already looks right, you can leave it off." = "Ferry memperhatikan bahwa ia memakai rasterizer-ordered view (ROV), metode menggambar yang katanya didukung D3DMetal tetapi dapat tampil sebagai layar hitam atau objek hitam. Sembunyikan dukungan ROV membuat game memakai metode biasanya. Jika game sudah terlihat benar, Anda dapat membiarkannya nonaktif.";
+"Turn On Hide ROV Support" = "Aktifkan Sembunyikan Dukungan ROV";
+"%@ got stuck waiting" = "%1$@ macet menunggu";
+"Part of it waited more than a minute for another part. With Fast Sync on, that can leave textures blurry, loading screens stuck or sounds missing. Turning Fast Sync off for this game usually fixes it; you can turn it back on in its settings, and Troubleshoot keeps this suggestion." = "Satu bagiannya menunggu lebih dari satu menit untuk bagian lain. Dengan Fast Sync aktif, itu dapat membuat tekstur buram, layar pemuatan macet, atau suara hilang. Mematikan Fast Sync untuk game ini biasanya memperbaikinya; Anda dapat menyalakannya lagi di pengaturannya, dan Atasi Masalah mempertahankan saran ini.";
+"Turn Off Fast Sync" = "Matikan Fast Sync";
+
 /* TaskManagerView.swift */
 "Programs" = "Program";
 "Performance" = "Performa";
@@ -1836,7 +1897,6 @@
 /* Troubleshoot.swift */
 "What's happening with %@?" = "Ada apa dengan %1$@?";
 "%@ · %@ on the Linux engine" = "%1$@ · %2$@ di mesin Linux";
-"Back" = "Kembali";
 "Ask the assistant" = "Tanya asisten";
 "Opens the assistant at the bottom of Ferry's window about this %@: it can read the log and settings, and suggest or make changes" = "Membuka asisten di bagian bawah jendela Ferry tentang %1$@ ini: ia dapat membaca log dan pengaturan, serta menyarankan atau membuat perubahan";
 "Report a Bug…" = "Laporkan Bug…";
@@ -1846,14 +1906,11 @@
 "Already on" = "Sudah aktif";
 "Found in the log" = "Ditemukan di log";
 "Switched" = "Diganti";
-"Try %@" = "Coba %1$@";
-"Turn On" = "Aktifkan";
 "Install WebView2" = "Pasang WebView2";
 "Turned On" = "Diaktifkan";
 "Turn On Fallback" = "Aktifkan Cadangan";
 "Turn On Linux Engine" = "Aktifkan Mesin Linux";
 "Sets the engine to Mullion and turns on Anti-cheat (Linux engine, beta). Turn it off again in the game's settings." = "Mengatur mesin ke Mullion dan mengaktifkan Anti-cheat (mesin Linux, beta). Matikan lagi di pengaturan game.";
-"Turn Off Fast Sync" = "Matikan Fast Sync";
 "Turned Off" = "Dimatikan";
 "Storage Settings" = "Pengaturan Penyimpanan";
 "macOS ▸ System Settings ▸ General ▸ Storage: what takes room on your Mac, and the Trash" = "macOS ▸ Pengaturan Sistem ▸ Umum ▸ Penyimpanan: apa yang memakan ruang di Mac Anda, dan Sampah";
@@ -2095,8 +2152,6 @@
 /* Views.swift */
 "Search games and apps" = "Cari game dan app";
 "Clear search" = "Hapus pencarian";
-"Games and programs you add show up here." = "Game dan program yang Anda tambahkan tampil di sini.";
-"Install Steam" = "Pasang Steam";
 "No games or apps match “%@”." = "Tidak ada game atau app yang cocok dengan “%1$@”.";
 "Add Xbox PC Game…" = "Tambah Game Xbox PC…";
 "Add a Windows game or program (⌘O), an Xbox PC game, or install Steam" = "Tambahkan game atau program Windows (⌘O), game Xbox PC, atau pasang Steam";
@@ -2104,6 +2159,7 @@
 "Check a program, folder or archive before adding it (⌘K)" = "Periksa program, folder, atau arsip sebelum menambahkannya (⌘K)";
 "See every Windows program Ferry is running, and end stuck ones" = "Lihat setiap program Windows yang dijalankan Ferry, dan akhiri yang macet";
 "Remap controller buttons for every game and app, and save keybinds" = "Petakan ulang tombol kontroler untuk setiap game dan app, dan simpan keybind";
+"Browse, install and play full screen with a controller" = "Jelajahi, pasang, dan mainkan layar penuh dengan kontroler";
 "See what Ferry keeps on disk and free up space" = "Lihat apa yang disimpan Ferry di disk dan kosongkan ruang";
 "Engines, defaults and system setup" = "Mesin, default, dan penyiapan sistem";
 "Settings ▸ Engines: update, reinstall or remove engines" = "Pengaturan ▸ Mesin: perbarui, pasang ulang, atau hapus mesin";
@@ -2121,55 +2177,27 @@
 "Open a bug report on Ferry's GitHub" = "Buka laporan bug di GitHub Ferry";
 "Date Added" = "Tanggal Ditambahkan";
 "Recently Played" = "Baru Dimainkan";
-"Something went wrong" = "Terjadi kesalahan";
-"%@ closed right after starting" = "%1$@ menutup tepat setelah dimulai";
 "The program" = "Programnya";
 "Report Everything and Retry" = "Laporkan Semuanya dan Coba Lagi";
 "Report MULTIPLYADD and Retry" = "Laporkan MULTIPLYADD dan Coba Lagi";
-"I Closed It" = "Saya yang Menutupnya";
 "Free up %@?" = "Kosongkan %1$@?";
 "Review" = "Tinjau";
-"Not Now" = "Jangan Sekarang";
 "Some programs have Windows environments from engines they no longer use, or there are leftovers from removed programs. They aren't needed and can be deleted without losing saves." = "Beberapa program memiliki lingkungan Windows dari mesin yang tidak lagi dipakainya, atau ada sisa dari program yang dihapus. Semua itu tidak diperlukan dan dapat dihapus tanpa kehilangan simpanan.";
-"Low Power Mode is on" = "Mode Daya Rendah aktif";
-"Play Anyway" = "Tetap Mainkan";
 "Open Battery Settings" = "Buka Pengaturan Baterai";
-"macOS slows the processor and graphics in Low Power Mode, so games run noticeably slower and their sound can crackle. Turn it off in System Settings ▸ Battery, or Control Center, for the best performance." = "macOS memperlambat prosesor dan grafis dalam Mode Daya Rendah, sehingga game berjalan jauh lebih lambat dan suaranya bisa pecah. Matikan di Pengaturan Sistem ▸ Baterai, atau Pusat Kontrol, untuk performa terbaik.";
-"%@ draws with ROV" = "%1$@ menggambar dengan ROV";
-"This game" = "Game ini";
-"Turn On Hide ROV Support" = "Aktifkan Sembunyikan Dukungan ROV";
-"Ferry noticed it uses rasterizer-ordered views (ROV), a drawing method D3DMetal says it supports but can show as a black screen or black objects. Hide ROV support makes the game use its ordinary method. If the game already looks right, you can leave it off." = "Ferry memperhatikan bahwa ia memakai rasterizer-ordered view (ROV), metode menggambar yang katanya didukung D3DMetal tetapi dapat tampil sebagai layar hitam atau objek hitam. Sembunyikan dukungan ROV membuat game memakai metode biasanya. Jika game sudah terlihat benar, Anda dapat membiarkannya nonaktif.";
-"%@ got stuck waiting" = "%1$@ macet menunggu";
-"Part of it waited more than a minute for another part. With Fast Sync on, that can leave textures blurry, loading screens stuck or sounds missing. Turning Fast Sync off for this game usually fixes it; you can turn it back on in its settings, and Troubleshoot keeps this suggestion." = "Satu bagiannya menunggu lebih dari satu menit untuk bagian lain. Dengan Fast Sync aktif, itu dapat membuat tekstur buram, layar pemuatan macet, atau suara hilang. Mematikan Fast Sync untuk game ini biasanya memperbaikinya; Anda dapat menyalakannya lagi di pengaturannya, dan Atasi Masalah mempertahankan saran ini.";
-"Turn on Anti-cheat (Linux engine) for %@?" = "Aktifkan Anti-cheat (mesin Linux) untuk %1$@?";
-"%@ uses Easy Anti-Cheat. Its online play can only work on MetalSharp Wine's Linux engine, a beta, and only if the game allows Linux players (as on Steam Deck). Turn On sets its engine to Mullion with Anti-cheat (Linux engine) on, in a Windows environment of its own. You can change this in its settings." = "%1$@ memakai Easy Anti-Cheat. Bermain online-nya hanya dapat berfungsi di mesin Linux MetalSharp Wine, sebuah beta, dan hanya jika game mengizinkan pemain Linux (seperti di Steam Deck). Aktifkan mengatur mesinnya ke Mullion dengan Anti-cheat (mesin Linux) aktif, di lingkungan Windows sendiri. Anda dapat mengubahnya di pengaturannya.";
-"Also add %@?" = "Tambahkan juga %1$@?";
-"the other program" = "program lainnya";
-"Add %@" = "Tambah %1$@";
-"%@ has a separate %@ program, %@. Ferry can add it as its own entry, sharing this game's Windows environment and saves, so you can start either one directly instead of switching inside the game." = "%1$@ memiliki program %2$@ terpisah, %3$@. Ferry dapat menambahkannya sebagai entri tersendiri, berbagi lingkungan Windows dan simpanan game ini, sehingga Anda dapat memulai salah satunya langsung tanpa berpindah di dalam game.";
-"%@ installed %@" = "%1$@ memasang %2$@";
 "The installer" = "Penginstal";
 "a program" = "sebuah program";
 "Use %@ for This Entry" = "Gunakan %1$@ untuk Entri Ini";
 "Play still runs the installer. Ferry can start %@ instead, with the engine the installer used. You can also choose a program later with Change Executable." = "Mainkan tetap menjalankan penginstal. Ferry dapat menjalankan %1$@ sebagai gantinya, dengan mesin yang dipakai penginstal. Anda juga dapat memilih program nanti dengan Ubah Executable.";
-"Use %@" = "Gunakan %1$@";
-"Play still runs the installer. Choose the program this entry should start instead; it keeps the engine the installer used. You can also choose later with Change Executable." = "Mainkan tetap menjalankan penginstal. Pilih program yang harus dijalankan entri ini sebagai gantinya; ia mempertahankan mesin yang dipakai penginstal. Anda juga dapat memilih nanti dengan Ubah Executable.";
-"If you closed it yourself, you can ignore this." = "Jika Anda sendiri yang menutupnya, abaikan saja ini.";
 "It closed by itself again right after its DirectX 9 graphics started, even with MULTIPLYADD reported, so it's checking for something else Mach9 leaves out. As a fallback, Report Everything tells it the graphics can do everything DirectX 9 offers and starts it again on %@; parts of it may then look wrong, since Mach9 can't draw all of that." = "Menutup sendiri lagi tepat setelah grafis DirectX 9-nya dimulai, bahkan dengan MULTIPLYADD dilaporkan, jadi ia memeriksa hal lain yang dilewatkan Mach9. Sebagai cadangan, Laporkan Semuanya memberi tahu bahwa grafis dapat melakukan semua yang ditawarkan DirectX 9 dan menjalankannya lagi di %1$@; sebagian tampilannya mungkin salah, karena Mach9 tidak dapat menggambar semua itu.";
 "If it still closes or looks wrong, try %@, which is slower but reports features like a Windows graphics card." = "Jika masih menutup atau tampak salah, coba %1$@, yang lebih lambat tetapi melaporkan fitur seperti kartu grafis Windows.";
 "If it still closes or looks wrong, set Mach9 renderer to WineD3D in its settings (slower)." = "Jika masih menutup atau tampak salah, atur renderer Mach9 ke WineD3D di pengaturannya (lebih lambat).";
 "You can turn the fallback off again in its settings, under Advanced." = "Anda dapat mematikan cadangan ini lagi di pengaturannya, di bawah Lanjutan.";
 "It closed by itself a few seconds after its DirectX 9 graphics started, without an error. RenderWare games do that when the graphics don't list the MULTIPLYADD texture blend, which Mach9 can't draw yet. Report MULTIPLYADD lists it and starts it again on %@; wherever the game uses that blend, it gets a simpler one. You can turn it off again in its settings, under Advanced." = "Menutup sendiri beberapa detik setelah grafis DirectX 9-nya dimulai, tanpa error. Game RenderWare melakukan itu saat grafis tidak mencantumkan pencampuran tekstur MULTIPLYADD, yang belum dapat digambar Mach9. Laporkan MULTIPLYADD mencantumkannya dan menjalankannya lagi di %1$@; di bagian yang memakai pencampuran itu, game mendapat yang lebih sederhana. Anda dapat mematikannya lagi di pengaturannya, di bawah Lanjutan.";
-"If it closed on its own, or you closed it because it wasn't working (a black screen, an error, a freeze), %@ probably can't run it." = "Jika menutup sendiri, atau Anda menutupnya karena tidak berfungsi (layar hitam, error, macet), %1$@ kemungkinan tidak dapat menjalankannya.";
-"There's no other engine left to try automatically." = "Tidak ada mesin lain yang tersisa untuk dicoba secara otomatis.";
-"Try %@: it becomes its engine if it works." = "Coba %1$@: ia menjadi mesinnya jika berhasil.";
 "Ferry read the log and found a likely cause: %@. Troubleshoot shows it and the fix." = "Ferry membaca log dan menemukan kemungkinan penyebab: %1$@. Atasi Masalah menampilkannya beserta perbaikannya.";
 "Troubleshoot walks you through fixes for what you saw, including the log." = "Atasi Masalah memandu Anda lewat perbaikan untuk apa yang Anda lihat, termasuk log.";
 "End of the log:" = "Akhir log:";
 "Update Anyway" = "Tetap Perbarui";
-"Your Mac is almost out of space" = "Ruang Mac Anda hampir habis";
 "Not enough space to update" = "Ruang tidak cukup untuk memperbarui";
-"Only %@ is free. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress, and Ferry may not get a log to say why. Free up a few GB first." = "Hanya %1$@ yang kosong. Game menulis simpanan, log, dan pengaturan saat berjalan: dengan ruang sesedikit ini, game bisa crash, gagal dimulai, atau kehilangan progres, dan Ferry mungkin tidak mendapatkan log untuk menjelaskan alasannya. Kosongkan beberapa GB dulu.";
 "Your Mac is running low on space" = "Ruang Mac Anda menipis";
 "%@ free. Games write saves, logs and settings as they run; without room they can crash, fail to start or lose progress." = "%1$@ kosong. Game menulis simpanan, log, dan pengaturan saat berjalan; tanpa ruang, game bisa crash, gagal dimulai, atau kehilangan progres.";
 "Hide this until Ferry next opens, or until space gets lower" = "Sembunyikan ini sampai Ferry dibuka lagi, atau sampai ruang makin sedikit";
@@ -2265,7 +2293,7 @@
 ".zip, .rar and .7z games and apps are unpacked straight into this folder." = "Game dan app .zip, .rar, dan .7z diekstrak langsung ke folder ini.";
 "Look up games online when needed" = "Cari game online bila perlu";
 "When Ferry can't tell from a program's files which graphics it uses (DirectX 9, 11, Vulkan…), it looks the game up on PCGamingWiki, a community database of PC games, and checks it for anti-cheat. Each game is looked up once, and Ferry ignores a page unless its title matches the game." = "Jika Ferry tidak dapat mengetahui dari file program grafis apa yang dipakainya (DirectX 9, 11, Vulkan…), Ferry mencari game itu di PCGamingWiki, database komunitas game PC, dan memeriksanya untuk anti-cheat. Setiap game dicari sekali, dan Ferry mengabaikan halaman kecuali judulnya cocok dengan game.";
-"Only the game's name is sent, to PCGamingWiki." = "Hanya nama game yang dikirim, ke PCGamingWiki.";
+"Only the game's name is sent, to PCGamingWiki. Controller Mode also downloads game artwork from Steam." = "Hanya nama game yang dikirim, ke PCGamingWiki. Mode Kontroler juga mengunduh gambar game dari Steam.";
 "Discord" = "Discord";
 "Show the current game on Discord" = "Tampilkan game saat ini di Discord";
 "Sets your Discord status to the game you're playing, through the Discord app on this Mac. Games Discord recognizes, like Call of Duty: Black Ops II, show with their real name and icon, plus \"Playing through Ferry on Mac\". Each game's settings can hide it from Discord." = "Mengatur status Discord Anda menjadi game yang sedang Anda mainkan, lewat app Discord di Mac ini. Game yang dikenali Discord, seperti Call of Duty: Black Ops II, tampil dengan nama dan ikon aslinya, ditambah \"Playing through Ferry on Mac\". Pengaturan setiap game dapat menyembunyikannya dari Discord.";

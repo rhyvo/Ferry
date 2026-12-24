@@ -741,6 +741,7 @@
 "Add Windows Program…" = "Thêm chương trình Windows…";
 "Check Compatibility…" = "Kiểm tra tương thích…";
 "Sort Library By" = "Sắp xếp thư viện theo";
+"Controller Mode" = "Chế độ tay cầm";
 "Play" = "Chơi";
 "Settings…" = "Cài đặt…";
 "Troubleshoot…" = "Khắc phục sự cố…";
@@ -1352,6 +1353,9 @@
 "Memory pressure is how hard macOS is working to find room: green is fine; orange or red means games will stutter as memory is compressed or moved to disk." = "Áp lực bộ nhớ là mức macOS phải cố gắng để tìm chỗ: xanh lá là ổn; cam hoặc đỏ nghĩa là game sẽ giật vì bộ nhớ bị nén hoặc chuyển sang ổ đĩa.";
 "%@ %@" = "%1$@ %2$@";
 
+/* PlayStationPadsSetup.swift */
+"%@ is running in the same Windows environment, so PlayStation controllers stay as they are until you quit it and start %@ again." = "%1$@ đang chạy trong cùng môi trường Windows, nên tay cầm PlayStation giữ nguyên cho đến khi bạn thoát nó và mở lại %2$@.";
+
 /* ProgramChoice.swift */
 "Single-player" = "Một người chơi";
 "Multiplayer" = "Nhiều người chơi";
@@ -1506,6 +1510,8 @@
 "The Windows version the {noun} sees. Some older programs refuse to start, or behave differently, on newer versions." = "Phiên bản Windows mà {noun} thấy. Một số chương trình cũ từ chối khởi động, hoặc hoạt động khác đi, trên các phiên bản mới hơn.";
 "Windows language" = "Ngôn ngữ Windows";
 "The language and region Windows tells the {noun} it has. Many games made for Japan, China, Korea or Russia show garbled text, crash or won't start unless Windows is set to their language, because they write text in that language's old character set. This changes only what the {noun} sees, not the {noun}'s own language setting." = "Ngôn ngữ và khu vực mà Windows báo cho {noun}. Nhiều trò chơi làm cho Nhật Bản, Trung Quốc, Hàn Quốc hoặc Nga hiện văn bản lỗi, bị văng hoặc không khởi động trừ khi Windows được đặt sang ngôn ngữ của chúng, vì chúng ghi văn bản bằng bộ ký tự cũ của ngôn ngữ đó. Tùy chọn này chỉ đổi những gì {noun} thấy, không đổi cài đặt ngôn ngữ của chính {noun}.";
+"PlayStation controllers" = "Tay cầm PlayStation";
+"How the {noun} sees a DualSense or DualShock 4. As an Xbox controller it works almost everywhere. As a PlayStation controller, games that support it show its icons; others can mix up the buttons. Automatic uses PlayStation only when PCGamingWiki lists support for both these controllers and their icons, unless you remapped buttons." = "Cách {noun} nhận diện DualSense hoặc DualShock 4. Khi là tay cầm Xbox, nó hoạt động hầu như ở mọi nơi. Khi là tay cầm PlayStation, trò chơi có hỗ trợ sẽ hiện biểu tượng của nó; trò chơi khác có thể nhầm nút. Tự động chỉ chọn PlayStation khi PCGamingWiki cho biết có hỗ trợ cả tay cầm này lẫn biểu tượng của nó, trừ khi bạn đã gán lại nút.";
 "⌘ Command as Ctrl" = "⌘ Command như Ctrl";
 "Command works as Ctrl in the {noun}, so ⌘C and ⌘S act as Ctrl+C and Ctrl+S." = "Command hoạt động như Ctrl trong {noun}, nên ⌘C và ⌘S hoạt động như Ctrl+C và Ctrl+S.";
 "⌥ Option as Alt" = "⌥ Option như Alt";
@@ -1785,6 +1791,61 @@
 "GitHub sent an answer Ferry couldn't read for %@." = "GitHub gửi về một câu trả lời mà Ferry không đọc được cho %1$@.";
 "Bad release address for %@." = "Địa chỉ bản phát hành của %1$@ không hợp lệ.";
 
+/* TVModeView.swift */
+"Games and programs you add show up here." = "Trò chơi và chương trình bạn thêm sẽ hiện ở đây.";
+"Install a game or app" = "Cài đặt trò chơi hoặc ứng dụng";
+"In an installer, the left stick moves the pointer and the bottom button clicks." = "Trong trình cài đặt, cần trái di chuyển con trỏ và nút dưới cùng để bấm.";
+"No Windows programs here (.exe, .msi or .bat)." = "Không có chương trình Windows nào ở đây (.exe, .msi hoặc .bat).";
+"Install Steam" = "Cài Steam";
+"Close Controller Mode" = "Đóng Chế độ tay cầm";
+"Resume" = "Tiếp tục";
+"Back" = "Quay lại";
+"Menu" = "Menu";
+"Game artwork comes from Steam. Turn off Look up games online when needed in General to use none." = "Hình ảnh trò chơi lấy từ Steam. Tắt “Tra cứu trò chơi trực tuyến khi cần” trong Chung để không dùng.";
+"Your library on a TV" = "Thư viện của bạn trên TV";
+"Open with the PS or Xbox button" = "Mở bằng nút PS hoặc Xbox";
+"Works while Ferry is open, even behind other apps, and brings Controller Mode back from a game you started in it." = "Hoạt động khi Ferry đang mở, kể cả phía sau ứng dụng khác, và đưa bạn về Chế độ tay cầm từ trò chơi đã mở ở đó.";
+"Open when a controller connects" = "Mở khi kết nối tay cầm";
+"Sound effects" = "Hiệu ứng âm thanh";
+"Works while Ferry is open and no game is running." = "Hoạt động khi Ferry đang mở và không có trò chơi nào chạy.";
+"Display" = "Màn hình";
+"Not connected" = "Chưa kết nối";
+"Automatic uses the first external display. Games open on the main display, so this one is the main display while Controller Mode or a game started from it is open." = "Tự động dùng màn hình ngoài đầu tiên. Trò chơi mở trên màn hình chính, nên màn hình này là màn hình chính khi Chế độ tay cầm hoặc trò chơi mở từ đó đang mở.";
+"Show on" = "Hiển thị trên";
+
+/* TVPrompts.swift */
+"Not Now" = "Để sau";
+"This game" = "Trò chơi này";
+"Something went wrong" = "Đã xảy ra lỗi";
+"Low Power Mode is on" = "Chế độ nguồn điện thấp đang bật";
+"macOS slows the processor and graphics in Low Power Mode, so games run noticeably slower and their sound can crackle. Turn it off in System Settings ▸ Battery, or Control Center, for the best performance." = "macOS làm chậm bộ xử lý và đồ họa trong chế độ nguồn điện thấp, nên trò chơi chạy chậm hẳn và âm thanh có thể bị rè. Hãy tắt nó trong Cài đặt hệ thống ▸ Pin, hoặc Trung tâm điều khiển, để có hiệu năng tốt nhất.";
+"Play Anyway" = "Vẫn chơi";
+"Your Mac is almost out of space" = "Máy Mac của bạn gần hết dung lượng";
+"Only %@ is free. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress, and Ferry may not get a log to say why. Free up a few GB first." = "Chỉ còn trống %1$@. Trò chơi ghi tệp lưu, nhật ký và cài đặt khi chạy: với ít chỗ như vậy chúng có thể bị văng, không khởi động được hoặc mất tiến trình, và Ferry có thể không có nhật ký để cho biết lý do. Hãy giải phóng vài GB trước.";
+"If it closed on its own, or you closed it because it wasn't working (a black screen, an error, a freeze), %@ probably can't run it." = "Nếu nó tự đóng, hoặc bạn đóng nó vì nó không chạy (màn hình đen, lỗi, đứng hình), có lẽ %1$@ không chạy được nó.";
+"There's no other engine left to try automatically." = "Không còn engine nào khác để tự động thử.";
+"Try %@: it becomes its engine if it works." = "Thử %1$@: nó trở thành engine của nó nếu chạy được.";
+"Try %@" = "Thử %1$@";
+"%@ closed right after starting" = "%1$@ đóng ngay sau khi khởi động";
+"If you closed it yourself, you can ignore this." = "Nếu bạn tự đóng nó, bạn có thể bỏ qua điều này.";
+"I Closed It" = "Tôi đã đóng nó";
+"Turn on Anti-cheat (Linux engine) for %@?" = "Bật Chống gian lận (engine Linux) cho %1$@?";
+"%@ uses Easy Anti-Cheat. Its online play can only work on MetalSharp Wine's Linux engine, a beta, and only if the game allows Linux players (as on Steam Deck). Turn On sets its engine to Mullion with Anti-cheat (Linux engine) on, in a Windows environment of its own. You can change this in its settings." = "%1$@ dùng Easy Anti-Cheat. Chơi trực tuyến của nó chỉ chạy được trên engine Linux của MetalSharp Wine, một bản beta, và chỉ khi trò chơi cho phép người chơi Linux (như trên Steam Deck). Bật sẽ đặt engine của nó thành Mullion với Chống gian lận (engine Linux) bật, trong môi trường Windows riêng của nó. Bạn có thể đổi điều này trong cài đặt của nó.";
+"Turn On" = "Bật";
+"%@ installed %@" = "%1$@ đã cài %2$@";
+"Play still runs the installer. Choose the program this entry should start instead; it keeps the engine the installer used. You can also choose later with Change Executable." = "Chơi vẫn chạy trình cài đặt. Hãy chọn chương trình mà mục này nên khởi động thay thế; nó giữ engine mà trình cài đặt đã dùng. Bạn cũng có thể chọn sau bằng Đổi tệp thực thi.";
+"Use %@" = "Dùng %1$@";
+"Also add %@?" = "Thêm cả %1$@?";
+"the other program" = "chương trình kia";
+"%@ has a separate %@ program, %@. Ferry can add it as its own entry, sharing this game's Windows environment and saves, so you can start either one directly instead of switching inside the game." = "%1$@ có một chương trình %2$@ riêng, %3$@. Ferry có thể thêm nó làm một mục riêng, dùng chung môi trường Windows và tệp lưu của trò chơi này, để bạn khởi động từng cái trực tiếp thay vì chuyển trong trò chơi.";
+"Add %@" = "Thêm %1$@";
+"%@ draws with ROV" = "%1$@ vẽ bằng ROV";
+"Ferry noticed it uses rasterizer-ordered views (ROV), a drawing method D3DMetal says it supports but can show as a black screen or black objects. Hide ROV support makes the game use its ordinary method. If the game already looks right, you can leave it off." = "Ferry nhận thấy nó dùng rasterizer-ordered views (ROV), một phương pháp vẽ mà D3DMetal nói là hỗ trợ nhưng có thể hiện màn hình đen hoặc vật thể đen. Ẩn hỗ trợ ROV làm trò chơi dùng phương pháp thông thường. Nếu trò chơi đã trông đúng, bạn có thể để nó tắt.";
+"Turn On Hide ROV Support" = "Bật Ẩn hỗ trợ ROV";
+"%@ got stuck waiting" = "%1$@ bị kẹt khi chờ";
+"Part of it waited more than a minute for another part. With Fast Sync on, that can leave textures blurry, loading screens stuck or sounds missing. Turning Fast Sync off for this game usually fixes it; you can turn it back on in its settings, and Troubleshoot keeps this suggestion." = "Một phần của nó chờ phần khác hơn một phút. Khi bật Đồng bộ nhanh, điều đó có thể làm kết cấu bị mờ, màn hình tải bị kẹt hoặc mất âm thanh. Tắt Đồng bộ nhanh cho trò chơi này thường khắc phục được; bạn có thể bật lại trong cài đặt của nó, và Khắc phục sự cố giữ lại gợi ý này.";
+"Turn Off Fast Sync" = "Tắt Đồng bộ nhanh";
+
 /* TaskManagerView.swift */
 "Programs" = "Chương trình";
 "Performance" = "Hiệu năng";
@@ -1836,7 +1897,6 @@
 /* Troubleshoot.swift */
 "What's happening with %@?" = "%1$@ đang có chuyện gì?";
 "%@ · %@ on the Linux engine" = "%1$@ · %2$@ trên engine Linux";
-"Back" = "Quay lại";
 "Ask the assistant" = "Hỏi trợ lý";
 "Opens the assistant at the bottom of Ferry's window about this %@: it can read the log and settings, and suggest or make changes" = "Mở trợ lý ở cuối cửa sổ Ferry về %1$@ này: nó có thể đọc nhật ký và cài đặt, và đề xuất hoặc thực hiện thay đổi";
 "Report a Bug…" = "Báo lỗi…";
@@ -1846,14 +1906,11 @@
 "Already on" = "Đã bật";
 "Found in the log" = "Tìm thấy trong nhật ký";
 "Switched" = "Đã chuyển";
-"Try %@" = "Thử %1$@";
-"Turn On" = "Bật";
 "Install WebView2" = "Cài WebView2";
 "Turned On" = "Đã bật";
 "Turn On Fallback" = "Bật phương án dự phòng";
 "Turn On Linux Engine" = "Bật engine Linux";
 "Sets the engine to Mullion and turns on Anti-cheat (Linux engine, beta). Turn it off again in the game's settings." = "Đặt engine thành Mullion và bật Chống gian lận (engine Linux, beta). Hãy tắt lại trong cài đặt của trò chơi.";
-"Turn Off Fast Sync" = "Tắt Đồng bộ nhanh";
 "Turned Off" = "Đã tắt";
 "Storage Settings" = "Cài đặt dung lượng";
 "macOS ▸ System Settings ▸ General ▸ Storage: what takes room on your Mac, and the Trash" = "macOS ▸ Cài đặt hệ thống ▸ Cài đặt chung ▸ Dung lượng: thứ gì chiếm chỗ trên máy Mac của bạn, và Thùng rác";
@@ -2095,8 +2152,6 @@
 /* Views.swift */
 "Search games and apps" = "Tìm trò chơi và ứng dụng";
 "Clear search" = "Xóa tìm kiếm";
-"Games and programs you add show up here." = "Trò chơi và chương trình bạn thêm sẽ hiện ở đây.";
-"Install Steam" = "Cài Steam";
 "No games or apps match “%@”." = "Không có trò chơi hoặc ứng dụng nào khớp với “%1$@”.";
 "Add Xbox PC Game…" = "Thêm trò chơi Xbox PC…";
 "Add a Windows game or program (⌘O), an Xbox PC game, or install Steam" = "Thêm một trò chơi hoặc chương trình Windows (⌘O), một trò chơi Xbox PC, hoặc cài Steam";
@@ -2104,6 +2159,7 @@
 "Check a program, folder or archive before adding it (⌘K)" = "Kiểm tra một chương trình, thư mục hoặc kho lưu trữ trước khi thêm (⌘K)";
 "See every Windows program Ferry is running, and end stuck ones" = "Xem mọi chương trình Windows Ferry đang chạy, và kết thúc những cái bị kẹt";
 "Remap controller buttons for every game and app, and save keybinds" = "Gán lại nút tay cầm cho mọi trò chơi và ứng dụng, và lưu phím tắt";
+"Browse, install and play full screen with a controller" = "Duyệt, cài đặt và chơi toàn màn hình bằng tay cầm";
 "See what Ferry keeps on disk and free up space" = "Xem Ferry giữ gì trên đĩa và giải phóng dung lượng";
 "Engines, defaults and system setup" = "Engine, mặc định và thiết lập hệ thống";
 "Settings ▸ Engines: update, reinstall or remove engines" = "Cài đặt ▸ Engine: cập nhật, cài lại hoặc gỡ engine";
@@ -2121,55 +2177,27 @@
 "Open a bug report on Ferry's GitHub" = "Mở bản báo lỗi trên GitHub của Ferry";
 "Date Added" = "Ngày thêm";
 "Recently Played" = "Mới chơi gần đây";
-"Something went wrong" = "Đã xảy ra lỗi";
-"%@ closed right after starting" = "%1$@ đóng ngay sau khi khởi động";
 "The program" = "Chương trình";
 "Report Everything and Retry" = "Báo cáo mọi thứ và thử lại";
 "Report MULTIPLYADD and Retry" = "Báo cáo MULTIPLYADD và thử lại";
-"I Closed It" = "Tôi đã đóng nó";
 "Free up %@?" = "Giải phóng %1$@?";
 "Review" = "Xem lại";
-"Not Now" = "Để sau";
 "Some programs have Windows environments from engines they no longer use, or there are leftovers from removed programs. They aren't needed and can be deleted without losing saves." = "Một số chương trình có môi trường Windows của những engine chúng không còn dùng, hoặc có đồ còn sót lại của chương trình đã gỡ. Chúng không cần thiết và có thể xóa mà không mất tệp lưu.";
-"Low Power Mode is on" = "Chế độ nguồn điện thấp đang bật";
-"Play Anyway" = "Vẫn chơi";
 "Open Battery Settings" = "Mở cài đặt pin";
-"macOS slows the processor and graphics in Low Power Mode, so games run noticeably slower and their sound can crackle. Turn it off in System Settings ▸ Battery, or Control Center, for the best performance." = "macOS làm chậm bộ xử lý và đồ họa trong chế độ nguồn điện thấp, nên trò chơi chạy chậm hẳn và âm thanh có thể bị rè. Hãy tắt nó trong Cài đặt hệ thống ▸ Pin, hoặc Trung tâm điều khiển, để có hiệu năng tốt nhất.";
-"%@ draws with ROV" = "%1$@ vẽ bằng ROV";
-"This game" = "Trò chơi này";
-"Turn On Hide ROV Support" = "Bật Ẩn hỗ trợ ROV";
-"Ferry noticed it uses rasterizer-ordered views (ROV), a drawing method D3DMetal says it supports but can show as a black screen or black objects. Hide ROV support makes the game use its ordinary method. If the game already looks right, you can leave it off." = "Ferry nhận thấy nó dùng rasterizer-ordered views (ROV), một phương pháp vẽ mà D3DMetal nói là hỗ trợ nhưng có thể hiện màn hình đen hoặc vật thể đen. Ẩn hỗ trợ ROV làm trò chơi dùng phương pháp thông thường. Nếu trò chơi đã trông đúng, bạn có thể để nó tắt.";
-"%@ got stuck waiting" = "%1$@ bị kẹt khi chờ";
-"Part of it waited more than a minute for another part. With Fast Sync on, that can leave textures blurry, loading screens stuck or sounds missing. Turning Fast Sync off for this game usually fixes it; you can turn it back on in its settings, and Troubleshoot keeps this suggestion." = "Một phần của nó chờ phần khác hơn một phút. Khi bật Đồng bộ nhanh, điều đó có thể làm kết cấu bị mờ, màn hình tải bị kẹt hoặc mất âm thanh. Tắt Đồng bộ nhanh cho trò chơi này thường khắc phục được; bạn có thể bật lại trong cài đặt của nó, và Khắc phục sự cố giữ lại gợi ý này.";
-"Turn on Anti-cheat (Linux engine) for %@?" = "Bật Chống gian lận (engine Linux) cho %1$@?";
-"%@ uses Easy Anti-Cheat. Its online play can only work on MetalSharp Wine's Linux engine, a beta, and only if the game allows Linux players (as on Steam Deck). Turn On sets its engine to Mullion with Anti-cheat (Linux engine) on, in a Windows environment of its own. You can change this in its settings." = "%1$@ dùng Easy Anti-Cheat. Chơi trực tuyến của nó chỉ chạy được trên engine Linux của MetalSharp Wine, một bản beta, và chỉ khi trò chơi cho phép người chơi Linux (như trên Steam Deck). Bật sẽ đặt engine của nó thành Mullion với Chống gian lận (engine Linux) bật, trong môi trường Windows riêng của nó. Bạn có thể đổi điều này trong cài đặt của nó.";
-"Also add %@?" = "Thêm cả %1$@?";
-"the other program" = "chương trình kia";
-"Add %@" = "Thêm %1$@";
-"%@ has a separate %@ program, %@. Ferry can add it as its own entry, sharing this game's Windows environment and saves, so you can start either one directly instead of switching inside the game." = "%1$@ có một chương trình %2$@ riêng, %3$@. Ferry có thể thêm nó làm một mục riêng, dùng chung môi trường Windows và tệp lưu của trò chơi này, để bạn khởi động từng cái trực tiếp thay vì chuyển trong trò chơi.";
-"%@ installed %@" = "%1$@ đã cài %2$@";
 "The installer" = "Trình cài đặt";
 "a program" = "một chương trình";
 "Use %@ for This Entry" = "Dùng %1$@ cho mục này";
 "Play still runs the installer. Ferry can start %@ instead, with the engine the installer used. You can also choose a program later with Change Executable." = "Chơi vẫn chạy trình cài đặt. Ferry có thể khởi động %1$@ thay thế, với engine mà trình cài đặt đã dùng. Bạn cũng có thể chọn chương trình sau bằng Đổi tệp thực thi.";
-"Use %@" = "Dùng %1$@";
-"Play still runs the installer. Choose the program this entry should start instead; it keeps the engine the installer used. You can also choose later with Change Executable." = "Chơi vẫn chạy trình cài đặt. Hãy chọn chương trình mà mục này nên khởi động thay thế; nó giữ engine mà trình cài đặt đã dùng. Bạn cũng có thể chọn sau bằng Đổi tệp thực thi.";
-"If you closed it yourself, you can ignore this." = "Nếu bạn tự đóng nó, bạn có thể bỏ qua điều này.";
 "It closed by itself again right after its DirectX 9 graphics started, even with MULTIPLYADD reported, so it's checking for something else Mach9 leaves out. As a fallback, Report Everything tells it the graphics can do everything DirectX 9 offers and starts it again on %@; parts of it may then look wrong, since Mach9 can't draw all of that." = "Nó lại tự đóng ngay sau khi đồ họa DirectX 9 của nó khởi động, dù đã báo cáo MULTIPLYADD, nên nó đang kiểm tra thứ khác mà Mach9 bỏ qua. Như một phương án dự phòng, Báo cáo mọi thứ nói với nó rằng đồ họa làm được mọi thứ DirectX 9 cung cấp và khởi động lại nó trên %1$@; khi đó một số phần có thể trông sai, vì Mach9 không vẽ được tất cả.";
 "If it still closes or looks wrong, try %@, which is slower but reports features like a Windows graphics card." = "Nếu nó vẫn đóng hoặc trông sai, hãy thử %1$@, chậm hơn nhưng báo cáo tính năng như một card đồ họa Windows.";
 "If it still closes or looks wrong, set Mach9 renderer to WineD3D in its settings (slower)." = "Nếu nó vẫn đóng hoặc trông sai, hãy đặt Trình kết xuất Mach9 thành WineD3D trong cài đặt của nó (chậm hơn).";
 "You can turn the fallback off again in its settings, under Advanced." = "Bạn có thể tắt lại phương án dự phòng trong cài đặt của nó, ở mục Nâng cao.";
 "It closed by itself a few seconds after its DirectX 9 graphics started, without an error. RenderWare games do that when the graphics don't list the MULTIPLYADD texture blend, which Mach9 can't draw yet. Report MULTIPLYADD lists it and starts it again on %@; wherever the game uses that blend, it gets a simpler one. You can turn it off again in its settings, under Advanced." = "Nó tự đóng vài giây sau khi đồ họa DirectX 9 của nó khởi động, không báo lỗi. Các trò chơi RenderWare làm vậy khi đồ họa không liệt kê kiểu pha trộn kết cấu MULTIPLYADD, thứ Mach9 chưa vẽ được. Báo cáo MULTIPLYADD liệt kê nó và khởi động lại trên %1$@; ở đâu trò chơi dùng kiểu pha trộn đó thì nhận một kiểu đơn giản hơn. Bạn có thể tắt lại trong cài đặt của nó, ở mục Nâng cao.";
-"If it closed on its own, or you closed it because it wasn't working (a black screen, an error, a freeze), %@ probably can't run it." = "Nếu nó tự đóng, hoặc bạn đóng nó vì nó không chạy (màn hình đen, lỗi, đứng hình), có lẽ %1$@ không chạy được nó.";
-"There's no other engine left to try automatically." = "Không còn engine nào khác để tự động thử.";
-"Try %@: it becomes its engine if it works." = "Thử %1$@: nó trở thành engine của nó nếu chạy được.";
 "Ferry read the log and found a likely cause: %@. Troubleshoot shows it and the fix." = "Ferry đã đọc nhật ký và tìm ra nguyên nhân có thể: %1$@. Khắc phục sự cố cho thấy nó và cách sửa.";
 "Troubleshoot walks you through fixes for what you saw, including the log." = "Khắc phục sự cố hướng dẫn bạn các cách sửa cho những gì bạn thấy, gồm cả nhật ký.";
 "End of the log:" = "Cuối nhật ký:";
 "Update Anyway" = "Vẫn cập nhật";
-"Your Mac is almost out of space" = "Máy Mac của bạn gần hết dung lượng";
 "Not enough space to update" = "Không đủ dung lượng để cập nhật";
-"Only %@ is free. Games write saves, logs and settings as they run: with this little room they can crash, fail to start or lose progress, and Ferry may not get a log to say why. Free up a few GB first." = "Chỉ còn trống %1$@. Trò chơi ghi tệp lưu, nhật ký và cài đặt khi chạy: với ít chỗ như vậy chúng có thể bị văng, không khởi động được hoặc mất tiến trình, và Ferry có thể không có nhật ký để cho biết lý do. Hãy giải phóng vài GB trước.";
 "Your Mac is running low on space" = "Máy Mac của bạn sắp hết dung lượng";
 "%@ free. Games write saves, logs and settings as they run; without room they can crash, fail to start or lose progress." = "Còn trống %1$@. Trò chơi ghi tệp lưu, nhật ký và cài đặt khi chạy; không có chỗ thì chúng có thể bị văng, không khởi động được hoặc mất tiến trình.";
 "Hide this until Ferry next opens, or until space gets lower" = "Ẩn mục này cho đến lần Ferry mở tiếp theo, hoặc cho đến khi dung lượng còn thấp hơn";
@@ -2265,7 +2293,7 @@
 ".zip, .rar and .7z games and apps are unpacked straight into this folder." = "Trò chơi và ứng dụng .zip, .rar và .7z được giải nén thẳng vào thư mục này.";
 "Look up games online when needed" = "Tra cứu trò chơi trực tuyến khi cần";
 "When Ferry can't tell from a program's files which graphics it uses (DirectX 9, 11, Vulkan…), it looks the game up on PCGamingWiki, a community database of PC games, and checks it for anti-cheat. Each game is looked up once, and Ferry ignores a page unless its title matches the game." = "Khi Ferry không biết từ tệp của chương trình rằng nó dùng đồ họa nào (DirectX 9, 11, Vulkan…), nó tra cứu trò chơi trên PCGamingWiki, cơ sở dữ liệu cộng đồng về trò chơi PC, và kiểm tra chống gian lận. Mỗi trò chơi được tra cứu một lần, và Ferry bỏ qua trang nào có tiêu đề không khớp với trò chơi.";
-"Only the game's name is sent, to PCGamingWiki." = "Chỉ tên trò chơi được gửi tới PCGamingWiki.";
+"Only the game's name is sent, to PCGamingWiki. Controller Mode also downloads game artwork from Steam." = "Chỉ tên trò chơi được gửi tới PCGamingWiki. Chế độ tay cầm cũng tải hình ảnh trò chơi từ Steam.";
 "Discord" = "Discord";
 "Show the current game on Discord" = "Hiện trò chơi hiện tại trên Discord";
 "Sets your Discord status to the game you're playing, through the Discord app on this Mac. Games Discord recognizes, like Call of Duty: Black Ops II, show with their real name and icon, plus \"Playing through Ferry on Mac\". Each game's settings can hide it from Discord." = "Đặt trạng thái Discord của bạn thành trò chơi bạn đang chơi, qua ứng dụng Discord trên máy Mac này. Các trò chơi Discord nhận ra, như Call of Duty: Black Ops II, hiện với tên và biểu tượng thật, kèm \"Chơi qua Ferry trên Mac\". Cài đặt của từng trò chơi có thể ẩn nó khỏi Discord.";
